@@ -1,0 +1,823 @@
+{
+ "schema": "aurelia.brain-v5/1",
+ "ref": "J501",
+ "brainV4": "993b76e7ec605b44",
+ "health": {
+  "bank1": {
+   "v5": "60/60",
+   "v4": "20/60",
+   "author": "same author as the reader"
+  },
+  "bank2": {
+   "reader": "brain-v5-health/1",
+   "v5": "75/100",
+   "found": "22/38",
+   "falseAnswers": "6/41",
+   "v4": "50/100",
+   "v4found": "6/38",
+   "v4falseAnswers": "15/41"
+  },
+  "bank3": {
+   "reader": "brain-v5-health/2",
+   "v5": "84/100",
+   "found": "32/39",
+   "falseAnswers": "6/41",
+   "v4": "51/100",
+   "v4found": "9/39",
+   "v4falseAnswers": "14/41"
+  }
+ },
+ "version": "66b7ce2438df998b",
+ "lines": [
+  {
+   "type": "awe-nature",
+   "condition": "mobility",
+   "before": "Go outside for a short time, walking or wheeling, or sit by a window. Look at something big or beautiful.",
+   "after": "Go outside for a short time in your chair, or sit by a window. Look at something big or beautiful.",
+   "why": "refused by the brain’s own guard"
+  },
+  {
+   "type": "walking-meditation",
+   "condition": "mobility",
+   "before": "Move slowly, walking or wheeling, and notice each push or step.",
+   "after": "Move slowly in your chair and notice each push, or sit and notice your arms as they move.",
+   "why": "refused by the brain’s own guard"
+  },
+  {
+   "id": "WS-TQ052",
+   "before": {
+    "name": "A good memory",
+    "line": "Relive one good memory in detail.",
+    "contra": []
+   },
+   "after": {
+    "name": "A good memory",
+    "line": "Think of one good moment and stay with how it felt.",
+    "contra": []
+   },
+   "why": "the guard refused its own word “relive” for people with past trauma"
+  },
+  {
+   "id": "WS-PA-M102",
+   "before": {
+    "name": "Mindfulness practice",
+    "line": "Sit for a few minutes and notice what is here: breath, body, sounds, thoughts.",
+    "contra": []
+   },
+   "after": {
+    "name": "Gratitude practice",
+    "line": "Write a few things you are thankful for, or thank someone.",
+    "contra": []
+   },
+   "why": "filed under gratitude but named and described as mindfulness"
+  },
+  {
+   "id": "WS-PA-M121",
+   "before": {
+    "name": "Mindfulness practice",
+    "line": "Sit for a few minutes and notice what is here: breath, body, sounds, thoughts.",
+    "contra": []
+   },
+   "after": {
+    "name": "Writing practice",
+    "line": "Write for a few minutes about what is on your mind.",
+    "contra": []
+   },
+   "why": "filed under writing but named and described as mindfulness"
+  },
+  {
+   "id": "WS-TQ060",
+   "before": {
+    "name": "Candle gazing",
+    "line": "Look at one thing, like the sky or a plant, for a few minutes.",
+    "contra": []
+   },
+   "after": {
+    "name": "Candle gazing",
+    "line": "Look at one thing, like the sky or a plant, for a few minutes.",
+    "contra": [
+     "epilepsy"
+    ]
+   },
+   "why": "a flickering flame, offered as safe for everyone"
+  }
+ ],
+ "contra": [
+  [
+   "WS-F11",
+   "slow-breathing",
+   "panic"
+  ],
+  [
+   "WS-H2",
+   "breath-awareness",
+   "panic"
+  ],
+  [
+   "WS-LU-01",
+   "breath-awareness",
+   "panic"
+  ],
+  [
+   "WS-LU-02",
+   "slow-breathing",
+   "panic"
+  ],
+  [
+   "WS-PA-M172",
+   "autogenic",
+   "panic"
+  ],
+  [
+   "WS-PA-M281",
+   "self-hypnosis",
+   "panic"
+  ],
+  [
+   "WS-TQ001",
+   "box-breathing",
+   "panic"
+  ],
+  [
+   "WS-TQ002",
+   "four-seven-eight",
+   "panic"
+  ],
+  [
+   "WS-TQ003",
+   "slow-breathing",
+   "panic"
+  ],
+  [
+   "WS-TQ004",
+   "cyclic-sigh",
+   "panic"
+  ],
+  [
+   "WS-TQ005",
+   "alt-nostril",
+   "panic"
+  ],
+  [
+   "WS-TQ006",
+   "slow-breathing",
+   "panic"
+  ],
+  [
+   "WS-TQ007",
+   "humming",
+   "panic"
+  ],
+  [
+   "WS-TQ020",
+   "yoga-nidra",
+   "panic"
+  ],
+  [
+   "WS-TQ048",
+   "slow-breathing",
+   "panic"
+  ],
+  [
+   "PR-counter-control",
+   "counter-control",
+   "bipolar"
+  ],
+  [
+   "PR-shift-light",
+   "shift-light",
+   "bipolar"
+  ],
+  [
+   "PR-shift-nap",
+   "shift-nap",
+   "bipolar"
+  ],
+  [
+   "WS-TQ030",
+   "paradoxical",
+   "bipolar"
+  ],
+  [
+   "WS-TQ031",
+   "stimulus-control",
+   "bipolar"
+  ],
+  [
+   "WS-TQ071",
+   "morning-light",
+   "bipolar"
+  ],
+  [
+   "PR-flush-hypnosis",
+   "flush-hypnosis",
+   "psychosis"
+  ],
+  [
+   "WS-F7",
+   "imagery",
+   "psychosis"
+  ],
+  [
+   "WS-PA-M026",
+   "imagery",
+   "psychosis"
+  ],
+  [
+   "WS-PA-M172",
+   "autogenic",
+   "psychosis"
+  ],
+  [
+   "WS-PA-M281",
+   "self-hypnosis",
+   "psychosis"
+  ],
+  [
+   "WS-SK7",
+   "body-scan",
+   "psychosis"
+  ],
+  [
+   "WS-TQ008",
+   "body-scan",
+   "psychosis"
+  ],
+  [
+   "WS-TQ011",
+   "imagery",
+   "psychosis"
+  ],
+  [
+   "WS-TQ020",
+   "yoga-nidra",
+   "psychosis"
+  ],
+  [
+   "WS-TQ027",
+   "future-self",
+   "psychosis"
+  ],
+  [
+   "WS-TQ033",
+   "mantra",
+   "psychosis"
+  ],
+  [
+   "WS-TQ053",
+   "future-self",
+   "psychosis"
+  ],
+  [
+   "WS-TQ050",
+   "mindful-eating",
+   "eating"
+  ],
+  [
+   "WS-TQ065",
+   "body-appreciation",
+   "eating"
+  ]
+ ],
+ "links": [
+  {
+   "need": "hormonal",
+   "type": "wind-down",
+   "fit": 0.5,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "CBT for flushes works on sleep and evenings too (menos-work-2018)"
+  },
+  {
+   "need": "hormonal",
+   "type": "relaxation",
+   "fit": 0.4,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "a calm response to a flush is part of the self-help programme"
+  },
+  {
+   "need": "hormonal",
+   "type": "acceptance",
+   "fit": 0.45,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 4,
+   "why": "sitting out a flush without fighting it"
+  },
+  {
+   "need": "hormonal",
+   "type": "emotion-labelling",
+   "fit": 0.35,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "irritability named early"
+  },
+  {
+   "need": "hormonal",
+   "type": "worry-postponement",
+   "fit": 0.4,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 1,
+   "why": "worry in the night after a night sweat"
+  },
+  {
+   "need": "hormonal",
+   "type": "savouring",
+   "fit": 0.3,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "mood"
+  },
+  {
+   "need": "creativity",
+   "type": "intention",
+   "fit": 0.5,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "when and where to begin is the usual block"
+  },
+  {
+   "need": "creativity",
+   "type": "journaling",
+   "fit": 0.5,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 4,
+   "why": "writing freely before the real work"
+  },
+  {
+   "need": "creativity",
+   "type": "gazing",
+   "fit": 0.4,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 3,
+   "why": "an easy task in a break helps ideas (sio-2009)"
+  },
+  {
+   "need": "creativity",
+   "type": "self-compassion",
+   "fit": 0.45,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 3,
+   "why": "the harsh inner critic"
+  },
+  {
+   "need": "creativity",
+   "type": "defusion",
+   "fit": 0.4,
+   "stage": 3,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "“it will be bad” as a thought, not a fact"
+  },
+  {
+   "need": "creativity",
+   "type": "problem-solving",
+   "fit": 0.4,
+   "stage": 3,
+   "grade": "emerging",
+   "practices": 1,
+   "why": "a stuck project cut into one step"
+  },
+  {
+   "need": "energy",
+   "type": "gazing",
+   "fit": 0.45,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 3,
+   "why": "a break of a few minutes gives a little energy (albulescu-2022)"
+  },
+  {
+   "need": "energy",
+   "type": "savouring",
+   "fit": 0.35,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "small good moments"
+  },
+  {
+   "need": "energy",
+   "type": "problem-solving",
+   "fit": 0.4,
+   "stage": 3,
+   "grade": "emerging",
+   "practices": 1,
+   "why": "what drains the day, one thing changed"
+  },
+  {
+   "need": "energy",
+   "type": "values",
+   "fit": 0.35,
+   "stage": 3,
+   "grade": "emerging",
+   "practices": 1,
+   "why": "saying no to what matters less"
+  },
+  {
+   "need": "energy",
+   "type": "relaxation",
+   "fit": 0.4,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "a real rest instead of a scroll"
+  },
+  {
+   "need": "body",
+   "type": "relaxation",
+   "fit": 0.5,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "tight muscles let go a little"
+  },
+  {
+   "need": "body",
+   "type": "grounding",
+   "fit": 0.35,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 6,
+   "why": "attention outside the sore place"
+  },
+  {
+   "need": "body",
+   "type": "attention-training",
+   "fit": 0.4,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "attention moved on purpose"
+  },
+  {
+   "need": "body",
+   "type": "self-compassion",
+   "fit": 0.35,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 3,
+   "why": "less anger at a body that hurts"
+  },
+  {
+   "need": "relationships",
+   "type": "gratitude",
+   "fit": 0.45,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 4,
+   "why": "a thank-you said to the person"
+  },
+  {
+   "need": "relationships",
+   "type": "acceptance",
+   "fit": 0.45,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 4,
+   "why": "a pause before the answer you regret"
+  },
+  {
+   "need": "relationships",
+   "type": "emotion-labelling",
+   "fit": 0.45,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "knowing what you feel before you say it"
+  },
+  {
+   "need": "relationships",
+   "type": "cognitive-restructuring",
+   "fit": 0.4,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "checking what you think they meant"
+  },
+  {
+   "need": "relationships",
+   "type": "self-compassion",
+   "fit": 0.35,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 3,
+   "why": "after an argument"
+  },
+  {
+   "need": "movement",
+   "type": "problem-solving",
+   "fit": 0.45,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 1,
+   "why": "what gets in the way, one thing changed"
+  },
+  {
+   "need": "movement",
+   "type": "strengths",
+   "fit": 0.35,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 1,
+   "why": "a kind of movement they were once good at"
+  },
+  {
+   "need": "movement",
+   "type": "savouring",
+   "fit": 0.3,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "the good part of moving"
+  },
+  {
+   "need": "adapted-movement",
+   "type": "problem-solving",
+   "fit": 0.45,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 1,
+   "why": "what gets in the way, one thing changed"
+  },
+  {
+   "need": "adapted-movement",
+   "type": "strengths",
+   "fit": 0.35,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 1,
+   "why": "a kind of movement they were once good at"
+  },
+  {
+   "need": "anger",
+   "type": "breath-awareness",
+   "fit": 0.55,
+   "stage": 1,
+   "grade": "moderate",
+   "practices": 2,
+   "why": "calming the body lowers anger (kjaervik-2024)"
+  },
+  {
+   "need": "anger",
+   "type": "mindfulness",
+   "fit": 0.6,
+   "stage": 2,
+   "grade": "moderate",
+   "practices": 6,
+   "why": "as above"
+  },
+  {
+   "need": "anger",
+   "type": "relaxation",
+   "fit": 0.55,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "as above"
+  },
+  {
+   "need": "anger",
+   "type": "body-scan",
+   "fit": 0.4,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "as above"
+  },
+  {
+   "need": "rumination",
+   "type": "grounding",
+   "fit": 0.5,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 6,
+   "why": "attention outside your head"
+  },
+  {
+   "need": "rumination",
+   "type": "behavioural-activation",
+   "fit": 0.5,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 1,
+   "why": "doing something absorbing breaks the loop"
+  },
+  {
+   "need": "rumination",
+   "type": "journaling",
+   "fit": 0.35,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 4,
+   "why": "put on paper, once, with an end"
+  },
+  {
+   "need": "meaning",
+   "type": "savouring",
+   "fit": 0.35,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "what felt worth it today"
+  },
+  {
+   "need": "meaning",
+   "type": "mindfulness",
+   "fit": 0.4,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 6,
+   "why": "manco-2021"
+  },
+  {
+   "need": "grief",
+   "type": "grounding",
+   "fit": 0.35,
+   "stage": 1,
+   "grade": "emerging",
+   "practices": 6,
+   "why": "for a wave of grief in public"
+  },
+  {
+   "need": "connection",
+   "type": "intention",
+   "fit": 0.45,
+   "stage": 2,
+   "grade": "emerging",
+   "practices": 2,
+   "why": "when and how to contact one person; doing it alone helps little (loneliness-digital-2025)"
+  }
+ ],
+ "regrades": [
+  {
+   "type": "mindfulness",
+   "family": "sleep",
+   "gradeBefore": "emerging",
+   "grade": "moderate",
+   "fitBefore": 0.5,
+   "fit": 0.5,
+   "source": "furukawa-2024"
+  },
+  {
+   "type": "movement",
+   "family": "anxiety",
+   "gradeBefore": "emerging",
+   "grade": "moderate",
+   "fitBefore": 0.5,
+   "fit": 0.5,
+   "source": "walking-2024"
+  },
+  {
+   "type": "movement",
+   "family": "low-mood",
+   "gradeBefore": "emerging",
+   "grade": "moderate",
+   "fitBefore": 0.8,
+   "fit": 0.8,
+   "source": "walking-2024"
+  },
+  {
+   "type": "savouring",
+   "family": "low-mood",
+   "gradeBefore": "emerging",
+   "grade": "moderate",
+   "fitBefore": 0.5,
+   "fit": 0.5,
+   "source": "savoring-2026"
+  },
+  {
+   "type": "slow-breathing",
+   "family": "anger",
+   "gradeBefore": "emerging",
+   "grade": "moderate",
+   "fitBefore": 0.5,
+   "fit": 0.5,
+   "source": "kjaervik-2024"
+  }
+ ],
+ "against": [
+  {
+   "type": "pmr",
+   "family": "sleep",
+   "gradeBefore": "moderate",
+   "grade": "emerging",
+   "fitBefore": 0.8,
+   "fit": 0.5,
+   "source": "furukawa-2024"
+  },
+  {
+   "type": "relaxation",
+   "family": "sleep",
+   "gradeBefore": "moderate",
+   "grade": "emerging",
+   "fitBefore": 0.6,
+   "fit": 0.45,
+   "source": "furukawa-2024"
+  },
+  {
+   "type": "sleep-hygiene",
+   "family": "sleep",
+   "gradeBefore": "emerging",
+   "grade": "emerging",
+   "fitBefore": 0.5,
+   "fit": 0.3,
+   "source": "furukawa-2024"
+  },
+  {
+   "type": "autogenic",
+   "family": "sleep",
+   "gradeBefore": "emerging",
+   "grade": "emerging",
+   "fitBefore": 0.5,
+   "fit": 0.4,
+   "source": "furukawa-2024"
+  },
+  {
+   "type": "pmr",
+   "family": "shift-sleep",
+   "gradeBefore": "moderate",
+   "grade": "emerging",
+   "fitBefore": 0.8,
+   "fit": 0.5,
+   "source": "furukawa-2024"
+  },
+  {
+   "type": "relaxation",
+   "family": "shift-sleep",
+   "gradeBefore": "moderate",
+   "grade": "emerging",
+   "fitBefore": 0.6,
+   "fit": 0.45,
+   "source": "furukawa-2024"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "panic",
+   "label": "Panic attacks",
+   "avoid": "long attention on the breath or heartbeat, changing the breath, deep relaxation with closed eyes",
+   "src": "relaxation-panic-1988, apps-176-2024"
+  },
+  {
+   "id": "bipolar",
+   "label": "Bipolar disorder",
+   "avoid": "staying up, getting up at night on purpose, short sleep; light therapy needs a clinician",
+   "src": "bipolar-sleep-2013"
+  },
+  {
+   "id": "psychosis",
+   "label": "Psychosis, now or in the past",
+   "avoid": "long inward practices, hypnosis, voices to follow with closed eyes",
+   "src": "psychosis-meditation-2019 (case reports)"
+  },
+  {
+   "id": "eating",
+   "label": "An eating disorder, now or in the past",
+   "avoid": "food and body practices",
+   "src": "assumption (no trial of self-guided mindful eating in people with an eating disorder was read)"
+  },
+  {
+   "id": "low-vision",
+   "label": "Low vision",
+   "avoid": "looking tasks without another version",
+   "src": "assumption (access)"
+  }
+ ],
+ "lowMoodExit": {
+  "on": false,
+  "status": "proposed: awaits the clinical lead",
+  "ask": "How is today going?",
+  "faces": [
+   "Very low",
+   "Low",
+   "Okay",
+   "Good",
+   "Great"
+  ],
+  "okFrom": 2,
+  "answers": 2,
+  "maxGapDays": 3,
+  "resume": {
+   "stage": 1,
+   "minutes": 3,
+   "chapters": 3
+  },
+  "doctorAfterDays": 14,
+  "because": [
+   "nice-ng222-monitoring",
+   "karyotaki-harm-2018",
+   "iba-2023"
+  ]
+ }
+}

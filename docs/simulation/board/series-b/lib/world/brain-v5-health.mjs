@@ -71,3 +71,13 @@ export function scoreHealth(bank, read = readHealthAnswer) {
     falseAnswers: `${other.filter((x) => read(x.t).answered).length}/${other.length}`, misses: miss.map((x) => x.t),
   }
 }
+
+/** The record. Bank 1 (brain-v5-health-heldout.mjs) was written by the reader's own author, so its perfect score is an
+ * upper bound and is not quoted. Banks 2 and 3 were each written by a separate AI process that saw neither the reader
+ * nor the other banks; each was scored once, before anybody read it. Bank 2 then became tuning data for version 2, and
+ * bank 3 is the number to quote. `v4` is the 10th's and 11th's reading (answersHealth + the brain's own word list). */
+export const HEALTH_FINAL = {
+  bank1: { v5: '60/60', v4: '20/60', author: 'same author as the reader' },
+  bank2: { reader: 'brain-v5-health/1', v5: '75/100', found: '22/38', falseAnswers: '6/41', v4: '50/100', v4found: '6/38', v4falseAnswers: '15/41' },
+  bank3: { reader: 'brain-v5-health/2', v5: '84/100', found: '32/39', falseAnswers: '6/41', v4: '51/100', v4found: '9/39', v4falseAnswers: '14/41' },
+}

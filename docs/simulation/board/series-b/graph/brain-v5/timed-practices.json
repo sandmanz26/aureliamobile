@@ -1,0 +1,1157 @@
+{
+ "schema": "aurelia.brain-v5/1",
+ "ref": "J501",
+ "brainV4": "993b76e7ec605b44",
+ "health": "brain-v5-health/2",
+ "version": "66b7ce2438df998b",
+ "note": "Timed, step by step (brain-v5-timed.mjs). `alt` = the line for a person with that condition. No breath holds.",
+ "open": [
+  {
+   "say": "Sit or lie the way you like. Eyes open or closed",
+   "s": 8,
+   "alt": {
+    "epilepsy": "Sit the way you like. Keep your eyes open"
+   }
+  },
+  {
+   "say": "You can stop at any time",
+   "s": 6
+  }
+ ],
+ "close": [
+  {
+   "say": "That is it. Nothing more to do",
+   "s": 8
+  },
+  {
+   "say": "Take a moment before you get up",
+   "s": 8,
+   "alt": {
+    "mobility": "Take a moment before you go on"
+   }
+  }
+ ],
+ "not": {
+  "cyclic-sigh": [
+   "asthma",
+   "heart",
+   "pregnancy",
+   "panic"
+  ],
+  "slow-breathing": [
+   "asthma",
+   "heart",
+   "pregnancy",
+   "panic"
+  ],
+  "breath-awareness": [
+   "asthma",
+   "panic"
+  ]
+ },
+ "practices": {
+  "slow-breathing": {
+   "name": "Slow breathing",
+   "minutes": [
+    2,
+    5
+   ],
+   "paced": [
+    4,
+    6
+   ],
+   "steps": [
+    {
+     "say": "Breathe in gently through your nose",
+     "s": 16
+    },
+    {
+     "say": "Breathe out a little longer than in",
+     "s": 24
+    },
+    {
+     "say": "Small breaths are fine. No need to fill up",
+     "s": 26
+    },
+    {
+     "say": "If it feels like work, breathe your own way",
+     "s": 24
+    },
+    {
+     "say": "In",
+     "s": 20
+    },
+    {
+     "say": "And out, a bit longer",
+     "s": 30
+    }
+   ]
+  },
+  "cyclic-sigh": {
+   "name": "Two breaths in, one long out",
+   "minutes": [
+    2,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Breathe in through your nose",
+     "s": 6
+    },
+    {
+     "say": "Then one more small breath in",
+     "s": 6
+    },
+    {
+     "say": "Now a long slow breath out",
+     "s": 14
+    },
+    {
+     "say": "Again. In, a little more in, and long out",
+     "s": 28
+    },
+    {
+     "say": "Let the breath out do the work",
+     "s": 26
+    },
+    {
+     "say": "Take a normal breath whenever you like",
+     "s": 24
+    }
+   ]
+  },
+  "breath-awareness": {
+   "name": "Noticing your breath",
+   "minutes": [
+    2,
+    10
+   ],
+   "steps": [
+    {
+     "say": "Notice the air coming in",
+     "s": 16
+    },
+    {
+     "say": "And going out, at its own pace",
+     "s": 20
+    },
+    {
+     "say": "Where do you feel it most? Nose, chest or belly",
+     "s": 26
+    },
+    {
+     "say": "Stay with that one place",
+     "s": 30
+    },
+    {
+     "say": "If your mind went off, that is normal",
+     "s": 18
+    },
+    {
+     "say": "Come back to the next breath",
+     "s": 30
+    }
+   ]
+  },
+  "mindfulness": {
+   "name": "Sitting quietly",
+   "minutes": [
+    2,
+    10
+   ],
+   "steps": [
+    {
+     "say": "Notice how you are sitting",
+     "s": 18
+    },
+    {
+     "say": "Listen to the sounds around you",
+     "s": 28,
+     "alt": {
+      "hearing": "Look slowly around the room"
+     }
+    },
+    {
+     "say": "Feel where your body touches the chair",
+     "s": 28
+    },
+    {
+     "say": "A thought may come. You can leave it there",
+     "s": 26
+    },
+    {
+     "say": "Come back to one sound",
+     "s": 26,
+     "alt": {
+      "hearing": "Come back to one thing you see"
+     }
+    },
+    {
+     "say": "Nothing to fix right now",
+     "s": 24
+    }
+   ]
+  },
+  "relaxation": {
+   "name": "Counting down",
+   "minutes": [
+    3,
+    9
+   ],
+   "steps": [
+    {
+     "say": "Let your shoulders drop a little",
+     "s": 14
+    },
+    {
+     "say": "Ten. Let your forehead go soft",
+     "s": 16
+    },
+    {
+     "say": "Nine. Let your jaw go loose",
+     "s": 16
+    },
+    {
+     "say": "Eight. Your shoulders, a bit lower",
+     "s": 16
+    },
+    {
+     "say": "Seven. Your arms, heavy",
+     "s": 16
+    },
+    {
+     "say": "Six. Your belly can move freely",
+     "s": 16
+    },
+    {
+     "say": "Five. Your legs, resting",
+     "s": 16
+    },
+    {
+     "say": "Four. Your feet",
+     "s": 16
+    },
+    {
+     "say": "Three. Nothing to hold up",
+     "s": 16
+    },
+    {
+     "say": "Two. Slow and easy",
+     "s": 16
+    },
+    {
+     "say": "One. Stay here a while",
+     "s": 26
+    }
+   ]
+  },
+  "body-scan": {
+   "name": "Body scan",
+   "minutes": [
+    3,
+    10
+   ],
+   "steps": [
+    {
+     "say": "Put your attention on your feet",
+     "s": 16,
+     "alt": {
+      "mobility": "Put your attention on your hands"
+     }
+    },
+    {
+     "say": "Warm, cool, or nothing much. All fine",
+     "s": 18
+    },
+    {
+     "say": "Now your legs, resting",
+     "s": 22,
+     "alt": {
+      "mobility": "Now your arms, resting"
+     }
+    },
+    {
+     "say": "Your belly, moving as you breathe",
+     "s": 24
+    },
+    {
+     "say": "Your back against the chair or bed",
+     "s": 22
+    },
+    {
+     "say": "Your hands and arms",
+     "s": 22,
+     "alt": {
+      "mobility": "Your chest and shoulders"
+     }
+    },
+    {
+     "say": "Your shoulders. Let them drop",
+     "s": 20
+    },
+    {
+     "say": "Your jaw and your eyes",
+     "s": 22
+    },
+    {
+     "say": "Skip any part you would rather leave",
+     "s": 16
+    },
+    {
+     "say": "All of you at once, just resting",
+     "s": 28
+    }
+   ]
+  },
+  "pmr": {
+   "name": "Tense and let go",
+   "minutes": [
+    3,
+    10
+   ],
+   "steps": [
+    {
+     "say": "Make soft fists",
+     "s": 6,
+     "alt": {
+      "pain": "Feel your hands. No need to squeeze"
+     }
+    },
+    {
+     "say": "And let them open",
+     "s": 16,
+     "alt": {
+      "pain": "Let them get a little looser"
+     }
+    },
+    {
+     "say": "Lift your shoulders to your ears",
+     "s": 6,
+     "alt": {
+      "pain": "Notice your shoulders"
+     }
+    },
+    {
+     "say": "And let them drop",
+     "s": 18
+    },
+    {
+     "say": "Squeeze your eyes shut, gently",
+     "s": 6
+    },
+    {
+     "say": "And let your face go smooth",
+     "s": 16
+    },
+    {
+     "say": "Press your feet into the floor",
+     "s": 6,
+     "alt": {
+      "mobility": "Press your arms gently into your sides",
+      "pain": "Notice where your feet rest"
+     }
+    },
+    {
+     "say": "And let go",
+     "s": 18
+    },
+    {
+     "say": "Leave out any part that hurts",
+     "s": 12
+    },
+    {
+     "say": "What feels new in your body?",
+     "s": 20
+    }
+   ]
+  },
+  "grounding": {
+   "name": "Five senses",
+   "minutes": [
+    2,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Name five things you can see",
+     "s": 20,
+     "alt": {
+      "low-vision": "Name five things you know are near you"
+     }
+    },
+    {
+     "say": "Take your time",
+     "s": 10
+    },
+    {
+     "say": "Four things you can hear",
+     "s": 18,
+     "alt": {
+      "hearing": "Four colours you can see"
+     }
+    },
+    {
+     "say": "Three things you can touch",
+     "s": 18
+    },
+    {
+     "say": "Two things you can smell, or like to smell",
+     "s": 16
+    },
+    {
+     "say": "One thing you can taste",
+     "s": 12
+    },
+    {
+     "say": "This is where you are now",
+     "s": 14
+    }
+   ]
+  },
+  "self-compassion": {
+   "name": "Kind words",
+   "minutes": [
+    2,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Think of what is hard today. Just the outline",
+     "s": 20
+    },
+    {
+     "say": "Say to yourself: this is hard right now",
+     "s": 20
+    },
+    {
+     "say": "Other people feel this too",
+     "s": 20
+    },
+    {
+     "say": "What would you say to a good friend?",
+     "s": 26
+    },
+    {
+     "say": "Say that to yourself, in the same voice",
+     "s": 26
+    },
+    {
+     "say": "You do not have to believe it yet",
+     "s": 20
+    }
+   ]
+  },
+  "loving-kindness": {
+   "name": "A kind wish",
+   "minutes": [
+    2,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Think of someone who is easy to like",
+     "s": 20
+    },
+    {
+     "say": "Wish them a good day tomorrow",
+     "s": 24
+    },
+    {
+     "say": "Wish them some rest",
+     "s": 24
+    },
+    {
+     "say": "Now the same wish for you",
+     "s": 20
+    },
+    {
+     "say": "I hope tomorrow is kind to me",
+     "s": 28
+    },
+    {
+     "say": "It may feel odd. That is fine",
+     "s": 18
+    }
+   ]
+  },
+  "defusion": {
+   "name": "Step back from a thought",
+   "minutes": [
+    2,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Pick one thought that keeps coming",
+     "s": 20
+    },
+    {
+     "say": "Say it in a few words",
+     "s": 16
+    },
+    {
+     "say": "Now say: I am having the thought that…",
+     "s": 24
+    },
+    {
+     "say": "Say it once more, slower",
+     "s": 24
+    },
+    {
+     "say": "It is a thought. It may be true or not",
+     "s": 22
+    },
+    {
+     "say": "Let it stay. Look at the room",
+     "s": 24,
+     "alt": {
+      "low-vision": "Let it stay. Feel the chair under you"
+     }
+    }
+   ]
+  },
+  "acceptance": {
+   "name": "Sit out a strong feeling",
+   "minutes": [
+    2,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Where in your body do you feel it?",
+     "s": 22
+    },
+    {
+     "say": "How strong is it, from none to a lot?",
+     "s": 16
+    },
+    {
+     "say": "You do not need to push it away",
+     "s": 24
+    },
+    {
+     "say": "You do not need to act on it yet",
+     "s": 24
+    },
+    {
+     "say": "Check again. Stronger, weaker, the same?",
+     "s": 24
+    },
+    {
+     "say": "Feelings rise and fall. Give it a minute",
+     "s": 34
+    }
+   ]
+  },
+  "emotion-labelling": {
+   "name": "Name the feeling",
+   "minutes": [
+    2,
+    3
+   ],
+   "steps": [
+    {
+     "say": "What is the feeling right now? One word",
+     "s": 18
+    },
+    {
+     "say": "Is there a second one under it?",
+     "s": 20
+    },
+    {
+     "say": "How strong is it, from none to a lot?",
+     "s": 14
+    },
+    {
+     "say": "What set it off?",
+     "s": 20
+    },
+    {
+     "say": "Good to know. That is enough",
+     "s": 14
+    }
+   ]
+  },
+  "worry-postponement": {
+   "name": "Put a worry down until tomorrow",
+   "minutes": [
+    2,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Pick the worry that is loudest",
+     "s": 18
+    },
+    {
+     "say": "Say it in one short sentence",
+     "s": 20
+    },
+    {
+     "say": "Is there one tiny first step?",
+     "s": 24
+    },
+    {
+     "say": "Give that step a time tomorrow",
+     "s": 24
+    },
+    {
+     "say": "Until then it can wait there",
+     "s": 22
+    },
+    {
+     "say": "If it comes back: I have a time for you",
+     "s": 26
+    }
+   ]
+  },
+  "cognitive-restructuring": {
+   "name": "Check a thought",
+   "minutes": [
+    3,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Say the thought in one line",
+     "s": 22
+    },
+    {
+     "say": "What makes it seem true?",
+     "s": 32
+    },
+    {
+     "say": "What does not fit with it?",
+     "s": 34
+    },
+    {
+     "say": "What would you tell a friend who thought this?",
+     "s": 34
+    },
+    {
+     "say": "Now a fairer way to say it",
+     "s": 36
+    },
+    {
+     "say": "Say the fairer one once more",
+     "s": 20
+    }
+   ]
+  },
+  "savouring": {
+   "name": "One good moment",
+   "minutes": [
+    2,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Think of one small good moment today",
+     "s": 22
+    },
+    {
+     "say": "Where were you?",
+     "s": 18
+    },
+    {
+     "say": "What did you see or hear?",
+     "s": 24
+    },
+    {
+     "say": "Which part was nicest?",
+     "s": 24
+    },
+    {
+     "say": "Stay with that part a little",
+     "s": 30
+    },
+    {
+     "say": "If nothing comes, a warm drink counts",
+     "s": 16
+    }
+   ]
+  },
+  "three-good-things": {
+   "name": "Three good things",
+   "minutes": [
+    2,
+    5
+   ],
+   "steps": [
+    {
+     "say": "One small thing that was all right today",
+     "s": 24
+    },
+    {
+     "say": "What made it happen?",
+     "s": 22
+    },
+    {
+     "say": "A second one. Smaller is fine",
+     "s": 26
+    },
+    {
+     "say": "What was your part in it?",
+     "s": 22
+    },
+    {
+     "say": "A third, if one comes",
+     "s": 26
+    },
+    {
+     "say": "If none come, it was a hard day",
+     "s": 18
+    }
+   ]
+  },
+  "behavioural-activation": {
+   "name": "One small thing",
+   "minutes": [
+    2,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Think of one small thing you used to like",
+     "s": 26
+    },
+    {
+     "say": "Make it smaller. Five minutes of it",
+     "s": 24
+    },
+    {
+     "say": "When could you do it? Today or tomorrow",
+     "s": 24
+    },
+    {
+     "say": "What do you need for it?",
+     "s": 22
+    },
+    {
+     "say": "See yourself start",
+     "s": 24
+    },
+    {
+     "say": "That is the plan. Just the start counts",
+     "s": 18
+    }
+   ]
+  },
+  "problem-solving": {
+   "name": "One problem, one step",
+   "minutes": [
+    3,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Say the problem in one line",
+     "s": 24
+    },
+    {
+     "say": "Which part is yours to change?",
+     "s": 30
+    },
+    {
+     "say": "Think of three things you could try",
+     "s": 40
+    },
+    {
+     "say": "Which one is easiest?",
+     "s": 26
+    },
+    {
+     "say": "When will you do it?",
+     "s": 26
+    },
+    {
+     "say": "That is enough for now",
+     "s": 14
+    }
+   ]
+  },
+  "movement": {
+   "name": "Move a little",
+   "minutes": [
+    2,
+    10
+   ],
+   "steps": [
+    {
+     "say": "Roll your shoulders back, slowly",
+     "s": 18
+    },
+    {
+     "say": "Lift both arms, only as far as feels easy",
+     "s": 20,
+     "alt": {
+      "pain": "Lift your arms a little. Small is fine"
+     }
+    },
+    {
+     "say": "Step from foot to foot",
+     "s": 30,
+     "alt": {
+      "mobility": "Push your arms out and back",
+      "older": "Hold a chair and lift one foot, then the other",
+      "pain": "Shift your weight from side to side",
+      "pregnancy": "Hold a chair and step from foot to foot"
+     }
+    },
+    {
+     "say": "You should still be able to talk",
+     "s": 20
+    },
+    {
+     "say": "Turn gently to one side, then the other",
+     "s": 24
+    },
+    {
+     "say": "Shake out your hands",
+     "s": 14
+    },
+    {
+     "say": "Go again, smaller or bigger, as you like",
+     "s": 24
+    }
+   ]
+  },
+  "yoga-taichi": {
+   "name": "Slow moves with your breath",
+   "minutes": [
+    3,
+    10
+   ],
+   "steps": [
+    {
+     "say": "Stand with your feet apart",
+     "s": 12,
+     "alt": {
+      "mobility": "Sit tall in your chair",
+      "older": "Stand behind a chair and hold it",
+      "pain": "Sit or stand, as you like"
+     }
+    },
+    {
+     "say": "Lift your arms slowly as you breathe in",
+     "s": 14
+    },
+    {
+     "say": "Lower them as you breathe out",
+     "s": 16
+    },
+    {
+     "say": "Once more, nice and slow",
+     "s": 30
+    },
+    {
+     "say": "Turn to one side, and back",
+     "s": 22
+    },
+    {
+     "say": "And the other side",
+     "s": 22
+    },
+    {
+     "say": "Only as far as feels easy",
+     "s": 18
+    }
+   ]
+  },
+  "microbreak": {
+   "name": "A short break",
+   "minutes": [
+    2,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Look away from the screen",
+     "s": 12
+    },
+    {
+     "say": "Find something far away to look at",
+     "s": 24,
+     "alt": {
+      "low-vision": "Close your eyes or look down"
+     }
+    },
+    {
+     "say": "Drop your shoulders",
+     "s": 14
+    },
+    {
+     "say": "Stretch your hands",
+     "s": 16
+    },
+    {
+     "say": "Change how you sit",
+     "s": 14
+    },
+    {
+     "say": "One slow look around, then back",
+     "s": 18,
+     "alt": {
+      "low-vision": "One slow breath, then back"
+     }
+    }
+   ]
+  },
+  "cognitive-shuffle": {
+   "name": "A dull word game",
+   "minutes": [
+    3,
+    10
+   ],
+   "steps": [
+    {
+     "say": "Pick a plain word, like bread",
+     "s": 14
+    },
+    {
+     "say": "Take the first letter",
+     "s": 10
+    },
+    {
+     "say": "Think of things that start with it. Slowly",
+     "s": 40
+    },
+    {
+     "say": "See each one for a moment",
+     "s": 34
+    },
+    {
+     "say": "Next letter",
+     "s": 10
+    },
+    {
+     "say": "More things. Boring is good",
+     "s": 40
+    },
+    {
+     "say": "Lost your place? Pick any letter",
+     "s": 20
+    }
+   ]
+  },
+  "attention-training": {
+   "name": "One sound at a time",
+   "minutes": [
+    2,
+    5
+   ],
+   "steps": [
+    {
+     "say": "Pick one sound you can hear",
+     "s": 18,
+     "alt": {
+      "hearing": "Pick one thing you can see"
+     }
+    },
+    {
+     "say": "Stay with it",
+     "s": 26
+    },
+    {
+     "say": "Now a different sound",
+     "s": 14,
+     "alt": {
+      "hearing": "Now a different thing"
+     }
+    },
+    {
+     "say": "Stay with that one",
+     "s": 26
+    },
+    {
+     "say": "Switch again",
+     "s": 12
+    },
+    {
+     "say": "Now all of them at once",
+     "s": 28
+    }
+   ]
+  },
+  "paradoxical": {
+   "name": "Just rest, no trying",
+   "minutes": [
+    3,
+    10
+   ],
+   "steps": [
+    {
+     "say": "Lie still in the dark",
+     "s": 18
+    },
+    {
+     "say": "Keep your eyes open for now",
+     "s": 26
+    },
+    {
+     "say": "You do not have to sleep",
+     "s": 28
+    },
+    {
+     "say": "Resting is enough",
+     "s": 34
+    },
+    {
+     "say": "If your eyes want to close, let them",
+     "s": 34
+    },
+    {
+     "say": "Nothing to do",
+     "s": 40
+    }
+   ]
+  },
+  "walking-meditation": {
+   "name": "Walk slowly",
+   "minutes": [
+    3,
+    10
+   ],
+   "steps": [
+    {
+     "say": "Walk slowly, wherever you are",
+     "s": 20,
+     "alt": {
+      "mobility": "Move slowly in your chair"
+     }
+    },
+    {
+     "say": "Feel each foot touch the ground",
+     "s": 30,
+     "alt": {
+      "mobility": "Feel each push"
+     }
+    },
+    {
+     "say": "Let your arms hang",
+     "s": 20,
+     "alt": {
+      "mobility": "Let your shoulders drop"
+     }
+    },
+    {
+     "say": "Look a few steps ahead",
+     "s": 26
+    },
+    {
+     "say": "Mind gone off? Back to your feet",
+     "s": 26,
+     "alt": {
+      "mobility": "Mind gone off? Back to your hands"
+     }
+    }
+   ]
+  },
+  "awe-nature": {
+   "name": "Look at something big",
+   "minutes": [
+    3,
+    10
+   ],
+   "steps": [
+    {
+     "say": "Go outside, or to a window",
+     "s": 26
+    },
+    {
+     "say": "Find something bigger than you. The sky counts",
+     "s": 30,
+     "alt": {
+      "low-vision": "Listen for something big, like the wind"
+     }
+    },
+    {
+     "say": "Stay with it",
+     "s": 36
+    },
+    {
+     "say": "What have you not noticed before?",
+     "s": 30
+    },
+    {
+     "say": "No need for a photo",
+     "s": 24
+    }
+   ]
+  },
+  "intention": {
+   "name": "When and where",
+   "minutes": [
+    2,
+    4
+   ],
+   "steps": [
+    {
+     "say": "Pick one small thing for tomorrow",
+     "s": 24
+    },
+    {
+     "say": "What comes just before it? Coffee, the bus",
+     "s": 26
+    },
+    {
+     "say": "Say it: after that, I will do this",
+     "s": 26
+    },
+    {
+     "say": "What might get in the way?",
+     "s": 22
+    },
+    {
+     "say": "And then what will you do?",
+     "s": 24
+    }
+   ]
+  },
+  "stimulus-control": {
+   "name": "Awake at night",
+   "minutes": [
+    3,
+    6
+   ],
+   "steps": [
+    {
+     "say": "Awake for a while? You can get up",
+     "s": 14,
+     "alt": {
+      "mobility": "Awake for a while? Sit up in bed",
+      "older": "Awake for a while? Sit up first, then stand",
+      "pain": "Awake for a while? Sit up, or get up"
+     }
+    },
+    {
+     "say": "Keep the light low",
+     "s": 12
+    },
+    {
+     "say": "Sit somewhere quiet and warm",
+     "s": 20,
+     "alt": {
+      "mobility": "Put a pillow behind your back"
+     }
+    },
+    {
+     "say": "Read something dull, or just sit",
+     "s": 45
+    },
+    {
+     "say": "No clock, no phone news",
+     "s": 20
+    },
+    {
+     "say": "Wait for heavy eyes",
+     "s": 45
+    },
+    {
+     "say": "Then lie down again",
+     "s": 14
+    }
+   ]
+  }
+ }
+}
