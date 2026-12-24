@@ -8,6 +8,8 @@ import { KICK_FLIPS } from '../v15/kickstart'
 import { applySample } from '../v15/store'
 import { lineOn } from '../versions/inherits'
 import { PRODUCTION_VERSIONS, UI_VERSIONS } from '../versions/versions'
+import { JourneyHomeV17 } from './JourneyV17'
+import MeV17 from './MeV17'
 import TonightV17 from './TonightV17'
 import { LIGHTER_ASK, greeting, lightCaption } from './tonight'
 
@@ -82,5 +84,29 @@ describe('design version 17 (J484)', () => {
     expect(screen.getByRole('link', { name: 'Need someone now?' }).getAttribute('href')).toBe('/help-now')
     expect(screen.getByRole('link', { name: 'Library' }).getAttribute('href')).toBe('/explore')
     expect(read('src/components/ui/TabBar.tsx')).toMatch(/label: 'Tonight'[\s\S]*label: 'Journey'[\s\S]*label: 'Me'/)
+  })
+
+  it('Journey: five lights, the first lit and the next marked; tonight’s chapter and other people are not repeated here', () => {
+    const journey = () => render(<MemoryRouter><JourneyHomeV17 works={null} first={false} journeys={1} sources={0} onOpen={() => {}} /><At /></MemoryRouter>)
+    const a = journey()
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Your journey starts with one question.')
+    expect([...document.querySelectorAll('[data-v17-light]')].map((x) => x.getAttribute('data-v17-light'))).toEqual(['ahead', 'ahead', 'ahead', 'ahead', 'ahead'])
+    fireEvent.click(screen.getByRole('button', { name: /Start on Tonight/ }))
+    expect(screen.getByTestId('at').textContent).toMatch(/^\/home:/)
+    a.unmount()
+    applySample('tonight')
+    journey()
+    expect([...document.querySelectorAll('[data-v17-light]')].map((x) => x.getAttribute('data-v17-light'))).toEqual(['lit', 'next', 'ahead', 'ahead', 'ahead'])
+    expect(screen.queryByText('Others')).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Play/ })).toBeNull()
+  })
+
+  it('Me: help comes first, what you are working on is said, and nothing is counted', () => {
+    applySample('tonight')
+    render(<MemoryRouter><MeV17 name="Adam Nilson" photo="" sources="None connected yet" show={{ notifications: true, invite: true, help: true }} /></MemoryRouter>)
+    expect(screen.getAllByRole('link')[0].getAttribute('href')).toBe('/help-now')
+    expect(document.querySelector('[data-v17-working-on]')?.textContent).toBe('Working on: from bad sleep to good sleep')
+    const text = document.querySelector('[data-v17-me]')!.textContent!
+    for (const w of ['1,323', 'chapters', 'Credits', 'Dubai']) expect(text).not.toContain(w)
   })
 })

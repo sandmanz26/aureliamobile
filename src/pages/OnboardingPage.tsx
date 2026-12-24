@@ -12,6 +12,7 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react'
+import { useV17 } from '../v17/useV17'
 import { useV16 } from '../v16/useV16'
 import type { LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
@@ -99,6 +100,7 @@ export function OnboardingPage() {
   const navigate = useNavigate()
   // v16 (J483): Skip moves to the bottom on phones; at the top it was the hard zone for one thumb (the app run: 27 hard-reach taps, 13 slips).
   const v16 = useV16()
+  const v17 = useV17()
   const location = useLocation()
   const from = (location.state as { from?: From } | null)?.from
   // A destination worth returning to: anything but Home itself.
@@ -172,7 +174,7 @@ export function OnboardingPage() {
   const goal = findGoal(answers.goal)
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[radial-gradient(120%_60%_at_50%_0%,#FFF1DB_0%,var(--color-background-default)_60%)] lg:items-center lg:justify-center lg:py-40">
+    <div data-onboarding="" className="flex min-h-dvh flex-col bg-[radial-gradient(120%_60%_at_50%_0%,#FFF1DB_0%,var(--color-background-default)_60%)] lg:items-center lg:justify-center lg:py-40">
       <PageMeta title="Welcome to Aurelia" />
       <div className="flex w-full flex-1 flex-col lg:max-w-[520px] lg:flex-none lg:rounded-24 lg:bg-surface-default lg:shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]">
         {/* Top bar: back, progress, skip. Welcome has no back and no bar —
@@ -217,7 +219,9 @@ export function OnboardingPage() {
                 <div className="flex flex-col gap-8">
                   <h1 className="text-[28px] font-normal leading-[36px] text-text-primary">Welcome, {firstName}.</h1>
                   <p className="text-[16px] font-light leading-[24px] text-text-secondary">
-                    {v9
+                    {v17
+                      ? 'One question to start, then your first chapter. Nothing to get right.'
+                      : v9
                       ? 'Three quick questions.'
                       : typed && answers.goal
                       ? 'You’ve told Aurelia what’s on your mind. Check the summary and your first session is ready.'
@@ -245,7 +249,8 @@ export function OnboardingPage() {
                   ))}
                 </ol>
               </div>
-              <Primary onClick={next}>Let’s begin</Primary>
+              {/* v17 (J486, audit A5): one onboarding. Tonight asks the first question, so this goes straight there. */}
+              <Primary onClick={v17 ? skip : next}>Let’s begin</Primary>
             </>
           )}
 
@@ -455,7 +460,7 @@ export function OnboardingPage() {
               </div>
             </>
           )}
-          {v16 && step !== 'ready' && (
+          {v16 && !v17 && step !== 'ready' && (
             <button type="button" data-v16-skip="" onClick={skip} className="u-press mx-auto mt-8 flex min-h-[48px] shrink-0 items-center px-24 text-[15px] text-text-secondary lg:hidden">
               Skip for now
             </button>

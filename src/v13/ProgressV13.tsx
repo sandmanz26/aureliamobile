@@ -12,6 +12,7 @@ import {
   TrendingDown,
   Wind,
 } from 'lucide-react'
+import { useV17 } from '../v17/useV17'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import calmImg from '../assets/v12/calm.webp'
@@ -66,6 +67,8 @@ import { V13Dialog } from './V13Dialog'
 import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, moodShort } from './journeyDetail'
 
 // v15 (U336): Progress in v14's look, filled from the plan, and the plan's path behind it (lazy: only v15 loads them).
+// v17 (J486): Journey in Tonight's calm room.
+const JourneyHomeV17 = lazy(() => import('../v17/JourneyV17').then((m) => ({ default: m.JourneyHomeV17 })))
 const ProgressHomeV15 = lazy(() => import('../v15/ProgressHomeV15').then((m) => ({ default: m.ProgressHomeV15 })))
 const JourneyPathDetailV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyPathDetailV15 })))
 // v15: Others, how your sessions helped other people (the second half of Progress).
@@ -307,6 +310,7 @@ export default function ProgressV13({
   const navigate = useNavigate()
   const v14 = useV14()
   const v15 = useV15()
+  const v17 = useV17()
   // A review sample (`?journey=`) is loaded before anything reads the journey.
   useState(() => {
     if (v15) applySampleFromSearch(window.location.search)
@@ -401,7 +405,11 @@ export default function ProgressV13({
       {v14 && tab === 'Overview' && (
         <div className="mt-20">
           {!v15 && <ProtoEntryV14 where="progress" className="mb-20" />}
-          {v15 ? (
+          {v17 ? (
+            <Suspense fallback={null}>
+              <JourneyHomeV17 works={progressHome(calm, noticed).works} first={demoState === 'first_time'} journeys={overview.journeys.length} sources={connectedSourcesV15()} onOpen={onTabChange} />
+            </Suspense>
+          ) : v15 ? (
             <Suspense fallback={null}>
               <ProgressHomeV15
                 photoOf={(kick) => domainPhotoOf(kick === 'stress' || kick === 'worry' ? 'calm' : kick === 'sleep' ? 'sleep' : 'morning')}

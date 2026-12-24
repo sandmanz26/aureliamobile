@@ -58,11 +58,17 @@ Severity: **High** blocks the main job; **Medium** slows or confuses; **Low** is
 | A6 | Tonight shows no sample history |
 | A9, A10, A11 | Tonight uses four type sizes, flat off-white paper, and gold only on Play and on progress |
 
-## 5. Not in this cut
+## 5. Second cut (J486), and what is still not done
 
-- A5 (one onboarding), A7 (Me) and A12 (imagery) are not changed yet.
-- Journey, Me, Chat, the Player and the Library keep their Version 16 screens.
-- Desktop keeps its sidebar.
+| Finding | Change |
+| --- | --- |
+| A2, A4, A6 | **Journey**: one sentence, your own line and the path as five lights. Tonight's chapter is not repeated; the block about other people is gone |
+| A7 | **Me**: who you are, what you are working on, help first, three short groups. No cover photo, counts or credit balance |
+| A5 | **One onboarding**: Welcome's "Let's begin" goes straight to Tonight's first question |
+| A11 | **Welcome and Start** use the same warm room and the same light, large headings |
+
+Still not done: the chat, the player and the Library keep their Version 16 screens (on the new paper); A12 (imagery in
+the Library); the desktop sidebar still says Create, Discover and Progress; the detail views behind Journey's rows.
 
 ## 6. How we would know
 

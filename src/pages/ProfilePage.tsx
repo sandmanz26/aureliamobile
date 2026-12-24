@@ -1,4 +1,5 @@
 import { Suspense, lazy, useState } from 'react'
+import { useV17 } from '../v17/useV17'
 import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker, Watch } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -57,6 +58,8 @@ const stats = [
  * offers a way back and a way to follow. The published work below is theirs in
  * both cases, which is the point of the screen.
  */
+const MeV17 = lazy(() => import('../v17/MeV17'))
+
 export function ProfilePage() {
   const { openDrawer } = useDrawer()
   const { person: personSlugParam } = useParams()
@@ -81,6 +84,7 @@ export function ProfilePage() {
   const v13Me = useV13() && me
   // v15 (U336, the business owner): Data sources sits under Sessions on Me.
   const v15Me = useV15() && me
+  const v17 = useV17()
 
   if (!person) {
     // U283: someone who has told a story but published no session still has a profile.
@@ -88,6 +92,14 @@ export function ProfilePage() {
     return author ? <StoryAuthorProfile author={author} /> : <Navigate to="/profile" replace />
   }
   const own = person.isSelf
+  // v17 (J486): your own Me is a calm list: who you are, what you are working on, help first.
+  if (me && v17) {
+    return (
+      <Suspense fallback={null}>
+        <MeV17 name={person.name} photo={unsplash(COVER_PHOTOS[person.photo], 160, 160)} sources={sourcesHint(connectedSourcesV15())} show={{ notifications: isEnabled('notifications'), invite: isEnabled('invite'), help: isEnabled('help') }} />
+      </Suspense>
+    )
+  }
 
   // The signed-in profile keeps its designed figures and shelf. Anyone else's
   // is assembled from what they have actually published — showing Adam's work

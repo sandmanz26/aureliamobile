@@ -529,6 +529,46 @@
 :root[data-ui-version='17'] #root .bg-background-default {
   background-color: #f8f2e8;
 }
+/* v17 (J486): the same room for Welcome and Start, and the same light, large headings. */
+:root[data-ui-version='17'] :is([data-v15-kickstart], [data-onboarding]) {
+  background:
+    radial-gradient(120% 50% at 50% 0%, rgba(255, 214, 120, 0.22) 0%, rgba(255, 214, 120, 0) 70%),
+    linear-gradient(180deg, #fbf7f0 0%, #f6efe4 100%);
+}
+:root[data-ui-version='17'] :is([data-v15-kickstart], [data-onboarding]) h1 {
+  font-size: 34px;
+  font-weight: 300;
+  line-height: 41px;
+  letter-spacing: -0.02em;
+  color: #2b1a0b;
+}
+:root[data-ui-version='17'] .u-sticky-top {
+  background-color: #f8f2e8;
+}
+/* The path on Journey: five lights. */
+.v17-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2px solid #e9decc;
+  background: #fbf7f0;
+  color: #2b1a0b;
+}
+.v17-step-lit {
+  border-color: transparent;
+  background: radial-gradient(circle at 34% 30%, #fff3c4 0%, #ffd95e 40%, #f2b705 100%);
+  box-shadow: 0 4px 12px rgba(242, 150, 5, 0.3);
+}
+.v17-step-next {
+  border-color: #f2b705;
+  box-shadow: 0 0 0 6px rgba(255, 206, 92, 0.22);
+}
 /* v17 (J485): Tonight. A calm room and one warm light that breathes: four seconds in, six out. */
 .v17-room {
   background:
