@@ -36,6 +36,7 @@ import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
 import { useV16 } from '../v16/useV16'
 import { useV17 } from '../v17/useV17'
+import { useV18 } from '../v18/useV18'
 import { applySampleFromSearch, readV15Journey } from '../v15/store'
 import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
 // v13 (U281): help and Discover close the page; Your numbers moved to Progress.
@@ -171,10 +172,14 @@ const HEADLINE_WORDS = ['peace', 'mind', 'energy', 'state']
 
 // v17 (J484): for a signed-in person the home is Tonight; everyone else gets the page below.
 const TonightV17 = lazy(() => import('../v17/TonightV17'))
+// v18 (J489): built on v15: the home is Today, the coach moment and one living light.
+const TodayV18 = lazy(() => import('../v18/TodayV18'))
 
 export function HomePage() {
   const v17 = useV17()
+  const v18 = useV18()
   const { signedIn } = useAuth()
+  if (v18 && signedIn) return <Suspense fallback={null}><TodayV18 /></Suspense>
   if (v17 && signedIn) return <Suspense fallback={null}><TonightV17 /></Suspense>
   return <HomePageBefore17 />
 }

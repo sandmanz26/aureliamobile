@@ -995,6 +995,99 @@ export const UI_VERSIONS: UiVersion[] = [
         },
       ]
     : []),
+  // v18 (U376, J489): built on v15 after an audit of v15 alone. Staging only (RELEASES.uiV18); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV18
+    ? [
+        {
+          id: 18,
+          name: 'Version 18',
+          summary: 'Built on Version 15 after an audit of it: Aurelia as one living light. Motion that shows a state or answers a tap, gentle sound made in the browser (free, one switch), a minute of guided breathing, and the plan’s own moments (the plan, the check-in, the milestone) as things you do, not screens you read.',
+          previews: [
+            {
+              key: 'v18-today',
+              screen: 'Today, with a plan',
+              before: '/versions/v18/before-today.webp',
+              after: '/versions/v18/today.webp',
+              caption: 'The audit of Version 15: the plan was one card at the top of a page 1,797px long. Now the page is what Aurelia says, one light to tap, and the plan as a road. 880px, one screen.',
+              changes: ['A light that breathes and answers a tap', 'Breathe first: one slow minute', 'The plan as a road, tonight in view'],
+            },
+            {
+              key: 'v18-breathe',
+              screen: 'One slow minute',
+              before: '/versions/v18/before-today.webp',
+              after: '/versions/v18/breathe.webp',
+              caption: 'New. Version 15 talked about breathing but never did it with you. Six breaths, four seconds in and six out, led by the light and a soft tone.',
+              changes: ['The sun grows and settles with the breath', 'Counted, never timed against you', 'That is enough stops it at once'],
+            },
+            {
+              key: 'v18-new',
+              screen: 'Today, nothing started',
+              before: '/versions/v18/before-new.webp',
+              after: '/versions/v18/new.webp',
+              caption: 'Version 15 opened on a prompt box and a slogan. Now it opens on one question with four answers.',
+              changes: ['Four choices, each warms under the finger', 'There is no wrong answer', 'Or say it in your own words'],
+            },
+            {
+              key: 'v18-plan',
+              screen: 'Your plan',
+              before: '/versions/v18/before-plan.webp',
+              after: '/versions/v18/plan.webp',
+              caption: 'The same plan. In Version 15 it appeared as a list; here it is put together in front of you: five lights come on, one note each.',
+              changes: ['What it takes, as three plain facts', 'Tap a light to read it', 'Miss a night and nothing is lost'],
+            },
+            {
+              key: 'v18-player',
+              screen: 'Player',
+              before: '/versions/v18/before-player.webp',
+              after: '/versions/v18/player.webp',
+              caption: 'Listened to lying down, eyes mostly closed. Dusk instead of a photograph, a small clock, and one sun that is Play and Pause.',
+              changes: ['The sun breathes while a chapter plays', 'Finish and say how it felt', 'No large countdown to watch'],
+            },
+            {
+              key: 'v18-feel',
+              screen: 'After a chapter',
+              before: '/versions/v18/before-finish.webp',
+              after: '/versions/v18/feel.webp',
+              caption: 'In Version 15, Finish opened the chat with a typed sentence and an offer to apply changes. Now the chapter lands where it was played: one question, one scale.',
+              changes: ['Nothing is chosen for you', 'The sun and a soft note answer each step', 'Rather not say tonight is allowed'],
+            },
+            {
+              key: 'v18-after',
+              screen: 'What the chapter did',
+              before: '/versions/v18/before-finish.webp',
+              after: '/versions/v18/after.webp',
+              caption: 'New. What you said is answered, the stretch to the next light fills, and the last button is Rest well.',
+              changes: ['A hard night is thanked, not graded', 'Help is offered after a heavy one', 'One button: Rest well'],
+            },
+            {
+              key: 'v18-moment',
+              screen: 'A milestone',
+              before: '/versions/v18/before-moment.webp',
+              after: '/versions/v18/moment.webp',
+              caption: 'Version 15 used a bottom sheet with a tick, the same shape as any dialog. Now a light comes on: the screen warms, the sun blooms once, five soft notes.',
+              changes: ['Warm, not loud: no confetti', 'What we noticed, from your check-ins', 'The next light, in one line'],
+            },
+            {
+              key: 'v18-journey',
+              screen: 'Journey',
+              before: '/versions/v18/before-journey.webp',
+              after: '/versions/v18/journey.webp',
+              caption: 'The path was a checklist one tap away. Now it is a trail of five lights that draws itself as far as you have come.',
+              changes: ['Tap a light to see what it showed', 'Your own line above it', 'Ask is a field, not a floating button'],
+            },
+          ],
+          changes: [
+            { group: 'Today (the home)', items: ['What Aurelia says now, and one light to tap. The light breathes (four seconds in, six out), answers a tap with a ring of light, rests when tonight is done and is softer after nights away.', 'Breathe for a minute first: six slow breaths led by the light and a soft tone. Stop at any time.', 'The plan as a road: a dot for each chapter, a light at each milestone, tonight in view.', 'Not up to it tonight? and Need someone now? are always there.'] },
+            { group: 'Start', items: ['The same two questions as a short conversation: your answer lights up, then the next question slides in.', 'Minutes as three suns of growing size.', 'The plan is put together in front of you: five lights come on, one note each. Tap a light to read it.'] },
+            { group: 'Player', items: ['Dusk: warm and dim, no photograph. The sun is Play and Pause and breathes while a chapter plays.', 'New: the chapter lands where it was played. How do you feel now? on one scale the sun answers, then what the chapter did, then Rest well.', 'A hard night is thanked, counted and offered help. Nothing is graded.'] },
+            { group: 'Milestones and Journey', items: ['A milestone is a light coming on: the screen warms, the sun blooms once, five soft notes. No confetti, no score.', 'Journey: your line, and the path as a trail of five lights that draws itself as far as you have come.'] },
+            { group: 'Sound and touch', items: ['Every sound is made in the browser from a few sine waves: no files, no licence, no cost, nothing sent anywhere.', 'A sound only answers your own tap. All notes share one scale, so none can clash. One switch turns sound and touch off.'] },
+            { group: 'Navigation', items: ['Four tabs named for the person: Today, Library, Journey, Me. The place you are in is a warm pill that slides.'] },
+            { group: 'Good to know', items: ['Built on Version 15: it does not carry Version 16’s or 17’s changes, except the 44px tap targets.', 'Library, Me, the chat and the views behind Journey keep their Version 15 screens. The floating ask button is gone: asking is a field on Today and Journey.', 'From an expert review of Version 15, not from user research (docs/design/v18-ux-audit.md).'] },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'

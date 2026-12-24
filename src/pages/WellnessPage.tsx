@@ -15,6 +15,7 @@ import { useV13 } from '../v13/useV13'
 import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
 import { useV17 } from '../v17/useV17'
+import { useV18 } from '../v18/useV18'
 import type { ProgressDemoState } from '../v13/progressSessions'
 import { useDrawer } from '../layouts/DrawerContext'
 import type { SignalGroup } from '../lib/signals'
@@ -199,7 +200,8 @@ export function WellnessPage() {
   const v14 = useV14()
   const v15 = useV15()
   // v17 (J484): the tab is Journey, so the page is too.
-  const home = useV17() ? 'Journey' : 'Progress'
+  const journeyName = useV18()
+  const home = useV17() || journeyName ? 'Journey' : 'Progress'
   // v15 (U336): Data sources opened from Me goes back to Me, not to Progress.
   const [fromMe] = useState(() => v15 && (location.state as { from?: string } | null)?.from === 'me')
   const [demoState, setDemoState] = useState<ProgressDemoState>(() => {

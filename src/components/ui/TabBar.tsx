@@ -1,4 +1,4 @@
-import { CircleUserRound, MoonStar, Sparkles } from 'lucide-react'
+import { CircleUserRound, MoonStar, Sparkles, Sun } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
@@ -7,6 +7,8 @@ import { useSignInGate } from '../../auth/useSignInGate'
 import { useHasUnreadNotifications } from '../../lib/notificationsSeen'
 import { ChartMediumIcon, NoteIcon } from './AureliaIcons'
 import { useV17 } from '../../v17/useV17'
+import { play } from '../../v18/sound'
+import { useV18 } from '../../v18/useV18'
 
 /**
  * The four core features as four tabs (design v4, U051 — simplification D1).
@@ -34,6 +36,14 @@ const TABS_17: typeof TABS = [
   { id: 'me', to: '/profile', label: 'Me', icon: (a) => <CircleUserRound size={22} strokeWidth={a ? 1.9 : 1.5} /> },
 ]
 
+/** v18 (J489): the same four places, named for the person: Today, Library, Journey, Me. */
+const TABS_18: typeof TABS = [
+  { id: 'create', to: '/home', label: 'Today', open: true, icon: (a) => <Sun size={22} strokeWidth={a ? 2 : 1.5} /> },
+  { id: 'discover', to: '/explore', label: 'Library', icon: () => <NoteIcon size={24} /> },
+  { id: 'progress', to: '/wellness', label: 'Journey', icon: () => <ChartMediumIcon size={24} /> },
+  { id: 'me', to: '/profile', label: 'Me', icon: (a) => <CircleUserRound size={22} strokeWidth={a ? 1.9 : 1.5} /> },
+]
+
 /** Which tab a screen belongs to — where it sits in the four, not only its own URL. */
 function tabFor(pathname: string): TabId | null {
   if (pathname === '/home' || pathname === '/recent') return 'create'
@@ -49,7 +59,8 @@ export function TabBar() {
   const gate = useSignInGate()
   const unread = useHasUnreadNotifications()
   const v17 = useV17()
-  const tabs = v17 ? TABS_17 : TABS
+  const v18 = useV18()
+  const tabs = v18 ? TABS_18 : v17 ? TABS_17 : TABS
   // v15 (U336): Data sources opened from Me stays under Me.
   const at = (state as { from?: string } | null)?.from === 'me' && pathname === '/wellness' ? 'me' : tabFor(pathname)
   const active = v17 && at === 'discover' ? 'create' : at
@@ -70,7 +81,13 @@ export function TabBar() {
           aria-label="Main"
           className={`fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden ${v17 ? 'bg-[#F6EFE4]/95' : 'border-t border-border-subtle bg-surface-default/95'}`}
         >
-          <ul className={`mx-auto grid h-64 max-w-[480px] ${v17 ? 'grid-cols-3' : 'grid-cols-4'}`}>
+          <ul className={`relative mx-auto grid h-64 max-w-[480px] ${v17 ? 'grid-cols-3' : 'grid-cols-4'}`}>
+            {/* v18 (J489): the place you are in is a warm pill that slides to where you tap. */}
+            {v18 && active && (
+              <li aria-hidden="true" className="pointer-events-none absolute inset-0">
+                <span className="v18-tab-pill" style={{ width: 'calc(25% - 16px)', transform: `translateX(calc(${tabs.findIndex((t) => t.id === active)} * (100% + 16px) + 8px))` }} />
+              </li>
+            )}
             {tabs.map((tab) => {
               const on = active === tab.id
               return (
@@ -78,12 +95,16 @@ export function TabBar() {
                   <button
                     type="button"
                     aria-current={on ? 'page' : undefined}
-                    onClick={() => (tab.open ? navigate(tab.to) : gate(tab.to))}
-                    className={`u-press relative flex flex-1 flex-col items-center justify-center gap-4 text-[11px] leading-[14px] ${
+                    onClick={() => {
+                      if (v18 && !on) play('tap')
+                      if (tab.open) navigate(tab.to)
+                      else gate(tab.to)
+                    }}
+                    className={`u-press ${v18 ? 'v18-tab' : ''} relative flex flex-1 flex-col items-center justify-center gap-4 text-[11px] leading-[14px] ${
                       on ? 'font-medium text-text-primary' : 'text-text-secondary'
                     }`}
                   >
-                    <span className={on ? (v17 ? 'text-[#2B1A0B]' : 'text-[#FF881B]') : 'text-icon-default'}>{tab.icon(on)}</span>
+                    <span className={v18 ? `v18-tab-icon ${on ? 'text-[#331B04]' : 'text-icon-default'}` : on ? (v17 ? 'text-[#2B1A0B]' : 'text-[#FF881B]') : 'text-icon-default'}>{tab.icon(on)}</span>
                     {tab.label}
                     {/* v17 (J485): the place you are in is marked by a small warm dot, not by colour alone. */}
                     {v17 && on && <span aria-hidden="true" className="absolute bottom-6 size-4 rounded-full bg-[#F2B705]" />}

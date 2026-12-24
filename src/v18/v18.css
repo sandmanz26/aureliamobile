@@ -1,0 +1,585 @@
+/*
+ * Design v18 (J489): a living light. Loaded only with v18's own screens (they are lazy), so no other version pays for
+ * it. The brand as it is: white and off-white paper, espresso ink, the gold gradient (#FFE682 → #F2B705 → #FF881B),
+ * Mulish, light only. Every animation here either shows a state (lit, next, breathing in) or answers a tap; the
+ * global reduced-motion rule in motion.css stops all of them, and the last block here gives each a resting look.
+ */
+
+/* ------------------------------------------------------------------ the sky: paper with slow warm light */
+.v18-sky {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  overflow-x: clip;
+  background: linear-gradient(180deg, #fffdf8 0%, #fff8ec 100%);
+}
+.v18-sky::before,
+.v18-sky::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(48px);
+}
+.v18-sky::before {
+  top: 6%;
+  left: -24%;
+  width: 78%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(255, 230, 130, 0.5) 0%, rgba(255, 230, 130, 0) 70%);
+  animation: v18-drift-a 38s ease-in-out infinite;
+}
+.v18-sky::after {
+  top: 34%;
+  right: -30%;
+  width: 84%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(255, 136, 27, 0.2) 0%, rgba(255, 136, 27, 0) 70%);
+  animation: v18-drift-b 46s ease-in-out infinite;
+}
+.v18-sky[data-time='morning']::after {
+  background: radial-gradient(circle, rgba(255, 214, 120, 0.26) 0%, rgba(255, 214, 120, 0) 70%);
+}
+.v18-sky[data-time='night'] {
+  background: linear-gradient(180deg, #fffaf0 0%, #fdf0dc 100%);
+}
+.v18-sky-clip {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+@keyframes v18-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(14%, 10%, 0) scale(1.12); }
+}
+@keyframes v18-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
+  50% { transform: translate3d(-16%, -8%, 0) scale(0.94); }
+}
+
+/* The mini player floats above the tab bar: leave it room so it never covers the ask field. */
+:root[data-floating-player] [data-v18-today] {
+  padding-bottom: 96px;
+}
+
+/* ------------------------------------------------------------------ the sun: Aurelia, as one light */
+.v18-sun {
+  --sun: 176px;
+  position: relative;
+  display: flex;
+  width: var(--sun);
+  height: var(--sun);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.v18-sun-core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 58%;
+  height: 58%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #331b04;
+  background: radial-gradient(circle at 34% 30%, #fff6cf 0%, #ffe682 26%, #f2b705 64%, #ff881b 100%);
+  box-shadow:
+    0 14px 36px rgba(242, 150, 5, 0.38),
+    inset 0 -8px 18px rgba(255, 136, 27, 0.3),
+    inset 0 6px 12px rgba(255, 255, 255, 0.55);
+  animation: v18-breathe 10s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  transition: transform 180ms var(--ease-out, ease-out), filter 400ms ease;
+}
+.v18-sun-core > svg {
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.5));
+}
+/* The corona: a slow turning rim of light, so the sun is alive even between breaths. */
+.v18-sun-corona {
+  position: absolute;
+  z-index: 1;
+  inset: 12%;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, rgba(255, 230, 130, 0) 0deg, rgba(255, 230, 130, 0.75) 70deg, rgba(255, 136, 27, 0.4) 140deg, rgba(255, 230, 130, 0) 210deg, rgba(255, 214, 120, 0.6) 290deg, rgba(255, 230, 130, 0) 360deg);
+  filter: blur(10px);
+  animation: v18-turn 48s linear infinite;
+}
+.v18-sun-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 206, 92, 0.46) 0%, rgba(255, 206, 92, 0.16) 56%, rgba(255, 206, 92, 0) 70%);
+  animation: v18-halo 10s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.v18-sun-halo-2 {
+  inset: -16%;
+  background: radial-gradient(circle, rgba(255, 230, 150, 0.22) 0%, rgba(255, 230, 150, 0.06) 60%, rgba(255, 230, 150, 0) 72%);
+  animation-delay: 0.5s;
+}
+/* A tap answers at once: the core gives a little and one ring of light leaves it. */
+button.v18-sun:active .v18-sun-core {
+  transform: scale(0.95);
+  animation-play-state: paused;
+}
+button.v18-sun:focus-visible {
+  outline: 3px solid #331b04;
+  outline-offset: 6px;
+}
+.v18-ripple {
+  position: absolute;
+  inset: 21%;
+  z-index: 0;
+  border-radius: 9999px;
+  border: 2px solid rgba(242, 183, 5, 0.7);
+  pointer-events: none;
+  animation: v18-ripple 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* How Aurelia is, by the coach moment. Resting: lower, smaller, slower. Soft: after nights away, no glare. */
+.v18-sun[data-mood='rest'] .v18-sun-core {
+  filter: saturate(0.82) brightness(0.97);
+  animation-duration: 14s;
+}
+.v18-sun[data-mood='rest'] .v18-sun-corona {
+  opacity: 0.45;
+}
+.v18-sun[data-mood='soft'] .v18-sun-corona {
+  opacity: 0.6;
+  animation-duration: 80s;
+}
+.v18-sun[data-still] .v18-sun-core,
+.v18-sun[data-still] .v18-sun-halo,
+.v18-sun[data-still] .v18-sun-corona {
+  animation-play-state: paused;
+}
+/* Guided breathing drives the sun itself: it grows for four seconds and settles for six. */
+.v18-sun[data-breath] .v18-sun-core,
+.v18-sun[data-breath] .v18-sun-halo {
+  animation: none;
+  transition: transform 6s cubic-bezier(0.4, 0, 0.4, 1), opacity 6s ease;
+  transform: scale(0.84);
+}
+.v18-sun[data-breath] .v18-sun-halo {
+  opacity: 0.55;
+}
+.v18-sun[data-breath='in'] .v18-sun-core,
+.v18-sun[data-breath='in'] .v18-sun-halo {
+  transition-duration: 4s;
+  transform: scale(1.14);
+  opacity: 1;
+}
+/* Nights in a row, as small lights that keep the sun company (never a number to defend). */
+.v18-orbit {
+  position: absolute;
+  inset: 4%;
+  z-index: 1;
+  animation: v18-turn 36s linear infinite reverse;
+}
+.v18-orbit > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fff6cf, #f2b705);
+  box-shadow: 0 0 10px rgba(242, 183, 5, 0.7);
+}
+@keyframes v18-breathe {
+  0%, 100% { transform: scale(0.94); }
+  40% { transform: scale(1.06); }
+}
+@keyframes v18-halo {
+  0%, 100% { transform: scale(0.9); opacity: 0.65; }
+  40% { transform: scale(1.1); opacity: 1; }
+}
+@keyframes v18-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes v18-ripple {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(2.3); opacity: 0; }
+}
+
+/* ------------------------------------------------------------------ words that arrive, and things that settle in */
+.v18-words > span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(10px);
+  filter: blur(4px);
+  animation: v18-word 520ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(var(--i) * 55ms + 80ms);
+}
+/* Doubled on purpose: v2's scroll reveal (`.u-page :is(section, article, li)`, versions.css) would otherwise take the
+   animation of a list item or a section and leave it at opacity 0. */
+:root[data-ui-version='18'] .v18-in.v18-in {
+  opacity: 0;
+  animation: v18-in 560ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+.v18-step-in {
+  animation: v18-slide 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.v18-step-in[data-dir='back'] {
+  animation-name: v18-slide-back;
+}
+@keyframes v18-word {
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes v18-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes v18-slide {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes v18-slide-back {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------------------ surfaces and controls */
+.v18-card {
+  position: relative;
+  border: 1px solid #f1e4cc;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 30px -18px rgba(51, 27, 4, 0.28);
+}
+/* A choice: it warms under the finger, and once chosen it is lit. */
+.v18-choice {
+  transition: transform 160ms var(--ease-out, ease-out), border-color 240ms ease, background-color 240ms ease, box-shadow 240ms ease;
+}
+.v18-choice:active {
+  transform: scale(0.98);
+}
+.v18-choice[aria-pressed='true'],
+.v18-choice[aria-checked='true'] {
+  border-color: #f2b705;
+  background: linear-gradient(160deg, #fffbf0 0%, #ffefc4 100%);
+  box-shadow: 0 0 0 4px rgba(255, 214, 110, 0.32), 0 14px 30px -16px rgba(242, 150, 5, 0.5);
+}
+.v18-choice-icon {
+  transition: background 240ms ease, transform 300ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.v18-choice[aria-pressed='true'] .v18-choice-icon {
+  background: linear-gradient(135deg, #ffe682 0%, #f2b705 55%, #ff881b 100%);
+  transform: scale(1.08);
+}
+.v18-primary {
+  background: #331b04;
+  color: #fff;
+  box-shadow: 0 14px 28px -14px rgba(51, 27, 4, 0.6);
+  transition: transform 160ms var(--ease-out, ease-out), box-shadow 200ms ease;
+}
+.v18-primary:active {
+  transform: scale(0.98);
+  box-shadow: 0 6px 14px -10px rgba(51, 27, 4, 0.6);
+}
+.v18-gold {
+  background: linear-gradient(135deg, #ffe682 0%, #f2b705 55%, #ff881b 100%);
+}
+.v18-field:focus-within {
+  border-color: #f2b705;
+  box-shadow: 0 0 0 4px rgba(255, 214, 110, 0.3);
+}
+.v18-field {
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+/* ------------------------------------------------------------------ the road: the plan, chapter by chapter */
+.v18-road {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding: 18px 50% 30px 20px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 20px, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 20px, #000 calc(100% - 40px), transparent 100%);
+}
+.v18-road::-webkit-scrollbar {
+  display: none;
+}
+.v18-road > li {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+}
+.v18-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #eadfcf;
+}
+.v18-dot[data-s='done'] {
+  background: #f2b705;
+}
+.v18-dot[data-s='now'] {
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border: 3px solid #f2b705;
+  box-shadow: 0 0 0 5px rgba(255, 214, 110, 0.35);
+  animation: v18-pulse 2.6s ease-in-out infinite;
+}
+.v18-gem {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2px solid #eadfcf;
+  background: #fffdf8;
+  color: #331b04;
+  font-size: 12px;
+  font-weight: 700;
+}
+.v18-gem[data-s='done'] {
+  border-color: transparent;
+  background: radial-gradient(circle at 34% 30%, #fff6cf 0%, #ffe682 36%, #f2b705 100%);
+  box-shadow: 0 6px 14px -4px rgba(242, 150, 5, 0.5);
+}
+.v18-gem[data-s='next'] {
+  border-color: #f2b705;
+}
+.v18-road-label {
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 14px;
+  color: #8a7763;
+}
+@keyframes v18-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(255, 214, 110, 0.4); }
+  50% { box-shadow: 0 0 0 9px rgba(255, 214, 110, 0.12); }
+}
+
+/* ------------------------------------------------------------------ the trail on Journey: five lights on one line */
+.v18-trail-line {
+  fill: none;
+  stroke: #eadfcf;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.v18-trail-done {
+  fill: none;
+  stroke: url(#v18-gold);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: v18-draw 1600ms cubic-bezier(0.3, 0.6, 0.2, 1) 200ms forwards;
+}
+@keyframes v18-draw {
+  to { stroke-dashoffset: calc(1 - var(--to, 0)); }
+}
+.v18-light {
+  position: absolute;
+  display: flex;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+.v18-light > span {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2px solid #eadfcf;
+  background: #fffdf8;
+  color: #331b04;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 300ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 300ms ease;
+}
+.v18-light[data-s='lit'] > span {
+  border-color: transparent;
+  background: radial-gradient(circle at 34% 30%, #fff6cf 0%, #ffe682 36%, #f2b705 100%);
+  box-shadow: 0 8px 18px -4px rgba(242, 150, 5, 0.55);
+}
+.v18-light[data-s='next'] > span {
+  border-color: #f2b705;
+  animation: v18-pulse 2.6s ease-in-out infinite;
+}
+.v18-light[aria-pressed='true'] > span {
+  transform: scale(1.22);
+}
+.v18-light:focus-visible {
+  outline: 3px solid #331b04;
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ the player at dusk, and the feeling scale */
+.v18-dusk {
+  background:
+    radial-gradient(80% 46% at 50% 38%, rgba(255, 166, 50, 0.22) 0%, rgba(255, 166, 50, 0) 70%),
+    linear-gradient(180deg, #3a2109 0%, #24150a 55%, #1a0f06 100%);
+  transition: background 1200ms ease;
+}
+.v18-dusk .v18-sun-halo {
+  background: radial-gradient(circle, rgba(255, 190, 80, 0.32) 0%, rgba(255, 190, 80, 0.1) 58%, rgba(255, 190, 80, 0) 72%);
+}
+.v18-dusk button.v18-sun:focus-visible {
+  outline-color: #fff6e6;
+}
+.v18-line {
+  animation: v18-line 900ms ease both;
+}
+@keyframes v18-line {
+  from { opacity: 0; transform: translateY(8px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.v18-feel-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  touch-action: none;
+}
+.v18-feel-track::before {
+  content: '';
+  position: absolute;
+  top: 27px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 246, 230, 0.22);
+}
+.v18-feel-stop {
+  position: relative;
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+}
+.v18-feel-stop > span {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 246, 230, 0.6);
+  background: #2a180b;
+  transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1), background 200ms ease, box-shadow 260ms ease, border-color 200ms ease;
+}
+.v18-feel-stop[aria-checked='true'] > span {
+  transform: scale(1.9);
+  border-color: transparent;
+  background: radial-gradient(circle at 34% 30%, #fff6cf 0%, #ffe682 36%, #f2b705 100%);
+  box-shadow: 0 0 0 5px rgba(255, 214, 110, 0.22), 0 0 22px rgba(255, 190, 80, 0.6);
+}
+.v18-feel-stop:focus-visible {
+  outline: 2px solid #fff6e6;
+  outline-offset: -6px;
+  border-radius: 16px;
+}
+/* The sun shows the feeling chosen: dimmer and smaller when it was hard, fuller when it was good. Never red, never sad. */
+.v18-sun[data-feel] .v18-sun-core,
+.v18-sun[data-feel] .v18-sun-halo {
+  animation: none;
+  transition: transform 700ms cubic-bezier(0.3, 1.2, 0.4, 1), filter 700ms ease, opacity 700ms ease;
+}
+.v18-sun[data-feel='0'] .v18-sun-core { transform: scale(0.86); filter: saturate(0.7) brightness(0.86); }
+.v18-sun[data-feel='1'] .v18-sun-core { transform: scale(0.78); filter: saturate(0.55) brightness(0.78); }
+.v18-sun[data-feel='2'] .v18-sun-core { transform: scale(0.86); filter: saturate(0.7) brightness(0.86); }
+.v18-sun[data-feel='3'] .v18-sun-core { transform: scale(0.94); filter: saturate(0.85) brightness(0.94); }
+.v18-sun[data-feel='4'] .v18-sun-core { transform: scale(1.03); }
+.v18-sun[data-feel='5'] .v18-sun-core { transform: scale(1.12); filter: brightness(1.05); }
+.v18-sun[data-feel='1'] .v18-sun-halo { opacity: 0.3; transform: scale(0.8); }
+.v18-sun[data-feel='2'] .v18-sun-halo { opacity: 0.45; transform: scale(0.88); }
+.v18-sun[data-feel='3'] .v18-sun-halo { opacity: 0.6; transform: scale(0.96); }
+.v18-sun[data-feel='4'] .v18-sun-halo { opacity: 0.85; transform: scale(1.06); }
+.v18-sun[data-feel='5'] .v18-sun-halo { opacity: 1; transform: scale(1.18); }
+/* What the chapter did: the stretch to the next light fills. */
+.v18-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #ffe682 0%, #f2b705 60%, #ff881b 100%);
+  transform-origin: left center;
+  transform: scaleX(var(--from, 0));
+  animation: v18-fill 1400ms cubic-bezier(0.3, 0.6, 0.2, 1) 500ms forwards;
+}
+@keyframes v18-fill {
+  to { transform: scaleX(var(--to, 0)); }
+}
+
+/* ------------------------------------------------------------------ the milestone: a light comes on */
+.v18-moment {
+  background:
+    radial-gradient(90% 50% at 50% 32%, rgba(255, 230, 130, 0.6) 0%, rgba(255, 230, 130, 0) 70%),
+    linear-gradient(180deg, #fffdf8 0%, #fff3dc 100%);
+  animation: v18-veil 500ms ease both;
+}
+.v18-moment .v18-sun {
+  animation: v18-bloom 1300ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+.v18-moment .v18-ripple {
+  animation-duration: 2200ms;
+}
+.v18-moment .v18-ripple:nth-of-type(2) { animation-delay: 350ms; }
+.v18-moment .v18-ripple:nth-of-type(3) { animation-delay: 700ms; }
+@keyframes v18-veil {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes v18-bloom {
+  0% { transform: scale(0.3); opacity: 0; filter: blur(8px); }
+  60% { transform: scale(1.06); opacity: 1; filter: none; }
+  100% { transform: none; }
+}
+
+/* ------------------------------------------------------------------ less motion: every state still reads */
+@media (prefers-reduced-motion: reduce) {
+  /* The blanket rule in motion.css shortens every animation to 1ms; a loop at 1ms flickers, so these rest instead. */
+  .v18-sky::before,
+  .v18-sky::after,
+  .v18-sun-core,
+  .v18-sun-halo,
+  .v18-sun-corona,
+  .v18-orbit,
+  .v18-dot[data-s='now'],
+  .v18-light[data-s='next'] > span {
+    animation: none !important;
+  }
+  .v18-words > span,
+  :root[data-ui-version='18'] .v18-in.v18-in {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .v18-trail-done {
+    stroke-dashoffset: calc(1 - var(--to, 0));
+  }
+  .v18-fill {
+    transform: scaleX(var(--to, 0));
+  }
+  .v18-ripple {
+    display: none;
+  }
+  .v18-sun[data-breath] .v18-sun-core,
+  .v18-sun[data-breath] .v18-sun-halo,
+  .v18-sun[data-feel] .v18-sun-core,
+  .v18-sun[data-feel] .v18-sun-halo {
+    transition: none;
+  }
+}

@@ -22,6 +22,7 @@ import { AskDockV14 } from '../v14/AskDockV14'
 import { useV14 } from '../v14/useV14'
 import { AskFabV15 } from '../v15/AskFabV15'
 import { useV17 } from '../v17/useV17'
+import { useV18 } from '../v18/useV18'
 import { useV15 } from '../v15/useV15'
 import { AureliaLogo } from '../components/ui/AureliaLogo'
 import { readString, writeString } from '../lib/storage'
@@ -244,11 +245,13 @@ function SidebarRail({ onExpand }: { onExpand: () => void }) {
   const gate = useSignInGate()
   const v4 = useUiVersion() >= 4
 
+  // v18 (J489): the same names as its tab bar.
+  const v18Names = useV18()
   const items: { to: string; label: string; icon: ReactNode; flag?: string }[] = v4
     ? [
-        { to: '/home', label: 'Create', icon: <Sparkles size={ICON} strokeWidth={1.6} /> },
-        { to: '/explore', label: 'Discover', icon: <NoteIcon size={ICON} />, flag: 'explore' },
-        { to: '/wellness', label: 'Progress', icon: <ChartMediumIcon size={ICON} />, flag: 'wellness' },
+        { to: '/home', label: v18Names ? 'Today' : 'Create', icon: <Sparkles size={ICON} strokeWidth={1.6} /> },
+        { to: '/explore', label: v18Names ? 'Library' : 'Discover', icon: <NoteIcon size={ICON} />, flag: 'explore' },
+        { to: '/wellness', label: v18Names ? 'Journey' : 'Progress', icon: <ChartMediumIcon size={ICON} />, flag: 'wellness' },
       ]
     : [
         { to: '/explore', label: 'Explore', icon: <NoteIcon size={ICON} />, flag: 'explore' },
@@ -364,6 +367,8 @@ export function AppLayout() {
   const v15 = useV15()
   // v17 (J484): no floating ask; asking is a field on Tonight.
   const v17 = useV17()
+  // v18 (J489): asking is a field on Today and Journey, so no button floats over the page.
+  const v18 = useV18()
   const hideTabBar =
     location.pathname.startsWith('/chat') ||
     (v13 && (!signedIn || location.pathname.startsWith('/session/')))
@@ -447,7 +452,7 @@ export function AppLayout() {
                 hidden while signed out and on Session Detail (which replaces the
                 bar with a sticky Recreate CTA). */}
             {/* v15: the same ask as a floating button that opens into the field (AskFabV15). */}
-            {v14 && !hideTabBar && !v17 && (v15 ? <AskFabV15 /> : <AskDockV14 />)}
+            {v14 && !hideTabBar && !v17 && !v18 && (v15 ? <AskFabV15 /> : <AskDockV14 />)}
             {v4 && !hideTabBar && <TabBar />}
           </div>
         </div>

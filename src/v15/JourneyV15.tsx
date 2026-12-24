@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { CoachCardV15, CoachOrb } from './CoachCardV15'
@@ -9,10 +9,15 @@ import { MilestonePathV15, NextMilestoneLine } from './MilestonePathV15'
 import { logEvent, markSeen } from './store'
 import { useCoachAction } from './useCoachAction'
 import { useJourneyV15, type JourneyV15 } from './useJourneyV15'
+import { useV18 } from '../v18/useV18'
+
+// v18 (J489): the milestone as a light coming on.
+const MomentV18 = lazy(() => import('../v18/MomentV18').then((m) => ({ default: m.MomentV18 })))
 
 /** The moment for the oldest milestone not yet celebrated; logged when shown and when closed. */
 export function JourneyMomentV15({ j }: { j: JourneyV15 }) {
   const logged = useRef<string | null>(null)
+  const v18 = useV18()
   const id = j.unseen[0] ?? null
   const milestone = j.milestones.find((m) => m.id === id)
   useEffect(() => {
@@ -22,20 +27,19 @@ export function JourneyMomentV15({ j }: { j: JourneyV15 }) {
   }, [id, j.flip])
   if (!milestone || !j.progress) return null
   const upTo = milestone.chapter ? j.checkIns.slice(0, milestone.chapter) : j.checkIns
-  return (
-    <MilestoneMomentV15
-      milestone={milestone}
-      total={j.milestones.length}
-      progress={j.progress}
-      checkIns={upTo}
-      example={!!j.record?.example}
-      onClose={() => {
-        markSeen(milestone.id)
-        logEvent('ms.seen', { flip: j.flip?.id ?? '', m: milestone.id.slice(1) })
-        j.refresh()
-      }}
-    />
-  )
+  const props = {
+    milestone,
+    total: j.milestones.length,
+    progress: j.progress,
+    checkIns: upTo,
+    example: !!j.record?.example,
+    onClose: () => {
+      markSeen(milestone.id)
+      logEvent('ms.seen', { flip: j.flip?.id ?? '', m: milestone.id.slice(1) })
+      j.refresh()
+    },
+  }
+  return v18 ? <Suspense fallback={null}><MomentV18 {...props} /></Suspense> : <MilestoneMomentV15 {...props} />
 }
 
 /**

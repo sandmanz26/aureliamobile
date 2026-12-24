@@ -35,7 +35,10 @@ import { useV12 } from '../v12/useV12'
 import { useV15 } from '../v15/useV15'
 import { PlayerV15 } from '../v15/PlayerV15'
 import { PlayerV17 } from '../v17/PlayerV17'
+
+const PlayerV18 = lazy(() => import('../v18/PlayerV18').then((m) => ({ default: m.PlayerV18 })))
 import { useV17 } from '../v17/useV17'
+import { useV18 } from '../v18/useV18'
 
 // v10 (U261): the check-in that steers, in place of the v4 chapter check-in.
 const SteerCheckInV10 = lazy(() => import('../v10/SteerCheckInV10'))
@@ -225,7 +228,10 @@ export function PlayerPage() {
   // v15: the redesigned player (the business owner's markup). v1–v14 keep the one below.
   const v15 = useV15()
   // v17 (J487): the room at night.
-  if (useV17()) return <PlayerV17 />
+  const v17 = useV17()
+  // v18 (J489): dusk, and the chapter lands in the player: the check-in, then what it did.
+  if (useV18()) return <Suspense fallback={null}><PlayerV18 /></Suspense>
+  if (v17) return <PlayerV17 />
   return v15 ? <PlayerV15 /> : <ClassicPlayer />
 }
 

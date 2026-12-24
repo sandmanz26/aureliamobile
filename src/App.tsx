@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { useV18 } from './v18/useV18'
 import { RELEASES } from './versions/releases'
 import { DailyCheckInGate } from './components/daily/DailyCheckInGate'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
@@ -124,6 +125,8 @@ const ChampionsPage = lazy(() => import('./admin/pages/ChampionsPage').then((m) 
 const ApiHubPage = lazy(() => import('./admin/pages/ApiHubPage').then((m) => ({ default: m.ApiHubPage })))
 const AkpExplorerPage = lazy(() => import('./admin/pages/brain/AkpExplorerPage').then((m) => ({ default: m.AkpExplorerPage })))
 const KickstartV15 = lazy(() => import('./v15/KickstartV15'))
+// v18 (J489): the same two questions as a short conversation, and a plan that is put together in front of you.
+const StartV18 = lazy(() => import('./v18/StartV18'))
 const AkpInsightsPage = lazy(() => import('./admin/pages/brain/AkpInsightsPage').then((m) => ({ default: m.AkpInsightsPage })))
 const BigPicturePage = lazy(() => import('./admin/pages/BigPicturePage').then((m) => ({ default: m.BigPicturePage })))
 const DictionaryPage = lazy(() => import('./admin/pages/DictionaryPage').then((m) => ({ default: m.DictionaryPage })))
@@ -660,7 +663,7 @@ export default function App() {
               element={
                 <RequireAuth>
                   <Suspense fallback={<PageSkeleton />}>
-                    <KickstartV15 />
+                    <StartSwitch />
                   </Suspense>
                 </RequireAuth>
               }
@@ -974,6 +977,11 @@ export default function App() {
 }
 
 /** Old /guide and /designsystem links land on the same place in /wiki, query and section kept. */
+/** `/start`: v18 has its own; every other version from v15 on keeps v15's. */
+function StartSwitch() {
+  return useV18() ? <StartV18 /> : <KickstartV15 />
+}
+
 function LegacyGuideRedirect({ to }: { to?: string }) {
   const { doc } = useParams()
   const { search, hash } = useLocation()

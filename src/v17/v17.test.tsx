@@ -19,8 +19,8 @@ const show = () => render(<MemoryRouter initialEntries={['/home']}><TonightV17 /
 afterEach(() => localStorage.clear())
 
 describe('design version 17 (J484)', () => {
-  it('is the newest on staging, not on production, and inherits v13 to v16', () => {
-    expect(UI_VERSIONS.at(-1)!.id).toBe(17)
+  it('is on staging, not on production, and inherits v13 to v16', () => {
+    expect(UI_VERSIONS.some((v) => v.id === 17)).toBe(true)
     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 17)).toBe(false)
     for (const from of [13, 14, 15, 16, 17]) expect(lineOn(17, from)).toBe(true)
     expect(lineOn(16, 17)).toBe(false)

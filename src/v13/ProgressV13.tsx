@@ -13,6 +13,7 @@ import {
   Wind,
 } from 'lucide-react'
 import { useV17 } from '../v17/useV17'
+import { useV18 } from '../v18/useV18'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import calmImg from '../assets/v12/calm.webp'
@@ -68,6 +69,8 @@ import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, moodSho
 
 // v15 (U336): Progress in v14's look, filled from the plan, and the plan's path behind it (lazy: only v15 loads them).
 // v17 (J486): Journey in Tonight's calm room.
+// v18 (J489): Journey as a trail of five lights.
+const JourneyHomeV18 = lazy(() => import('../v18/JourneyV18').then((m) => ({ default: m.JourneyHomeV18 })))
 const JourneyHomeV17 = lazy(() => import('../v17/JourneyV17').then((m) => ({ default: m.JourneyHomeV17 })))
 const ProgressHomeV15 = lazy(() => import('../v15/ProgressHomeV15').then((m) => ({ default: m.ProgressHomeV15 })))
 const JourneyPathDetailV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyPathDetailV15 })))
@@ -311,6 +314,7 @@ export default function ProgressV13({
   const v14 = useV14()
   const v15 = useV15()
   const v17 = useV17()
+  const v18 = useV18()
   // A review sample (`?journey=`) is loaded before anything reads the journey.
   useState(() => {
     if (v15) applySampleFromSearch(window.location.search)
@@ -405,7 +409,11 @@ export default function ProgressV13({
       {v14 && tab === 'Overview' && (
         <div className="mt-20">
           {!v15 && <ProtoEntryV14 where="progress" className="mb-20" />}
-          {v17 ? (
+          {v18 ? (
+            <Suspense fallback={null}>
+              <JourneyHomeV18 works={progressHome(calm, noticed).works} first={demoState === 'first_time'} journeys={overview.journeys.length} sources={connectedSourcesV15()} onOpen={onTabChange} />
+            </Suspense>
+          ) : v17 ? (
             <Suspense fallback={null}>
               <JourneyHomeV17 works={progressHome(calm, noticed).works} first={demoState === 'first_time'} journeys={overview.journeys.length} sources={connectedSourcesV15()} onOpen={onTabChange} />
             </Suspense>
