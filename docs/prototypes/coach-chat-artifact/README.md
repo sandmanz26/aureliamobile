@@ -69,6 +69,15 @@ read, nothing is saved over it.
 Per-person private storage in the artifact (`data/users/<id>/coachstate`, including health notes, preferences, the
 safety hold and check-ins). Nothing is shared between viewers and nothing reaches this repository.
 
+## When there is no AI (J499)
+
+`claude.use('sample')` answers null only where the view can never run it (the page on its own address, a host that is not
+a Claude viewer, some signed-out or public views); a missing permission is a different thing and comes back from the first
+call as `not_granted`. The page asks again at every Send (it may be late), says the reason in a card in the chat with one
+thing to do, and keeps the typed text. The safety screen, the help card and the direct question need no AI. Without AI the
+brain can still offer one practice a day (`offerWithoutAI`): only what is safe for everyone until the health question is
+answered, and nothing during a safety pause or low mood.
+
 ## Limits
 
 - The viewer needs a claude.ai account with access to the page; cost is their model tier only.

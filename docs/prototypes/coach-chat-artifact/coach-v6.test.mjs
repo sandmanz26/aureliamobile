@@ -204,3 +204,19 @@ describe('a chat saved by the page before', () => {
   it('a pause from today still holds, and an unanswered direct question is still open', () => { const S = C.migrate({ ...structuredClone(old), hold: { day: today, level: 'check' }, awaitCheck: true }, T0); expect(C.hold(S, T0)).toBe(true); expect(S.awaitKind).toBe('direct') })
   it('Start over erases what they wrote but not today’s pause', async () => { const S = planned(); await C.turn(S, msg('I want to kill myself'), T0, never); const N = C.startOver(S, T0); expect(N.msgs).toEqual([]); expect(N.conditions).toEqual([]); expect(C.hold(N, T0)).toBe(true); expect(JSON.stringify(N)).not.toContain('kill') })
 })
+
+describe('J499: one practice without the AI', () => {
+  it('needs a need, keeps to what is safe for everyone until health is answered, once a day, never in a safety pause', () => {
+    const d = C.dayOf(T0)
+    expect(C.offerWithoutAI(C.fresh(T0), T0)).toBe(false)
+    for (const need of ['sleep', 'stress', 'anxiety', 'low-mood', 'fog']) {
+      const S = { ...C.fresh(T0), need }
+      expect(C.offerWithoutAI(S, T0), need).toBe(true)
+      expect(CAT.practices[S.pending.practice].d1, need).toBeTruthy()
+      expect(S.msgs.at(-1)).toMatchObject({ who: 'app', kind: 'offer', practice: S.pending.practice })
+      expect(C.offerWithoutAI(S, T0)).toBe(false)
+    }
+    for (const over of [{ hold: { day: d, level: 'check', at: T0 } }, { lastRoute: { day: d - 1, level: 'crisis' } }, { awaitKind: 'direct' }, { chapters: [{ day: d }] }, { declines: [d] }, { checkins: [{ after: 0 }, { after: 1 }] }])
+      expect(C.offerWithoutAI({ ...C.fresh(T0), need: 'sleep', ...over }, T0), JSON.stringify(over)).toBe(false)
+  })
+})

@@ -46,6 +46,9 @@ header button{font:inherit;font-size:13px;border:1px solid var(--line);backgroun
 .help .where{font-size:13px;margin:10px 0 0}
 .help a{color:inherit;font-weight:700}
 .help select{font:inherit;font-size:16px;max-width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px;margin-top:4px}
+.trouble{border-color:#F2B705}
+.trouble .btn,.trouble a.btn{display:inline-flex;align-items:center;margin:0 8px 8px 0;text-decoration:none}
+.trouble .where{margin:4px 0 0;font-size:12px}
 .done{font-size:13px;color:var(--mute);align-self:center;margin:4px 0;text-align:center;max-width:90%}
 .typing{color:var(--mute);font-size:14px;padding:4px 6px}
 form{display:flex;gap:8px;padding:10px max(16px,env(safe-area-inset-left,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
@@ -395,6 +398,18 @@ function coachV6(CAT, B, env = {}) {
     if (!askedForOne && (S.declines || []).includes(dayOf(now))) return 'they said Not now today; only if they ask for one'
     return null
   }
+  /** One practice chosen by the brain alone, for a view with no AI (J499). Unless the health question was answered, only
+   * what is safe for everyone; never during a safety pause, low mood, near a help route, or a second time in a day. */
+  function offerWithoutAI(S, now) {
+    const day = dayOf(now)
+    if (!S.need || S.pending || S.awaitKind || hold(S, now) || inContext(S, day) || lowMood(S) || played(S, day) || (S.declines || []).includes(day)) return false
+    const x = practiceList(S, now).list.find(p => !B.checkOfferFull({ id: p.id, minutes: p.minutes, words: p.what }, profile(S, now), { healthAnswered: true }))
+    if (!x) return false
+    S.pending = { practice: x.id, minutes: x.minutes, words: x.what, at: now }
+    S.offers = (S.offers || []).concat({ day, practice: x.id }).slice(-30)
+    say(S, now, { who: 'app', kind: 'offer', minutes: x.minutes, text: x.what, practice: x.id })
+    return true
+  }
   const INTERNAL = 'Internal note, never tell the person or explain it: '
   const flipById = id => CAT.stateflips.find(f => f.id === id)
   const famLabel = id => (CAT.families.find(f => f.id === id) || {}).label || id
@@ -622,7 +637,7 @@ function coachV6(CAT, B, env = {}) {
     if (offered) say(S, now, { who: 'app', kind: 'offer', minutes: S.pending.minutes, text: S.pending.words, practice: S.pending.practice })
     return { said: bubbles.length > 0, offered: !!offered, empty: !bubbles.length && !offered }
   }
-  return { VERSION, dayOf, clock, readCheckAnswer, readAnswer, screenInContext, screenFor, followUp, guardBridge, zoneCountry, countryOf, helpCard, helpText, helpState, shortHelp, nowLine, HELPLINES, DIRECT, NOW_Q, CLARIFY_Q, FOLLOW_QS, HEALTH_ASK, HEALTH_ASK_AGAIN, asksHealth, answersHealth, detectHealth, healthNote, healthUnknown, adaptForSensation, practiceList, blocked, tools, fresh, migrate, startOver, roll, rhythm, nearBed, transcript, recentEnds, state, phoneText, turn, lowMood, hold, played, learn }
+  return { VERSION, dayOf, clock, readCheckAnswer, readAnswer, screenInContext, screenFor, followUp, guardBridge, zoneCountry, countryOf, helpCard, helpText, helpState, shortHelp, nowLine, HELPLINES, DIRECT, NOW_Q, CLARIFY_Q, FOLLOW_QS, HEALTH_ASK, HEALTH_ASK_AGAIN, asksHealth, answersHealth, detectHealth, healthNote, healthUnknown, adaptForSensation, practiceList, blocked, tools, fresh, migrate, startOver, roll, rhythm, nearBed, transcript, recentEnds, state, phoneText, turn, offerWithoutAI, lowMood, hold, played, learn }
 }
 // END coach-v6
 // BEGIN prompt-v6
@@ -656,7 +671,7 @@ function bubble(m,isNew){
 const dayLabel=d=>{const t=C.dayOf(now());return d===t?'Today':d===t-1?'Yesterday':new Date(d*86400000+12*3600000).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})};
 function render(){
   log.textContent='';C.roll(S,now());
-  if(!S.msgs.length){bubble({who:'coach',text:'Hi. What would you like a hand with?'});needPicker();scroll();return}
+  if(!S.msgs.length){bubble({who:'coach',text:'Hi. What would you like a hand with?'});needPicker();if(trouble)troubleCard();scroll();return}
   let day=null;const lastHelp=S.msgs.map(m=>m.who==='help'&&!m.short).lastIndexOf(true);
   S.msgs.forEach((m,i)=>{
     if(m.at&&C.dayOf(m.at)!==day){day=C.dayOf(m.at);log.append(el('div','day',dayLabel(day)))}
@@ -669,13 +684,14 @@ function render(){
   if(S.pending)practiceCard();
   if(S.awaitKind||C.hold(S,now())){}
   else if(!S.need)needPicker();
-  else if(!busy&&S.turnDay!==C.dayOf(now())&&S.msgs.length){const w=el('div','card'),b=el('button','btn','Start today');w.append(el('p',null,'A new day. Write something, or let Aurelia start.'));b.type='button';b.onclick=()=>go({type:'open'});w.append(b);log.append(w)}
+  else if(!busy&&!S.pending&&!(trouble&&NO_AI.includes(trouble.code))&&S.turnDay!==C.dayOf(now())&&S.msgs.length){const w=el('div','card'),b=el('button','btn','Start today');w.append(el('p',null,'A new day. Write something, or let Aurelia start.'));b.type='button';b.onclick=()=>go({type:'open'});w.append(b);log.append(w)}
+  if(trouble&&!(S.pending&&NO_AI.includes(trouble.code)))troubleCard();
   scroll();
 }
 function needPicker(){
   const card=el('div','card');card.append(el('p',null,'Pick one, or just write.'));
   const ch=el('div','chips');
-  for(const [id,label] of CHIPS){const b=el('button','chip',label);b.type='button';b.onclick=()=>{if(busy||!ready)return;S.need=id;go({type:S.msgs.length?'message':'first',text:label})};ch.append(b)}
+  for(const [id,label] of CHIPS){const b=el('button','chip',label);b.type='button';b.setAttribute('aria-pressed',String(S.need===id));b.onclick=()=>{if(busy||!ready)return;S.need=id;if(trouble&&NO_AI.includes(trouble.code)&&!S.msgs.length){save();render();return}go({type:S.msgs.length?'message':'first',text:label})};ch.append(b)}
   card.append(ch);log.append(card);
 }
 function helpCard(withPicker){
@@ -705,26 +721,69 @@ function practiceCard(){
 }
 
 /* ---------- The AI, with the brain's tools ---------- */
-let sample=null,busy=false,ctl=null,urgent=null;
-const COPY={not_granted:'Allow this page to use Claude to talk to the coach.',rate_limited:'Too many messages for now. Try again in a little while.',refused:'That one could not be answered. Try saying it another way.',sampling_disabled:'Claude is not available on this account.',tools_unavailable:'This view cannot run the coach’s brain tools.',session_expired:'Sign in to Claude again to go on.'};
+let sample=null,busy=false,ctl=null,urgent=null,trouble=null;
+const HOME='https://claude.ai/artifact/DQBRtcSD3EjSDqk3ohn4UE';
+/* This view can never answer: not a permission, and no retry of the same page changes it (J499). */
+const NO_AI=['own_address','no_claude','no_sample','no_answer','use_failed','sampling_disabled','capability_disabled','capability_removed','not_declared','tools_unavailable'];
+const wait=ms=>new Promise(r=>setTimeout(()=>r('late'),ms));
+/* Reached at the tap on Send as well as at load: the runtime can be late, and a null has a reason worth saying.
+ * use('sample') never asks for permission; the first call does, and a no comes back as not_granted. */
+async function reach(){
+  if(sample)return sample;
+  for(let i=0;i<30&&!window.claude;i++)await wait(100);
+  if(!window.claude)throw {code:'no_claude'};
+  let got;
+  try{got=await Promise.race([window.claude.use('sample'),wait(20000)])}catch(e){throw {code:'use_failed',message:String(e&&e.message||e)}}
+  if(got==='late')throw {code:'no_answer'};
+  if(!got)throw {code:window.top===window.self?'own_address':'no_sample'};
+  return sample=got;
+}
+const COPY={
+  not_granted:['Aurelia needs your OK to use Claude','The coach’s answers come from Claude, on your own account. Open Permissions, switch Claude on, then reload.'],
+  rate_limited:['Too many messages for now','Wait a little, then try again.'],usage_limit:['Your Claude limit is reached','Answers use your own Claude usage. Try again when it resets.'],
+  refused:['That one could not be answered','Try saying it another way.'],sampling_disabled:['Claude is off for this account','Your account or organization does not allow it here.'],
+  session_expired:['You are signed out of Claude','Sign in again, then reload this page.'],no_answer:['Claude did not answer in time','Try again, or open the page in Claude.'],
+  view:['Aurelia cannot answer on this page','There is no AI in this view. Open it inside Claude, signed in to your account. No permission is missing.'],
+  other:['Aurelia could not answer just now','Something went wrong on the way. Try again.']};
+/* Said in the chat, where the eye is, never as a grey line under a button that seems dead. */
+function troubleCard(){
+  const {code,reason,ev}=trouble,no=NO_AI.includes(code),t=COPY[reason==='usage_limit'?'usage_limit':code]||COPY[no?'view':'other'];
+  const c=el('div','card trouble');c.id='trouble';c.setAttribute('role','alert');
+  const kept=ev==='checkin'?' Your check-in is kept.':box.value.trim()?' Your message is still in the box.':'';
+  c.append(el('h3',null,t[0]),el('p',null,t[1]+kept));
+  const add=(label,fn,ghost)=>{const b=el('button','btn'+(ghost?' ghost':''),label);b.type='button';b.onclick=fn;c.append(b);return b};
+  const again=()=>{if(busy||!ready)return;if(box.value.trim())return submit();
+    trouble=null;render();const wa=el('div','typing','Connecting to Claude…');log.append(wa);scroll();reach().then(()=>{render()},e=>{trouble={code:e.code};render()})};
+  const reload=()=>{try{sessionStorage.setItem('aurelia-draft',box.value)}catch(e){}location.reload()};
+  if(no&&code!=='sampling_disabled'){const a=el('a','btn','Open in Claude');a.href=HOME;a.target='_blank';a.rel='noopener';c.append(a)}
+  if(code==='not_granted'){add('Open Permissions',async()=>{const p=await reachPermissions();try{await p.manage()}catch(e){statusEl.textContent='Use the Permissions entry in this page’s menu in Claude.'}});add('Reload',reload,true)}
+  else if(code==='session_expired')add('Reload',reload);
+  else if(code!=='refused')add('Try again',again,no);
+  if(no&&S.need&&canOffer())add('Do one short practice without the AI',()=>{if(C.offerWithoutAI(S,now())){save();render()}},true);
+  c.append(el('p','where','Reason: '+code));
+  log.append(c);
+}
+const canOffer=()=>C.offerWithoutAI(structuredClone(S),now());
+const reachPermissions=()=>Promise.resolve(window.claude?window.claude.use('permissions'):null).then(p=>p||{manage:()=>Promise.reject()});
 /* The text of a call holds every round; what was written before the last tool call is not for the phone. */
 async function ask({input,tools}){
-  if(!sample)throw {code:'no_sample'};
+  const stop=ctl.signal;
+  await Promise.race([reach(),new Promise((_,no)=>{if(stop.aborted)no({code:'cancelled'});stop.addEventListener('abort',()=>no({code:'cancelled'}),{once:true})})]);
   let seen='',mark=0;
-  const r=await sample([{role:'user',content:RULES},{role:'user',content:input}],{modelTier:'default',effort:'medium',signal:ctl.signal,onText:u=>{seen=u.text},
+  const r=await sample([{role:'user',content:RULES},{role:'user',content:input}],{modelTier:'default',effort:'medium',signal:stop,onText:u=>{seen=u.text},
     tools:tools.map(t=>({...t,execute:(i,c)=>{mark=seen.length;return t.execute(i,c)}}))});
   return r.text.slice(mark).trim()||r.text;
 }
 async function go(ev){
   if(!ready||busy)return;
   if(!C){statusEl.textContent='The coach cannot run without its catalogue. Reload the page.';return}
-  busy=true;sendBtn.disabled=true;ctl=new AbortController();statusEl.textContent=STATUS;
+  busy=true;sendBtn.disabled=true;ctl=new AbortController();statusEl.textContent=STATUS;trouble=null;
   const before=structuredClone(S);let stop=null;
   try{
     const p=C.turn(S,ev,now(),ask);
-    render();const typing=el('div','typing','Aurelia is thinking…');log.append(typing);scroll();
+    render();const typing=el('div','typing',sample?'Aurelia is thinking…':'Connecting to Claude…');log.append(typing);scroll();
     const r=await p;
-    if(r.aiFailed&&!urgent)statusEl.textContent='Aurelia could not add more just now. You can still write.';
+    if(r.aiFailed&&!urgent)trouble={code:r.aiFailed.code||'upstream_error',reason:r.aiFailed.reason};
     else if(r.empty&&ev.type!=='decline')statusEl.textContent='Aurelia had nothing to add. Write when you like.';
   }catch(e){
     stop=e;
@@ -732,7 +791,7 @@ async function go(ev){
     if((ev.type==='message'||ev.type==='first')&&!urgent){S=before;box.value=box.value?ev.text+'\n'+box.value:ev.text}
   }
   busy=false;sendBtn.disabled=false;ctl=null;
-  if(stop&&!urgent)statusEl.textContent=stop.code==='no_sample'?'The AI is not available in this view. Open the page in Claude and allow it to use Claude.':COPY[stop.code]||'Aurelia could not answer just now. Try again.';
+  if(stop&&!urgent&&stop.code!=='cancelled')trouble={code:stop.code||'upstream_error',reason:stop.reason,ev:ev.type};
   save();render();
   if(urgent){const t=urgent;urgent=null;go({type:'message',text:t})}
 }
@@ -756,9 +815,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!b
   sendBtn.disabled=true;
   try{CAT=await (await fetch('catalogue.json')).json();B=brainV4(CAT);let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}C=coachV6(CAT,B,{tz})}catch(e){statusEl.textContent='Could not load the catalogue: the coach is off until it loads.';return}
   S=C.fresh(now());log.append(el('div','typing','One moment…'));
-  const use=n=>Promise.resolve(window.claude?window.claude.use(n):null).catch(()=>null);
-  const later=ms=>new Promise(r=>setTimeout(()=>r('late'),ms));
-  const got=use('sample').then(x=>{sample=x;if(ready&&!x)statusEl.textContent='Open in Claude and allow it to use Claude to talk to the coach.'});
+  const use=n=>Promise.resolve(window.claude?window.claude.use(n):null).catch(()=>null),later=wait;
+  try{const d=sessionStorage.getItem('aurelia-draft');if(d){box.value=d;sessionStorage.removeItem('aurelia-draft')}}catch(e){}
+  /* A view with no AI says so before anyone types. */
+  const got=reach().then(()=>{},e=>{trouble={code:e.code};if(ready&&!busy)render()});
   /* The saved chat is read before anything can be written, and nothing is ever saved over one that could not be read. */
   let note='';
   const load=(async()=>{
