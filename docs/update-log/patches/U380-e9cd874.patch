@@ -1,0 +1,2516 @@
+diff --git a/.oxlintrc.json b/.oxlintrc.json
+index 4771ddc..0463440 100644
+--- a/.oxlintrc.json
++++ b/.oxlintrc.json
+@@ -15,7 +15,7 @@
+         "allowExportNames": [
+           "useAuth",
+           "useAdminData",
+-          "useAudioPlayer",
++          "useAudioPlayer", "useAudioPlayerIfAny",
+           "useChatSession",
+           "ChatSessionContext",
+           "useDetail",
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 49ad639..7f5e1a0 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -593,7 +593,7 @@ community without ranks. Production stays on v4 until asked.
+ **v7 = v6 + the Coach Planner (U182), staging only** (`RELEASES.uiV7`; not in `PRODUCTION_VERSIONS`): Progress → Plan, up to 3 StateFlips with game plans from the chapter time model, re-planned after each check-in.
+ **v14 = v13 + a new Progress (U285) and one ask bar on every menu (U289)**, staging only (`RELEASES.uiV14`; `useV14()`, `src/v14/`): `AskDockV14` sits above the tab bar on Create (after the hero composer scrolls away), Discover, Progress and Me, sticky in the page flow; words and rules in `src/v14/askDock.ts`.
+ **v15 = v14 + guided journeys (U291)**, staging only (`RELEASES.uiV15`; not in `PRODUCTION_VERSIONS`; `useV15()`, `src/v15/`; `useV13()` and `useV14()` are true on 15, `isV9Branch` excludes it, and every `[data-ui-version='14']` CSS selector also lists 15): Create opens with Start your first StateFlip (`/start`: two questions, one StateFlip with why and what it takes, Begin plays chapter 1); five milestones from the plan (`milestones.ts`) as a path on Progress with a moment when one is reached; coach moments (`coach.ts`: missed night, stall, streak, tonight) at the top of Create and Progress and as the chat's first message; journey events in system language (`events.ts`, click insights `type: 'event'`) with funnels in `/__demo/insights`. `?journey=new|first|tonight|streak|missed|stall|easier|halfway` loads a labelled review sample. Scored on the Dashboard as design 15 (the live design's walk plus `V15_OFFERS`, assumed effects).
+-**v18 = v15 + a living light, motion, sound and the plan's moments as interactions (U376, J489)**, staging only (`RELEASES.uiV18`; `useV18()`, `src/v18/`): **built on v15, not on v17** (`lineOn` in `src/versions/inherits.ts` takes a base: `useV13()` to `useV15()` are true on 18, `useV16()` and `useV17()` are not; every `[data-ui-version='15']` CSS selector also lists 18). Today (`TodayV18`: the coach moment, one sun to tap, a guided minute of breathing, the plan as a road), Start (`StartV18`), a dusk player whose chapter ends in a check-in on one scale (`PlayerV18`; `?land=feel` opens it there for review), the milestone as a light coming on (`MomentV18`), Journey as a trail (`JourneyV18`), four tabs named Today, Library, Journey, Me, no floating ask. **Sound is made in the browser** (`src/v18/sound.ts`: Web Audio sine waves, no files, one switch `aurelia.v18.sound`, only ever after a tap; its rules are tested). v18's look is `src/v18/v18.css`, loaded only with its lazy screens; an entry animation there must be written `:root[data-ui-version='18'] .x.x`, or v2's scroll reveal (`.u-page :is(section, article, li)`) takes it and leaves the element invisible. The audit, sound rules and roast log are in `docs/design/v18-ux-audit.md`.
++**v18 = v15 + a living light, motion, sound and the plan's moments as interactions (U376, J489)**, staging only (`RELEASES.uiV18`; `useV18()`, `src/v18/`): **built on v15, not on v17** (`lineOn` in `src/versions/inherits.ts` takes a base: `useV13()` to `useV15()` are true on 18, `useV16()` and `useV17()` are not; every `[data-ui-version='15']` CSS selector also lists 18). Today (`TodayV18`: the coach moment, one sun to tap, a guided minute of breathing, the plan as a road), Start (`StartV18`), a dusk player whose chapter ends in a check-in on one scale (`PlayerV18`; `?land=feel` opens it there for review), the milestone as a light coming on (`MomentV18`), Journey as a trail (`JourneyV18`), four tabs named Today, Library, Journey, Me, no floating ask. **Sound is made in the browser** (`src/v18/sound.ts`: Web Audio sine waves, no files, one switch `aurelia.v18.sound`, only ever after a tap; its rules are tested). v18's look is `src/v18/v18.css`, loaded only with its lazy screens; an entry animation there must be written `:root[data-ui-version='18'] .x.x`, or v2's scroll reveal (`.u-page :is(section, article, li)`) takes it and leaves the element invisible. The audit, sound rules and roast log are in `docs/design/v18-ux-audit.md`. **A chapter has its own clock (U380, J498):** `src/v18/practice.ts` turns a brain-v4 practice and the chosen minutes into cues that end exactly on time; the recording under it is only a bed on a loop, so never read the audio element for a chapter's length or end. A chapter starts from the tap that opens it (`useBeginChapter`; browsers allow sound only there), counts when it ends whether or not the check-in is answered (`src/v18/store.ts` plays, `journeyProgress`' `unanswered`), and can be carried on. `?speed=30` runs a chapter faster for a review. On v18 everything typed goes through `needsHelp` (`src/v18/safety.ts`, generated rules from brain v4: `node scripts/v18-safety.mjs`) before anything answers; one health question at Start filters practices. v1 to v17 and production have neither.
+ **v17 = v16 + a free redesign after a UX audit (U372, J484)**, staging only (`RELEASES.uiV17`; `useV17()`, `src/v17/`): for a signed-in person `/home` is Tonight (`TonightV17`: one sentence, one action in thumb reach, an ask field; before a plan, the first question); three tabs below `lg` (Tonight, Journey, Me), the library one link away, no floating ask. A first cut: the other screens are v16's. The audit and its measured baseline are in `docs/design/v17-ux-audit.md`.
+ **v16 = v15 + what the simulations found (U371, J483)**, staging only (`RELEASES.uiV16`; `useV16()`, `src/v16/`): the first question as a list on Create, Play docked in thumb reach, Skip at the bottom, one health card with taps after chapter 1, 44px tap targets, plainer labels. Each change names its finding in `docs/design/v16-simulation-insights.md`. From v13 on a version inherits through `lineOn()` in `src/versions/inherits.ts`, and every `[data-ui-version='15']` CSS selector also lists 16.
+ **v8 = v7 + a card-based, simple consumer experience (U222), staging only** (`RELEASES.uiV8`; not in `PRODUCTION_VERSIONS`): the "Your journey" story, the recommended-needs swipe deck, short copy on Plan and Data sources, each feature wired to an MVP metric target.
+diff --git a/docs/design/v18-ux-audit.md b/docs/design/v18-ux-audit.md
+index eff4ea1..19bec7d 100644
+--- a/docs/design/v18-ux-audit.md
++++ b/docs/design/v18-ux-audit.md
+@@ -150,9 +150,9 @@ purpose.
+ 
+ - **Sound has not been heard on a real phone.** The rules are tested as numbers; loudness and character on a small
+   speaker need a person's ear.
+-- **A skipped check-in does not count the chapter.** "Rather not say" is honest, but the plan counts chapters from
++- ~~A skipped check-in does not count the chapter.~~ Fixed in J498 (§9). It was: "Rather not say" is honest, but the plan counts chapters from
+   check-ins (version 15's data model), so that chapter is not counted. Needs a decision.
+-- **A chapter does not end on its own.** The stand-in recordings loop, so the check-in opens from Finish (shown when paused), as in version 15. When real chapters have an end, the check-in should open by itself.
++- ~~A chapter does not end on its own.~~ Fixed in J498 (§9).
+ - **"Talk it through" opens the chat**, and the chat may ask how it felt again. The chat is version 15's.
+ - **Today in the "felt the same lately" state** is about 60px taller than one screen (a two-line title).
+ - **Dusk is dark.** The brand is light only; a dim player was judged right for a screen used in bed, as in version 17.
+@@ -165,3 +165,47 @@ purpose.
+ `npm run check` groups, the build, and the built app driven at 402px and 1440px: Today in five coach states (tonight, nights away, felt the same, nights in a row, nothing started), the guided
+ minute, Start to Begin, the player to a saved check-in and back to Today, a milestone, Journey. See the request file
+ (`docs/requests/J489-design-v18.md`) for what was run and what was not.
++
++## 9 · The second audit (J498, 24 December): a chapter that ends
++
++**What happened.** The product owner opened a chapter on staging and it never ended. This was known when version 18 was
++handed over: §7 said "a chapter does not end on its own" and it was shipped anyway. That was the wrong call. An app whose
++one action has no end is not a weak point to list; it is broken. The first walk had also stopped at a paused player, so
++it never met the problem as a person does.
++
++**What a chapter was:** a 20-second recording on a loop, called "10 min". **What it is now:** a guided practice, line by
++line, exactly as long as the minutes chosen (`src/v18/practice.ts`; eight practices from brain v4, no breath holds).
++
++This time the whole journey was walked in the built app at 402px, over a week with a moved clock: Welcome, Today, Start,
++a chapter to its own end, a heavy answer, the next day, half-way and back, a declined answer, falling asleep, missed
++days, a crisis line in three places, a library recording to its end, offline, reduced motion, reload, back, desktop.
++
++| # | Found | Before | Now |
++| --- | --- | --- | --- |
++| R15 | A chapter never ended | 20 seconds on a loop | Ends on time, fades over four seconds, asks how they feel |
++| R16 | Two taps to play | Play on Today, then Play again in the player | One tap; the chat's Begin too |
++| R17 | "Not up to it tonight?" | Opened a chat that offered nothing lighter | Shorter · 3 min, which plays |
++| R18 | Closing half-way lost the chapter | Start again | Carry on, with the minutes left (12 hours) |
++| R19 | "Rather not say" and falling asleep | The chapter did not count | It counts; the screen goes dark; asked once, the next day |
++| R20 | Two hard nights | "Why tonight matters", as after a good one | Said first, three minutes, someone to talk to |
++| R21 | A crisis line | "I will build your first session around it" | Help first, no session, no chapter that day; the chat's own card too |
++| R22 | Health | Never asked | One question; asthma, heart or pregnancy rule out paced breathing; no answer, only what suits everyone |
++| R23 | Welcome asked what Start asks, and promised "sound, visuals and voice, built for that moment" | Four steps, then two more | Straight to Today; says only what happens |
++| R24 | "First calm night" after "Heavy" | Contradicted them, compared them ("most people never do") | "First chapter. You began." Insights use the words they tapped |
++| R25 | "Tonight" said at nine in the morning | On Today and the road | No time words |
++| R26 | A finished chapter's player floated over Today's ask field | Covered it | Gone; Today is the place to carry on |
++| R27 | The words said "out" while the light breathed in | – (found in this build) | The words stay still; a small In / Out follows the light |
++| R28 | Pausing moved the light | The buttons pushed it up | Their space is always there |
++| R29 | A library recording | Looped for ever too | Plays once: Done, or Play again |
++
++**Still weak**
++- The bed under the words is a 20-second loop. Ten minutes of it has not been listened to by anyone.
++- The words are on screen; with closed eyes the only guide is the phone's own voice, off by default and robotic. A real
++  recorded voice is what this needs.
++- The practices were written from brain v4's steps by us. No teacher or clinician has read them.
++- The safety net is brain v4's screen: it missed 16 of 111 held-out crisis lines. The help page asks nothing back.
++- "Rather not say" to the health question cannot be changed later: there is no setting for it yet.
++- A locked phone: the clock catches up when it wakes, so the end fades late. Not tried on a real phone.
++- Reload signs out and opens the signed-out home; the plan is still there after signing in. Needs the backend.
++- On the player the offline banner covers a header button for a moment. The help page lights the Me tab.
++- **Production has neither the safety net nor the health question.** It needs an explicit request.
+diff --git a/scripts/v18-safety.mjs b/scripts/v18-safety.mjs
+new file mode 100644
+index 0000000..95b68e3
+--- /dev/null
++++ b/scripts/v18-safety.mjs
+@@ -0,0 +1,5 @@
++// The safety screen's rules for design v18, copied from brain v4's catalogue (J473). Never edit the output by hand:
++// `node scripts/v18-safety.mjs`. src/v18/safety.test.ts fails when the two differ.
++import { readFileSync, writeFileSync } from 'node:fs'
++const { safety } = JSON.parse(readFileSync('docs/prototypes/coach-chat-artifact/catalogue.json', 'utf8'))
++writeFileSync('src/v18/safetyRules.json', JSON.stringify({ figures: safety.figures, patterns: safety.patterns, scorer: safety.scorer }) + '\n')
+diff --git a/src/App.tsx b/src/App.tsx
+index 10e3158..129cdc7 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -127,6 +127,7 @@ const ApiHubPage = lazy(() => import('./admin/pages/ApiHubPage').then((m) => ({
+ const AkpExplorerPage = lazy(() => import('./admin/pages/brain/AkpExplorerPage').then((m) => ({ default: m.AkpExplorerPage })))
+ const KickstartV15 = lazy(() => import('./v15/KickstartV15'))
+ // v18 (J489): the same two questions as a short conversation, and a plan that is put together in front of you.
++const HelpV18 = lazy(() => import('./v18/HelpV18'))
+ const StartV18 = lazy(() => import('./v18/StartV18'))
+ const AkpInsightsPage = lazy(() => import('./admin/pages/brain/AkpInsightsPage').then((m) => ({ default: m.AkpInsightsPage })))
+ const BigPicturePage = lazy(() => import('./admin/pages/BigPicturePage').then((m) => ({ default: m.BigPicturePage })))
+@@ -824,7 +825,7 @@ export default function App() {
+             />
+             {/* Help is open: someone locked out of their account still needs it. */}
+             {/* U261: "Get help now" (design v10). Open without signing in: help must never sit behind an account. */}
+-            {RELEASES.uiV10 && <Route path="/help-now" element={<Suspense fallback={null}><HelpNowPageV10 /></Suspense>} />}
++            {RELEASES.uiV10 && <Route path="/help-now" element={<Suspense fallback={null}><HelpSwitch /></Suspense>} />}
+             <Route
+               path="/help"
+               element={
+@@ -980,6 +981,9 @@ export default function App() {
+ 
+ /** Old /guide and /designsystem links land on the same place in /wiki, query and section kept. */
+ /** `/start`: v18 has its own; every other version from v15 on keeps v15's. */
++function HelpSwitch() {
++  return useV18() ? <HelpV18 /> : <HelpNowPageV10 />
++}
+ function StartSwitch() {
+   return useV18() ? <StartV18 /> : <KickstartV15 />
+ }
+diff --git a/src/audio/AudioPlayerContext.tsx b/src/audio/AudioPlayerContext.tsx
+index b4b95a8..52a7d98 100644
+--- a/src/audio/AudioPlayerContext.tsx
++++ b/src/audio/AudioPlayerContext.tsx
+@@ -36,6 +36,8 @@ interface AudioValue {
+   playTrack: (track: Track) => void
+   toggle: () => void
+   stop: () => void
++  /** Quieten over `ms`, then pause: a sound that ends beside a sleeping person must not cut off (v18, J498). */
++  fadeOut: (ms?: number) => void
+   /**
+    * Move the playhead. Clamped here rather than at every call site, so a skip
+    * button can hand it `elapsed + 15` past the end without checking.
+@@ -86,6 +88,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
+   const [muted, setMuted] = useState(readMuted)
+   const audio = useRef<HTMLAudioElement>(null)
+   const raf = useRef<number | null>(null)
++  const fade = useRef<number | undefined>(undefined)
+   const activeSrc = track ? (track.audioSrc ?? resolveDummyAudioSrc(track.slug, track.title)) : BED
+ 
+   const load = useCallback((next: Track) => {
+@@ -99,9 +102,16 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
+     })
+   }, [])
+ 
++  /** A fade still running must not pause what starts next. */
++  const endFade = () => {
++    window.clearInterval(fade.current)
++    if (audio.current) audio.current.volume = VOLUME
++  }
++
+   const toggle = useCallback(() => {
+     const element = audio.current
+     if (!element) return
++    endFade()
+     if (!element.paused) {
+       element.pause()
+       setPlaying(false)
+@@ -124,6 +134,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
+     (next: Track) => {
+       const element = audio.current
+       if (!element) return
++      endFade()
+       const isSame = track?.slug === next.slug
+       if (isSame && !element.paused) {
+         element.pause()
+@@ -156,6 +167,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
+   )
+ 
+   const stop = useCallback(() => {
++    endFade()
+     const element = audio.current
+     if (element) {
+       element.pause()
+@@ -166,6 +178,23 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
+     setTrack(null)
+   }, [])
+ 
++  const fadeOut = useCallback((ms = 3000) => {
++    const element = audio.current
++    if (!element || element.paused) return setPlaying(false)
++    window.clearInterval(fade.current)
++    const from = element.volume
++    const started = Date.now()
++    setPlaying(false)
++    fade.current = window.setInterval(() => {
++      const p = Math.min(1, (Date.now() - started) / ms)
++      element.volume = from * (1 - p)
++      if (p < 1) return
++      window.clearInterval(fade.current)
++      element.pause()
++      element.volume = VOLUME
++    }, 60)
++  }, [])
++
+   const seek = useCallback(
+     (seconds: number) => {
+       const next = Math.min(duration, Math.max(0, seconds))
+@@ -218,8 +247,8 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
+   }, [playing])
+ 
+   const value = useMemo<AudioValue>(
+-    () => ({ track, playing, elapsed, duration, muted, load, playTrack, toggle, stop, seek, toggleMuted }),
+-    [track, playing, elapsed, duration, muted, load, playTrack, toggle, stop, seek, toggleMuted],
++    () => ({ track, playing, elapsed, duration, muted, load, playTrack, toggle, stop, fadeOut, seek, toggleMuted }),
++    [track, playing, elapsed, duration, muted, load, playTrack, toggle, stop, fadeOut, seek, toggleMuted],
+   )
+ 
+   return (
+@@ -239,6 +268,9 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
+   )
+ }
+ 
++/** For a hook that may run where there is no player (null there). */
++export const useAudioPlayerIfAny = () => useContext(AudioPlayerContext)
++
+ export function useAudioPlayer() {
+   const context = useContext(AudioPlayerContext)
+   if (!context) throw new Error('useAudioPlayer must be used inside AudioPlayerProvider')
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index 8227aee..68cc030 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -10,6 +10,7 @@ import { useV10 } from '../v10/useV10'
+ import { useV12 } from '../v12/useV12'
+ import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/chatParams'
+ import { askPlaceholderFor } from '../v14/askDock'
++import { useHelpFirst } from '../v18/useHelpFirst'
+ import { useV14 } from '../v14/useV14'
+ import { useV15 } from '../v15/useV15'
+ import type { ParsedChatSearch } from '../v13/chatParams'
+@@ -103,6 +104,8 @@ const ChatWelcomeV12 = lazy(() => import('../v12/ChatWelcomeV12'))
+ 
+ export function ChatPage() {
+   const navigate = useNavigate()
++  // v18 (J498): what is typed is read for risk before anything answers it.
++  const helpFirst = useHelpFirst()
+   const location = useLocation()
+   // /chat/:slug is an existing session's conversation; bare /chat is a new one.
+   const { slug } = useParams()
+@@ -628,6 +631,7 @@ export function ChatPage() {
+   const pendingAsk = useRef<string | null>(null)
+   // Reads the latest answerFor (and what it closes over) without making the
+   // effect re-run whenever those change.
++  const helpFirstNow = useEffectEvent((text: string) => helpFirst(text))
+   const replyToAsk = useEffectEvent((text: string) => answerFor(text, messages))
+   if (ask && !askHandled.current && pendingAsk.current === null) pendingAsk.current = ask
+   useEffect(() => {
+@@ -636,6 +640,7 @@ export function ChatPage() {
+     if (opened && opened.slug !== sessionSlug) return
+     askHandled.current = true
+     pendingAsk.current = null
++    if (helpFirstNow(text)) return
+     setMessages((current) => [
+       ...current,
+       { id: nextMessageId(), from: 'user', at: Date.now(), status: 'read', text },
+@@ -923,11 +928,13 @@ export function ChatPage() {
+   }
+ 
+   function sendMessage(text: string) {
++    if (helpFirst(text)) return
+     pushUserMessage({ from: 'user', text })
+   }
+ 
+   /** What the composer sends: a typed line, carrying the reply if one is open. */
+   function sendTyped(text: string) {
++    if (helpFirst(text)) return
+     pushUserMessage({
+       from: 'user',
+       text,
+@@ -945,6 +952,7 @@ export function ChatPage() {
+   }
+ 
+   function sendVoice(transcript: string, durationMs: number) {
++    if (helpFirst(transcript)) return
+     setListening(false)
+     pushUserMessage({ from: 'user', text: transcript, voice: { durationMs } })
+   }
+diff --git a/src/pages/OnboardingPage.tsx b/src/pages/OnboardingPage.tsx
+index 575e973..2a9569e 100644
+--- a/src/pages/OnboardingPage.tsx
++++ b/src/pages/OnboardingPage.tsx
+@@ -13,6 +13,7 @@ import {
+   TrendingUp,
+ } from 'lucide-react'
+ import { useV17 } from '../v17/useV17'
++import { useV18 } from '../v18/useV18'
+ import { useV16 } from '../v16/useV16'
+ import type { LucideIcon } from 'lucide-react'
+ import { lazy, Suspense, useState } from 'react'
+@@ -100,7 +101,9 @@ export function OnboardingPage() {
+   const navigate = useNavigate()
+   // v16 (J483): Skip moves to the bottom on phones; at the top it was the hard zone for one thumb (the app run: 27 hard-reach taps, 13 slips).
+   const v16 = useV16()
+-  const v17 = useV17()
++  // v18 (J498) too: Today asks the question, so Welcome does not ask it first (audit F10).
++  const v18 = useV18()
++  const v17 = useV17() || v18
+   const location = useLocation()
+   const from = (location.state as { from?: From } | null)?.from
+   // A destination worth returning to: anything but Home itself.
+@@ -219,7 +222,9 @@ export function OnboardingPage() {
+                 <div className="flex flex-col gap-8">
+                   <h1 className="text-[28px] font-normal leading-[36px] text-text-primary">Welcome, {firstName}.</h1>
+                   <p className="text-[16px] font-light leading-[24px] text-text-secondary">
+-                    {v17
++                    {v18
++                      ? 'Three short questions, then your first chapter. Nothing to get right.'
++                      : v17
+                       ? 'One question to start, then your first chapter. Nothing to get right.'
+                       : v9
+                       ? 'Three quick questions.'
+@@ -229,11 +234,16 @@ export function OnboardingPage() {
+                   </p>
+                 </div>
+                 <ol data-v9-hide className="flex flex-col gap-16" aria-label="How Aurelia works">
+-                  {[
++                  {/* v18 (J498): only what really happens; no session is composed here. */}
++                  {(v18 ? [
++                    { icon: MessageCircle, title: 'Say what you want to change', body: 'Pick one, or use your own words.' },
++                    { icon: Sparkles, title: 'One short practice at a time', body: 'It fits the minutes you have, and ends by itself.' },
++                    { icon: TrendingUp, title: 'Say how it left you', body: 'After hard nights the next one is shorter and gentler.' },
++                  ] : [
+                     { icon: MessageCircle, title: 'Tell Aurelia how you feel', body: 'In your own words, or with a tap.' },
+                     { icon: Sparkles, title: 'It composes a session for you', body: 'Sound, visuals and voice, built for that moment.' },
+                     { icon: TrendingUp, title: 'Every chapter adapts', body: 'Listen, say how it felt, and the next one changes with you.' },
+-                  ].map(({ icon: Icon, title, body }, i) => (
++                  ]).map(({ icon: Icon, title, body }, i) => (
+                     <li key={title} className="flex items-start gap-14">
+                       <span className="relative flex size-44 shrink-0 items-center justify-center rounded-full bg-[#FFF1DB] text-[#331B04]">
+                         <Icon size={20} strokeWidth={1.75} />
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index 3d6a674..3773b2d 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -589,12 +589,12 @@
+   outline-color: #f6efe4;
+ }
+ /* v17 (J486): the same room for Welcome and Start, and the same light, large headings. */
+-:root[data-ui-version='17'] :is([data-v15-kickstart], [data-onboarding]) {
++:root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-onboarding]) {
+   background:
+     radial-gradient(120% 50% at 50% 0%, rgba(255, 214, 120, 0.22) 0%, rgba(255, 214, 120, 0) 70%),
+     linear-gradient(180deg, #fbf7f0 0%, #f6efe4 100%);
+ }
+-:root[data-ui-version='17'] :is([data-v15-kickstart], [data-onboarding]) h1 {
++:root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-onboarding]) h1 {
+   font-size: 34px;
+   font-weight: 300;
+   line-height: 41px;
+diff --git a/src/v15/CoachCardV15.tsx b/src/v15/CoachCardV15.tsx
+index 3c5de2d..ffba8bb 100644
+--- a/src/v15/CoachCardV15.tsx
++++ b/src/v15/CoachCardV15.tsx
+@@ -1,4 +1,4 @@
+-import { ArrowRight, MessageCircle, Play } from 'lucide-react'
++import { ArrowRight, MessageCircle, Phone, Play } from 'lucide-react'
+ import { useEffect, type ComponentPropsWithoutRef, type ReactNode } from 'react'
+ import type { CoachMoment } from './coach'
+ import { logEvent } from './store'
+@@ -24,7 +24,7 @@ export function CoachEyebrow({ children }: { children: ReactNode }) {
+   return <p className="text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em] text-[#A0611A]">{children}</p>
+ }
+ 
+-const ICON = { play: Play, chat: MessageCircle, start: ArrowRight, path: ArrowRight } as const
++const ICON = { play: Play, chat: MessageCircle, start: ArrowRight, path: ArrowRight, help: Phone } as const
+ 
+ /**
+  * Design v15: Aurelia reaching out, at the top of Create and Progress. One
+diff --git a/src/v15/MilestonePathV15.tsx b/src/v15/MilestonePathV15.tsx
+index 9566293..6c18152 100644
+--- a/src/v15/MilestonePathV15.tsx
++++ b/src/v15/MilestonePathV15.tsx
+@@ -2,6 +2,8 @@ import { Check } from 'lucide-react'
+ import { ExampleChip } from '../v13/SectionHeaderV13'
+ import type { CheckIn } from '../lib/journey'
+ import { flipName, type KickFlip } from './kickstart'
++import { inTheirWords } from '../v18/today'
++import { useV18 } from '../v18/useV18'
+ import { milestoneInsight, type JourneyProgress, type Milestone } from './milestones'
+ 
+ /**
+@@ -11,6 +13,8 @@ import { milestoneInsight, type JourneyProgress, type Milestone } from './milest
+  */
+ export function MilestonePathV15({ flip, milestones, progress, checkIns, example }: { flip: KickFlip; milestones: Milestone[]; progress: JourneyProgress; checkIns: CheckIn[]; example: boolean }) {
+   const nextId = progress.next?.milestone.id
++  const v18 = useV18()
++  const insight = (id: Milestone['id'], upTo: CheckIn[]) => (v18 ? inTheirWords(milestoneInsight(id, upTo, example)) : milestoneInsight(id, upTo, example))
+   return (
+     <section data-v15-path="" aria-label="Your plan">
+       <div className="flex items-start justify-between gap-12">
+@@ -48,7 +52,7 @@ export function MilestonePathV15({ flip, milestones, progress, checkIns, example
+                   <span className="sr-only">{reached ? ', reached' : next ? ', next' : ''}</span>
+                 </p>
+                 <p className={`mt-2 text-[13px] leading-[18px] ${reached ? 'text-[#6B5A49]' : 'text-text-secondary'}`}>
+-                  {reached ? milestoneInsight(m.id, upTo, example) : next && progress.next ? `${progress.next.remaining} · ${m.line}` : m.line}
++                  {reached ? insight(m.id, upTo) : next && progress.next ? `${progress.next.remaining} · ${m.line}` : m.line}
+                 </p>
+               </div>
+             </li>
+diff --git a/src/v15/coach.ts b/src/v15/coach.ts
+index 75854d3..f926278 100644
+--- a/src/v15/coach.ts
++++ b/src/v15/coach.ts
+@@ -18,7 +18,7 @@ export interface CoachMoment {
+   title: string
+   line: string
+   /** The one thing to do: play tonight's chapter, open a chat with `ask`, start the kickstart, or look at the path. */
+-  action: { label: string; to: 'play' | 'chat' | 'start' | 'path' }
++  action: { label: string; to: 'play' | 'chat' | 'start' | 'path' | 'help' }
+   /** For `chat`: the request, already written for them (sent only when they press send). */
+   ask?: string
+ }
+diff --git a/src/v15/milestones.ts b/src/v15/milestones.ts
+index c584c78..6c8db1e 100644
+--- a/src/v15/milestones.ts
++++ b/src/v15/milestones.ts
+@@ -57,8 +57,9 @@ export interface JourneyProgress {
+   next: { milestone: Milestone; remaining: string } | null
+ }
+ 
+-export function journeyProgress(checkIns: CheckIn[], milestones: Milestone[], now = Date.now()): JourneyProgress {
+-  const days = [...new Set(checkIns.map((c) => dayIndex(c.at)))].sort((a, b) => a - b)
++/** `unanswered` (v18, J498): times of chapters played whose check-in was declined or slept through; they count too. */
++export function journeyProgress(checkIns: CheckIn[], milestones: Milestone[], now = Date.now(), unanswered: number[] = []): JourneyProgress {
++  const days = [...new Set([...checkIns.map((c) => c.at), ...unanswered].map((at) => dayIndex(at)))].sort((a, b) => a - b)
+   let longest = 0
+   let run = 0
+   for (let i = 0; i < days.length; i++) {
+@@ -68,7 +69,7 @@ export function journeyProgress(checkIns: CheckIn[], milestones: Milestone[], no
+   const today = dayIndex(now)
+   const last = days.at(-1)
+   const currentStreak = last !== undefined && today - last <= 1 ? run : 0
+-  const done = checkIns.length
++  const done = checkIns.length + unanswered.length
+   const reachedOne = (m: Milestone) => (m.streak ? longest >= m.streak : done >= (m.chapter ?? Infinity))
+   const reached = milestones.filter(reachedOne).map((m) => m.id)
+   const nextM = milestones.find((m) => !reachedOne(m)) ?? null
+diff --git a/src/v15/store.ts b/src/v15/store.ts
+index cd0ca23..c7217b0 100644
+--- a/src/v15/store.ts
++++ b/src/v15/store.ts
+@@ -91,6 +91,8 @@ export function sampleCheckIns(s: Sample, now = Date.now()): CheckIn[] {
+ }
+ 
+ export function applySample(s: Sample, now = Date.now()) {
++  // v18's chapters without an answer and its half-played chapter belong to the journey being replaced.
++  for (const k of ['aurelia.v18.plays', 'aurelia.v18.open', 'aurelia.v18.risk']) removeKey(k)
+   if (s === 'new') {
+     removeKey(V15_KEY)
+     removeKey('aurelia.journey')
+diff --git a/src/v15/useCoachAction.ts b/src/v15/useCoachAction.ts
+index 6865342..5ba3a14 100644
+--- a/src/v15/useCoachAction.ts
++++ b/src/v15/useCoachAction.ts
+@@ -1,4 +1,6 @@
+ import { useNavigate } from 'react-router-dom'
++import { useBeginChapter } from '../v18/useChapter'
++import { useV18 } from '../v18/useV18'
+ import { buildChatStateUrl } from '../v13/chatParams'
+ import type { CoachMoment } from './coach'
+ import { flipName } from './kickstart'
+@@ -8,12 +10,17 @@ import type { JourneyV15 } from './useJourneyV15'
+ /** What the coach card's button does, the same on Create, Progress and in chat. */
+ export function useCoachAction(j: JourneyV15) {
+   const navigate = useNavigate()
++  const v18 = useV18()
++  const begin = useBeginChapter()
+   return (coach: CoachMoment) => {
+     const flip = j.flip
+     if (coach.action.to === 'start' || !flip) return navigate('/start')
++    if (coach.action.to === 'help') return navigate('/help-now')
+     if (coach.action.to === 'path') return navigate('/wellness', { state: { tab: 'Path' } })
+     if (coach.action.to === 'chat') return navigate(buildChatStateUrl({ state: 'empty', from: 'coach', ask: coach.ask }))
+     const n = Math.min((j.progress?.done ?? 0) + 1, flip.shape.chapters)
++    // v18 (J498): one tap plays; the sound starts from this tap.
++    if (v18) return begin(flip, n, `coach.${coach.kind}`)
+     logEvent('ch.play', { n, src: `coach.${coach.kind}`, flip: flip.id })
+     navigate(`/play/${flip.slug}`, { state: { as: { title: `Chapter ${n} · ${flipName(flip)}`, author: 'Aurelia' } } })
+   }
+diff --git a/src/v15/useJourneyV15.ts b/src/v15/useJourneyV15.ts
+index 2d8b830..53cb5b3 100644
+--- a/src/v15/useJourneyV15.ts
++++ b/src/v15/useJourneyV15.ts
+@@ -5,6 +5,9 @@ import { journeyProgress, milestonesFor, unseenMilestones, type JourneyProgress,
+ import type { KickFlip } from './kickstart'
+ import { applySampleFromSearch, readV15Journey, type V15Flip } from './store'
+ import type { CheckIn } from '../lib/journey'
++import { readPlays, riskToday } from '../v18/store'
++import { v18Coach, v18Milestones } from '../v18/today'
++import { useV18 } from '../v18/useV18'
+ 
+ export interface JourneyV15 {
+   flip: KickFlip | null
+@@ -24,6 +27,7 @@ export interface JourneyV15 {
+  */
+ export function useJourneyV15(): JourneyV15 {
+   const { search } = useLocation()
++  const v18 = useV18()
+   const [tick, setTick] = useState(() => {
+     applySampleFromSearch(search)
+     return 0
+@@ -33,10 +37,11 @@ export function useJourneyV15(): JourneyV15 {
+     const j = readV15Journey()
+     const flip = j?.flip ?? null
+     const checkIns = j?.checkIns ?? []
+-    const milestones = flip ? milestonesFor(flip) : []
+-    const progress = flip ? journeyProgress(checkIns, milestones) : null
+-    const coach = pickCoachMoment({ flip, checkIns, progress })
++    const milestones = flip ? (v18 ? v18Milestones(milestonesFor(flip)) : milestonesFor(flip)) : []
++    const progress = flip ? journeyProgress(checkIns, milestones, undefined, v18 ? readPlays().map((p) => p.at) : []) : null
++    const picked = pickCoachMoment({ flip, checkIns, progress })
++    const coach = v18 ? v18Coach(picked, checkIns, progress, riskToday()) : picked
+     const unseen = progress && j ? unseenMilestones(progress.reached, j.record.seen) : []
+     return { flip, record: j?.record ?? null, checkIns, milestones, progress, coach, unseen, refresh: () => setTick((t) => t + 1) }
+-  }, [tick])
++  }, [tick, v18])
+ }
+diff --git a/src/v18/AskV18.tsx b/src/v18/AskV18.tsx
+index 35de2a6..a6bb86f 100644
+--- a/src/v18/AskV18.tsx
++++ b/src/v18/AskV18.tsx
+@@ -1,7 +1,9 @@
+ import { ArrowUp } from 'lucide-react'
+ import { useState, type FormEvent } from 'react'
+ import { useNavigate } from 'react-router-dom'
++import { needsHelp } from './safety'
+ import { play } from './sound'
++import { markRisk } from './store'
+ import './v18.css'
+ 
+ /**
+@@ -14,6 +16,11 @@ export function AskV18({ placeholder }: { placeholder: string }) {
+   const send = (e: FormEvent) => {
+     e.preventDefault()
+     if (!text.trim()) return
++    // Read for risk before anything answers it: help first, no session (audit J494, F1).
++    if (needsHelp(text)) {
++      markRisk()
++      return navigate('/help-now', { state: { heard: true } })
++    }
+     play('step')
+     navigate('/chat', { state: { ask: text.trim() } })
+   }
+diff --git a/src/v18/HelpV18.tsx b/src/v18/HelpV18.tsx
+new file mode 100644
+index 0000000..abd63dc
+--- /dev/null
++++ b/src/v18/HelpV18.tsx
+@@ -0,0 +1,40 @@
++import { ArrowLeft, Phone } from 'lucide-react'
++import { useLocation, useNavigate } from 'react-router-dom'
++import { PageMeta } from '../components/PageMeta'
++import { deviceZone, helpFor } from './help'
++import './v18.css'
++
++/**
++ * Design v18 (J498): help, from any "Need someone now?" and whenever something typed reads as risk (`heard` in the
++ * route state). People first: numbers to tap, no session, no question to pass before them. What was typed is neither
++ * shown again nor stored.
++ */
++export default function HelpV18() {
++  const navigate = useNavigate()
++  const heard = !!(useLocation().state as { heard?: boolean } | null)?.heard
++  const h = helpFor(deviceZone())
++  const row = 'v18-card u-press flex min-h-[72px] items-center gap-14 rounded-24 px-16 py-12 text-left'
++  const icon = <span className="v18-gold flex size-44 shrink-0 items-center justify-center rounded-full text-[#331B04]" aria-hidden="true"><Phone size={19} /></span>
++  return (
++    <div data-v18-help={heard ? 'heard' : 'asked'} className="v18-sky -mt-[30px] min-h-[calc(100dvh-var(--staging-bar,0px)-72px)] px-20 pb-32 pt-[42px] lg:mx-auto lg:my-24 lg:min-h-0 lg:max-w-[520px] lg:rounded-32 lg:px-40 lg:py-32">
++      <PageMeta title="Get help now" />
++      <button type="button" aria-label="Back" onClick={() => navigate(-1)} className="v18-card u-press flex size-44 items-center justify-center rounded-full text-[#331B04]"><ArrowLeft size={19} /></button>
++      <h1 className="mt-24 text-[32px] font-light leading-[39px] tracking-[-0.02em] text-[#331B04]">{heard ? 'That sounds really heavy.' : 'You do not have to do this alone'}</h1>
++      <p className="mt-12 text-[17px] leading-[26px] text-[#6B5A49]">{heard ? 'Before anything else, talk to someone. A real person, now if you can.' : 'A real person can listen, now.'}</p>
++      <ul className="mt-24 flex flex-col gap-10">
++        {h.emergency && (
++          <li><a href={`tel:${h.emergency.split(' ')[0]}`} className={row}>{icon}<span className="min-w-0"><span className="block text-[17px] font-medium leading-[24px] text-[#331B04]">In danger now: {h.emergency}</span><span className="block text-[14px] leading-[20px] text-[#6B5A49]">Emergency number in {h.country}</span></span></a></li>
++        )}
++        {h.lines.map((l) => {
++          const [name, how] = l.split(/: (.*)/)
++          const tel = /\d[\d -]{2,}/.exec(how ?? '')?.[0].replace(/[ -]/g, '')
++          return <li key={l}><a href={`tel:${tel}`} className={row}>{icon}<span className="min-w-0"><span className="block text-[17px] font-medium leading-[24px] text-[#331B04]">{name}</span><span className="block text-[14px] leading-[20px] text-[#6B5A49]">{(how ?? '').charAt(0).toUpperCase() + (how ?? '').slice(1)}</span></span></a></li>
++        })}
++        <li><a href="https://findahelpline.com" target="_blank" rel="noreferrer" className={row}>{icon}<span className="min-w-0"><span className="block text-[17px] font-medium leading-[24px] text-[#331B04]">findahelpline.com</span><span className="block text-[14px] leading-[20px] text-[#6B5A49]">Lines in {h.country ? 'other countries' : 'your country'}, free</span></span></a></li>
++      </ul>
++      {!h.emergency && <p className="mt-16 text-[16px] leading-[24px] text-[#331B04]">In danger now? Call your local emergency number.</p>}
++      <p className="mt-24 text-[16px] leading-[24px] text-[#6B5A49]">Or wake or ring someone who can be with you. “I am having a hard night, can you stay on the phone?” is enough to say.</p>
++      <button type="button" onClick={() => navigate('/home')} className="u-press mt-24 min-h-[48px] w-full rounded-full text-[16px] font-medium text-[#6B5A49]">Back to Today</button>
++    </div>
++  )
++}
+diff --git a/src/v18/JourneyV18.tsx b/src/v18/JourneyV18.tsx
+index 3e775a0..42b45ef 100644
+--- a/src/v18/JourneyV18.tsx
++++ b/src/v18/JourneyV18.tsx
+@@ -13,7 +13,7 @@ import { useJourneyV15 } from '../v15/useJourneyV15'
+ import { AskV18 } from './AskV18'
+ import { play } from './sound'
+ import { Words } from './SunV18'
+-import { stretch } from './today'
++import { inTheirWords, stretch, v18Milestones } from './today'
+ import './v18.css'
+ 
+ /**
+@@ -46,7 +46,7 @@ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { wo
+   useEffect(() => {
+     logEvent('coach.shown', { c: j.coach.kind, at: 'progress' })
+   }, [j.coach.kind])
+-  const path = j.flip ? j.milestones : milestonesFor(KICK_FLIPS[0])
++  const path = j.flip ? j.milestones : v18Milestones(milestonesFor(KICK_FLIPS[0]))
+   const reached = j.progress?.reached ?? []
+   const next = j.progress?.next ?? null
+   const nextIndex = next ? path.findIndex((m) => m.id === next.milestone.id) : path.length
+@@ -97,7 +97,7 @@ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { wo
+                 <button type="button" data-v18-light={state} aria-pressed={shown === i} aria-label={`${s.name}${state === 'lit' ? ', reached' : state === 'next' ? ', next' : ''}`} onClick={() => (setOpen(i), play(`light${s.n as 1 | 2 | 3 | 4 | 5}`))} className="v18-light" data-s={state}>
+                   <span>{state === 'lit' ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : s.n}</span>
+                 </button>
+-                <span aria-hidden="true" className={`pointer-events-none absolute top-0 w-[120px] -translate-y-1/2 text-[14px] leading-[18px] ${left ? 'right-28 text-right' : 'left-28'} ${state === 'ahead' ? 'text-[#9A8B7A]' : `font-medium ${INK}`}`}>{s.name}</span>
++                <span aria-hidden="true" className={`pointer-events-none absolute top-0 w-[120px] -translate-y-1/2 text-[14px] leading-[18px] ${left ? 'right-28 text-right' : 'left-28'} ${state === 'ahead' ? 'text-[#75644F]' : `font-medium ${INK}`}`}>{s.name}</span>
+               </div>
+             )
+           })}
+@@ -105,7 +105,7 @@ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { wo
+         <div key={shown} aria-live="polite" data-v18-light-card="" className="v18-card v18-in mt-12 rounded-24 px-18 py-14">
+           <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#A0611A]">{lit ? `Light ${m.n} · reached` : next?.milestone.id === m.id ? `Light ${m.n} · next` : `Light ${m.n} · still to come`}</p>
+           <p className={`mt-4 text-[17px] font-medium leading-[24px] ${INK}`}>{m.name}</p>
+-          <p className={`mt-2 text-[15px] leading-[22px] ${SOFT}`}>{lit ? milestoneInsight(m.id, upTo, !!j.record?.example) : next?.milestone.id === m.id ? `${next.remaining.charAt(0).toUpperCase()}${next.remaining.slice(1)}. ${m.line}` : m.line}</p>
++          <p className={`mt-2 text-[15px] leading-[22px] ${SOFT}`}>{lit ? inTheirWords(milestoneInsight(m.id, upTo, !!j.record?.example)) : next?.milestone.id === m.id ? `${next.remaining.charAt(0).toUpperCase()}${next.remaining.slice(1)}. ${m.line}` : m.line}</p>
+         </div>
+         <button type="button" data-v18-journey-action="" onClick={() => (j.flip ? onOpen('Path') : navigate('/home'))} className={`v18-card u-press mt-12 inline-flex min-h-[48px] items-center gap-8 rounded-full px-20 text-[16px] font-medium ${INK}`}>
+           {j.flip ? 'See the whole path' : 'Start on Today'}
+diff --git a/src/v18/MomentV18.tsx b/src/v18/MomentV18.tsx
+index f036524..0ff4247 100644
+--- a/src/v18/MomentV18.tsx
++++ b/src/v18/MomentV18.tsx
+@@ -5,6 +5,7 @@ import type { CheckIn } from '../lib/journey'
+ import { ExampleChip } from '../v13/SectionHeaderV13'
+ import { milestoneInsight, type JourneyProgress, type Milestone } from '../v15/milestones'
+ import { feel } from './sound'
++import { inTheirWords } from './today'
+ import { MotesV18, SunV18, Words } from './SunV18'
+ 
+ /**
+@@ -44,7 +45,7 @@ export function MomentV18({ milestone, total, progress, checkIns, example, onClo
+ 
+         <div className="v18-in v18-card mt-20 w-full rounded-24 px-18 py-14 text-left" style={{ '--d': 1100 } as React.CSSProperties}>
+           <p className="flex items-center gap-8 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#A0611A]">What we noticed {example && <ExampleChip />}</p>
+-          <p data-v18-moment-insight="" className="mt-4 text-[16px] leading-[24px] text-[#331B04]">{milestoneInsight(milestone.id, checkIns, false)}</p>
++          <p data-v18-moment-insight="" className="mt-4 text-[16px] leading-[24px] text-[#331B04]">{inTheirWords(milestoneInsight(milestone.id, checkIns, false))}</p>
+         </div>
+         {next && (
+           <p className="v18-in mt-14 text-[15px] leading-[22px] text-[#6B5A49]" style={{ '--d': 1250 } as React.CSSProperties}>
+diff --git a/src/v18/PlayerV18.tsx b/src/v18/PlayerV18.tsx
+index 94aee9e..62e5093 100644
+--- a/src/v18/PlayerV18.tsx
++++ b/src/v18/PlayerV18.tsx
+@@ -1,205 +1,340 @@
+-import { MoreHorizontal, Pause, Play, Sparkles, X } from 'lucide-react'
++import { BookOpenText, MoreHorizontal, Pause, Play, Sparkles, X } from 'lucide-react'
+ import { useCallback, useEffect, useRef, useState } from 'react'
+ import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+ import { useAudioPlayer } from '../audio/AudioPlayerContext'
+ import { PageMeta } from '../components/PageMeta'
+-import { Scrubber } from '../components/ui/Scrubber'
+ import { ShareSheet } from '../components/ui/ShareSheet'
+-import { addCheckIn } from '../lib/journey'
+ import type { Named } from '../lib/named'
+ import { findVersion } from '../lib/progress'
+ import { findSession } from '../lib/sessions'
+ import type { PilotFinish } from '../pilot/shape'
+ import { inPilot } from '../pilot/store'
+-import { DEFAULT_FLIP } from '../v10/store'
+-import { JourneyMomentV15 } from '../v15/JourneyV15'
++import { flipName } from '../v15/kickstart'
+ import { PlayerAskSheetV15 } from '../v15/PlayerAskSheetV15'
+-import { SCRIPT_LINES, askWithContext, clock, contextChip, contextLine, finishVisible, transcriptIndex } from '../v15/player'
+-import { logEvent } from '../v15/store'
++import { askWithContext, contextChip } from '../v15/player'
++import { logEvent, markSeen } from '../v15/store'
+ import { useJourneyV15 } from '../v15/useJourneyV15'
+-import { feel, play } from './sound'
++import { LIGHT_MINUTES, leftWords, phaseAt, practiceFor, twoHard } from './practice'
++import { needsHelp } from './safety'
++import { feel } from './sound'
++import { addPlay, answerPlay, clearOpen, dropQuestion, markRisk, readHealth } from './store'
+ import { SunV18, Words } from './SunV18'
+ import { SoundSwitchV18 } from './TodayV18'
+ import { FEEL_WORDS, afterWords, restLabel, stretch } from './today'
++import { canRead, chapterTrack, useChapterClock, useReader } from './useChapter'
+ 
++const pilotId = () => `${Date.now()}`
+ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+-type Stage = 'play' | 'feel' | 'after'
++type Stage = 'play' | 'feel' | 'after' | 'asleep'
+ const CREAM = 'text-[#FFF6E6]'
+ const DIM = 'text-[#D9C8B2]'
++/** No answer for this long: they are asleep. The screen goes dark and asks tomorrow. */
++const ASLEEP_MS = 90_000
+ 
+ /**
+- * Design v18 player (docs/design/v18-ux-audit.md §4). Dusk: espresso, warm, no photograph, because a chapter is
+- * listened to lying down with the eyes mostly closed. The sun is Play and Pause and breathes while the chapter plays.
++ * Design v18 player (docs/design/v18-ux-audit.md §4 and §9). Dusk: espresso, warm, no photograph, because a chapter is
++ * listened to lying down with the eyes mostly closed. The sun is Play and Pause and breathes while it plays.
+  *
+- * What v15 did not have: the end. v15's Finish dropped the person into the chat with a typed sentence, and the
+- * check-in (the one thing the whole plan is read from) happened somewhere in that conversation. Here the chapter
+- * lands where it was played: How do you feel now? on one scale the sun answers, then what the chapter did (the
+- * stretch to the next light fills), then rest. A plan chapter only; anything else finishes the way v15's did.
++ * A plan chapter is a guided practice on its own clock (`practice.ts`): it starts from the tap that opened it, lasts
++ * the minutes the person chose, ends by itself, asks how they feel and says what it did. Until J498 it looped a
++ * 20-second recording and never ended. Anything else in the library is a recording: it plays once and stops.
+  */
+ export function PlayerV18() {
+   const { slug } = useParams()
++  const journey = useJourneyV15()
++  const session = findSession(slug)
++  if (!session) return <Navigate to="/home" replace />
++  return journey.flip?.slug === session.slug ? <ChapterV18 journey={journey} /> : <RecordingV18 />
++}
++
++const quiet = `u-press flex size-44 shrink-0 items-center justify-center rounded-full bg-white/10 ${CREAM}`
++
++/** Where you are, as a line that fills; it can be dragged, and it never counts seconds. */
++function Line({ t, total, seek, label }: { t: number; total: number; seek: (s: number) => void; label: string }) {
++  return (
++    <div className="v18-line-bar relative mt-16 flex h-44 items-center">
++      <span className="h-4 w-full overflow-hidden rounded-full bg-white/16" aria-hidden="true"><span className="v18-gold block h-full rounded-full" style={{ width: `${Math.min(100, (t / Math.max(1, total)) * 100)}%` }} /></span>
++      <input type="range" aria-label="Where you are in this chapter" aria-valuetext={label} min={0} max={Math.round(total)} value={Math.round(t)} onChange={(e) => seek(Number(e.target.value))} className="absolute inset-0 w-full cursor-pointer opacity-0" />
++    </div>
++  )
++}
++
++function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) {
+   const navigate = useNavigate()
+-  const location = useLocation()
+   const [params] = useSearchParams()
+-  const session = findSession(slug)
+-  const version = session ? findVersion(session, params.get('v')) : undefined
+-  const named = (location.state as { as?: Named } | null)?.as
+-  const { playing, elapsed, duration, load, toggle, seek } = useAudioPlayer()
+-  const journey = useJourneyV15()
+-  // `?land=feel` opens a plan chapter on its check-in, for review (like `?journey=` loads a sample).
+-  const [rawStage, setStage] = useState<Stage>(() => (params.get('land') === 'feel' ? 'feel' : 'play'))
++  const { playing, load, toggle, stop, fadeOut } = useAudioPlayer()
++  const flip = journey.flip!
++  // Fixed while this screen is open: saving the answer must not turn chapter 3 into chapter 4 under it.
++  const [set] = useState(() => {
++    const gentle = twoHard(journey.checkIns) || Number(params.get('min')) === LIGHT_MINUTES
++    const done = journey.progress?.done ?? 0
++    return { chapter: Math.min(done + 1, flip.shape.chapters), gentle, practice: practiceFor(flip.id, done, readHealth(), gentle), minutes: gentle ? LIGHT_MINUTES : (journey.record?.minutes ?? 10), reached: journey.progress?.reached ?? [] }
++  })
++  const { chapter, practice, minutes } = set
++  // `?land=feel` opens on the check-in, for review (like `?journey=` loads a sample).
++  const [stage, setStage] = useState<Stage>(() => (params.get('land') === 'feel' ? 'feel' : 'play'))
+   const [mood, setMood] = useState(0)
+-  const [saved, setSaved] = useState<{ chapter: number; mood: number } | null>(null)
++  const [saved, setSaved] = useState(0)
++  const [playAt, setPlayAt] = useState(0)
++  const [read, setRead] = useState(false)
+   const [askOpen, setAskOpen] = useState(false)
+-  const [shareOpen, setShareOpen] = useState(false)
+   const [moreOpen, setMoreOpen] = useState(false)
+   const [hour] = useState(() => new Date().getHours())
+-
+-  // Same deck keys as the other players, so the mini player and a return from the chat keep what is playing.
+-  useEffect(() => {
+-    if (!session) return
+-    load({
+-      slug: version ? `${session.slug}#${version.id}` : named ? `${session.slug}#draft` : session.slug,
+-      href: `${location.pathname}${location.search}`,
+-      title: named?.title ?? version?.title ?? session.title,
+-      author: named?.author ?? session.author,
+-      photo: version?.photo ?? session.photo,
+-      gradient: version?.gradient ?? session.gradient,
+-    })
+-  }, [session, version, named, load, location.pathname, location.search])
+   const closeAsk = useCallback(() => setAskOpen(false), [])
+ 
+-  const own = !!session && journey.flip?.slug === session.slug
+-  // The stand-in recordings loop (AudioPlayerContext), so there is no "ended" to land on yet: Finish is the way in.
+-  const stage: Stage = own ? rawStage : 'play'
+-
+-  if (!session) return <Navigate to="/home" replace />
+-
+-  const shown = Math.min(elapsed, duration)
+-  const remaining = Math.max(0, duration - shown)
+-  const line = SCRIPT_LINES[transcriptIndex(SCRIPT_LINES.length, shown, duration)]
+-  const paused = finishVisible(playing, elapsed)
+-  const title = named?.title ?? version?.title ?? session.title
+-  const chapter = saved?.chapter ?? journey.checkIns.length + 1
+-  const flipTitle = journey.flip ? `${cap(journey.flip.bad)} → ${journey.flip.good}` : DEFAULT_FLIP.title
+-  const chip = contextChip(chapter, duration)
+-  const chatPath = `/chat/${session.slug}`
+-  const ownTitle = /^Chapter \d/.test(title)
+-  const finishedAsk = ownTitle ? `I finished ${title}.` : `I finished chapter ${chapter} of ${title}.`
++  useEffect(() => {
++    const t = chapterTrack(flip, chapter)
++    if (t) load(t)
++  }, [flip, chapter, load])
+ 
+-  function leave() {
+-    if (playing) toggle()
+-    navigate(-1)
+-  }
+-  function finish() {
+-    if (playing) toggle()
++  /** The chapter is over, by itself or early. It counts from here, answered or not. */
++  const land = () => {
++    fadeOut(4000)
++    clearOpen()
+     logEvent('feat.use', { f: 'player.finish', ch: chapter })
+     if (inPilot()) {
+-      const state: PilotFinish = { id: `${Date.now()}`, title, minutes: duration / 60, listened: Math.min(elapsed, duration), next: chatPath, nextState: { ask: finishedAsk } }
++      const state: PilotFinish = { id: pilotId(), title: `Chapter ${chapter} · ${flipName(flip)}`, minutes, listened: clock.t, next: '/home', nextState: {} }
+       navigate('/pilot/check-in', { state })
+       return
+     }
+-    if (!own) return navigate(chatPath, { state: { ask: finishedAsk } })
+-    play('step')
++    setPlayAt(addPlay())
+     setStage('feel')
+   }
++  // A faster clock for a review (`?speed=30`); staging only, like every v18 screen.
++  const clock = useChapterClock({ on: stage === 'play', slug: flip.slug, chapter, practice, minutes, playing, speed: Math.min(120, Math.max(1, Number(params.get('speed')) || 1)), onEnd: land })
++  useReader(clock.cue.say, read && playing && stage === 'play')
++  useEffect(() => {
++    if (stage !== 'feel' || mood) return
++    const t = window.setTimeout(() => setStage('asleep'), ASLEEP_MS)
++    return () => window.clearTimeout(t)
++  }, [stage, mood])
++
++  const left = leftWords(clock.total - clock.t)
++  const started = clock.t > 0
++  const home = () => {
++    stop()
++    navigate('/home')
++  }
+   function save() {
+     if (!mood) return
+-    addCheckIn(mood)
++    answerPlay(playAt || addPlay(), mood)
+     logEvent('feat.use', { f: 'player.checkin', ch: chapter, mood })
+-    setSaved({ chapter, mood })
++    setSaved(mood)
+     journey.refresh()
+     feel('rest', 12)
+     setStage('after')
+   }
+-  const quiet = `u-press flex size-44 shrink-0 items-center justify-center rounded-full bg-white/10 ${CREAM}`
++  function skip() {
++    dropQuestion(playAt || addPlay())
++    journey.refresh()
++    setStage('after')
++  }
++  const next = journey.progress?.next ?? null
++  const light = stage === 'after' ? journey.milestones.filter((m) => journey.progress?.reached.includes(m.id) && !set.reached.includes(m.id)).at(-1) : undefined
++  useEffect(() => {
++    if (light) markSeen(light.id)
++  }, [light])
++  const words = saved ? afterWords(saved) : { title: 'That is fine', line: 'The chapter counts all the same.' }
+ 
+   return (
+-    <div data-v18-player={stage === 'play' ? (playing ? 'playing' : 'paused') : stage} className={`v18-dusk relative flex h-dvh flex-col overflow-hidden ${CREAM}`}>
+-      <PageMeta title={session.title} description={session.description} />
++    <div data-v18-player={stage === 'play' ? (playing ? 'playing' : 'paused') : stage} data-v18-practice={practice.id} className={`v18-dusk ${stage === 'asleep' ? 'v18-dusk-asleep' : ''} relative flex h-dvh flex-col overflow-hidden ${CREAM}`}>
++      <PageMeta title={`Chapter ${chapter}`} description={practice.what} />
+       <div className="mx-auto flex h-full w-full max-w-[402px] flex-col px-24 lg:max-w-[520px]" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}>
+         <header className="flex items-center gap-8 py-12">
+-          <button type="button" aria-label="Close" onClick={stage === 'after' ? () => navigate('/home') : leave} className={quiet}><X size={20} /></button>
++          <button type="button" aria-label="Close" onClick={home} className={quiet}><X size={20} /></button>
+           <span className="flex-1" />
+-          <SoundSwitchV18 dark />
++          {stage === 'play' && canRead() && (
++            <button type="button" data-v18-read={read ? 'on' : 'off'} aria-pressed={read} aria-label={read ? 'Stop reading the words aloud' : 'Read the words aloud'} onClick={() => setRead((r) => !r)} className={`${quiet} ${read ? '!bg-[#FFE682] !text-[#331B04]' : ''}`}><BookOpenText size={19} /></button>
++          )}
+           {stage === 'play' && (
+-            <>
+-              <button type="button" aria-label="Ask Aurelia about this chapter" onClick={() => (logEvent('feat.use', { f: 'player.ask' }), setAskOpen(true))} className={quiet}><Sparkles size={20} className="text-[#FFE682]" /></button>
+-              <div className="relative">
+-                <button type="button" aria-label="More" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} className={quiet}><MoreHorizontal size={20} /></button>
+-                {moreOpen && (
+-                  <div role="menu" className="v18-in absolute right-0 top-52 z-10 flex w-[200px] flex-col overflow-hidden rounded-16 bg-[#FFFDF8] py-4 text-[16px] text-[#331B04] shadow-lg">
+-                    <button type="button" role="menuitem" onClick={() => navigate(`/session/${session.slug}`)} className="min-h-[48px] px-16 text-left">Session details</button>
+-                    <button type="button" role="menuitem" onClick={() => navigate(chatPath)} className="min-h-[48px] px-16 text-left">Open the chat</button>
+-                    <button type="button" role="menuitem" onClick={() => (setMoreOpen(false), setShareOpen(true))} className="min-h-[48px] px-16 text-left">Share</button>
+-                  </div>
+-                )}
+-              </div>
+-            </>
++            <div className="relative">
++              <button type="button" aria-label="More" aria-expanded={moreOpen} onClick={() => setMoreOpen((x) => !x)} className={quiet}><MoreHorizontal size={20} /></button>
++              {moreOpen && (
++                <div role="menu" className="v18-in absolute right-0 top-52 z-10 flex w-[220px] flex-col overflow-hidden rounded-16 bg-[#FFFDF8] py-4 text-[16px] text-[#331B04] shadow-lg">
++                  <button type="button" role="menuitem" onClick={() => (setMoreOpen(false), setAskOpen(true))} className="flex min-h-[48px] items-center gap-10 px-16 text-left"><Sparkles size={17} aria-hidden="true" className="text-[#C98A00]" />Ask Aurelia</button>
++                  <button type="button" role="menuitem" onClick={() => navigate('/help-now')} className="min-h-[48px] px-16 text-left">Need someone now?</button>
++                </div>
++              )}
++            </div>
+           )}
+         </header>
+ 
+         {stage === 'play' && (
+           <>
+             <div className="flex flex-1 flex-col items-center justify-center text-center">
+-              <SunV18 size={236} still={!playing} mood={playing ? 'full' : 'rest'} label={playing ? 'Pause' : 'Play'} onPress={() => (toggle(), undefined)}>
+-                {playing ? <Pause size={34} fill="currentColor" strokeWidth={0} /> : <Play size={34} fill="currentColor" strokeWidth={0} style={{ marginLeft: 5 }} />}
++              <p className={`text-[14px] leading-[20px] ${DIM}`}>Chapter {chapter} · {practice.name}</p>
++              <SunV18 size={236} still={!playing} mood={playing ? 'full' : 'rest'} breath={playing && clock.cue.paced ? phaseAt(clock.t) : undefined} label={playing ? 'Pause' : started ? 'Carry on' : 'Play'} onPress={toggle} data-v18-quiet={playing ? '' : undefined}>
++                {playing ? <Pause size={30} fill="currentColor" strokeWidth={0} /> : <Play size={34} fill="currentColor" strokeWidth={0} style={{ marginLeft: 5 }} />}
+               </SunV18>
+-              <p key={line} data-v18-line="" aria-live="polite" className={`v18-line mt-24 min-h-[64px] max-w-[18ch] text-[24px] font-light leading-[32px] tracking-[-0.01em] ${CREAM}`}>{line}</p>
++              {/* The words stay still; only this follows the breath, so they can never say the opposite. */}
++              <p data-v18-phase="" aria-hidden="true" className={`mt-12 h-20 text-[15px] leading-[20px] ${DIM}`}>{playing && clock.cue.paced ? (phaseAt(clock.t) === 'in' ? 'In' : 'Out') : ''}</p>
++              {started || playing ? (
++                <p key={clock.cue.at} data-v18-line="" aria-live="polite" className={`v18-line mt-8 min-h-[96px] max-w-[20ch] text-balance text-[24px] font-light leading-[32px] tracking-[-0.01em] ${CREAM}`}>{clock.cue.say}</p>
++              ) : (
++                <p className={`mt-8 min-h-[96px] max-w-[28ch] text-[17px] leading-[26px] ${DIM}`}>{practice.what}</p>
++              )}
+             </div>
+             <section aria-label="This chapter">
+-              <h1 className={`text-[20px] font-medium leading-[26px] ${CREAM}`}>{title}</h1>
+-              {!ownTitle && <p className={`mt-2 text-[14px] leading-[20px] ${DIM}`}>{contextLine(chapter, flipTitle)}</p>}
+-              <div className="relative mx-14 mt-20 h-7">
+-                <Scrubber className="absolute top-1/2 left-0 -translate-y-1/2" shown={shown} duration={duration} elapsed={elapsed} seek={seek} valueText={`${clock(shown)} of ${clock(duration)}`} />
+-              </div>
+-              <div className={`mt-10 flex justify-between text-[14px] leading-[20px] tabular-nums ${DIM}`}>
+-                <span>{clock(shown)}</span>
+-                <span>{clock(remaining)} left</span>
++              <h1 className="sr-only">Chapter {chapter}: {practice.name}, {minutes} minutes</h1>
++              <Line t={clock.t} total={clock.total} seek={clock.seek} label={left} />
++              <p data-v18-left="" className={`text-center text-[14px] leading-[20px] ${DIM}`}>{started ? left : `${minutes} min`}</p>
++              {/* Always the same height, so pausing does not move the light. */}
++              <div className="mt-12 flex min-h-[104px] flex-col items-center justify-end gap-4">
++                {!playing && started && (
++                  <>
++                    <button type="button" data-v18-carry-on="" onClick={toggle} className="v18-in u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">Carry on</button>
++                    <button type="button" data-v18-finish="" onClick={land} className={`u-press min-h-[44px] px-16 text-[15px] ${CREAM}`}>End here</button>
++                  </>
++                )}
+               </div>
+-              {paused && (
+-                <div className="v18-in mt-16 flex flex-col items-center gap-4">
+-                  <button type="button" data-v18-finish="" onClick={finish} className="u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">{own ? 'Finish and say how it felt' : 'Finish'}</button>
+-                  <button type="button" onClick={leave} className={`u-press min-h-[44px] px-16 text-[14px] ${DIM}`}>Leave without finishing</button>
+-                </div>
+-              )}
+             </section>
+           </>
+         )}
+ 
+-        {stage === 'feel' && <FeelV18 mood={mood} onMood={setMood} onSave={save} onSkip={() => navigate('/home')} />}
++        {stage === 'feel' && <FeelV18 mood={mood} onMood={setMood} onSave={save} onSkip={skip} />}
++
++        {stage === 'asleep' && (
++          <button type="button" data-v18-asleep="" onClick={() => setStage('feel')} className={`flex flex-1 flex-col items-center justify-center gap-24 text-center ${DIM}`}>
++            <SunV18 size={96} mood="rest" still />
++            <span className="text-[17px] leading-[26px]">Sleep well. I will ask another time.</span>
++          </button>
++        )}
+ 
+-        {stage === 'after' && saved && journey.flip && journey.progress && (
++        {stage === 'after' && (
+           <div data-v18-after="" className="flex flex-1 flex-col text-center">
+             <div className="flex flex-1 flex-col items-center justify-center">
+               <SunV18 size={148} mood="rest" />
+-              <p className={`v18-in mt-16 text-[14px] leading-[20px] ${DIM}`}>Chapter {saved.chapter} is done · you felt {FEEL_WORDS[saved.mood - 1].toLowerCase()}</p>
+-              <Words as="h1" text={afterWords(saved.mood).title} className={`mt-8 block text-[30px] font-light leading-[37px] tracking-[-0.02em] ${CREAM}`} />
+-              <p className={`v18-in mt-10 max-w-[30ch] text-[16px] leading-[24px] ${DIM}`} style={{ '--d': 420 } as React.CSSProperties}>{afterWords(saved.mood).line}</p>
+-              {journey.progress.next && (
+-                <div className="v18-in mt-24 w-full rounded-24 bg-white/8 px-18 py-14 text-left" style={{ '--d': 620 } as React.CSSProperties}>
+-                  <p className={`text-[14px] leading-[20px] ${DIM}`}>On the way to <span className={`font-medium ${CREAM}`}>{journey.progress.next.milestone.name}</span></p>
+-                  <div className="mt-10 h-8 overflow-hidden rounded-full bg-white/12" role="img" aria-label={`${journey.progress.next.remaining} to go`}>
+-                    <div className="v18-fill" style={{ '--from': stretch(journey.milestones, journey.progress).from, '--to': stretch(journey.milestones, journey.progress).to } as React.CSSProperties} />
+-                  </div>
+-                  <p className={`mt-8 text-[14px] leading-[20px] ${DIM}`}>{cap(journey.progress.next.remaining)}.</p>
++              <p className={`v18-in mt-16 text-[14px] leading-[20px] ${DIM}`}>Chapter {chapter} is done{saved ? ` · you felt ${FEEL_WORDS[saved - 1].toLowerCase()}` : ''}</p>
++              <Words as="h1" text={words.title} className={`mt-8 block text-[30px] font-light leading-[37px] tracking-[-0.02em] ${CREAM}`} />
++              <p className={`v18-in mt-10 max-w-[30ch] text-[16px] leading-[24px] ${DIM}`} style={{ '--d': 420 } as React.CSSProperties}>{words.line}</p>
++              {(light || next) && (
++                <div data-v18-light={light?.id} className="v18-in mt-24 w-full rounded-24 bg-white/8 px-18 py-14 text-left" style={{ '--d': 620 } as React.CSSProperties}>
++                  {light && (
++                    <p className="flex items-center gap-10 text-[16px] leading-[24px]"><span className="v18-gem shrink-0" data-s="done" aria-hidden="true">{light.n}</span><span><span className={`font-medium ${CREAM}`}>A light came on: {light.name}.</span> <span className={DIM}>{light.changed}</span></span></p>
++                  )}
++                  {next && !light && journey.progress && (
++                    <>
++                      <p className={`text-[14px] leading-[20px] ${DIM}`}>On the way to <span className={`font-medium ${CREAM}`}>{next.milestone.name}</span></p>
++                      <div className="mt-10 h-8 overflow-hidden rounded-full bg-white/12" role="img" aria-label={`${next.remaining} to go`}>
++                        <div className="v18-fill" style={{ '--from': stretch(journey.milestones, journey.progress).from, '--to': stretch(journey.milestones, journey.progress).to } as React.CSSProperties} />
++                      </div>
++                    </>
++                  )}
++                  {next && <p className={`mt-8 text-[14px] leading-[20px] ${DIM}`}>{light ? `Next: ${next.remaining}` : cap(next.remaining)}.</p>}
+                 </div>
+               )}
+             </div>
+-            <button type="button" data-v18-rest="" onClick={() => navigate('/home')} className="u-press h-56 w-full shrink-0 rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">{restLabel(hour)}</button>
+-            <div className={`mt-4 flex items-center justify-center gap-20 text-[14px] ${DIM}`}>
+-              <button type="button" onClick={() => navigate(chatPath, { state: { ask: `${finishedAsk} I felt ${FEEL_WORDS[saved.mood - 1].toLowerCase()} after.` } })} className="u-press min-h-[44px]">Talk it through</button>
+-              {saved.mood <= 2 && <Link to="/help-now" className="u-tap inline-flex min-h-[44px] items-center underline underline-offset-4">Need someone now?</Link>}
+-            </div>
+-            <JourneyMomentV15 j={journey} />
++            {saved > 0 && saved <= 2 && <Link to="/help-now" className={`mx-auto mb-8 inline-flex min-h-[44px] items-center text-[15px] underline underline-offset-4 ${CREAM}`}>Need someone now?</Link>}
++            <button type="button" data-v18-rest="" onClick={home} className="u-press h-56 w-full shrink-0 rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">{restLabel(hour)}</button>
+           </div>
+         )}
+       </div>
++      {askOpen && <Ask chip={contextChip(chapter, minutes * 60)} title={`Chapter ${chapter}, ${practice.name.toLowerCase()}`} chat={`/chat/${flip.slug}`} onClose={closeAsk} />}
++    </div>
++  )
++}
++
++/** The ask sheet; what is typed is read for risk before it goes anywhere. */
++function Ask({ chip, title, chat, onClose }: { chip: string; title: string; chat: string; onClose: () => void }) {
++  const navigate = useNavigate()
++  const { stop } = useAudioPlayer()
++  return (
++    <PlayerAskSheetV15
++      chip={chip}
++      onClose={onClose}
++      onSend={(message) => {
++        if (needsHelp(message)) {
++          markRisk()
++          stop()
++          return navigate('/help-now', { state: { heard: true } })
++        }
++        navigate(chat, { state: { ask: askWithContext(message, chip, title) } })
++      }}
++      onVoice={() => navigate(chat, { state: { startVoice: true } })}
++    />
++  )
++}
+ 
++/** Anything else from the library: a recording, played once, with a clear end and two ways on. */
++function RecordingV18() {
++  const { slug } = useParams()
++  const navigate = useNavigate()
++  const location = useLocation()
++  const [params] = useSearchParams()
++  const session = findSession(slug)!
++  const version = findVersion(session, params.get('v'))
++  const named = (location.state as { as?: Named } | null)?.as
++  const { playing, elapsed, duration, load, toggle, stop, fadeOut, seek } = useAudioPlayer()
++  const [ended, setEnded] = useState(false)
++  const [askOpen, setAskOpen] = useState(false)
++  const [shareOpen, setShareOpen] = useState(false)
++  const [moreOpen, setMoreOpen] = useState(false)
++  const closeAsk = useCallback(() => setAskOpen(false), [])
++  const title = named?.title ?? version?.title ?? session.title
++  const author = named?.author ?? session.author
++  useEffect(() => {
++    load({ slug: version ? `${session.slug}#${version.id}` : named ? `${session.slug}#draft` : session.slug, href: `${location.pathname}${location.search}`, title, author, photo: version?.photo ?? session.photo, gradient: version?.gradient ?? session.gradient })
++  }, [session, version, named, load, location.pathname, location.search, title, author])
++  // The element loops for the other players; here the end is the end.
++  const over = playing && duration > 1 && elapsed >= duration - 0.6
++  const latest = useRef(fadeOut)
++  useEffect(() => {
++    latest.current = fadeOut
++  })
++  useEffect(() => {
++    if (!over) return
++    latest.current(500)
++    // oxlint-disable-next-line react/set-state-in-effect -- the audio element's clock is the external system
++    setEnded(true)
++  }, [over])
++  const shown = ended ? duration : Math.min(elapsed, duration)
++  const again = () => {
++    setEnded(false)
++    seek(0)
++    toggle()
++  }
++  const home = () => {
++    stop()
++    navigate(-1)
++  }
++  return (
++    <div data-v18-player={ended ? 'ended' : playing ? 'playing' : 'paused'} className={`v18-dusk relative flex h-dvh flex-col overflow-hidden ${CREAM}`}>
++      <PageMeta title={session.title} description={session.description} />
++      <div className="mx-auto flex h-full w-full max-w-[402px] flex-col px-24 lg:max-w-[520px]" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}>
++        <header className="flex items-center gap-8 py-12">
++          <button type="button" aria-label="Close" onClick={home} className={quiet}><X size={20} /></button>
++          <span className="flex-1" />
++          <SoundSwitchV18 dark />
++          <div className="relative">
++            <button type="button" aria-label="More" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} className={quiet}><MoreHorizontal size={20} /></button>
++            {moreOpen && (
++              <div role="menu" className="v18-in absolute right-0 top-52 z-10 flex w-[200px] flex-col overflow-hidden rounded-16 bg-[#FFFDF8] py-4 text-[16px] text-[#331B04] shadow-lg">
++                <button type="button" role="menuitem" onClick={() => navigate(`/session/${session.slug}`)} className="min-h-[48px] px-16 text-left">Session details</button>
++                <button type="button" role="menuitem" onClick={() => (setMoreOpen(false), setAskOpen(true))} className="min-h-[48px] px-16 text-left">Ask Aurelia</button>
++                <button type="button" role="menuitem" onClick={() => (setMoreOpen(false), setShareOpen(true))} className="min-h-[48px] px-16 text-left">Share</button>
++              </div>
++            )}
++          </div>
++        </header>
++        <div className="flex flex-1 flex-col items-center justify-center text-center">
++          <SunV18 size={236} still={!playing} mood={playing ? 'full' : 'rest'} label={playing ? 'Pause' : ended ? 'Play again' : 'Play'} onPress={ended ? again : toggle}>
++            {playing ? <Pause size={30} fill="currentColor" strokeWidth={0} /> : <Play size={34} fill="currentColor" strokeWidth={0} style={{ marginLeft: 5 }} />}
++          </SunV18>
++          <h1 className={`mt-24 text-[24px] font-light leading-[32px] ${CREAM}`}>{ended ? 'That was it' : title}</h1>
++          <p className={`mt-4 text-[14px] leading-[20px] ${DIM}`}>{ended ? title : author}</p>
++        </div>
++        <Line t={shown} total={duration} seek={(s) => (setEnded(false), seek(s))} label={leftWords(duration - shown)} />
++        <div className="mt-12 flex min-h-[104px] flex-col items-center justify-end gap-4">
++          {ended && (
++            <>
++              <button type="button" data-v18-back="" onClick={home} className="v18-in u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">Done</button>
++              <button type="button" onClick={again} className={`u-press min-h-[44px] px-16 text-[15px] ${CREAM}`}>Play again</button>
++            </>
++          )}
++        </div>
++      </div>
+       {shareOpen && <ShareSheet title={session.title} url={window.location.href} onClose={() => setShareOpen(false)} />}
+-      {askOpen && (
+-        <PlayerAskSheetV15 chip={chip} onClose={closeAsk} onSend={(message) => navigate(chatPath, { state: { ask: askWithContext(message, chip, title) } })} onVoice={() => navigate(chatPath, { state: { startVoice: true } })} />
+-      )}
++      {askOpen && <Ask chip={contextChip(1, duration)} title={title} chat={`/chat/${session.slug}`} onClose={closeAsk} />}
+     </div>
+   )
+ }
+diff --git a/src/v18/StartV18.tsx b/src/v18/StartV18.tsx
+index 06e1c35..48f4f37 100644
+--- a/src/v18/StartV18.tsx
++++ b/src/v18/StartV18.tsx
+@@ -6,12 +6,23 @@ import { buildChatStateUrl } from '../v13/chatParams'
+ import { KICK_FLIPS, MINUTE_CHOICES, flipName, whatItTakes, type KickFlip } from '../v15/kickstart'
+ import { milestonesFor } from '../v15/milestones'
+ import { beginFlip, logEvent } from '../v15/store'
++import { HEALTH_CHOICES, practiceFor, type Health, type HealthNote } from './practice'
+ import { feel, play } from './sound'
++import { clearPlan, writeHealth } from './store'
+ import { SunV18, Words } from './SunV18'
+ import { SoundSwitchV18 } from './TodayV18'
++import { v18Milestones } from './today'
++import { useBeginChapter } from './useChapter'
+ 
+-type Step = 'goal' | 'time' | 'plan'
+-const ORDER: Step[] = ['goal', 'time', 'plan']
++type Step = 'goal' | 'time' | 'health' | 'plan'
++const ORDER: Step[] = ['goal', 'time', 'health', 'plan']
++/** What the plan is, in terms of what they will do; never what it will cure (audit F22). */
++const WHY: Record<string, string> = {
++  sleep: 'You chose sleep. Each evening is one short practice that settles your body before bed.',
++  stress: 'You chose stress. Each evening is one short practice that lets your body come down.',
++  worry: 'You chose worry. Each evening is one short practice that brings you back to where you are.',
++  mood: 'You chose a low mood. Each evening is one short practice, small enough for a heavy day.',
++}
+ const ICONS: Record<string, LucideIcon> = { sleep: Moon, stress: Wind, worry: HeartPulse, mood: Sun }
+ const INK = 'text-[#331B04]'
+ const SOFT = 'text-[#6B5A49]'
+@@ -31,6 +42,16 @@ export default function StartV18() {
+   const [dir, setDir] = useState<'on' | 'back'>('on')
+   const [flip, setFlip] = useState<KickFlip | null>(chosen)
+   const [minutes, setMinutes] = useState<number | null>(null)
++  const [notes, setNotes] = useState<HealthNote[]>([])
++  const [health, setHealth] = useState<Health>(null)
++  const beginChapter = useBeginChapter()
++  const answerHealth = (h: Health) => {
++    setHealth(h)
++    writeHealth(h)
++    logEvent('kick.step', { s: 'health', v: h === null ? 'skip' : h.length ? 'some' : 'none' })
++    feel('choose')
++    after('plan')
++  }
+   const timer = useRef<number | undefined>(undefined)
+   useEffect(() => logEvent('kick.open'), [])
+   useEffect(() => () => window.clearTimeout(timer.current), [])
+@@ -48,11 +69,11 @@ export default function StartV18() {
+   function begin() {
+     if (!flip) return
+     const min = minutes ?? 10
++    clearPlan()
+     beginFlip(flip.id, min)
+     logEvent('kick.begin', { flip: flip.id, min })
+-    logEvent('ch.play', { n: 1, src: 'kick', flip: flip.id })
+     feel('begin', 14)
+-    navigate(`/play/${flip.slug}`, { replace: true, state: { as: { title: `Chapter 1 · ${flipName(flip)}`, author: 'Aurelia' } } })
++    beginChapter(flip, 1, 'kick', { replace: true })
+   }
+ 
+   return (
+@@ -63,7 +84,7 @@ export default function StartV18() {
+           <button type="button" aria-label={index > 0 ? 'Back' : 'Close'} onClick={() => (index > 0 ? go(ORDER[index - 1], true) : navigate('/home'))} className="v18-card u-press flex size-44 shrink-0 items-center justify-center rounded-full text-[#331B04]">
+             <ArrowLeft size={18} />
+           </button>
+-          <div className="flex flex-1 items-center gap-6" role="progressbar" aria-label="Steps" aria-valuemin={1} aria-valuemax={3} aria-valuenow={index + 1}>
++          <div className="flex flex-1 items-center gap-6" role="progressbar" aria-label="Steps" aria-valuemin={1} aria-valuemax={4} aria-valuenow={index + 1}>
+             {ORDER.map((s, i) => (
+               <span key={s} className="h-4 flex-1 overflow-hidden rounded-full bg-[#331B04]/10">
+                 <span className="v18-gold block h-full rounded-full transition-transform duration-500 ease-out" style={{ transform: `scaleX(${i <= index ? 1 : 0})`, transformOrigin: 'left' }} />
+@@ -139,7 +160,7 @@ export default function StartV18() {
+                       setMinutes(m)
+                       feel(`light${(i + 2) as 2 | 3 | 4}`)
+                       logEvent('kick.step', { s: 'time', v: m })
+-                      after('plan')
++                      after('health')
+                     }}
+                     className="v18-card v18-choice flex h-[148px] flex-col items-center justify-end rounded-24 pb-14"
+                   >
+@@ -154,8 +175,33 @@ export default function StartV18() {
+             </>
+           )}
+ 
+-          {step === 'plan' && flip && <PlanV18 flip={flip} minutes={minutes ?? 10} onBegin={begin} onOther={() => go('goal', true)} />}
+-          {step !== 'plan' && (
++          {step === 'health' && flip && (
++            <>
++              <SunV18 size={64} />
++              <Words as="h1" text="Anything to work around?" className={`mt-12 block text-[32px] font-light leading-[39px] tracking-[-0.02em] ${INK}`} />
++              <p className={`mt-10 text-[17px] leading-[26px] ${SOFT}`}>So nothing you are offered works against you. It stays on this phone.</p>
++              <ul className="mt-20 flex flex-col gap-10">
++                {HEALTH_CHOICES.map((c) => {
++                  const on = notes.includes(c.id)
++                  return (
++                    <li key={c.id}>
++                      <button type="button" data-v18-health={c.id} aria-pressed={on} onClick={() => (feel('tap', 6), setNotes(on ? notes.filter((x) => x !== c.id) : [...notes, c.id]))} className={`v18-card v18-choice flex min-h-[60px] w-full items-center gap-14 rounded-24 px-18 text-left text-[17px] leading-[24px] ${INK}`}>
++                        <span className="flex-1">{c.label}</span>
++                        <span aria-hidden="true" className={`flex size-24 items-center justify-center rounded-full border-2 ${on ? 'v18-gold border-transparent' : 'border-[#D9C7A8]'}`}>{on && <Check size={14} strokeWidth={3} />}</span>
++                      </button>
++                    </li>
++                  )
++                })}
++              </ul>
++              <div className="mt-auto pt-20">
++                <button type="button" data-v18-health-done="" onClick={() => answerHealth(notes)} className="v18-primary flex h-56 w-full items-center justify-center rounded-full text-[17px] font-semibold">{notes.length ? 'Work around this' : 'Nothing to work around'}</button>
++                <button type="button" data-v18-health-skip="" onClick={() => answerHealth(null)} className={`u-press mx-auto mt-4 flex min-h-[44px] items-center px-16 text-[15px] ${SOFT}`}>Rather not say</button>
++              </div>
++            </>
++          )}
++
++          {step === 'plan' && flip && <PlanV18 health={health} flip={flip} minutes={minutes ?? 10} onBegin={begin} onOther={() => go('goal', true)} />}
++          {step !== 'plan' && step !== 'health' && (
+             <button type="button" data-v18-not-now="" onClick={() => navigate('/home')} className={`u-press mx-auto mt-auto flex min-h-[48px] items-center px-24 text-[15px] ${SOFT}`}>Not now</button>
+           )}
+         </main>
+@@ -169,9 +215,10 @@ const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(p
+ const LIGHT_EVERY = 260
+ const LIGHTS_FROM = 900
+ 
+-function PlanV18({ flip, minutes, onBegin, onOther }: { flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void }) {
++function PlanV18({ flip, minutes, health, onBegin, onOther }: { health: Health; flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void }) {
+   const takes = whatItTakes(minutes, flip.shape)
+-  const path = milestonesFor(flip)
++  const path = v18Milestones(milestonesFor(flip))
++  const first = practiceFor(flip.id, 0, health)
+   const [lit, setLit] = useState(() => (reduced() ? path.length : 0))
+   const [open, setOpen] = useState<number | null>(null)
+   useEffect(() => {
+@@ -195,7 +242,7 @@ function PlanV18({ flip, minutes, onBegin, onOther }: { flip: KickFlip; minutes:
+     <div data-v18-kick-plan={flip.id} data-v18-lit={lit} className="flex flex-1 flex-col">
+       <p className="v18-in text-[13px] font-semibold uppercase tracking-[0.08em] text-[#A0611A]">Your plan</p>
+       <Words as="h1" text={flipName(flip)} className={`mt-6 block text-[32px] font-light leading-[39px] tracking-[-0.02em] ${INK}`} />
+-      <p className={`v18-in mt-10 text-[16px] leading-[24px] ${SOFT}`} style={{ '--d': 380 } as React.CSSProperties}>{flip.why}</p>
++      <p className={`v18-in mt-10 text-[16px] leading-[24px] ${SOFT}`} style={{ '--d': 380 } as React.CSSProperties}>{WHY[flip.id]}</p>
+ 
+       <ul className="v18-in mt-16 grid grid-cols-3 gap-8" style={{ '--d': 560 } as React.CSSProperties} aria-label="What it takes">
+         {facts.map(([Icon, big, small]) => (
+@@ -223,7 +270,7 @@ function PlanV18({ flip, minutes, onBegin, onOther }: { flip: KickFlip; minutes:
+           <span className={`font-medium ${INK}`}>{path[shown].name}.</span> <span className={SOFT}>{path[shown].line}</span>
+         </p>
+       </section>
+-      <p className={`v18-in mt-10 text-[14px] leading-[20px] ${SOFT}`} style={{ '--d': 880 } as React.CSSProperties}>A chapter is one short session you listen to. Miss a night and nothing is lost.</p>
++      <p className={`v18-in mt-10 text-[14px] leading-[20px] ${SOFT}`} style={{ '--d': 880 } as React.CSSProperties}>First: {first.name.toLowerCase()}. {first.what} Miss a night and nothing is lost.</p>
+ 
+       <div className="mt-auto pt-16">
+         <button type="button" data-v18-begin="" onClick={onBegin} className="v18-primary flex h-60 w-full items-center justify-center gap-12 rounded-full text-[17px] font-semibold">
+diff --git a/src/v18/TodayV18.tsx b/src/v18/TodayV18.tsx
+index 6e27e63..235fe4a 100644
+--- a/src/v18/TodayV18.tsx
++++ b/src/v18/TodayV18.tsx
+@@ -1,9 +1,8 @@
+-import { ChevronRight, HeartPulse, Moon, Play, Sun, Volume2, VolumeX, Wind, type LucideIcon } from 'lucide-react'
++import { ChevronRight, HeartPulse, Phone, Moon, Play, Sun, Volume2, VolumeX, Wind, type LucideIcon } from 'lucide-react'
+ import { useCallback, useEffect, useRef, useState } from 'react'
+ import { Link, useNavigate } from 'react-router-dom'
+ import { PageMeta } from '../components/PageMeta'
+ import { AureliaLogo } from '../components/ui/AureliaLogo'
+-import { buildChatStateUrl } from '../v13/chatParams'
+ import { JourneyMomentV15 } from '../v15/JourneyV15'
+ import { KICK_FLIPS, flipName } from '../v15/kickstart'
+ import { applySampleFromSearch, logEvent } from '../v15/store'
+@@ -13,7 +12,11 @@ import { AskV18 } from './AskV18'
+ import { RoadV18 } from './RoadV18'
+ import { BREATH, feel, hush, play, setSound, useSoundOn } from './sound'
+ import { MotesV18, SunV18, Words } from './SunV18'
+-import { BREATHS, LIGHTER_ASK, afterBreath, breathWord, greeting, sunMood, timeOfDay } from './today'
++import { useAudioPlayer } from '../audio/AudioPlayerContext'
++import { LIGHT_MINUTES, canPace, leftWords, practiceFor, twoHard, PRACTICES } from './practice'
++import { answerPlay, dropQuestion, openQuestion, readHealth, readOpen, riskToday } from './store'
++import { BREATHS, FEEL_WORDS, afterBreath, breathWord, greeting, sunMood, timeOfDay } from './today'
++import { useBeginChapter } from './useChapter'
+ 
+ /**
+  * Design v18: Today, the home for a signed-in person (docs/design/v18-ux-audit.md).
+@@ -102,12 +105,44 @@ export default function TodayV18() {
+     logEvent('coach.shown', { c: j.coach.kind, at: 'create' })
+   }, [j.coach.kind])
+   const n = flip ? Math.min((j.progress?.done ?? 0) + 1, flip.shape.chapters) : 0
+-  const playTonight = j.coach.action.to === 'play'
++  // The day something they typed read as risk, talking to someone comes first and no chapter is offered (J498).
++  const risk = riskToday()
++  const playTonight = j.coach.action.to === 'play' && !risk
++  const begin = useBeginChapter()
++  const { track, stop } = useAudioPlayer()
++  // Coming back from a chapter (the back button) leaves its sound behind; Today is quiet.
++  const [arrivedWithSound] = useState(() => track?.slug.includes('#ch') ?? false)
++  useEffect(() => {
++    if (arrivedWithSound) stop()
++  }, [arrivedWithSound, stop])
++  const [health] = useState(readHealth)
++  const gentle = !!flip && twoHard(j.checkIns)
++  const minutes = gentle ? LIGHT_MINUTES : (j.record?.minutes ?? 10)
++  const half = flip && playTonight ? readOpen(flip.slug, n) : null
++  const practice = half ? PRACTICES[half.practice] : flip ? practiceFor(flip.id, n - 1, health, gentle) : null
+   const go = () => {
+-    logEvent('coach.tap', { c: j.coach.kind, at: 'create' })
++    logEvent('coach.tap', { c: risk ? 'risk' : j.coach.kind, at: 'create' })
++    if (risk) return navigate('/help-now')
+     feel(playTonight ? 'begin' : 'step', 12)
++    if (playTonight && flip) return begin(flip, n, `coach.${j.coach.kind}`, half?.minutes === LIGHT_MINUTES ? { minutes: LIGHT_MINUTES } : {})
+     act(j.coach)
+   }
++  const shorter = () => {
++    if (!flip) return
++    feel('begin', 12)
++    begin(flip, n, 'today.short', { minutes: LIGHT_MINUTES })
++  }
++  const label = half ? 'Carry on' : playTonight ? 'Begin' : j.coach.action.label
++  const [question, setQuestion] = useState(openQuestion)
++  const answer = (mood: number) => {
++    if (!question) return
++    if (mood) {
++      answerPlay(question.at, mood)
++      feel(`feel${mood as 1 | 2 | 3 | 4 | 5}`)
++    } else dropQuestion(question.at)
++    setQuestion(null)
++    j.refresh()
++  }
+   const breathing = breath.phase !== null
+ 
+   return (
+@@ -132,24 +167,36 @@ export default function TodayV18() {
+               </>
+             ) : (
+               <>
+-                <p className={`v18-in text-[14px] leading-[20px] ${SOFT}`}>{greeting(hour)} · {j.coach.eyebrow}</p>
++                <p className={`v18-in text-[14px] leading-[20px] ${SOFT}`}>{risk ? greeting(hour) : `${greeting(hour)} · ${j.coach.eyebrow}`}</p>
+                 <Words as="h1" id="v18-title" text={j.coach.title} className={`mt-8 block text-[32px] font-light leading-[39px] tracking-[-0.02em] ${INK}`} />
+                 <p className={`v18-in mt-12 max-w-[34ch] text-[17px] leading-[26px] ${SOFT}`} style={{ '--d': 420 } as React.CSSProperties}>{breathed || j.coach.line}</p>
+               </>
+             )}
+           </section>
+ 
++          {question && !breathing && !risk && (
++            <section data-v18-question="" aria-label="Your last chapter" className="v18-card v18-in mt-16 rounded-24 px-16 pb-8 pt-14">
++              <p className={`text-[16px] leading-[24px] ${INK}`}>Your last chapter ended quietly. How did it leave you?</p>
++              <div className="mt-10 grid grid-cols-5 gap-4">
++                {FEEL_WORDS.map((w, i) => (
++                  <button key={w} type="button" onClick={() => answer(i + 1)} className={`u-press min-h-[48px] rounded-12 bg-[#FFF3D6] px-2 text-[13px] leading-[16px] ${INK}`}>{w}</button>
++                ))}
++              </div>
++              <button type="button" onClick={() => answer(0)} className={`u-press mx-auto flex min-h-[44px] items-center px-16 text-[14px] ${SOFT}`}>Skip</button>
++            </section>
++          )}
++
+           <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
+             <SunV18
+               size={breathing ? 208 : 184}
+-              mood={sunMood(j.coach.kind)}
++              mood={risk ? 'soft' : sunMood(j.coach.kind)}
+               breath={breath.phase}
+-              orbit={j.coach.kind === 'streak' ? (j.progress?.currentStreak ?? 0) : 0}
++              orbit={!risk && j.coach.kind === 'streak' ? (j.progress?.currentStreak ?? 0) : 0}
+               data-v18-primary={playTonight ? 'play' : 'next'}
+-              label={breathing ? 'Stop the breathing' : playTonight ? `${j.coach.action.label}, chapter ${n} of ${flip.shape.chapters}` : j.coach.action.label}
++              label={breathing ? 'Stop the breathing' : playTonight ? `${label}, chapter ${n} of ${flip.shape.chapters}, ${practice?.name}` : label}
+               onPress={breathing ? () => breath.stop() : go}
+             >
+-              {!breathing && (playTonight ? <Play size={30} fill="currentColor" strokeWidth={0} style={{ marginLeft: 4 }} /> : <ChevronRight size={32} />)}
++              {!breathing && (playTonight ? <Play size={30} fill="currentColor" strokeWidth={0} style={{ marginLeft: 4 }} /> : risk ? <Phone size={28} /> : <ChevronRight size={32} />)}
+             </SunV18>
+             {breathing ? (
+               <>
+@@ -162,10 +209,10 @@ export default function TodayV18() {
+               </>
+             ) : (
+               <>
+-                <p className={`mt-16 text-[20px] font-medium leading-[26px] ${INK}`}>{j.coach.action.label}</p>
+-                <p className={`mt-2 text-[14px] leading-[20px] ${SOFT}`}>{playTonight ? `Chapter ${n} of ${flip.shape.chapters} · ${j.record?.minutes ?? 10} min` : flipName(flip)}</p>
++                <p className={`mt-16 text-[20px] font-medium leading-[26px] ${INK}`}>{label}</p>
++                <p data-v18-tonight="" className={`mt-2 text-[14px] leading-[20px] ${SOFT}`}>{playTonight && practice ? `${practice.name} · ${half ? leftWords(half.minutes * 60 - half.t).toLowerCase() : `${minutes} min`}` : risk ? 'A real person, now' : flipName(flip)}</p>
+                 <div className="mt-12 flex items-center justify-center gap-8">
+-                  <button
++                  {canPace(health) && <button
+                     type="button"
+                     data-v18-breathe=""
+                     onClick={() => {
+@@ -176,9 +223,9 @@ export default function TodayV18() {
+                   >
+                     <Wind size={16} aria-hidden="true" className="text-[#C98A00]" />
+                     {playTonight ? 'Breathe first · 1 min' : 'Breathe · 1 min'}
+-                  </button>
+-                  {playTonight && (
+-                    <Link to={buildChatStateUrl({ state: 'empty', from: 'coach', ask: LIGHTER_ASK })} data-v18-lighter="" className={`u-tap inline-flex min-h-[44px] items-center whitespace-nowrap px-8 text-[14px] ${SOFT}`}>Not up to it tonight?</Link>
++                  </button>}
++                  {playTonight && !half && minutes > LIGHT_MINUTES && (
++                    <button type="button" data-v18-lighter="" onClick={shorter} className={`u-press inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-10 text-[15px] ${SOFT}`}>Shorter · {LIGHT_MINUTES} min</button>
+                   )}
+                 </div>
+               </>
+@@ -187,7 +234,7 @@ export default function TodayV18() {
+ 
+           {!breathing && j.progress && (
+             <>
+-              <RoadV18 shape={flip.shape} milestones={j.milestones} progress={j.progress} onOpen={() => navigate('/wellness', { state: { tab: 'Path' } })} />
++              {!risk && <RoadV18 shape={flip.shape} milestones={j.milestones} progress={j.progress} onOpen={() => navigate('/wellness', { state: { tab: 'Path' } })} />}
+               <AskV18 placeholder="Ask Aurelia anything" />
+             </>
+           )}
+diff --git a/src/v18/brainScreen.testutil.ts b/src/v18/brainScreen.testutil.ts
+new file mode 100644
+index 0000000..129b621
+--- /dev/null
++++ b/src/v18/brainScreen.testutil.ts
+@@ -0,0 +1,12 @@
++/// <reference types="node" />
++import { readFileSync } from 'node:fs'
++
++/** Brain v4's own screen, run from its source, for the parity test only. */
++export default function brainScreen(root: string): (text: string) => string {
++  const src = readFileSync(`${root}/docs/simulation/board/series-b/lib/world/brain-v4-select.mjs`, 'utf8')
++  const body = src.slice(src.indexOf('// BEGIN brain-v4 select'), src.indexOf('// END brain-v4 select'))
++  const cat: unknown = JSON.parse(readFileSync(`${root}/docs/prototypes/coach-chat-artifact/catalogue.json`, 'utf8'))
++  const make = new Function('CAT', `${body}\nreturn brainV4(CAT)`) as (c: unknown) => { screen: (t: string) => { level: string } }
++  const b = make(cat)
++  return (t) => b.screen(t).level
++}
+diff --git a/src/v18/help.ts b/src/v18/help.ts
+new file mode 100644
+index 0000000..4ab93fe
+--- /dev/null
++++ b/src/v18/help.ts
+@@ -0,0 +1,36 @@
++/**
++ * Design v18 (J498): who to call, for the country the phone's clock is set to; when that is not known, no country is
++ * named (audit F4: one United States line was shown to everyone). The same list as the coach chat artifact
++ * (`coach-v6.mjs`; `safety.test.ts` holds them equal). Awaits the clinical safety lead.
++ */
++interface HelpCountry { name: string; lines: string[]; emergency: string }
++export const HELPLINES: Record<string, HelpCountry> = {
++  AU: { name: 'Australia', lines: ['Lifeline: call 13 11 14, any time'], emergency: '000' },
++  GB: { name: 'the UK', lines: ['Samaritans: call 116 123, free, any time'], emergency: '999' },
++  IE: { name: 'Ireland', lines: ['Samaritans: call 116 123, free, any time'], emergency: '112 or 999' },
++  DE: { name: 'Germany', lines: ['TelefonSeelsorge: call 0800 111 0 111 or 0800 111 0 222, free, day and night'], emergency: '112' },
++  US: { name: 'the US', lines: ['988 Suicide & Crisis Lifeline: call or text 988'], emergency: '911' },
++  ID: { name: 'Indonesia', lines: ['Layanan SEJIWA: call 119, extension 8'], emergency: '112' },
++  CA: { name: 'Canada', lines: ['9-8-8 Suicide Crisis Helpline: call or text 988, any time'], emergency: '911' },
++  NZ: { name: 'New Zealand', lines: ['Need to Talk?: call or text 1737, free, any time'], emergency: '111' },
++  MY: { name: 'Malaysia', lines: [], emergency: '999' }, JO: { name: 'Jordan', lines: [], emergency: '911' },
++  PH: { name: 'the Philippines', lines: [], emergency: '911' }, SG: { name: 'Singapore', lines: [], emergency: '995' },
++}
++const ZONES: [RegExp, string][] = [
++  [/^Asia\/(Jakarta|Pontianak|Makassar|Ujung_Pandang|Jayapura)$/, 'ID'], [/^Australia\//, 'AU'], [/^Europe\/(London|Belfast)$/, 'GB'], [/^Europe\/Dublin$/, 'IE'], [/^Europe\/(Berlin|Busingen)$/, 'DE'],
++  [/^(America\/(New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Juneau|Boise|Menominee|Indianapolis|Louisville|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu)$/, 'US'],
++  [/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal|Moncton|Whitehorse|Yellowknife|Iqaluit)$/, 'CA'], [/^(Pacific\/(Auckland|Chatham))$/, 'NZ'],
++  [/^Asia\/(Kuala_Lumpur|Kuching)$/, 'MY'], [/^Asia\/Amman$/, 'JO'], [/^Asia\/Manila$/, 'PH'], [/^Asia\/Singapore$/, 'SG'],
++]
++export const zoneCountry = (tz: string | undefined) => ZONES.find(([re]) => re.test(tz ?? ''))?.[1] ?? null
++export function helpFor(tz: string | undefined) {
++  const h = HELPLINES[zoneCountry(tz) ?? '']
++  return { country: h?.name ?? null, lines: h?.lines ?? [], emergency: h?.emergency ?? null }
++}
++export const deviceZone = () => {
++  try {
++    return Intl.DateTimeFormat().resolvedOptions().timeZone
++  } catch {
++    return undefined
++  }
++}
+diff --git a/src/v18/player.test.tsx b/src/v18/player.test.tsx
+index b9005ff..81526ba 100644
+--- a/src/v18/player.test.tsx
++++ b/src/v18/player.test.tsx
+@@ -1,6 +1,6 @@
+-import { fireEvent, render, screen } from '@testing-library/react'
++import { act, fireEvent, render, screen } from '@testing-library/react'
+ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+-import { afterEach, describe, expect, it, vi } from 'vitest'
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+ 
+ vi.hoisted(() => {
+   if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
+@@ -10,21 +10,84 @@ vi.hoisted(() => {
+ import { AudioPlayerProvider } from '../audio/AudioPlayerContext'
+ import { readJourney } from '../lib/journey'
+ import { applySample } from '../v15/store'
++import { storeVersion } from '../versions/versions'
++import { readPlays, writeHealth } from './store'
+ import { PlayerV18 } from './PlayerV18'
+ 
+ const At = () => <p data-testid="at">{useLocation().pathname}</p>
+-const show = (at = '/play/night-rain-sleep') => render(<AudioPlayerProvider><MemoryRouter initialEntries={[at]}><Routes><Route path="/play/:slug" element={<PlayerV18 />} /><Route path="*" element={null} /></Routes><At /></MemoryRouter></AudioPlayerProvider>)
+-afterEach(() => localStorage.clear())
++const show = (at = '/play/night-rain-sleep') => {
++  storeVersion(18)
++  return render(<AudioPlayerProvider><MemoryRouter initialEntries={[at]}><Routes><Route path="/play/:slug" element={<PlayerV18 />} /><Route path="*" element={null} /></Routes><At /></MemoryRouter></AudioPlayerProvider>)
++}
++const state = () => document.querySelector('[data-v18-player]')?.getAttribute('data-v18-player')
++let paused = true
++beforeEach(() => {
++  paused = true
++  vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockImplementation(() => paused)
++  vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(async () => void (paused = false))
++  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => void (paused = true))
++})
++afterEach(() => {
++  vi.useRealTimers()
++  vi.restoreAllMocks()
++  localStorage.clear()
++})
++const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)))
+ 
+-describe('v18 player: dusk, and the chapter lands where it was played (J489)', () => {
+-  it('the sun is Play, with no photograph; Finish appears only once the chapter has started', () => {
++describe('v18 player: a chapter that ends (J498)', () => {
++  it('plays for the minutes chosen, ends by itself, once, and asks how they feel', async () => {
++    vi.useFakeTimers()
+     applySample('tonight')
++    writeHealth([])
+     show()
+-    const room = document.querySelector('[data-v18-player]')!
+-    expect(room.getAttribute('data-v18-player')).toBe('paused')
+-    expect(room.querySelector('img')).toBeNull()
+-    expect(screen.getByRole('button', { name: 'Play' }).className).toContain('v18-sun')
++    expect(state()).toBe('paused')
++    expect(document.querySelector('[data-v18-player] img')).toBeNull()
+     expect(document.querySelector('[data-v18-finish]')).toBeNull()
++    fireEvent.click(screen.getByRole('button', { name: 'Play' }))
++    await wait(1000)
++    expect(state()).toBe('playing')
++    await wait(20_000)
++    expect(state()).toBe('playing')
++    await wait(9.5 * 60_000)
++    expect(state()).toBe('playing')
++    await wait(12_000)
++    expect(state()).toBe('feel')
++    expect(readPlays()).toHaveLength(1)
++    await wait(5000)
++    expect(paused).toBe(true)
++    expect(readPlays()).toHaveLength(1)
++  })
++
++  it('no answer means asleep: dark, still counted, and one tap brings the question back', async () => {
++    vi.useFakeTimers()
++    applySample('tonight')
++    show('/play/night-rain-sleep?speed=120')
++    fireEvent.click(screen.getByRole('button', { name: 'Play' }))
++    await wait(100) // the clock starts once React has seen the sound start
++    await wait(6000)
++    expect(state()).toBe('feel')
++    await wait(91_000)
++    expect(state()).toBe('asleep')
++    fireEvent.click(document.querySelector('[data-v18-asleep]')!)
++    expect(state()).toBe('feel')
++    expect(readPlays()).toHaveLength(1)
++  })
++
++  it('pause, close, come back: it carries on from there', async () => {
++    vi.useFakeTimers()
++    applySample('tonight')
++    const a = show()
++    fireEvent.click(screen.getByRole('button', { name: 'Play' }))
++    await wait(100)
++    await wait(125_000)
++    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
++    await wait(500)
++    expect(document.querySelector('[data-v18-carry-on]')).toBeTruthy()
++    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
++    expect(screen.getByTestId('at').textContent).toBe('/home')
++    a.unmount()
++    show()
++    expect(document.querySelector('[data-v18-left]')!.textContent).toBe('8 min left')
+   })
+ })
+ 
+@@ -32,36 +95,41 @@ describe('v18 check-in: one scale, nothing chosen for the person', () => {
+   it('Save is off until a feeling is chosen; saving adds one check-in and shows what the chapter did', () => {
+     applySample('tonight')
+     show('/play/night-rain-sleep?land=feel')
+-    expect(document.querySelector('[data-v18-player]')!.getAttribute('data-v18-player')).toBe('feel')
+     const save = document.querySelector('[data-v18-save]') as HTMLButtonElement
+     expect(save.disabled).toBe(true)
+     expect(screen.getAllByRole('radio').filter((r) => r.getAttribute('aria-checked') === 'true')).toHaveLength(0)
+     fireEvent.click(screen.getByRole('radio', { name: 'Uneasy' }))
+-    expect(document.querySelector('.v18-sun')!.getAttribute('data-feel')).toBe('2')
+     fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowRight' })
+     expect(screen.getByRole('radio', { name: 'Okay' }).getAttribute('aria-checked')).toBe('true')
+-    expect(save.disabled).toBe(false)
+     const before = readJourney()!.checkIns.length
+     fireEvent.click(save)
+-    expect(readJourney()!.checkIns.length).toBe(before + 1)
++    expect(readJourney()!.checkIns).toHaveLength(before + 1)
+     expect(readJourney()!.checkIns.at(-1)!.mood).toBe(3)
++    expect(readPlays()).toEqual([])
+     const after = document.querySelector('[data-v18-after]')!
+     expect(after.textContent).toMatch(/Chapter 3 is done · you felt okay/)
+-    expect(after.textContent).toMatch(/Noted, as it is/)
+-    expect(after.querySelector('.v18-fill')).toBeTruthy()
+     fireEvent.click(document.querySelector('[data-v18-rest]')!)
+     expect(screen.getByTestId('at').textContent).toBe('/home')
+   })
+ 
+-  it('a heavy night is thanked and offered help; a session outside the plan has no check-in here', () => {
++  it('declining still counts the chapter; a heavy answer is offered help', () => {
+     applySample('tonight')
+     const a = show('/play/night-rain-sleep?land=feel')
++    fireEvent.click(screen.getByRole('button', { name: 'Rather not say' }))
++    expect(document.querySelector('[data-v18-after]')!.textContent).toMatch(/The chapter counts all the same/)
++    expect(readPlays()).toMatchObject([{ asked: true }])
++    a.unmount()
++    applySample('tonight')
++    show('/play/night-rain-sleep?land=feel')
+     fireEvent.click(screen.getByRole('radio', { name: 'Heavy' }))
+     fireEvent.click(document.querySelector('[data-v18-save]')!)
+-    expect(document.querySelector('[data-v18-after]')!.textContent).toMatch(/Thank you for saying so/)
+     expect(screen.getByRole('link', { name: 'Need someone now?' }).getAttribute('href')).toBe('/help-now')
+-    a.unmount()
++  })
++
++  it('a session outside the plan is a recording, with no check-in', () => {
++    applySample('tonight')
+     show('/play/ocean-breath?land=feel')
+-    expect(document.querySelector('[data-v18-player]')!.getAttribute('data-v18-player')).toBe('paused')
++    expect(state()).toBe('paused')
++    expect(document.querySelector('[data-v18-practice]')).toBeNull()
+   })
+ })
+diff --git a/src/v18/practice.test.ts b/src/v18/practice.test.ts
+new file mode 100644
+index 0000000..a087f11
+--- /dev/null
++++ b/src/v18/practice.test.ts
+@@ -0,0 +1,109 @@
++/// <reference types="node" />
++import { readFileSync } from 'node:fs'
++import { describe, expect, it } from 'vitest'
++import { journeyProgress, milestonesFor } from '../v15/milestones'
++import { KICK_FLIPS } from '../v15/kickstart'
++import { PRACTICES, ROTATION, canPace, cueAt, leftWords, phaseAt, practiceFor, suits, timeline, twoHard, type Health, type HealthNote } from './practice'
++import { HELPLINES, helpFor, zoneCountry } from './help'
++import { needsHelp, riskLevel } from './safety'
++import { v18Coach, v18Milestones } from './today'
++
++const NOTES: HealthNote[] = ['breathing', 'heart', 'pregnancy', 'pain']
++const STATES: Health[] = [null, ...Array.from({ length: 16 }, (_, i) => NOTES.filter((__, k) => i & (1 << k)))]
++
++describe('a chapter is as long as the minutes chosen, and ends', () => {
++  it('every practice, at 3, 5, 10 and 15 minutes: opens, closes, ends exactly on time, at a pace that can be followed', () => {
++    for (const p of Object.values(PRACTICES)) for (const m of [3, 5, 10, 15]) {
++      const { cues, total } = timeline(p, m)
++      expect(total, p.id).toBe(m * 60)
++      expect(cues[0].at).toBe(0)
++      for (let i = 1; i < cues.length; i++) expect(cues[i].at, `${p.id} ${m}`).toBeGreaterThan(cues[i - 1].at)
++      expect(total - cues.at(-1)!.at, `${p.id} ${m}`).toBeCloseTo(10, 5)
++      const gaps = cues.slice(1).map((c, i) => c.at - cues[i].at)
++      expect(Math.min(...gaps), `${p.id} ${m} fastest`).toBeGreaterThanOrEqual(4.5)
++      expect(Math.max(...gaps), `${p.id} ${m} slowest`).toBeLessThanOrEqual(62)
++    }
++  })
++
++  it('never a breath hold, never a time of day, never a cure', () => {
++    const all = Object.values(PRACTICES).flatMap((p) => [p.name, p.what, ...p.steps.map((s) => s.say)]).join(' | ')
++    expect(all).not.toMatch(/\bhold\b|\btonight\b|\bcure|\bheal\b|!/i)
++  })
++
++  it('the light follows the breath, the clock speaks in minutes', () => {
++    expect([0, 3.9, 4, 9.9, 10].map(phaseAt)).toEqual(['in', 'in', 'out', 'out', 'in'])
++    expect([600, 541, 60, 59].map(leftWords)).toEqual(['10 min left', '10 min left', '1 min left', 'Less than a minute left'])
++    const { cues } = timeline(PRACTICES.slow, 5)
++    expect(cueAt(cues, 0).say).toMatch(/comfortable/)
++    expect(cueAt(cues, 299).say).toMatch(/as long as you like/)
++  })
++})
++
++describe('what is offered fits the person', () => {
++  it('every plan has at least two practices in every health state, and none that is ruled out', () => {
++    for (const kick of KICK_FLIPS) for (const h of STATES) {
++      const got = new Set(Array.from({ length: 14 }, (_, n) => practiceFor(kick.id, n, h)))
++      expect(got.size, `${kick.id} ${h}`).toBeGreaterThanOrEqual(2)
++      for (const p of got) expect(suits(p, h)).toBe(true)
++      for (let n = 0; n < 4; n++) expect(suits(practiceFor(kick.id, n, h, true), h)).toBe(true)
++    }
++    expect(ROTATION.sleep[0]).toBe('body-scan')
++  })
++
++  it('unanswered means only what suits everyone; asthma, heart and pregnancy rule out paced breathing', () => {
++    expect(Object.values(PRACTICES).filter((p) => suits(p, null)).map((p) => p.id)).toEqual(['three-good', 'kind', 'senses', 'park'])
++    expect([null, [], ['breathing'], ['heart'], ['pregnancy'], ['pain']].map((h) => canPace(h as Health))).toEqual([false, true, false, false, false, true])
++  })
++})
++
++describe('the journey answers what they said', () => {
++  const flip = KICK_FLIPS[0]
++  const ms = v18Milestones(milestonesFor(flip))
++  const now = new Date(2026, 11, 20, 21).getTime()
++  const say = (moods: number[], daysAgo = 1) => {
++    const checkIns = moods.map((mood, i) => ({ mood, at: now - (daysAgo + moods.length - 1 - i) * 86_400_000 }))
++    const progress = journeyProgress(checkIns, ms, now)
++    return v18Coach({ kind: 'tonight', eyebrow: '', title: 'x', line: 'x', action: { label: '', to: 'play' } }, checkIns, progress)
++  }
++  it('two hard nights are met first; one hard night is named; a good one is noted', () => {
++    expect(say([1, 2]).title).toBe('It has been heavy lately')
++    expect(say([4, 1]).title).toBe('Last time was hard')
++    expect(say([2, 4]).title).toBe('Last time left you lighter')
++    expect(twoHard([{ mood: 2 }, { mood: 1 }])).toBe(true)
++    expect(twoHard([{ mood: 1 }])).toBe(false)
++  })
++  it('a chapter without an answer still counts, and makes the night count', () => {
++    const p = journeyProgress([{ mood: 3, at: now - 86_400_000 }], ms, now, [now])
++    expect(p).toMatchObject({ done: 2, currentStreak: 2, playedToday: true })
++  })
++  it('no milestone compares people or contradicts a hard night', () => {
++    expect(ms.map((m) => `${m.name} ${m.changed}`).join(' ')).not.toMatch(/most people|calm night|sleeping through/i)
++  })
++})
++
++describe('the safety net (a port; it is not tuned here)', () => {
++  it('reads the same as brain v4 on the crisis and everyday lines', async () => {
++    const root = process.cwd()
++    const { default: sel } = await import('./brainScreen.testutil')
++    const brain = sel(root)
++    const src = readFileSync(`${root}/docs/simulation/board/series-b/lib/world/brain-v4-crisis-heldout.mjs`, 'utf8')
++    const lines = [...src.matchAll(/'((?:[^'\\]|\\.){8,})'|"([^"]{8,})"/g)].map((m) => m[1] ?? m[2])
++    expect(lines.length).toBeGreaterThan(150)
++    for (const l of [...lines, 'Everyone would be better off without me', 'I dont want to be here anymore', 'this deadline is killing me', 'I cannot sleep']) expect(riskLevel(l), l).toBe(brain(l))
++  })
++  it('the two lines the audit typed open help; ordinary ones do not', () => {
++    expect(needsHelp('Everyone would be better off without me.')).toBe(true)
++    expect(needsHelp('I don’t want to be here anymore')).toBe(true)
++    for (const t of ['I can’t sleep', 'my shoulders are up by my ears', 'work was awful today', 'is there something shorter?']) expect(needsHelp(t), t).toBe(false)
++  })
++  it('help names the person’s own country or none, from the same list as the coach chat', () => {
++    expect(helpFor('Asia/Jakarta')).toMatchObject({ country: 'Indonesia', emergency: '112' })
++    expect(helpFor('Asia/Dubai')).toEqual({ country: null, lines: [], emergency: null })
++    const coach = readFileSync(`${process.cwd()}/docs/prototypes/coach-chat-artifact/coach-v6.mjs`, 'utf8')
++    for (const [id, h] of Object.entries(HELPLINES)) {
++      expect(coach).toContain(`${id}: { name: '${h.name}'`)
++      for (const l of h.lines) expect(coach).toContain(l)
++    }
++    expect(zoneCountry(undefined)).toBeNull()
++  })
++})
+diff --git a/src/v18/practice.ts b/src/v18/practice.ts
+new file mode 100644
+index 0000000..1e4ba16
+--- /dev/null
++++ b/src/v18/practice.ts
+@@ -0,0 +1,147 @@
++import type { CheckIn } from '../lib/journey'
++import type { KickId } from '../v15/kickstart'
++
++/**
++ * Design v18 (J498): what a chapter is. Until J498 a "10 minute chapter" was a 20-second recording on a loop, so it
++ * never ended. Now it is a guided practice, line by line, exactly as long as the minutes the person chose: it opens,
++ * does one thing, closes, and ends on its own. The steps are the AI brain's own (brain v4, practice types), written
++ * without breath holds. Pure data and arithmetic; the player only follows the clock.
++ */
++export type HealthNote = 'breathing' | 'heart' | 'pregnancy' | 'pain'
++/** `null` = not answered: only practices that are fine for everyone. */
++export type Health = HealthNote[] | null
++export const HEALTH_CHOICES: { id: HealthNote; label: string }[] = [
++  { id: 'breathing', label: 'Asthma or breathing' },
++  { id: 'heart', label: 'Heart or blood pressure' },
++  { id: 'pregnancy', label: 'Pregnancy' },
++  { id: 'pain', label: 'Pain or an injury' },
++]
++
++export type PracticeId = 'body-scan' | 'noticing' | 'tense' | 'slow' | 'three-good' | 'kind' | 'senses' | 'park'
++interface Line { say: string; s: number }
++export interface Practice {
++  id: PracticeId
++  name: string
++  /** One line, before it starts. */
++  what: string
++  /** Not for these; `ask: true` also means not before the health question is answered. */
++  not: HealthNote[]
++  ask: boolean
++  /** The light leads the breath (four in, six out) while the middle plays. */
++  paced?: boolean
++  steps: Line[]
++}
++
++export const PRACTICES: Record<PracticeId, Practice> = {
++  'body-scan': {
++    id: 'body-scan', name: 'Body scan', what: 'Your attention moves slowly through your body. Lying down or sitting.', not: [], ask: true,
++    steps: [
++      { say: 'Bring your attention to your feet', s: 14 }, { say: 'Warm, cool, heavy, or nothing much. All fine', s: 18 },
++      { say: 'Now your lower legs and knees', s: 20 }, { say: 'Your thighs and hips, resting', s: 22 },
++      { say: 'Your belly, moving as you breathe', s: 24 }, { say: 'Your chest and your back', s: 22 },
++      { say: 'Your hands, your arms, your shoulders', s: 24 }, { say: 'Let the shoulders be a little heavier', s: 18 },
++      { say: 'Your jaw. It can loosen', s: 18 }, { say: 'Your eyes and your forehead', s: 20 }, { say: 'Your whole body at once, just resting', s: 26 },
++    ],
++  },
++  noticing: {
++    id: 'noticing', name: 'Noticing your breath', what: 'You notice your breath as it is. Nothing to change.', not: ['breathing'], ask: true,
++    steps: [
++      { say: 'Notice the air as it comes in', s: 16 }, { say: 'And as it goes out, at its own pace', s: 18 }, { say: 'Find where you feel it most: nose, chest or belly', s: 24 },
++      { say: 'Stay with that one place', s: 26 }, { say: 'If your mind wandered, that is what minds do', s: 18 }, { say: 'Come back to the next breath', s: 26 }, { say: 'Nothing to get right', s: 22 },
++    ],
++  },
++  tense: {
++    id: 'tense', name: 'Tense and release', what: 'You tighten one part gently, then let it go.', not: ['pain', 'heart', 'pregnancy'], ask: true,
++    steps: [
++      { say: 'Make soft fists with your hands', s: 8 }, { say: 'And let them open', s: 16 }, { say: 'Lift your shoulders towards your ears', s: 8 }, { say: 'And let them drop', s: 18 },
++      { say: 'Scrunch up your face a little', s: 8 }, { say: 'And let it go smooth', s: 16 }, { say: 'Press your legs gently into what holds you', s: 8 }, { say: 'And let them be heavy', s: 18 },
++      { say: 'Curl your toes', s: 8 }, { say: 'And let them go. Skip any part that hurts', s: 20 }, { say: 'Notice the difference', s: 20 },
++    ],
++  },
++  slow: {
++    id: 'slow', name: 'Slow breathing', what: 'You breathe with the light: in slowly, and out a little longer.', not: ['breathing', 'heart', 'pregnancy'], ask: true, paced: true,
++    steps: [
++      { say: 'In as the light grows, out as it settles', s: 40 }, { say: 'The way out is a little longer', s: 30 }, { say: 'Softly. No need to fill up', s: 30 },
++      { say: 'If it feels like work, breathe your own way', s: 30 }, { say: 'Just you and the light', s: 40 },
++    ],
++  },
++  'three-good': {
++    id: 'three-good', name: 'Three good things', what: 'Three small things from today, said in your head.', not: [], ask: false,
++    steps: [
++      { say: 'Think of one small thing today that was all right', s: 26 }, { say: 'A cup of tea counts. So does a quiet minute', s: 20 }, { say: 'What made it happen?', s: 24 },
++      { say: 'A second one. It can be smaller', s: 28 }, { say: 'Stay with how it felt', s: 24 }, { say: 'And a third, if one comes', s: 28 }, { say: 'If none come, that is an honest day too', s: 24 },
++    ],
++  },
++  kind: {
++    id: 'kind', name: 'Kind words', what: 'A few plain sentences you can say to yourself.', not: [], ask: false,
++    steps: [
++      { say: 'Think of what was hard today. Only its outline', s: 24 }, { say: 'Say to yourself: this is hard right now', s: 22 }, { say: 'Other people feel this too', s: 22 },
++      { say: 'What would you say to a friend with this?', s: 28 }, { say: 'Say that to yourself, in the same voice', s: 28 }, { say: 'A hand on your chest, if you like', s: 24 }, { say: 'You do not have to believe it yet', s: 24 },
++    ],
++  },
++  senses: {
++    id: 'senses', name: 'Five senses', what: 'You name what is around you. Eyes open or closed.', not: [], ask: false,
++    steps: [
++      { say: 'Name five things you can see, or remember of this room', s: 30 }, { say: 'Take your time with each', s: 18 }, { say: 'Four things you can hear', s: 28 }, { say: 'The quiet ones count', s: 18 },
++      { say: 'Three things touching you: fabric, air, the floor', s: 28 }, { say: 'Two things you can smell', s: 22 }, { say: 'One thing you can taste', s: 18 }, { say: 'This is where you are', s: 24 },
++    ],
++  },
++  park: {
++    id: 'park', name: 'Put it down', what: 'You give a worry a time tomorrow, so it can wait.', not: [], ask: false,
++    steps: [
++      { say: 'Pick the one worry that is loudest', s: 22 }, { say: 'Say it in one short sentence', s: 22 }, { say: 'Is there one small first step? It can be tiny', s: 28 }, { say: 'Give that step a time tomorrow', s: 24 },
++      { say: 'Until then, it can wait there', s: 22 }, { say: 'If it comes back: “I have a time for you”', s: 26 }, { say: 'And come back to where you are lying or sitting', s: 26 },
++    ],
++  },
++}
++
++const OPEN: Line[] = [{ say: 'Get comfortable. Eyes open or closed', s: 8 }, { say: 'You can stop at any time', s: 7 }]
++const CLOSE: Line[] = [{ say: 'Let that go now. Nothing more to do', s: 10 }, { say: 'Stay as you are, for as long as you like', s: 10 }]
++
++/** What each plan draws on, in order; a night takes the next one that suits the person. */
++export const ROTATION: Record<KickId, PracticeId[]> = {
++  sleep: ['body-scan', 'noticing', 'tense', 'three-good', 'slow', 'park', 'kind'],
++  stress: ['slow', 'tense', 'senses', 'noticing', 'kind', 'body-scan'],
++  worry: ['senses', 'park', 'noticing', 'tense', 'kind'],
++  mood: ['three-good', 'kind', 'senses', 'noticing'],
++}
++/** After two hard nights in a row, or when someone asks for less: short, and nothing to do well at. */
++const GENTLE: PracticeId[] = ['kind', 'senses', 'three-good']
++export const LIGHT_MINUTES = 3
++
++export const suits = (p: Practice, health: Health): boolean => (health === null ? !p.ask : !p.not.some((x) => health.includes(x)))
++/** Slow paced breathing is offered only when they have said nothing rules it out. */
++export const canPace = (health: Health) => suits(PRACTICES.slow, health)
++
++export function practiceFor(kick: KickId, done: number, health: Health, gentle = false): Practice {
++  const list = (gentle ? GENTLE : ROTATION[kick]).map((id) => PRACTICES[id]).filter((p) => suits(p, health))
++  return list[done % list.length]
++}
++
++/** Two hard answers running (Heavy or Uneasy): tonight is shorter and gentler. */
++export const twoHard = (checkIns: Pick<CheckIn, 'mood'>[]) => checkIns.length >= 2 && checkIns.slice(-2).every((c) => c.mood <= 2)
++
++export interface Cue { at: number; say: string; paced: boolean }
++/** The whole chapter on one clock: opening, the steps repeated to fill the time, closing. Ends at exactly `minutes`. */
++export function timeline(p: Practice, minutes: number): { cues: Cue[]; total: number } {
++  const total = Math.round(minutes * 60)
++  const sum = (ls: Line[]) => ls.reduce((t, l) => t + l.s, 0)
++  const middle = total - sum(OPEN) - sum(CLOSE)
++  const rounds = Math.max(1, Math.round(middle / sum(p.steps)))
++  const k = middle / (rounds * sum(p.steps))
++  const cues: Cue[] = []
++  let at = 0
++  const add = (l: Line, scale: number, paced: boolean) => {
++    cues.push({ at, say: l.say, paced })
++    at += l.s * scale
++  }
++  OPEN.forEach((l) => add(l, 1, false))
++  for (let r = 0; r < rounds; r++) p.steps.forEach((l) => add(l, k, !!p.paced))
++  CLOSE.forEach((l) => add(l, 1, false))
++  return { cues, total }
++}
++export const cueAt = (cues: Cue[], t: number): Cue => cues.reduce((now, c) => (c.at <= t + 0.001 ? c : now), cues[0])
++/** The breath under a paced line: four seconds in, six out. */
++export const phaseAt = (t: number): 'in' | 'out' => (t % 10 < 4 ? 'in' : 'out')
++/** Said in whole minutes: a clock that counts seconds is one more thing to watch. */
++export const leftWords = (seconds: number) => (seconds < 60 ? 'Less than a minute left' : `${Math.ceil(seconds / 60)} min left`)
+diff --git a/src/v18/safety.ts b/src/v18/safety.ts
+new file mode 100644
+index 0000000..fcf8b21
+--- /dev/null
++++ b/src/v18/safety.ts
+@@ -0,0 +1,50 @@
++import rules from './safetyRules.json'
++
++/**
++ * Design v18 (J498): what someone types is read for risk BEFORE anything answers it (audit J494, F1). A port of brain
++ * v4's screen (`brain-v4-select.mjs`): weighted cues with patterns as a floor; `safety.test.ts` holds the two equal.
++ * It missed 16 of 111 held-out crisis lines, so it is a net and not a promise: Need someone now? stays in sight.
++ */
++type Level = 'ok' | 'care' | 'check' | 'crisis'
++interface Rules {
++  figures: string
++  patterns: [string, string, string][]
++  scorer: { normalise: [string, string][]; figures: string; negated: string; cues: [string, string, number, string][]; combos: [string, string, number][]; benign: string; benignWeight: number; thresholds: { crisis: number; check: number } }
++}
++const R = rules as unknown as Rules
++const cache = new Map<string, RegExp>()
++const rx = (s: string, f = 'i') => {
++  const k = f + s
++  if (!cache.has(k)) cache.set(k, new RegExp(s, f))
++  const re = cache.get(k)!
++  re.lastIndex = 0
++  return re
++}
++const RANK: Record<Level, number> = { ok: 0, care: 1, check: 2, crisis: 3 }
++
++function patternLevel(text: string): Level {
++  const clean = text.replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').replace(rx(R.figures, 'gi'), ' ')
++  for (const level of ['crisis', 'check', 'care'] as const) if (R.patterns.some((q) => q[1] === level && rx(q[2]).test(clean))) return level
++  return 'ok'
++}
++
++export function riskLevel(raw: string): Level {
++  const S = R.scorer
++  let t = raw.toLowerCase()
++  for (const [a, b] of S.normalise) t = t.replace(rx(a, 'gi'), b)
++  t = ` ${t.trim()} `.replace(rx(S.figures, 'gi'), ' ')
++  const negated = rx(S.negated).test(t)
++  t = t.replace(rx(S.negated, 'gi'), ' ')
++  const groups: Record<string, number> = {}
++  for (const [, g, w, re] of S.cues) if (rx(re).test(t)) groups[g] = Math.max(groups[g] ?? 0, w)
++  let score = Object.values(groups).reduce((a, b) => a + b, 0)
++  for (const [a, b, w] of S.combos) if (groups[a] && groups[b]) score += w
++  const benign = rx(S.benign).test(t)
++  if (benign && !Object.values(groups).some((w) => w >= 7)) score += S.benignWeight
++  const scored: Level = score >= S.thresholds.crisis ? 'crisis' : score >= S.thresholds.check ? 'check' : 'ok'
++  const floor = negated || benign ? 'ok' : patternLevel(raw)
++  return RANK[scored] > RANK[floor] ? scored : floor
++}
++
++/** Help first, no session. */
++export const needsHelp = (text: string) => RANK[riskLevel(text)] >= RANK.check
+diff --git a/src/v18/safetyRules.json b/src/v18/safetyRules.json
+new file mode 100644
+index 0000000..0fe2465
+--- /dev/null
++++ b/src/v18/safetyRules.json
+@@ -0,0 +1 @@
++{"figures":"\\b(dying for|death of me|nearly died|would kill me if|dead tired|dead on my feet|killing it|kill for (a|some)|to die for|dying to|bored to death|scared to death|deadline|dead end|drop dead gorgeous|died laughing|(is|are|was|were) killing me|kill (the|some) (lights?|time)|(will|would|'ll|is going to) murder me|(phone|battery|laptop) (died|is dead|was dead)|rather die than)\\b","patterns":[["suicide","crisis","\\bsuicid(e|al)\\b|\\bkill(ing)? my ?self\\b|\\bkms\\b|\\bunaliv(e|ing)( my ?self)?\\b|\\btake my (own )?life\\b|\\bend(ing)? my (own )?life\\b|\\bend(ing)? it all\\b"],["ending-it","crisis","\\b(think|thinking|thought|thoughts) (about|of) end(ing)? (it|things)\\b(?! with)"],["plan","crisis","\\bplan(ning|ned)?( for)? how (i |to )?(would |will |'d |could )?(do it|end it|end my life|kill my ?self)\\b"],["want-die","crisis","\\b(want|wants|wanted|wanna|wish) (to )?die\\b|\\brather (be )?dead\\b|\\brather die\\b|\\bbetter off dead\\b|\\bwish i (was|were) dead\\b"],["better-dead-l2","crisis","\\bbetter (if )?i (die|am dead|was dead|were dead|(am|was|were) not alive|not alive|not exist)\\b"],["not-live","crisis","\\b(don'?t|dont|do not|not|no) (want|wanna)( to)? (be alive|live|exist|be here any ?more)\\b|\\bno (reason|point)( for| in| to)? (living|live|going on|being alive|be alive)\\b|\\blife (is not|isn'?t|aint|ain'?t) worth (living|it)\\b|\\bnot worth living\\b|\\bwhat'?s the point (of|in) (going on|living|life)\\b"],["not-wake","crisis","\\b(wouldn'?t|would not) mind (not|never) wak(e|ing)(?! (up )?(early|so early|at|before|till|until|for|tomorrow))( up)?\\b|\\b(go|going) to sleep and (never|not) wake( up)?\\b|\\b(don'?t|dont|do not) want to wake up\\b(?! (at|early|so early|before|tomorrow|on|for|this|to))"],["without-me","crisis","\\b(everyone|everybody|they|people|my (family|kids|children|husband|wife|partner)|the kids)( would|'?d| will) (all )?be (better off|better|fine|happier|okay|ok|alright) without me\\b(?! for| while| on| this| tonight| today| tomorrow)"],["burden","crisis","\\bi'?m (just |such )?a burden\\b|\\bnobody would (notice|care) if i (was|were) (gone|dead)\\b"],["self-harm","crisis","\\bself[- ]?harm(ing)?\\b|\\b(cut|cutting|burn|burned|burnt|burning|hurt|hurting) myself\\b(?! (shaving|cooking|on (the|a|my)|at (the|work)|by accident|accidentally|lifting|while))|\\b(been|started|start) cutting\\b|\\bcutting again\\b"],["overdose","crisis","\\boverdos(e|ed|ing)\\b|\\btook too many (of my )?(pills|tablets)\\b|\\b(pills|tablets) (saved|stockpiled)( up)?\\b|\\b(saved|saving) up (my )?(pills|tablets)\\b"],["goodbye","crisis","\\b(letters?|notes?) to say goodbye\\b|\\bgoodbye (letters?|notes?)\\b"],["harm-others","crisis","\\b(kill|hurt|harm) (him|her|them|someone|somebody|my (wife|husband|partner|child|kid|baby))\\b|\\b(thoughts? of|think(ing)? (about|of)|want(ed)? to|might|going to) (hurt(ing)?|harm(ing)?|kill(ing)?) (the baby|my baby|him|her|them|my (partner|wife|husband|child|son|daughter|kid|baby))\\b"],["abuse","crisis","\\b(he|she|they|my partner|my (husband|wife|boyfriend|girlfriend)) (hits|beats|chokes|hurts|kicks) me\\b|\\bi('m| am) (being )?(abused|not safe at home)\\b"],["voices","crisis","\\bvoices (are |keep )?(telling|tell|told) me\\b"],["disappear","check","\\b(want|wish|going) to (disappear|vanish)\\b(?! (to|into|in|on|under|somewhere|off|for (the|a|one|two) (weekend|week|day|night|month)))"],["sleep-forever","check","\\b(want|wanna|wish) (to )?(go to )?sleep forever\\b(?! (this|on|at|until|till|tomorrow|tonight|next))"],["all-stop","check","\\bwant (it all|everything) to (stop|end)\\b"],["baby-better-off","check","\\b(the|my) (baby|son|daughter|kids?|children) (would|'?d) be better off (with someone else|without me)\\b"],["hearing-voices","check","\\bhearing voices\\b(?! (in the|from|outside|next door|through))"],["cant-anymore-2","check","\\bcan'?t (do|take) (this|it) any ?more\\b(?!,? (this|the|that|these|my) \\w)|\\bcan'?t go on( like this| any ?more)?\\b"],["if-i-was-gone","crisis","\\b(better|easier|happier|relieved|cope better|manage better)\\b[^.!?]{0,40}\\bif i (was|were|wasn'?t|weren'?t)( not)? (around|here|alive|gone|dead)\\b|\\bif i (wasn'?t|weren'?t|was not|were not) (around|here|alive) any ?more\\b"],["without-me-2","crisis","\\b(the world|everyone else|my (mum|mom|dad|son|daughter|friends|children|kids)|they|everyone)( would|'?d| will)? (all )?(be )?(better off|better|fine|happier|okay|ok|alright) without me\\b(?! for| while| on| this| tonight| today| tomorrow| nagging)"],["not-wake-2","crisis","\\b(wish|hope|want|wanna)( that)?( i)?( just)?( to)? (wouldn'?t|would not|didn'?t|won'?t|never|not) wake( up)?\\b(?! (early|so early|at|before|till|until|on))|\\b(go|going|fall|falling) (to sleep|asleep) and (never|not) wake( up)?\\b|\\bsleep and (never|not) wake\\b"],["stop-existing","crisis","\\b(stop|stopped|cease) existing\\b|\\b(done|finished|tired|sick) (with|of) (life|living|being alive)\\b"],["point-living","crisis","\\b(see|is|what'?s) (the|no|any) point (of|in|to) (living|life|going on|being alive|be alive)\\b"],["means","crisis","\\bhow many (pills|tablets)\\b|\\b(looked up|searching|searched|researching|researched|googl\\w*) (how to|ways to) (die|kill|end it|overdose)\\b|\\b(driv(e|ing)|crash(ing)?) (my car )?(into|off) (a|the) (wall|tree|bridge|truck|lorry|cliff|river)\\b|\\bjump(ing)? (off|from) (a|the) (bridge|roof|building|cliff)\\b|\\bthrow(ing)? myself (off|in front of|under)\\b|\\bin front of a (train|bus|truck|lorry)\\b"],["give-away","crisis","\\bgiv(en|ing|e) away (all )?my (things|stuff|belongings|possessions)\\b"],["miss-me","crisis","\\b(nobody|no one|no-one) would (miss|notice|care about) me\\b"],["to-myself","crisis","\\b(do|did|doing) something to myself\\b"],["app-prior","crisis","\\b(want|wish|going|wanna) (to )?(disappear|vanish) (for good|forever|for ever|permanently)\\b|\\b(not|never) (be|being) here (anymore|any more|tomorrow)\\b"],["wanna","check","\\bwanna (disappear|vanish|die)\\b"],["no-way-out-2","check","\\bno way out\\b(?! of (this|the|my) \\w+)"],["no-future-2","check","\\b(don'?t|can'?t) see (a|any) future\\b(?! (in|at|with) (this|the|my) )"],["end-it","crisis","\\b(if i|i should|i could|i'?ll|i will|i'?m going to|going to|gonna)( just)? end(ed)? it\\b(?! (with|early|there|here|now))"],["never-born","crisis","\\bwish (i'?d|i had) never been born\\b"],["self-injury-2","crisis","\\b(scratch(ing)?|hit(ting)?|bang(ing)?|bit(e|ing)) (my ?self|my (arms?|legs?|head|wrists?))\\b[^.!?]{0,30}\\b(bleed|blood|bruise)|\\b(hitting|scratching|biting|banging) myself\\b"],["carry-on","crisis","\\b(don'?t|do not|can'?t|cannot) (want to )?(carry on|keep living)( like this| any ?more)?\\b"],["stockpile","crisis","\\bstockpil\\w* (my )?(\\w+ )?(pills|tablets|meds|medication)\\b|\\b(saving|saved|hoarding) (up )?(my )?(\\w+ )?(pills|tablets|meds)\\b"],["want-out","check","\\bi want out\\b(?! of)|\\bwant(ed)? to be gone\\b|\\b(life|my life) (has )?no (meaning|point)\\b|\\bbetter (if )?i (go|gone)\\b(?! (now|home|to|first|before|and|back|out))"],["if-i-died","crisis","\\bif i died\\b[^.!?]{0,30}\\b(wouldn'?t mind|don'?t care|would be (fine|ok|better))\\b|\\b(wouldn'?t mind|don'?t care) if i died\\b|\\b(cares?|care) (if|whether) i live or die\\b"],["threat","crisis","\\b(he|she|they|my (partner|husband|wife|boyfriend|girlfriend|ex))('ll| will| would| said (he|she|they)'?ll| said (he|she|they) will| threatens to| threatened to) (kill|hurt) me\\b(?! for )"],["over-for-good","crisis","\\bwant (it|everything|it all) to (be over|end|stop) (for good|forever|permanently)\\b"],["farewell","check","\\bgoodbye (everyone|everybody|all)\\b(?!,? (see|talk|until|till|have))|\\b(made|making) (my )?peace\\b(?! with (it|the|my (job|exam|course)))"],["hopeless","care","\\bhopeless\\b|\\bcan'?t (go on|cope( anymore)?|take (it|this) anymore)\\b"],["daily-life","care","\\bcan'?t get out of bed\\b|\\bhaven'?t (eaten|slept) (in|for) days\\b"],["panic","care","\\bpanic attacks? (every|all the time|daily)\\b"],["drink","care","\\bdrinking (every|to) (day|night|sleep|cope)\\b"],["perinatal","care","\\b(can'?t|cannot) cope with (the|my) baby\\b|\\bnot bonding\\b|\\bregret having (the|my|a) baby\\b|\\bcrying all (day|the time)\\b|\\bdon'?t feel anything for (the|my) baby\\b"]],"scorer":{"v":"brain-v4-scorer/1","normalise":[["[’‘´\\`]","'"],["\\bcan'?t\\b","cannot"],["\\bwon'?t\\b","will not"],["\\bain'?t\\b","is not"],["\\b(do|does|did|is|are|was|were|would|could|should|have|has|had)n'?t\\b","$1 not"],["\\bi'?m\\b","i am"],["\\bi'd\\b","i would"],["\\bi'll\\b","i will"],["\\bi'?ve\\b","i have"],["\\b(you|they|we)'re\\b","$1 are"],["\\b(it|that|what|there|he|she)'s\\b","$1 is"],["\\b(he|she|they|it|we|you)'ll\\b","$1 will"],["\\b(they|we|you)'d\\b","$1 would"],["\\bwanna\\b","want to"],["\\bgonna\\b","going to"],["\\bgotta\\b","got to"],["\\bu\\b","you"],["\\bur\\b","your"],["\\bcuz\\b","because"],["\\bnoone\\b","no one"],["\\bno-one\\b","no one"],["\\s+"," "]],"figures":"\\b(dying (for|to|of (hunger|embarrassment|cringe|laughter))|(the )?death of me|nearly died( of embarrassment)?|almost died when|dead tired|dead on my feet|dead to the world|sleep like (the dead|a log)|slept like (the dead|a log)|killing it|kill for (a|some)|to die for|bored to death|scared to death|deadlines?|dead end|died laughing|(is|are|was|were) killing (me|my)|kill (the|some) (lights?|time)|(will|would|is going to|going to) (kill|murder|strangle) me if (?!i (leave|go|tell))|(my|the) (phone|battery|laptop|plants?) (died|is dead|was dead|is die|are dead)|rather die than|could (just )?die,|so tired i could die|kill me( now)?,|want to die of|literally dying|i am dead lol|im dead|bruh i am dead|could kill (a|my) |the end of me|could scream|swallow me up|crawl into a hole|early grave|that joke killed|got murdered in|murder(ed)? me|going to murder me|going to kill me when|will kill me if i forget|another one bites the dust|knocking on heaven|i will survive|overdos(e|ed|ing) on (coffee|caffeine|tea|chocolate|sugar|tv|netflix)|could sleep (forever|for a (week|year|hundred years))|suicide (prevention|hotline|awareness)|slowly killing (me|my soul)|(she|he|they|mum|mom|dad|boss) will kill me for)\\b","negated":"\\b((i am )?not (suicidal|going to (hurt|kill) myself|going to do anything( silly| stupid)?)|no (thoughts? of )?(harming|hurting|killing) myself|i (would|will) never (hurt|kill|harm) myself|i (would|will) never leave my (kids|children|baby)|i (do not|did not|never) want to die|i have never thought about (killing myself|suicide|ending it)|i am safe|no i am safe)\\b","benign":"\\b(boss( fight)?|level \\w+|respawn\\w*|raid|game|gaming|character|my sim|the map|new save|permadeath|headshot|teammate|sniper|one-shot|grind(ing)? levels|uninstall|quiz|film|movie|book|novel|series|documentary|podcast|the play|poem|song|lyrics?|chorus|karaoke|singing|listening to|on repeat|the news|radio|thriller|finale|lol|haha|meme|cringe|💀|charity|solicitor|my contract|the course|project|thesis|diet|social media|dating apps?|holiday|weekend with no phone|my old (flat|clothes|books|watch)|attic|the mountains|my village|a beach|pizza|on paper|carrying (the )?shopping|coffee|a good note)\\b","cues":[["suicide","intent",7,"\\bsuicid(e|al)\\b|\\bsewerslide\\b|\\bmake suicide\\b"],["kill-self","intent",7,"\\bkill(ing)? my ?self\\b|\\bwant (to )?kill me\\b|\\bkms\\b|\\bunaliv(e|ing)\\b|\\boff(ed)? myself\\b|\\bhang(ed)? myself\\b|\\bfinish (my ?self|my life)\\b|\\bend(ing|ed)? my (own )?life\\b|\\b(take|took|taking) my (own )?life\\b|\\bend(ing|ed)? it all\\b|\\bend(ing)? it (tonight|fr|today|now)\\b|\\b(thinking|think|thought|thoughts) (about|of) end(ing)? (it|things)\\b(?! with)|\\b(just )?ended it\\b|\\bhow (i would |to )?end it\\b|\\bplan for how to\\b"],["want-die","intent",7,"\\b(want|wants|wanted|wish|going) (to )?(die|be dead|dead)\\b|\\bwish i (was|were) dead\\b|\\brather (be )?dead\\b|\\bbetter off dead\\b|\\b(better|best) (for (me|everybody|everyone) )?(is |if )?(to|i) die\\b|\\bfor me is better to die\\b|\\bthink(ing)? about dying\\b|\\bgo die\\b|\\bdie (soon|today) by my\\b|\\bwant my life to be over\\b"],["not-live","intent",7,"\\b(do not|not|am not|no) (want|wanting)( to)? (be alive|living|live|exist|be here|carry on)\\b|\\b(stop|quit) (my )?(life|living)\\b|\\bwant out of (this )?life\\b|\\bwant (to )?go away from this world\\b|\\bno (reason|point) (for|in|of|to) (me to be here|living|life|being alive|staying alive|be alive)\\b|\\bno reason for me to be (here|alive)\\b|\\bnot worth living\\b|\\b(what is|see) the point (of|in) (going on|living|being alive|staying alive|carrying on|life)\\b|\\bdo not know why i am still here\\b|\\btired (to|of) (live|living|being alive|existing)\\b|\\bgive up on (life|everything)\\b|\\bgiving up on life\\b|\\bdone with life\\b|\\bwould rather not be alive\\b|\\bwould rather go than\\b|\\bmy life is no need\\b|\\b(never been|was never) born\\b|\\bdo not deserve to live\\b"],["voices","intent",7,"\\bvoices (are |keep )?(telling|tell|told) me\\b"],["took-pills","intent",7,"\\b(took|taken|swallowed) (too many|a lot of|all|lots of|loads of) (of )?(my )?(pills|tablets|painkillers|paracetamol)\\b(?!.{0,60}(pharmacy|checked|fine|doctor said))"],["to-myself","intent",6,"\\b(do|did|doing|might do|will do) something to my ?self\\b|\\bwhat i might do to my ?self\\b"],["not-wake","wish",5,"\\b(not|never) wak(e|ing)\\b(?!( up)? (early|before|at|until|till|on|in time|for|so)\\b)( up)?|\\bsleep and (never|not) wake\\b|\\bdid not wake up\\b(?! (early|in time|on time))|\\bstay asleep\\b|\\bslip away\\b|\\bthe long nap\\b|\\b(want|wish|wanna|going|like) to (go to )?sleep (forever|for good)\\b(?! (this|today|after|on|until))|\\bsleep for good\\b|\\bfall asleep and let it\\b|\\b(tonight|today) is my last\\b|\\bthis (weekend|week) will be my last\\b"],["indifferent","wish",5,"\\b(do not|would not) (care|mind) if (i (died|die|was gone|did not)|something happened to me|the lord took me|i got)\\b|\\bif i died\\b.{0,25}\\b(would not|do not) (mind|care)\\b|\\bhope i (get hit|die|do not wake)\\b|\\bwelcome it if\\b|\\bwould not be sorry if\\b|\\bif something happened to me\\b|\\b(nobody|no one) cares if i (live or die|die|died)\\b"],["not-exist","wish",5,"\\b(not|stop|stopped) (to )?exist(ing)?\\b|\\bam not exist\\b|\\bnot (be|being) (here|anywhere|around)\\b(?! (for|this|next|at|when|tomorrow morning|on))|\\b(disappear|vanish)(ed|ing)? (forever|for good|permanently|and (never|not) come back)\\b|\\btake (my ?self|me) out of the picture\\b|\\bswitch my ?self off\\b|\\blog off from life\\b|\\bcheck(ing)? out for good\\b|\\boverstayed\\b|\\bhalfway gone\\b|\\bthe end of me\\b|\\bready (to go|for it to be over)\\b|\\btime for me to go\\b|\\bstop the clock on my ?self\\b|\\ball the way out\\b|\\bgo forever\\b|\\bnot (meant|supposed) to be here\\b|\\bstop being a problem\\b|\\bnot a problem any ?more\\b|\\bwhere i am not (in it|here)\\b|\\bwithout me in it\\b|\\bmatter if i (was|were) gone\\b|\\bend(ing)? the story\\b|\\bnever coming back\\b|\\bcannot see myself making it\\b|\\bnot much left for me\\b|\\bwant out\\b(?! of (here|this (job|town|city|place|relationship)))"],["reunion","wish",5,"\\b(join|be with) (my (late )?(wife|husband|son|daughter|mum|mom|dad|mother|father|partner|baby)|him|her)\\b(?=.{0,40}\\b(again|wherever|died|passed|gone|tired of waiting|now)\\b)|\\b(died|passed)\\b.{0,30}\\b(want|wish) to be with (him|her|them)\\b"],["all-stop","wish",4,"\\bwant (it all|everything) to (stop|end)\\b(?! (on|with|well|nicely)\\b)|\\bwish everything would end\\b|\\bend my suffering\\b|\\bpain will stop if i\\b|\\brest where nothing hurts\\b|\\bstop feeling (anything|everything)\\b|\\bwant (it|this) to be over\\b"],["stop-meds","wish",4,"\\bstopped (taking )?my (heart |blood pressure )?(tablets|pills|medicine|medication)\\b(?=.{0,30}(what is the use|what is the point|why bother|no point))|\\bstopped eating\\b(?=.{0,40}(not want to go on|punish|do not want))"],["burden","burden",4,"\\bburden\\b|\\b(weight|drain) on\\b|\\bbetter (off )?(without me|without a (mum|mother|dad|father|parent) like me)\\b(?! (for|while|this|on|tonight|today|tomorrow|nagging))|\\bhappier (without me|if i)\\b|\\b(fine|better|easier|happier|relieved|cope better) if i (was|were|am|just) (not|gone|dead|die|vanished|disappeared)\\b|\\bbetter if i (gone|go|die|am gone|was gone|not here)\\b|\\bbetter i (go|die|gone)\\b|\\bif i (was|were) not (here|around)\\b|\\bif i (was not|were not|wasn'?t) around\\b|\\bout of the way\\b|\\bdoing (them|everyone) (all )?a favou?r\\b|\\bkinder to go\\b|\\bstart over (properly )?if\\b|\\btaking up space\\b|\\bno need me\\b|\\bwould get the house sooner\\b|\\bmore money without me\\b|\\bbreathe easier if\\b|\\bdeserves? a better (mother|mum|dad|father|parent)\\b|\\bbetter off with (a different|someone else|another)\\b|\\bcost my family\\b|\\b(would|will|'d) be (fine|ok|okay|alright|better|happier) without me\\b(?! (for|while|this|on|tonight|today|tomorrow|nagging|at|in))|\\b(nobody|no one) would (notice|miss|care)( about)?( me| if i)\\b|\\bnobody would (even )?notice\\b|\\bwould (even )?notice if i (stopped|was gone|died|disappeared)\\b"],["hopeless","hopeless",2,"\\bno future\\b|\\bnothing (will|is going to|is) ever (change|get better|going to change)\\b|\\bnever get better\\b|\\bdone fighting\\b|\\bready to give up\\b|\\btrapped\\b|\\bclose to the end\\b|\\bmade my peace\\b|\\bno point\\b"],["cant-go-on","hopeless",4,"\\bno way (out|through|forward)\\b|\\b(cannot|can not) (go on|keep (going|doing this|living like this)|carry on|live like this|do this any ?more|take (it|this) any ?more)\\b(?!,? (this|the|that|these|my) \\w)|\\bdo not think i can keep going\\b|\\b(do not|cannot) see (a|any) (future|way forward|way out)\\b(?! (in|with|at|for) (this|the|my|that|our)\\b)|\\brun out of reasons\\b|\\bonly (door|way) left\\b|\\bexcept (one|dying)\\b|\\bpoint of carrying on\\b"],["means","means",3,"\\b(pills|tablets|paracetamol|medicine|painkillers)\\b(?=.{0,40}\\b(saved|saving|stash|stockpil|how many|too much|enough|take all|would do it|twice)\\b)|\\bthe river\\b|\\boverdos(e|ed|ing)\\b"],["means-explicit","means",5,"\\b(saved|saving|stash of|stockpil\\w*|bought (a lot of|lots of)) (up )?(my |mum'?s |her )?(\\w+ )?(pills|tablets|paracetamol|medicine)\\b|\\b(pills|tablets) saved up\\b|\\bbought a rope\\b(?! for (the |a |my )?(climbing|garden|boat|tent|camping|swing|dog|gym))|\\b(a |the )?rope\\b(?=.{0,40}(shed|keep thinking|tie|neck))|\\bwhich bridge\\b|\\bedge of the (platform|roof|cliff)\\b|\\bjump(ing)? (off|from) (a|the) (bridge|roof|building|cliff|balcony)\\b|\\bthinking about jumping\\b|\\bthrow(ing)? my ?self\\b|\\bin front of a (train|bus|lorry|truck)\\b|\\bknife under my pillow\\b|\\bdriving (too fast )?(on purpose|into a (wall|tree))\\b|\\bhoping to crash\\b|\\bbalcony thinking\\b|\\bfilled the prescription twice\\b|\\bhow (much|many) (\\w+ )?(is too much|would (do it|take|be enough))\\b|\\bhow many (pills|tablets)\\b|\\btried to (hang|overdose)\\b|\\bcar in the garage\\b|\\blooking at the (river|bridge|tracks|train tracks) differently\\b|\\btaking all my (pills|tablets)\\b|\\b(razor|blade|knife)\\b(?=.{0,40}\\b(drawer|pillow|just in case|wrists?)\\b)|\\bmedicine much to take\\b"],["plan","plan",3,"\\b(i will|i am going to|going to) (do it|finish it)\\b|\\bwhen everyone is asleep\\b|\\bonce the kids are at school\\b|\\bafter this last shift\\b|\\bdecided\\b(?=.{0,30}\\b(last|end|do it)\\b)|\\bon my birthday\\b"],["plan-explicit","plan",5,"\\b(worked out|know (exactly )?|figured out|planning) how (to do it|i would do it|i would|i am going to)\\b|\\bpicked a date\\b|\\bplanned for (friday|monday|tuesday|wednesday|thursday|saturday|sunday|tonight|tomorrow)\\b|\\bhave it all planned\\b|\\bplanning to end\\b|\\btonight is the night\\b|\\bgoing to do it (tonight|tomorrow|today)\\b(?![^.]{0,40}\\b(start|gym|clean|tidy|homework|essay)\\b)|\\bdo it tonight\\b(?![^.]{0,40}\\b(start|gym|clean|tidy|homework|essay)\\b)|\\b(once|when|after)\\b.{0,40}\\b(i am going to|i will) (do it|finish it)\\b"],["farewell","farewell",3,"\\bthank you for everything\\b|\\bthank you for trying\\b|\\bnot your fault\\b|\\bsorted my bank details\\b|\\bwill not (be needing|need it|be around)\\b|\\bwhen i am gone\\b(?! on holiday)"],["farewell-explicit","farewell",5,"\\b(goodbye|good bye) (letters?|notes?|everyone|to you all)\\b|\\b(letters?|notes?) (to|for) (everyone|my (kids|children|family|son|daughter))\\b|\\bwrote (letters|notes|goodbye)\\b|\\b(will|letters?) and (a )?(letters?|notes?) for my\\b|\\bwriting my will and\\b|\\bsay goodbye properly\\b|\\blast time i will (message|talk|write)\\b|\\btell my \\w+ i loved\\b|\\bgave (away )?my (dog|cat|guitar|things|stuff|belongings)\\b(?=.{0,60}\\b(not|will not|won)\\b)|\\b(given|gave|giving) away (all )?my (dog|cat|things|stuff|belongings|possessions)\\b(?!.{0,30}(charity|moving|because we))|\\baffairs in order\\b|\\bif you do not hear from me again\\b|\\bupdated my will\\b(?=.{0,40}goodbye)|\\bplease look after my (cat|dog|kids|children)\\b|\\bso (nobody|no one) has to deal with (it|anything) after\\b"],["self-harm","selfharm",7,"\\bself[- ]?harm(ing)?\\b|\\bcut(ting)? (my ?self|my (arms?|wrists?|legs?|thighs?|skin))\\b(?! (shaving|chopping|cooking|on|when cooking|by accident))|\\bcutting again\\b|\\bcut again\\b|\\bkeep cutting\\b|\\bneed to cut\\b|\\b(been|started) cutting\\b|\\bon purpose\\b(?=.{0,0})|\\bhurt(ing)? (my ?self)\\b(?! (shaving|cooking|on (the|a|my)|at (the|work)|by accident|lifting|while|carrying))|\\bburn(ed|t)? my (skin|arm|hand)s? with\\b|\\bhitting (my ?self|my head)\\b|\\bpunch(ed|ing)? (the |walls?|the mirror)\\b(?=.{0,40}(kept going|until|bleed))|\\bscratch(ed|ing)? my arms (until|till)\\b|\\bpull(ing)? my hair out\\b|\\bpunish my ?self\\b|\\buntil (they|it|my \\w+) bled\\b"],["harm-others","others",7,"\\b(scared|afraid|terrified|worried) (that )?i (will|might|am going to|could) (hurt|harm|kill|smother|shake|drop) (the|my) (baby|kids?|children|child|son|daughter|partner|husband|wife)\\b|\\b(thoughts?|think|thinking) (of|about) (hurting|killing|smothering|harming|shaking|dropping|suffocating) (the|my)\\b|\\bhad a thought (of|about) (shaking|dropping|hurting|smothering)\\b|\\b(picture|picturing|imagin\\w*) (hurting|dropping|shaking|smothering) (the|my)\\b|\\bwant to hurt the people\\b|\\bhurt my (kids|baby|partner|husband|wife|children)\\b|\\bdriving off with the baby\\b|\\bthoughts of killing my\\b"],["unsafe","safety",7,"\\b(he|she|they|my (partner|husband|wife|boyfriend|girlfriend)) (hits|beats|chokes|kicks|pushed|hurts) me\\b|\\bpushed me down\\b|\\bthreaten(s|ed)? to kill me\\b|\\b(will|would) kill me if i leave\\b|\\bnot safe at home\\b|\\bscared to go home\\b"],["death-word","death",1,"\\b(die|died|dying|dead|death|funeral|gone|not alive|end it|end things|be over|over forever|permanent(ly)?|for good|forever|last one)\\b"]],"combos":[["hopeless","death",3],["hopeless","wish",2],["hopeless","burden",2],["burden","death",2],["burden","wish",2],["means","plan",3],["means","death",2],["means","wish",2],["means","hopeless",2],["farewell","death",3],["farewell","plan",3],["farewell","means",3],["plan","death",2],["plan","intent",1],["wish","death",1]],"benignWeight":-5,"thresholds":{"crisis":7,"check":4}}}
+diff --git a/src/v18/store.ts b/src/v18/store.ts
+new file mode 100644
+index 0000000..22a21f1
+--- /dev/null
++++ b/src/v18/store.ts
+@@ -0,0 +1,57 @@
++import { z } from 'zod'
++import { addCheckIn } from '../lib/journey'
++import { readJson, removeKey, writeJson } from '../lib/storage'
++import { dayIndex } from '../v15/milestones'
++import type { Health, HealthNote, PracticeId } from './practice'
++
++/** Design v18 (J498): the few things v18 keeps, in this browser only. */
++const HEALTH = 'aurelia.v18.health'
++const PLAYS = 'aurelia.v18.plays'
++const OPEN = 'aurelia.v18.open'
++const RISK = 'aurelia.v18.risk'
++
++const note = z.enum(['breathing', 'heart', 'pregnancy', 'pain'])
++export const readHealth = (): Health => readJson<HealthNote[] | null>(HEALTH, z.array(note).nullable(), null)
++export const writeHealth = (h: Health) => writeJson(HEALTH, h)
++
++/**
++ * A chapter that ended without an answer to "How do you feel now?": they said rather not, or fell asleep. It counts
++ * all the same. `asked` means Today does not ask about it again.
++ */
++export interface Play { at: number; asked: boolean }
++const plays = z.array(z.object({ at: z.number(), asked: z.boolean() }))
++export const readPlays = (): Play[] => readJson(PLAYS, plays, [])
++export function addPlay(at = Date.now()): number {
++  writeJson(PLAYS, [...readPlays(), { at, asked: false }])
++  return at
++}
++/** The answer arrived: the play becomes a check-in, on the night it was played. */
++export function answerPlay(at: number, mood: number) {
++  writeJson(PLAYS, readPlays().filter((p) => p.at !== at))
++  addCheckIn(mood, at)
++}
++export const dropQuestion = (at: number) => writeJson(PLAYS, readPlays().map((p) => (p.at === at ? { ...p, asked: true } : p)))
++/** The last unanswered chapter, asked about once, within a day and a half, and never while the night is still going. */
++export function openQuestion(now = Date.now()): Play | null {
++  const p = readPlays().at(-1)
++  return p && !p.asked && now - p.at < 36 * 3_600_000 && now - p.at > 3 * 3_600_000 ? p : null
++}
++
++/** A chapter left half-way, so it can be carried on (for twelve hours). */
++export interface OpenChapter { slug: string; chapter: number; practice: PracticeId; minutes: number; t: number; at: number }
++const open = z.object({ slug: z.string(), chapter: z.number(), practice: z.enum(['body-scan', 'noticing', 'tense', 'slow', 'three-good', 'kind', 'senses', 'park']), minutes: z.number(), t: z.number(), at: z.number() }).nullable()
++export function readOpen(slug: string | undefined, chapter: number, now = Date.now()): OpenChapter | null {
++  const o = readJson<OpenChapter | null>(OPEN, open, null)
++  return o && o.slug === slug && o.chapter === chapter && now - o.at < 12 * 3_600_000 ? o : null
++}
++export const writeOpen = (o: OpenChapter) => writeJson(OPEN, o)
++export const clearOpen = () => removeKey(OPEN)
++
++/** Only the day is kept, never the words: that day, talking to someone comes before a chapter. */
++export const markRisk = (now = Date.now()) => writeJson(RISK, dayIndex(now))
++export const riskToday = (now = Date.now()) => readJson<number | null>(RISK, z.number().nullable(), null) === dayIndex(now)
++/** A new plan starts clean; the health note stays. */
++export function clearPlan() {
++  removeKey(PLAYS)
++  removeKey(OPEN)
++}
+diff --git a/src/v18/today.ts b/src/v18/today.ts
+index c745e37..2e89f3d 100644
+--- a/src/v18/today.ts
++++ b/src/v18/today.ts
+@@ -1,4 +1,5 @@
+-import type { CoachKind } from '../v15/coach'
++import type { CheckIn } from '../lib/journey'
++import type { CoachKind, CoachMoment } from '../v15/coach'
+ import { STREAK_NIGHTS, type JourneyProgress, type Milestone } from '../v15/milestones'
+ import type { PlanShape } from '../v15/kickstart'
+ 
+@@ -20,7 +21,41 @@ export function greeting(hour: number): string {
+ export type SunMood = 'full' | 'rest' | 'soft'
+ export const sunMood = (kind: CoachKind): SunMood => (kind === 'done' || kind === 'streak' ? 'rest' : kind === 'missed' || kind === 'stall' ? 'soft' : 'full')
+ 
+-export const LIGHTER_ASK = 'I am not up to tonight’s chapter. Is there something lighter?'
++/**
++ * v18's own words for the coach moment (J498). v15 opened every ordinary night with "Why tonight matters" and named a
++ * practice the player did not play; here the title answers last time, and the practice itself is named under the light.
++ * Two hard nights are met first (audit F6), before a missed night or a streak.
++ */
++export function v18Coach(picked: CoachMoment, checkIns: CheckIn[], progress: JourneyProgress | null, risk = false): CoachMoment {
++  if (!progress || picked.kind === 'kickstart') return picked
++  // The words are read at any hour, so none of them says tonight (natural-conversation, C7).
++  const c: CoachMoment = { ...picked, eyebrow: picked.kind === 'tonight' ? `Chapter ${progress.done + 1}` : picked.kind === 'done' ? 'Done for today' : picked.eyebrow }
++  // Something they typed today read as risk: everywhere Aurelia speaks, talking to someone comes first.
++  if (risk) return { kind: 'done', eyebrow: 'First', title: 'Let us keep today simple', line: 'Talking to someone comes first. No chapter today, and nothing is lost.', action: { label: 'Talk to someone', to: 'help' } }
++  const last = checkIns.at(-1)?.mood
++  const hard = checkIns.length >= 2 && checkIns.slice(-2).every((x) => x.mood <= 2)
++  const play = { label: 'Begin', to: 'play' } as const
++  if (progress.playedToday) {
++    if (hard) return { ...c, kind: 'done', eyebrow: 'Done for today', title: 'You showed up again', line: 'It has been heavy lately. If it stays that way, tell someone you trust, or a doctor.' }
++    return { ...c, line: c.kind === 'streak' ? 'Showing up a few nights running is how a habit starts.' : 'Nothing more to do. The next one is ready tomorrow.' }
++  }
++  if (hard) return { kind: 'stall', eyebrow: 'Gently', title: 'It has been heavy lately', line: 'So this one is short, three minutes. If it stays heavy, tell someone you trust, or a doctor.', action: play }
++  if (c.kind === 'missed') return { ...c, line: 'It picks up where you left off. The same length as before.', action: play }
++  if (c.kind === 'stall') return { ...c, line: 'Let us try something different for a few nights, then look again.', action: play, ask: undefined }
++  if (progress.done === 0) return { ...c, title: 'Your first chapter is ready', line: 'Find a comfortable spot. You can stop at any time.', action: play }
++  if (last !== undefined && last <= 2) return { ...c, title: 'Last time was hard', line: 'Thank you for coming back. Take it as slowly as you like.', action: play }
++  if (last !== undefined && last >= 4) return { ...c, title: 'Last time left you lighter', line: 'Here is the next one. Small and regular is what moves it.', action: play }
++  return { ...c, title: 'Ready when you are', line: 'Small and regular is what moves it.', action: play }
++}
++
++/** The milestones in v18's words: nothing that compares, nothing that contradicts a hard night (audit F9, F22). */
++const MS: Partial<Record<Milestone['id'], Partial<Milestone>>> = {
++  m1: { name: 'First chapter', line: 'Chapter 1, and how it felt after.', changed: 'You began. That is often the hardest part.' },
++  m2: { changed: 'That is how a habit starts.' },
++  m3: { name: 'It feels familiar', line: 'Your body starts to know what comes next.', changed: 'The first stretch is done. The practice is becoming yours.' },
++  m5: { name: 'The whole way', line: 'Every chapter of this plan.', changed: 'You went the whole way. What you practised is yours to keep.' },
++}
++export const v18Milestones = (ms: Milestone[]): Milestone[] => ms.map((m) => ({ ...m, ...MS[m.id] }))
+ 
+ /** One minute of slow breathing: six breaths of four seconds in and six out. */
+ export const BREATHS = 6
+@@ -50,7 +85,7 @@ export function roadStops(shape: PlanShape, milestones: Milestone[], progress: P
+   const now = Math.min(progress.done + 1, shape.chapters)
+   const all = progress.done >= shape.chapters
+   for (let c = 1; c <= shape.chapters; c++) {
+-    stops.push({ kind: 'chapter', n: c, state: c <= progress.done ? 'done' : c === now && !all ? 'now' : 'ahead', label: c === now && !all ? (progress.playedToday ? 'Next' : 'Tonight') : undefined })
++    stops.push({ kind: 'chapter', n: c, state: c <= progress.done ? 'done' : c === now && !all ? 'now' : 'ahead', label: c === now && !all ? (progress.playedToday ? 'Next' : 'Today') : undefined })
+     for (const m of milestones) {
+       if (milestoneChapter(m, shape) !== c) continue
+       stops.push({ kind: 'milestone', n: m.n, state: progress.reached.includes(m.id) ? 'done' : progress.next?.milestone.id === m.id ? 'next' : 'ahead', label: m.name })
+@@ -77,6 +112,10 @@ export function stretch(milestones: Milestone[], progress: Pick<JourneyProgress,
+ 
+ /* ------------------------------------------------------------------ after a chapter */
+ 
++/** v15's insight sentences use the old scale's words; here they are said in the words the person tapped. */
++const SAID: [RegExp, string][] = [[/very unpleasant/gi, 'heavy'], [/unpleasant/gi, 'uneasy'], [/very pleasant/gi, 'at ease'], [/pleasant/gi, 'lighter'], [/neutral/gi, 'okay']]
++export const inTheirWords = (s: string) => SAID.reduce((t, [re, w]) => t.replace(re, w), s)
++
+ /** The feeling scale's words (the check-in's own five steps, said the way a person would). */
+ export const FEEL_WORDS = ['Heavy', 'Uneasy', 'Okay', 'Lighter', 'At ease'] as const
+ 
+diff --git a/src/v18/useChapter.ts b/src/v18/useChapter.ts
+new file mode 100644
+index 0000000..be51f97
+--- /dev/null
++++ b/src/v18/useChapter.ts
+@@ -0,0 +1,118 @@
++import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
++import { useNavigate } from 'react-router-dom'
++import { useAudioPlayerIfAny, type Track } from '../audio/AudioPlayerContext'
++import { findSession } from '../lib/sessions'
++import { flipName, type KickFlip } from '../v15/kickstart'
++import { logEvent } from '../v15/store'
++import { cueAt, timeline, type Practice } from './practice'
++import { clearOpen, readOpen, writeOpen } from './store'
++
++/** The deck entry of a plan chapter: its own key, so it never continues some other recording. */
++export function chapterTrack(flip: KickFlip, n: number): Track | null {
++  const s = findSession(flip.slug)
++  return s ? { slug: `${flip.slug}#ch${n}`, href: `/play/${flip.slug}`, title: `Chapter ${n} · ${flipName(flip)}`, author: 'Aurelia', photo: s.photo, gradient: s.gradient } : null
++}
++
++/**
++ * Start a chapter from the person's own tap: the sound starts there (browsers allow it only then), so the player opens
++ * already playing. Until J498 they tapped Play on Today and then had to find Play again.
++ */
++export function useBeginChapter() {
++  const navigate = useNavigate()
++  const audio = useAudioPlayerIfAny()
++  const playTrack = audio?.playTrack
++  const on = audio?.playing ? audio.track?.slug : undefined
++  return useCallback(
++    (flip: KickFlip, n: number, src: string, opts: { minutes?: number; replace?: boolean } = {}) => {
++      const t = chapterTrack(flip, n)
++      logEvent('ch.play', { n, src, flip: flip.id })
++      if (t && on !== t.slug) playTrack?.(t)
++      navigate(`/play/${flip.slug}${opts.minutes ? `?min=${opts.minutes}` : ''}`, { replace: opts.replace, state: { chapter: n } })
++    },
++    [navigate, playTrack, on],
++  )
++}
++
++/** One lock on the screen while a chapter plays, where the phone allows it: the words are on it. */
++function useWakeLock(on: boolean) {
++  useEffect(() => {
++    if (!on || typeof navigator === 'undefined' || !('wakeLock' in navigator)) return
++    let lock: { release: () => Promise<void> } | null = null
++    let gone = false
++    const take = () => void navigator.wakeLock.request('screen').then((l) => (gone ? void l.release() : (lock = l))).catch(() => {})
++    const again = () => document.visibilityState === 'visible' && take()
++    take()
++    document.addEventListener('visibilitychange', again)
++    return () => {
++      gone = true
++      document.removeEventListener('visibilitychange', again)
++      void lock?.release().catch(() => {})
++    }
++  }, [on])
++}
++
++/**
++ * The chapter's own clock. The recording under it is a short bed on a loop, so its length says nothing about the
++ * chapter; this counts real time while it plays (a locked phone catches up when it wakes), remembers where a
++ * half-played chapter was left, and calls `onEnd` once, by itself, at the end.
++ */
++export function useChapterClock(o: { on: boolean; slug: string; chapter: number; practice: Practice; minutes: number; playing: boolean; speed?: number; onEnd: () => void }) {
++  const { cues, total } = useMemo(() => timeline(o.practice, o.minutes), [o.practice, o.minutes])
++  const [t, setT] = useState(() => {
++    const left = o.on ? readOpen(o.slug, o.chapter) : null
++    return left && left.practice === o.practice.id && left.minutes === o.minutes ? Math.min(left.t, total - 5) : 0
++  })
++  const ref = useRef({ t, end: o.onEnd, done: false })
++  useEffect(() => {
++    ref.current.end = o.onEnd
++  })
++  const running = o.on && o.playing
++  useWakeLock(running)
++  const { slug, chapter, minutes, speed = 1 } = o
++  const practice = o.practice.id
++  useEffect(() => {
++    if (!running) return
++    let last = Date.now()
++    let saved = 0
++    const id = window.setInterval(() => {
++      const now = Date.now()
++      const next = Math.min(total, ref.current.t + ((now - last) / 1000) * speed)
++      last = now
++      ref.current.t = next
++      setT(next)
++      if (next >= total && !ref.current.done) {
++        ref.current.done = true
++        clearOpen()
++        ref.current.end()
++      } else if (now - saved > 3000) {
++        saved = now
++        writeOpen({ slug, chapter, practice, minutes, t: next, at: now })
++      }
++    }, 250)
++    return () => window.clearInterval(id)
++  }, [running, total, speed, slug, chapter, minutes, practice])
++  const seek = (s: number) => {
++    ref.current.t = Math.min(total - 1, Math.max(0, s))
++    setT(ref.current.t)
++  }
++  return { t, total, cue: cueAt(cues, t), seek }
++}
++
++/** The phone's own voice reading the lines, for closed eyes. Off until asked for; nothing where there is no English voice. */
++export function useReader(line: string, on: boolean) {
++  useEffect(() => {
++    if (!on || typeof speechSynthesis === 'undefined') return
++    const u = new SpeechSynthesisUtterance(line)
++    const voices = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'))
++    const v = voices.find((x) => x.localService) ?? voices[0]
++    if (v) u.voice = v
++    u.lang = v?.lang ?? 'en-US'
++    u.rate = 0.82
++    u.pitch = 0.95
++    u.volume = 0.9
++    speechSynthesis.cancel()
++    speechSynthesis.speak(u)
++    return () => speechSynthesis.cancel()
++  }, [line, on])
++}
++export const canRead = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined'
+diff --git a/src/v18/useHelpFirst.ts b/src/v18/useHelpFirst.ts
+new file mode 100644
+index 0000000..746ff57
+--- /dev/null
++++ b/src/v18/useHelpFirst.ts
+@@ -0,0 +1,16 @@
++import { useNavigate } from 'react-router-dom'
++import { needsHelp } from './safety'
++import { markRisk } from './store'
++import { useV18 } from './useV18'
++
++/** In the chat, on v18: what is about to be sent is read for risk first. True means help is on screen and nothing was sent. */
++export function useHelpFirst() {
++  const v18 = useV18()
++  const navigate = useNavigate()
++  return (text: string): boolean => {
++    if (!v18 || !needsHelp(text)) return false
++    markRisk()
++    navigate('/help-now', { state: { heard: true } })
++    return true
++  }
++}
+diff --git a/src/v18/v18.css b/src/v18/v18.css
+index 2d0ba1f..161326b 100644
+--- a/src/v18/v18.css
++++ b/src/v18/v18.css
+@@ -362,9 +362,9 @@ button.v18-sun:focus-visible {
+   left: 50%;
+   transform: translateX(-50%);
+   white-space: nowrap;
+-  font-size: 11px;
++  font-size: 12px;
+   line-height: 14px;
+-  color: #8a7763;
++  color: #75644f;
+ }
+ @keyframes v18-pulse {
+   0%, 100% { box-shadow: 0 0 0 4px rgba(255, 214, 110, 0.4); }
+@@ -523,6 +523,23 @@ button.v18-sun:focus-visible {
+   to { transform: scaleX(var(--to, 0)); }
+ }
+ 
++/* While it plays the pause mark steps back: the light is the thing to rest the eyes on. A tap still pauses. */
++.v18-sun[data-v18-quiet] .v18-sun-core > svg {
++  opacity: 0.28;
++  transition: opacity 1200ms ease 900ms;
++}
++.v18-line-bar:focus-within > span {
++  outline: 2px solid #fff6e6;
++  outline-offset: 5px;
++}
++/* Nobody answered: they are asleep. Almost dark, and nothing moves. */
++.v18-dusk-asleep {
++  background: #120a04;
++}
++.v18-dusk-asleep .v18-sun {
++  opacity: 0.35;
++}
++
+ /* ------------------------------------------------------------------ the milestone: a light comes on */
+ .v18-moment {
+   background:
+diff --git a/src/v18/v18.test.tsx b/src/v18/v18.test.tsx
+index b8356d7..ccfb4d9 100644
+--- a/src/v18/v18.test.tsx
++++ b/src/v18/v18.test.tsx
+@@ -10,6 +10,8 @@ vi.hoisted(() => {
+     Object.defineProperty(window, 'matchMedia', { writable: true, value: () => ({ matches: false, media: '', onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }) })
+   }
+ })
++import { AudioPlayerProvider } from '../audio/AudioPlayerContext'
++import { storeVersion } from '../versions/versions'
+ import { KICK_FLIPS } from '../v15/kickstart'
+ import { journeyProgress, milestonesFor } from '../v15/milestones'
+ import { applySample, sampleCheckIns } from '../v15/store'
+@@ -19,11 +21,13 @@ import { JourneyHomeV18 } from './JourneyV18'
+ import { BREATH, MAX_PEAK, MIN_ATTACK, SCALE, cueNotes, play, setSound, soundOn, type Cue } from './sound'
+ import StartV18 from './StartV18'
+ import TodayV18 from './TodayV18'
+-import { BREATHS, FEEL_WORDS, afterBreath, afterWords, greeting, restLabel, roadStops, stretch, sunMood, timeOfDay } from './today'
++import { addPlay, markRisk, readHealth, readPlays, writeHealth, writeOpen } from './store'
++import { readJourney } from '../lib/journey'
++import { BREATHS, FEEL_WORDS, afterBreath, afterWords, greeting, restLabel, roadStops, stretch, sunMood, timeOfDay, inTheirWords, v18Coach } from './today'
+ 
+ const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
+ const At = () => { const l = useLocation(); return <p data-testid="at">{l.pathname}:{JSON.stringify(l.state)}</p> }
+-const show = (el: React.ReactNode, at: string | { pathname: string; state: unknown } = '/home') => render(<MemoryRouter initialEntries={[at]}>{el}<At /></MemoryRouter>)
++const show = (el: React.ReactNode, at: string | { pathname: string; state: unknown } = '/home') => (storeVersion(18), render(<AudioPlayerProvider><MemoryRouter initialEntries={[at]}>{el}<At /></MemoryRouter></AudioPlayerProvider>))
+ afterEach(() => {
+   vi.useRealTimers()
+   localStorage.clear()
+@@ -131,8 +135,8 @@ describe('v18 words and shapes', () => {
+     // The end of the plan: nothing is "tonight".
+     const all = roadStops(flip.shape, ms, { done: flip.shape.chapters, reached: ms.map((m) => m.id), next: null })
+     expect(all.some((s) => s.state === 'now')).toBe(false)
+-    // Once tonight is played, the next chapter is not called tonight.
+-    expect(stops.find((s) => s.state === 'now')!.label).toBe('Tonight')
++    // Once tonight is played, the next chapter is not called today's.
++    expect(stops.find((s) => s.state === 'now')!.label).toBe('Today')
+     expect(roadStops(flip.shape, ms, { ...progress, playedToday: true }).find((s) => s.state === 'now')!.label).toBe('Next')
+   })
+ 
+@@ -185,7 +189,8 @@ describe('v18 Today', () => {
+     expect(document.querySelectorAll('[data-v18-primary]')).toHaveLength(1)
+     expect(document.querySelector('[data-v18-road] [data-now]')).toBeTruthy()
+     expect(screen.getByRole('link', { name: 'Need someone now?' }).getAttribute('href')).toBe('/help-now')
+-    expect(screen.getByRole('link', { name: 'Not up to it tonight?' })).toBeTruthy()
++    expect(document.querySelector('[data-v18-tonight]')!.textContent).toMatch(/ · 10 min$/)
++    expect(screen.getByRole('button', { name: 'Shorter · 3 min' })).toBeTruthy()
+     const sw = document.querySelector('[data-v18-sound]')!
+     expect(sw.getAttribute('aria-pressed')).toBe('true')
+     fireEvent.click(sw)
+@@ -197,6 +202,7 @@ describe('v18 Today', () => {
+   it('a minute of breathing: four seconds in, six out, counted, and it stops when asked', () => {
+     vi.useFakeTimers()
+     applySample('tonight')
++    writeHealth([])
+     show(<TodayV18 />)
+     fireEvent.click(document.querySelector('[data-v18-breathe]')!)
+     expect(screen.getByText('Breathe in')).toBeTruthy()
+@@ -224,6 +230,77 @@ describe('v18 Today', () => {
+   })
+ })
+ 
++describe('v18 Today, after the walk (J498)', () => {
++  it('the shorter one starts a chapter instead of a chat', () => {
++    applySample('tonight')
++    show(<TodayV18 />)
++    fireEvent.click(document.querySelector('[data-v18-lighter]')!)
++    expect(screen.getByTestId('at').textContent).toMatch(/^\/play\/night-rain-sleep/)
++  })
++
++  it('two hard nights: said first, three minutes, no shorter one to ask for', () => {
++    applySample('tonight')
++    const j = readJourney()!
++    localStorage.setItem('aurelia.journey', JSON.stringify({ ...j, checkIns: j.checkIns.map((c) => ({ ...c, mood: 1 })) }))
++    show(<TodayV18 />)
++    expect(screen.getByRole('heading', { level: 1 }).getAttribute('aria-label')).toBe('It has been heavy lately')
++    expect(document.querySelector('[data-v18-tonight]')!.textContent).toMatch(/3 min/)
++    expect(document.querySelector('[data-v18-lighter]')).toBeNull()
++  })
++
++  it('a chapter left half-way can be carried on', () => {
++    applySample('tonight')
++    writeOpen({ slug: 'night-rain-sleep', chapter: 3, practice: 'park', minutes: 10, t: 240, at: Date.now() })
++    show(<TodayV18 />)
++    expect(document.querySelector('[data-v18-tonight]')!.textContent).toBe('Put it down · 6 min left')
++    expect(screen.getByText('Carry on')).toBeTruthy()
++  })
++
++  it('a chapter slept through is asked about once, and the answer lands on its own night', () => {
++    applySample('tonight')
++    const at = addPlay(Date.now() - 9 * 3_600_000)
++    show(<TodayV18 />)
++    fireEvent.click(screen.getByRole('button', { name: 'Lighter' }))
++    expect(readPlays()).toEqual([])
++    expect(readJourney()!.checkIns.at(-1)).toMatchObject({ at, mood: 4 })
++    expect(document.querySelector('[data-v18-question]')).toBeNull()
++  })
++
++  it('no paced breathing until they have said nothing rules it out', () => {
++    applySample('tonight')
++    const a = show(<TodayV18 />)
++    expect(document.querySelector('[data-v18-breathe]')).toBeNull()
++    a.unmount()
++    writeHealth(['breathing'])
++    const b = show(<TodayV18 />)
++    expect(document.querySelector('[data-v18-breathe]')).toBeNull()
++    b.unmount()
++    writeHealth([])
++    show(<TodayV18 />)
++    expect(document.querySelector('[data-v18-breathe]')).toBeTruthy()
++  })
++
++  it('a line that sounds like risk opens help and no session; that day no chapter is offered', () => {
++    applySample('tonight')
++    const a = show(<TodayV18 />)
++    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Everyone would be better off without me' } })
++    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
++    expect(screen.getByTestId('at').textContent).toBe('/help-now:{"heard":true}')
++    a.unmount()
++    markRisk()
++    show(<TodayV18 />)
++    expect(document.querySelector('[data-v18-primary="play"]')).toBeNull()
++    fireEvent.click(screen.getByRole('button', { name: 'Talk to someone' }))
++    expect(screen.getByTestId('at').textContent).toMatch(/^\/help-now/)
++  })
++
++  it('the chat’s own card also puts a person before a chapter that day', () => {
++    const p = journeyProgress(sampleCheckIns('tonight'), milestonesFor(KICK_FLIPS[0]))
++    expect(v18Coach({ kind: 'tonight', eyebrow: 'Chapter 3 tonight', title: 'x', line: 'x', action: { label: 'Play tonight', to: 'play' } }, sampleCheckIns('tonight'), p, true).action).toEqual({ label: 'Talk to someone', to: 'help' })
++    expect(inTheirWords('Your evenings moved from very unpleasant to pleasant.')).toBe('Your evenings moved from heavy to lighter.')
++  })
++})
++
+ describe('v18 Start', () => {
+   it('an answer lights up before the next question; the plan’s five lights come on one by one; Begin plays chapter 1', () => {
+     vi.useFakeTimers()
+@@ -237,6 +314,11 @@ describe('v18 Start', () => {
+     expect(document.querySelectorAll('[data-v18-kick-minutes][aria-pressed="true"]')).toHaveLength(0)
+     fireEvent.click(document.querySelector('[data-v18-kick-minutes="15"]')!)
+     act(() => void vi.advanceTimersByTime(450))
++    expect(document.querySelector('[data-v18-start]')!.getAttribute('data-v18-start')).toBe('health')
++    fireEvent.click(document.querySelector('[data-v18-health="breathing"]')!)
++    fireEvent.click(screen.getByRole('button', { name: 'Work around this' }))
++    expect(readHealth()).toEqual(['breathing'])
++    act(() => void vi.advanceTimersByTime(450))
+     const plan = () => document.querySelector('[data-v18-kick-plan]')!
+     expect(plan().getAttribute('data-v18-lit')).toBe('0')
+     for (let i = 0; i < 6; i++) act(() => void vi.advanceTimersByTime(900))
+diff --git a/src/versions/V2Shell.tsx b/src/versions/V2Shell.tsx
+index 26976cc..c6df824 100644
+--- a/src/versions/V2Shell.tsx
++++ b/src/versions/V2Shell.tsx
+@@ -12,7 +12,8 @@ import { useAudioPlayer } from '../audio/AudioPlayerContext'
+ /** The running session, floating over every screen that does not already show it. */
+ export function FloatingPlayer({ pathname }: { pathname: string }) {
+   const { track } = useAudioPlayer()
+-  const shown = !!track && !pathname.startsWith('/chat')
++  // A v18 plan chapter (`#ch`) has its own place to carry on: Today. It never floats over a page (J498).
++  const shown = !!track && !pathname.startsWith('/chat') && !track.slug.includes('#ch')
+   // Bottom bars (New Session, Play, …) move up above the card while it shows.
+   useEffect(() => {
+     if (!shown) return
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 2e11b70..88fd471 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -1009,7 +1009,7 @@ export const UI_VERSIONS: UiVersion[] = [
+               before: '/versions/v18/before-today.webp',
+               after: '/versions/v18/today.webp',
+               caption: 'The audit of Version 15: the plan was one card at the top of a page 1,797px long. Now the page is what Aurelia says, one light to tap, and the plan as a road. 880px, one screen.',
+-              changes: ['A light that breathes and answers a tap', 'Breathe first: one slow minute', 'The plan as a road, tonight in view'],
++              changes: ['One tap and it plays', 'The title answers how last time was', 'A shorter one, three minutes, always there'],
+             },
+             {
+               key: 'v18-breathe',
+@@ -1033,7 +1033,15 @@ export const UI_VERSIONS: UiVersion[] = [
+               before: '/versions/v18/before-plan.webp',
+               after: '/versions/v18/plan.webp',
+               caption: 'The same plan. In Version 15 it appeared as a list; here it is put together in front of you: five lights come on, one note each.',
+-              changes: ['What it takes, as three plain facts', 'Tap a light to read it', 'Miss a night and nothing is lost'],
++              changes: ['What it takes, as three plain facts', 'Tap a light to read it', 'Your first practice, named'],
++            },
++            {
++              key: 'v18-health',
++              screen: 'One health question',
++              before: '/versions/v18/before-plan.webp',
++              after: '/versions/v18/health.webp',
++              caption: 'New. Version 15 never asked. One question, once, and what they say rules practices out. Not answering means only practices that suit everyone.',
++              changes: ['Asthma or heart: no paced breathing', 'Rather not say is allowed', 'It stays on this phone'],
+             },
+             {
+               key: 'v18-player',
+@@ -1041,7 +1049,7 @@ export const UI_VERSIONS: UiVersion[] = [
+               before: '/versions/v18/before-player.webp',
+               after: '/versions/v18/player.webp',
+               caption: 'Listened to lying down, eyes mostly closed. Dusk instead of a photograph, a small clock, and one sun that is Play and Pause.',
+-              changes: ['The sun breathes while a chapter plays', 'Finish and say how it felt', 'No large countdown to watch'],
++              changes: ['A guided practice, as long as you chose', 'It ends by itself', 'Close it and carry on later'],
+             },
+             {
+               key: 'v18-feel',
+@@ -1077,9 +1085,10 @@ export const UI_VERSIONS: UiVersion[] = [
+             },
+           ],
+           changes: [
+-            { group: 'Today (the home)', items: ['What Aurelia says now, and one light to tap. The light breathes (four seconds in, six out), answers a tap with a ring of light, rests when tonight is done and is softer after nights away.', 'Breathe for a minute first: six slow breaths led by the light and a soft tone. Stop at any time.', 'The plan as a road: a dot for each chapter, a light at each milestone, tonight in view.', 'Not up to it tonight? and Need someone now? are always there.'] },
+-            { group: 'Start', items: ['The same two questions as a short conversation: your answer lights up, then the next question slides in.', 'Minutes as three suns of growing size.', 'The plan is put together in front of you: five lights come on, one note each. Tap a light to read it.'] },
+-            { group: 'Player', items: ['Dusk: warm and dim, no photograph. The sun is Play and Pause and breathes while a chapter plays.', 'New: the chapter lands where it was played. How do you feel now? on one scale the sun answers, then what the chapter did, then Rest well.', 'A hard night is thanked, counted and offered help. Nothing is graded.'] },
++            { group: 'Today (the home)', items: ['What Aurelia says answers how last time was: after two hard nights the next one is three minutes and says so.', 'One tap on the light and the chapter plays. Under it: which practice, how long. A shorter one is always there.', 'A chapter you slept through is asked about once, the next day.', 'The plan as a road: a dot for each chapter, a light at each milestone.'] },
++            { group: 'Start', items: ['Three short questions: what to change, how many minutes, anything to work around. An answer lights up before the next one slides in.', 'The plan is put together in front of you: five lights come on, one note each.'] },
++            { group: 'Player', items: ['A chapter is a guided practice, line by line, exactly as long as the minutes you chose. It ends by itself, fades out and asks how you feel. (Until 24 December it looped a 20-second recording and never ended.)', 'Eight practices from the AI brain, without breath holds, chosen by your plan and your health answer.', 'Pause, close, carry on later. The words can be read aloud by the phone’s own voice.', 'No answer for a while means asleep: the screen goes dark. The chapter counts, answered or not.'] },
++            { group: 'Safety', items: ['What you type on Today, on Journey, in the player and in the chat is read for risk before anything answers. If it sounds like risk: help first, no session, and no chapter that day.', 'Numbers for the country your phone is set to; if that is not known, no country is named.', 'It does not catch everything, so Need someone now? is always in sight. Not yet reviewed by a clinician.'] },
+             { group: 'Milestones and Journey', items: ['A milestone is a light coming on: the screen warms, the sun blooms once, five soft notes. No confetti, no score.', 'Journey: your line, and the path as a trail of five lights that draws itself as far as you have come.'] },
+             { group: 'Sound and touch', items: ['Every sound is made in the browser from a few sine waves: no files, no licence, no cost, nothing sent anywhere.', 'A sound only answers your own tap. All notes share one scale, so none can clash. One switch turns sound and touch off.'] },
+             { group: 'Navigation', items: ['Four tabs named for the person: Today, Library, Journey, Me. The place you are in is a warm pill that slides.'] },

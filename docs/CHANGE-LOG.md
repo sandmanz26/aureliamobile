@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-24 — Design v18: a chapter that ends (U380, J498)
+
+- `web_app` and `admin_cms`, staging only (v18). v1 to v17 and production are unchanged. Not on `mobile_app`.
+
 ### 2026-12-24 — CI: a report script no longer needs this container's browser (J497)
 
 - `docs/reports/simulation-iterations/build.mjs` only; no app change.
