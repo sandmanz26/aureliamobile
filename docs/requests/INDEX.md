@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J486 | 2026-12-24 | [Design v17 on Journey, Me, Welcome and Start](J486-design-v17-other-screens.md) | The product owner | U374 |
 | J485 | 2026-12-24 | [Design v17, the look: a calm room with one warm light](J485-design-v17-calm-room.md) | The product owner | U373 |
 | J484 | 2026-12-24 | [Design v17: a UX audit, then a free redesign](J484-design-v17-ux-audit.md) | The product owner | U372 |
 | J483 | 2026-12-24 | [Design v16: what the simulations found](J483-design-v16-from-simulation.md) | The product owner | U371 |

@@ -1,0 +1,455 @@
+diff --git a/docs/design/v17-ux-audit.md b/docs/design/v17-ux-audit.md
+index 006d07b..bbd3284 100644
+--- a/docs/design/v17-ux-audit.md
++++ b/docs/design/v17-ux-audit.md
+@@ -58,11 +58,17 @@ Severity: **High** blocks the main job; **Medium** slows or confuses; **Low** is
+ | A6 | Tonight shows no sample history |
+ | A9, A10, A11 | Tonight uses four type sizes, flat off-white paper, and gold only on Play and on progress |
+ 
+-## 5. Not in this cut
++## 5. Second cut (J486), and what is still not done
+ 
+-- A5 (one onboarding), A7 (Me) and A12 (imagery) are not changed yet.
+-- Journey, Me, Chat, the Player and the Library keep their Version 16 screens.
+-- Desktop keeps its sidebar.
++| Finding | Change |
++| --- | --- |
++| A2, A4, A6 | **Journey**: one sentence, your own line and the path as five lights. Tonight's chapter is not repeated; the block about other people is gone |
++| A7 | **Me**: who you are, what you are working on, help first, three short groups. No cover photo, counts or credit balance |
++| A5 | **One onboarding**: Welcome's "Let's begin" goes straight to Tonight's first question |
++| A11 | **Welcome and Start** use the same warm room and the same light, large headings |
++
++Still not done: the chat, the player and the Library keep their Version 16 screens (on the new paper); A12 (imagery in
++the Library); the desktop sidebar still says Create, Discover and Progress; the detail views behind Journey's rows.
+ 
+ ## 6. How we would know
+ 
+diff --git a/src/pages/OnboardingPage.tsx b/src/pages/OnboardingPage.tsx
+index e6e80ee..575e973 100644
+--- a/src/pages/OnboardingPage.tsx
++++ b/src/pages/OnboardingPage.tsx
+@@ -12,6 +12,7 @@ import {
+   Target,
+   TrendingUp,
+ } from 'lucide-react'
++import { useV17 } from '../v17/useV17'
+ import { useV16 } from '../v16/useV16'
+ import type { LucideIcon } from 'lucide-react'
+ import { lazy, Suspense, useState } from 'react'
+@@ -99,6 +100,7 @@ export function OnboardingPage() {
+   const navigate = useNavigate()
+   // v16 (J483): Skip moves to the bottom on phones; at the top it was the hard zone for one thumb (the app run: 27 hard-reach taps, 13 slips).
+   const v16 = useV16()
++  const v17 = useV17()
+   const location = useLocation()
+   const from = (location.state as { from?: From } | null)?.from
+   // A destination worth returning to: anything but Home itself.
+@@ -172,7 +174,7 @@ export function OnboardingPage() {
+   const goal = findGoal(answers.goal)
+ 
+   return (
+-    <div className="flex min-h-dvh flex-col bg-[radial-gradient(120%_60%_at_50%_0%,#FFF1DB_0%,var(--color-background-default)_60%)] lg:items-center lg:justify-center lg:py-40">
++    <div data-onboarding="" className="flex min-h-dvh flex-col bg-[radial-gradient(120%_60%_at_50%_0%,#FFF1DB_0%,var(--color-background-default)_60%)] lg:items-center lg:justify-center lg:py-40">
+       <PageMeta title="Welcome to Aurelia" />
+       <div className="flex w-full flex-1 flex-col lg:max-w-[520px] lg:flex-none lg:rounded-24 lg:bg-surface-default lg:shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]">
+         {/* Top bar: back, progress, skip. Welcome has no back and no bar —
+@@ -217,7 +219,9 @@ export function OnboardingPage() {
+                 <div className="flex flex-col gap-8">
+                   <h1 className="text-[28px] font-normal leading-[36px] text-text-primary">Welcome, {firstName}.</h1>
+                   <p className="text-[16px] font-light leading-[24px] text-text-secondary">
+-                    {v9
++                    {v17
++                      ? 'One question to start, then your first chapter. Nothing to get right.'
++                      : v9
+                       ? 'Three quick questions.'
+                       : typed && answers.goal
+                       ? 'You’ve told Aurelia what’s on your mind. Check the summary and your first session is ready.'
+@@ -245,7 +249,8 @@ export function OnboardingPage() {
+                   ))}
+                 </ol>
+               </div>
+-              <Primary onClick={next}>Let’s begin</Primary>
++              {/* v17 (J486, audit A5): one onboarding. Tonight asks the first question, so this goes straight there. */}
++              <Primary onClick={v17 ? skip : next}>Let’s begin</Primary>
+             </>
+           )}
+ 
+@@ -455,7 +460,7 @@ export function OnboardingPage() {
+               </div>
+             </>
+           )}
+-          {v16 && step !== 'ready' && (
++          {v16 && !v17 && step !== 'ready' && (
+             <button type="button" data-v16-skip="" onClick={skip} className="u-press mx-auto mt-8 flex min-h-[48px] shrink-0 items-center px-24 text-[15px] text-text-secondary lg:hidden">
+               Skip for now
+             </button>
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index a3aaaea..b6d002e 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -1,4 +1,5 @@
+ import { Suspense, lazy, useState } from 'react'
++import { useV17 } from '../v17/useV17'
+ import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker, Watch } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+@@ -57,6 +58,8 @@ const stats = [
+  * offers a way back and a way to follow. The published work below is theirs in
+  * both cases, which is the point of the screen.
+  */
++const MeV17 = lazy(() => import('../v17/MeV17'))
++
+ export function ProfilePage() {
+   const { openDrawer } = useDrawer()
+   const { person: personSlugParam } = useParams()
+@@ -81,6 +84,7 @@ export function ProfilePage() {
+   const v13Me = useV13() && me
+   // v15 (U336, the business owner): Data sources sits under Sessions on Me.
+   const v15Me = useV15() && me
++  const v17 = useV17()
+ 
+   if (!person) {
+     // U283: someone who has told a story but published no session still has a profile.
+@@ -88,6 +92,14 @@ export function ProfilePage() {
+     return author ? <StoryAuthorProfile author={author} /> : <Navigate to="/profile" replace />
+   }
+   const own = person.isSelf
++  // v17 (J486): your own Me is a calm list: who you are, what you are working on, help first.
++  if (me && v17) {
++    return (
++      <Suspense fallback={null}>
++        <MeV17 name={person.name} photo={unsplash(COVER_PHOTOS[person.photo], 160, 160)} sources={sourcesHint(connectedSourcesV15())} show={{ notifications: isEnabled('notifications'), invite: isEnabled('invite'), help: isEnabled('help') }} />
++      </Suspense>
++    )
++  }
+ 
+   // The signed-in profile keeps its designed figures and shelf. Anyone else's
+   // is assembled from what they have actually published — showing Adam's work
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index c844023..63e457a 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -529,6 +529,46 @@
+ :root[data-ui-version='17'] #root .bg-background-default {
+   background-color: #f8f2e8;
+ }
++/* v17 (J486): the same room for Welcome and Start, and the same light, large headings. */
++:root[data-ui-version='17'] :is([data-v15-kickstart], [data-onboarding]) {
++  background:
++    radial-gradient(120% 50% at 50% 0%, rgba(255, 214, 120, 0.22) 0%, rgba(255, 214, 120, 0) 70%),
++    linear-gradient(180deg, #fbf7f0 0%, #f6efe4 100%);
++}
++:root[data-ui-version='17'] :is([data-v15-kickstart], [data-onboarding]) h1 {
++  font-size: 34px;
++  font-weight: 300;
++  line-height: 41px;
++  letter-spacing: -0.02em;
++  color: #2b1a0b;
++}
++:root[data-ui-version='17'] .u-sticky-top {
++  background-color: #f8f2e8;
++}
++/* The path on Journey: five lights. */
++.v17-step {
++  position: relative;
++  z-index: 1;
++  display: flex;
++  width: 32px;
++  height: 32px;
++  flex-shrink: 0;
++  align-items: center;
++  justify-content: center;
++  border-radius: 9999px;
++  border: 2px solid #e9decc;
++  background: #fbf7f0;
++  color: #2b1a0b;
++}
++.v17-step-lit {
++  border-color: transparent;
++  background: radial-gradient(circle at 34% 30%, #fff3c4 0%, #ffd95e 40%, #f2b705 100%);
++  box-shadow: 0 4px 12px rgba(242, 150, 5, 0.3);
++}
++.v17-step-next {
++  border-color: #f2b705;
++  box-shadow: 0 0 0 6px rgba(255, 206, 92, 0.22);
++}
+ /* v17 (J485): Tonight. A calm room and one warm light that breathes: four seconds in, six out. */
+ .v17-room {
+   background:
+diff --git a/src/v13/ProgressV13.tsx b/src/v13/ProgressV13.tsx
+index 7711711..accf744 100644
+--- a/src/v13/ProgressV13.tsx
++++ b/src/v13/ProgressV13.tsx
+@@ -12,6 +12,7 @@ import {
+   TrendingDown,
+   Wind,
+ } from 'lucide-react'
++import { useV17 } from '../v17/useV17'
+ import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+ import { useNavigate } from 'react-router-dom'
+ import calmImg from '../assets/v12/calm.webp'
+@@ -66,6 +67,8 @@ import { V13Dialog } from './V13Dialog'
+ import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, moodShort } from './journeyDetail'
+ 
+ // v15 (U336): Progress in v14's look, filled from the plan, and the plan's path behind it (lazy: only v15 loads them).
++// v17 (J486): Journey in Tonight's calm room.
++const JourneyHomeV17 = lazy(() => import('../v17/JourneyV17').then((m) => ({ default: m.JourneyHomeV17 })))
+ const ProgressHomeV15 = lazy(() => import('../v15/ProgressHomeV15').then((m) => ({ default: m.ProgressHomeV15 })))
+ const JourneyPathDetailV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyPathDetailV15 })))
+ // v15: Others, how your sessions helped other people (the second half of Progress).
+@@ -307,6 +310,7 @@ export default function ProgressV13({
+   const navigate = useNavigate()
+   const v14 = useV14()
+   const v15 = useV15()
++  const v17 = useV17()
+   // A review sample (`?journey=`) is loaded before anything reads the journey.
+   useState(() => {
+     if (v15) applySampleFromSearch(window.location.search)
+@@ -401,7 +405,11 @@ export default function ProgressV13({
+       {v14 && tab === 'Overview' && (
+         <div className="mt-20">
+           {!v15 && <ProtoEntryV14 where="progress" className="mb-20" />}
+-          {v15 ? (
++          {v17 ? (
++            <Suspense fallback={null}>
++              <JourneyHomeV17 works={progressHome(calm, noticed).works} first={demoState === 'first_time'} journeys={overview.journeys.length} sources={connectedSourcesV15()} onOpen={onTabChange} />
++            </Suspense>
++          ) : v15 ? (
+             <Suspense fallback={null}>
+               <ProgressHomeV15
+                 photoOf={(kick) => domainPhotoOf(kick === 'stress' || kick === 'worry' ? 'calm' : kick === 'sleep' ? 'sleep' : 'morning')}
+diff --git a/src/v17/JourneyV17.tsx b/src/v17/JourneyV17.tsx
+new file mode 100644
+index 0000000..c7124e3
+--- /dev/null
++++ b/src/v17/JourneyV17.tsx
+@@ -0,0 +1,80 @@
++import { ArrowRight, Check } from 'lucide-react'
++import { useEffect, useMemo } from 'react'
++import { useNavigate } from 'react-router-dom'
++import { LineV14, RowsV14 } from '../v14/ProgressHomeV14'
++import { progressRows } from '../v14/progressHome'
++import { JourneyMomentV15 } from '../v15/JourneyV15'
++import { KICK_FLIPS, flipName } from '../v15/kickstart'
++import { milestonesFor } from '../v15/milestones'
++import { lastLabel, progressHomeV15 } from '../v15/progressHome'
++import type { ProgressViewV15 } from '../v15/ProgressHomeV15'
++import { logEvent } from '../v15/store'
++import { useJourneyV15 } from '../v15/useJourneyV15'
++
++/**
++ * Design v17 (J486): Journey. Where you have been, in the same calm room as Tonight: one sentence, your own line, and
++ * the path as five lights (lit, next, still to come). Tonight's chapter is not repeated here (audit A2: the plan lived
++ * in two tabs), and the block about other people is gone (A4, A6). docs/design/v17-ux-audit.md §7.
++ */
++const INK = 'text-[#2B1A0B]'
++const SOFT = 'text-[#6B5A49]'
++
++export function JourneyHomeV17({ works, first, journeys, sources, onOpen }: { works: string | null; first: boolean; journeys: number; sources: number; onOpen: (view: ProgressViewV15) => void }) {
++  const j = useJourneyV15()
++  const navigate = useNavigate()
++  const home = useMemo(
++    () => progressHomeV15({ flip: j.flip, minutes: j.record?.minutes ?? null, checkIns: j.checkIns, milestones: j.milestones, progress: j.progress, coach: j.coach }),
++    [j],
++  )
++  useEffect(() => {
++    logEvent('coach.shown', { c: j.coach.kind, at: 'progress' })
++  }, [j.coach.kind])
++  const path = j.flip ? j.milestones : milestonesFor(KICK_FLIPS[0])
++  const reached = j.progress?.reached ?? []
++  const next = j.progress?.next ?? null
++  const own = home.curve.length >= 2
++  const one = j.checkIns.length === 1
++  const caption = own ? { from: 'Chapter 1', to: lastLabel(j.progress?.daysSinceLast ?? 0) } : one && j.flip ? { from: 'Chapter 1', to: `Chapter ${j.flip.shape.chapters}` } : undefined
++
++  return (
++    <div data-v17-journey={j.flip ? 'plan' : 'new'} className="mx-auto w-full max-w-[560px]">
++      <section aria-labelledby="v17-journey-title">
++        {j.flip && <p className={`text-[14px] leading-[20px] ${SOFT}`}>{flipName(j.flip)}</p>}
++        <h2 id="v17-journey-title" className={`mt-8 text-balance text-[34px] font-light leading-[41px] tracking-[-0.02em] ${INK}`}>{j.flip ? home.sentence : 'Your journey starts with one question.'}</h2>
++        {j.flip && (
++          <div className="mt-16">
++            <LineV14 curve={home.curve} rough={false} example={!!j.record?.example && (own || one)} caption={caption} start={one} label={own ? `Your check-ins, chapter 1 to chapter ${j.progress?.done ?? 0}` : one ? 'Chapter 1 done, the rest of the plan ahead' : 'Your line begins after your first chapter'} />
++          </div>
++        )}
++      </section>
++
++      <section aria-labelledby="v17-path" className="mt-32">
++        <h3 id="v17-path" className={`text-[20px] font-medium leading-[26px] ${INK}`}>Your path</h3>
++        <p className={`mt-4 text-[14px] leading-[20px] ${SOFT}`}>{j.flip ? 'Five lights. Each one comes on when you get there.' : 'Five lights, lit as you go. Nothing to keep up with.'}</p>
++        <ol className="mt-16 flex flex-col">
++          {path.map((m, i) => {
++            const lit = reached.includes(m.id)
++            const isNext = next?.milestone.id === m.id
++            return (
++              <li key={m.id} data-v17-light={lit ? 'lit' : isNext ? 'next' : 'ahead'} className="relative flex gap-16 pb-20 last:pb-0">
++                {i < path.length - 1 && <span aria-hidden="true" className={`absolute left-[15px] top-32 h-[calc(100%-32px)] w-2 rounded-full ${lit ? 'bg-[#F2B705]/60' : 'bg-[#E9DECC]'}`} />}
++                <span aria-hidden="true" className={`v17-step ${lit ? 'v17-step-lit' : isNext ? 'v17-step-next' : ''}`}>{lit ? <Check size={14} strokeWidth={2.5} /> : null}</span>
++                <span className="min-w-0 flex-1 pt-4">
++                  <span className={`block text-[17px] leading-[24px] ${lit || isNext ? `font-medium ${INK}` : SOFT}`}>{m.name}</span>
++                  <span className={`block text-[14px] leading-[20px] ${SOFT}`}>{lit ? 'Reached' : isNext ? next!.remaining : m.line}</span>
++                </span>
++              </li>
++            )
++          })}
++        </ol>
++        <button type="button" data-v17-journey-action="" onClick={() => (j.flip ? onOpen('Path') : navigate('/home'))} className={`u-press mt-20 inline-flex min-h-[48px] items-center gap-8 rounded-full border border-[#E9DECC] bg-white/80 px-20 text-[16px] font-medium ${INK}`}>
++          {j.flip ? 'See what each one showed' : 'Start on Tonight'}
++          <ArrowRight size={16} aria-hidden="true" />
++        </button>
++      </section>
++
++      <RowsV14 rows={progressRows(first, works, journeys, sources)} onOpen={(view) => onOpen(view as ProgressViewV15)} />
++      <JourneyMomentV15 j={j} />
++    </div>
++  )
++}
+diff --git a/src/v17/MeV17.tsx b/src/v17/MeV17.tsx
+new file mode 100644
+index 0000000..1195952
+--- /dev/null
++++ b/src/v17/MeV17.tsx
+@@ -0,0 +1,70 @@
++import { Bell, ChevronRight, CircleHelp, LifeBuoy, ListMusic, Settings, SlidersHorizontal, Sparkles, UserPlus, Watch, type LucideIcon } from 'lucide-react'
++import { Link } from 'react-router-dom'
++import { PageMeta } from '../components/PageMeta'
++import { BuildBadge } from '../components/ui/BuildBadge'
++import { flipName } from '../v15/kickstart'
++import { useJourneyV15 } from '../v15/useJourneyV15'
++
++/**
++ * Design v17 (J486): Me. The audit found a cover photo of a building, "0 chapters" beside a person on chapter 3 and a
++ * credit balance with no meaning (A7). Here: who you are, what you are working on, and three short groups. Help comes
++ * first, because the person this is for may need it. No counts. docs/design/v17-ux-audit.md §7.
++ */
++const INK = 'text-[#2B1A0B]'
++const SOFT = 'text-[#6B5A49]'
++interface Row { to: string; state?: unknown; icon: LucideIcon; label: string; hint?: string }
++
++function Group({ title, rows }: { title: string; rows: Row[] }) {
++  return (
++    <section aria-label={title} className="mt-24">
++      <h2 className={`px-4 text-[14px] leading-[20px] ${SOFT}`}>{title}</h2>
++      <ul className="mt-8 overflow-hidden rounded-24 border border-[#EFE4D3] bg-white/80">
++        {rows.map((r, i) => (
++          <li key={r.label} className={i ? 'border-t border-[#F3EADB]' : ''}>
++            <Link to={r.to} state={r.state} className="u-press flex min-h-[64px] items-center gap-14 px-16">
++              <span className="flex size-40 shrink-0 items-center justify-center rounded-full bg-[#FFF3D6] text-[#8A4B08]" aria-hidden="true"><r.icon size={20} strokeWidth={1.6} /></span>
++              <span className="min-w-0 flex-1">
++                <span className={`block text-[17px] leading-[24px] ${INK}`}>{r.label}</span>
++                {r.hint && <span className={`block truncate text-[14px] leading-[20px] ${SOFT}`}>{r.hint}</span>}
++              </span>
++              <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-[#B8A68F]" />
++            </Link>
++          </li>
++        ))}
++      </ul>
++    </section>
++  )
++}
++
++export default function MeV17({ name, photo, sources, show }: { name: string; photo: string; sources: string; show: { notifications: boolean; invite: boolean; help: boolean } }) {
++  const j = useJourneyV15()
++  return (
++    <div data-v17-me="" className="mx-auto max-w-[560px] px-24 pb-24 pt-20 lg:py-32">
++      <PageMeta title="Me" />
++      <header className="flex items-center gap-16">
++        <img src={photo} alt="" className="size-64 shrink-0 rounded-full object-cover ring-2 ring-[#F2B705]/50 ring-offset-2 ring-offset-[#F8F2E8]" />
++        <div className="min-w-0">
++          <h1 className={`truncate text-[34px] font-light leading-[41px] tracking-[-0.02em] ${INK}`}>{name}</h1>
++          <p data-v17-working-on="" className={`text-[14px] leading-[20px] ${SOFT}`}>{j.flip ? `Working on: ${flipName(j.flip).toLowerCase()}` : 'No plan yet. Tonight has the first question.'}</p>
++        </div>
++      </header>
++
++      <Group title="If it gets heavy" rows={[
++        { to: '/help-now', icon: LifeBuoy, label: 'Get help now', hint: 'People to talk to, day and night' },
++      ]} />
++      <Group title="Yours" rows={[
++        { to: '/sessions', icon: ListMusic, label: 'Made by me', hint: 'Sessions you made and played' },
++        { to: '/settings', icon: SlidersHorizontal, label: 'Pace, reminder and health notes', hint: 'What Aurelia works around' },
++        { to: '/wellness', state: { tab: 'Connect', from: 'me' }, icon: Watch, label: 'Data sources', hint: sources },
++        ...(show.notifications ? [{ to: '/notifications', icon: Bell, label: 'Notifications' }] : []),
++      ]} />
++      <Group title="Account" rows={[
++        { to: '/credits', icon: Sparkles, label: 'Plan' },
++        ...(show.invite ? [{ to: '/invite', icon: UserPlus, label: 'Invite a friend' }] : []),
++        ...(show.help ? [{ to: '/help', icon: CircleHelp, label: 'Help' }] : []),
++        { to: '/settings', icon: Settings, label: 'Settings' },
++      ]} />
++      <div className="mt-24 flex justify-center lg:hidden"><BuildBadge /></div>
++    </div>
++  )
++}
+diff --git a/src/v17/v17.test.tsx b/src/v17/v17.test.tsx
+index 4710586..1000802 100644
+--- a/src/v17/v17.test.tsx
++++ b/src/v17/v17.test.tsx
+@@ -8,6 +8,8 @@ import { KICK_FLIPS } from '../v15/kickstart'
+ import { applySample } from '../v15/store'
+ import { lineOn } from '../versions/inherits'
+ import { PRODUCTION_VERSIONS, UI_VERSIONS } from '../versions/versions'
++import { JourneyHomeV17 } from './JourneyV17'
++import MeV17 from './MeV17'
+ import TonightV17 from './TonightV17'
+ import { LIGHTER_ASK, greeting, lightCaption } from './tonight'
+ 
+@@ -83,4 +85,28 @@ describe('design version 17 (J484)', () => {
+     expect(screen.getByRole('link', { name: 'Library' }).getAttribute('href')).toBe('/explore')
+     expect(read('src/components/ui/TabBar.tsx')).toMatch(/label: 'Tonight'[\s\S]*label: 'Journey'[\s\S]*label: 'Me'/)
+   })
++
++  it('Journey: five lights, the first lit and the next marked; tonight’s chapter and other people are not repeated here', () => {
++    const journey = () => render(<MemoryRouter><JourneyHomeV17 works={null} first={false} journeys={1} sources={0} onOpen={() => {}} /><At /></MemoryRouter>)
++    const a = journey()
++    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Your journey starts with one question.')
++    expect([...document.querySelectorAll('[data-v17-light]')].map((x) => x.getAttribute('data-v17-light'))).toEqual(['ahead', 'ahead', 'ahead', 'ahead', 'ahead'])
++    fireEvent.click(screen.getByRole('button', { name: /Start on Tonight/ }))
++    expect(screen.getByTestId('at').textContent).toMatch(/^\/home:/)
++    a.unmount()
++    applySample('tonight')
++    journey()
++    expect([...document.querySelectorAll('[data-v17-light]')].map((x) => x.getAttribute('data-v17-light'))).toEqual(['lit', 'next', 'ahead', 'ahead', 'ahead'])
++    expect(screen.queryByText('Others')).toBeNull()
++    expect(screen.queryByRole('button', { name: /^Play/ })).toBeNull()
++  })
++
++  it('Me: help comes first, what you are working on is said, and nothing is counted', () => {
++    applySample('tonight')
++    render(<MemoryRouter><MeV17 name="Adam Nilson" photo="" sources="None connected yet" show={{ notifications: true, invite: true, help: true }} /></MemoryRouter>)
++    expect(screen.getAllByRole('link')[0].getAttribute('href')).toBe('/help-now')
++    expect(document.querySelector('[data-v17-working-on]')?.textContent).toBe('Working on: from bad sleep to good sleep')
++    const text = document.querySelector('[data-v17-me]')!.textContent!
++    for (const w of ['1,323', 'chapters', 'Credits', 'Dubai']) expect(text).not.toContain(w)
++  })
+ })
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 9494e0c..d7ff008 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -955,13 +955,24 @@ export const UI_VERSIONS: UiVersion[] = [
+               before: '/versions/v17/before-tabs.webp',
+               after: '/versions/v17/tabs.webp',
+               caption: 'Three tabs named for the person. The library is one link from Tonight; the floating ask button is gone.',
+-              changes: ['Tonight · Journey · Me', 'Library and Made by me as quiet links', 'Asking is a field on Tonight'],
++              changes: ['Tonight · Journey · Me', 'Your path as five lights', 'Tonight’s chapter is not repeated here'],
++            },
++            {
++              key: 'v17-me',
++              screen: 'Me',
++              before: '/versions/v17/before-me.webp',
++              after: '/versions/v17/me.webp',
++              caption: 'The audit: a cover photo of a building, “0 chapters” beside a person on chapter 3, a credit balance with no meaning.',
++              changes: ['Get help now comes first', 'What you are working on', 'No counts, no cover photo'],
+             },
+           ],
+           changes: [
+             { group: 'Tonight (the home)', items: ['With a plan: a greeting for the hour, one sentence from Aurelia, and one warm light to tap. It breathes slowly (four seconds in, six out) and stands still when the phone asks for less motion.', 'Not up to it tonight? opens the chat with a gentler request already written.', 'Before a plan: What would you like to change? with four choices; a tap goes to the second question.', 'A field to ask Aurelia sits above the action. Need someone now? is at the top right.', 'Warm paper across the app, light and large type, gold only for the light and for progress. No counts, ranks or praise on the home.'] },
++            { group: 'Journey', items: ['One sentence for how it has been, your own line, and your path as five lights: lit, next, still to come.', 'Tonight’s chapter is not repeated here, and the block about other people is gone.'] },
++            { group: 'Me', items: ['Who you are and what you are working on. Get help now comes first; then Yours and Account.', 'No cover photo, no counts, no credit balance.'] },
++            { group: 'Welcome and Start', items: ['One onboarding: Let’s begin goes straight to Tonight’s first question.', 'The same warm room and light, large headings.'] },
+             { group: 'Navigation', items: ['Three tabs: Tonight, Journey (was Progress) and Me.', 'Discover is the Library, one link from Tonight. No floating ask button.'] },
+-            { group: 'Good to know', items: ['A first cut: Journey, Me, the chat, the player and the Library keep their Version 16 screens; desktop keeps its sidebar.', 'From an expert UX audit (docs/design/v17-ux-audit.md), not from real users.', 'Everything else is Version 16. Staging only.'] },
++            { group: 'Good to know', items: ['The chat, the player and the Library keep their Version 16 screens on the new paper; desktop keeps its sidebar.', 'From an expert UX audit (docs/design/v17-ux-audit.md), not from real users.', 'Everything else is Version 16. Staging only.'] },
+           ],
+         },
+       ]
