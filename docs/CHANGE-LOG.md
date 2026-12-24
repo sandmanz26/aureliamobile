@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-24 — Coach chat artifact: the 10th’s coach on brain v4 (U377, J491)
+
+- `web_app` and `admin_cms`: files under `docs/prototypes/` and one test setting. No app code; nothing changes on staging or production. The artifact itself is updated at the same private link. Not on `mobile_app`.
+
 ### 2026-12-24 — Design v18: a living light, built on v15 (U376, J489)
 
 - `web_app` and `admin_cms`, staging only (v18, `RELEASES.uiV18`). v1 to v17 and production are unchanged, except that every CSS rule for v15 now also names v18. Not on `mobile_app`; not on `storybook` (the new parts live in `src/v18/`, not in `src/components/`).
