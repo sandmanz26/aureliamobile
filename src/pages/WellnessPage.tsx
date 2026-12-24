@@ -14,6 +14,7 @@ import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
 import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
+import { useV17 } from '../v17/useV17'
 import type { ProgressDemoState } from '../v13/progressSessions'
 import { useDrawer } from '../layouts/DrawerContext'
 import type { SignalGroup } from '../lib/signals'
@@ -197,6 +198,8 @@ export function WellnessPage() {
   const fromChat = v13 && chatReturn !== null
   const v14 = useV14()
   const v15 = useV15()
+  // v17 (J484): the tab is Journey, so the page is too.
+  const home = useV17() ? 'Journey' : 'Progress'
   // v15 (U336): Data sources opened from Me goes back to Me, not to Progress.
   const [fromMe] = useState(() => v15 && (location.state as { from?: string } | null)?.from === 'me')
   const [demoState, setDemoState] = useState<ProgressDemoState>(() => {
@@ -249,7 +252,7 @@ export function WellnessPage() {
         />
       )}
       <PageMeta
-        title={v4 ? 'Progress' : 'My Wellness'}
+        title={v4 ? home : 'My Wellness'}
         description="Track what's helping your goals progress, and the signal sources Aurelia may read to figure that out."
       />
       {/* U269 (v13): the state switcher sits under the title, so the right edge (where the
@@ -294,7 +297,7 @@ export function WellnessPage() {
                 Wellness, Analytics, Insights, Analysis), and the tabs named
                 for what they hold. Data sources stay here, beside the
                 analytics they feed (D3). */}
-            {fromChat ? 'Connect a source' : detail ? detail : v4 ? 'Progress' : 'My Wellness'}
+            {fromChat ? 'Connect a source' : detail ? detail : v4 ? home : 'My Wellness'}
           </h1>
         </div>
         {/* U282: the finish of this one task stays in view however long the list is. */}

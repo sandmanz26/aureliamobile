@@ -35,6 +35,7 @@ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
 import { useV16 } from '../v16/useV16'
+import { useV17 } from '../v17/useV17'
 import { applySampleFromSearch, readV15Journey } from '../v15/store'
 import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
 // v13 (U281): help and Discover close the page; Your numbers moved to Progress.
@@ -168,7 +169,17 @@ function PlayGlyph() {
 /** Eugene's Headline in Motion (J157): the states a session is made for. */
 const HEADLINE_WORDS = ['peace', 'mind', 'energy', 'state']
 
+// v17 (J484): for a signed-in person the home is Tonight; everyone else gets the page below.
+const TonightV17 = lazy(() => import('../v17/TonightV17'))
+
 export function HomePage() {
+  const v17 = useV17()
+  const { signedIn } = useAuth()
+  if (v17 && signedIn) return <Suspense fallback={null}><TonightV17 /></Suspense>
+  return <HomePageBefore17 />
+}
+
+function HomePageBefore17() {
   const { openDrawer } = useDrawer()
   const { isEnabled } = useFeatureFlags()
   const { signedIn } = useAuth()

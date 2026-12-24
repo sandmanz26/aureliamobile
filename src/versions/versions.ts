@@ -925,6 +925,47 @@ export const UI_VERSIONS: UiVersion[] = [
         },
       ]
     : []),
+  // v17 (U372, J484): a free redesign after a UX audit. Staging only (RELEASES.uiV17); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV17
+    ? [
+        {
+          id: 17,
+          name: 'Version 17',
+          summary: 'A free redesign after a UX audit: the home is Tonight, with one sentence for where you are and one action in thumb reach; three tabs (Tonight, Journey, Me); the library one link away; no floating buttons.',
+          previews: [
+            {
+              key: 'v17-tonight',
+              screen: 'Tonight, with a plan',
+              before: '/versions/v17/before-plan.webp',
+              after: '/versions/v17/plan.webp',
+              caption: 'The audit: 18 actions and 116 words on the first screen, and the plan was one card among eight blocks. Now one sentence and one Play.',
+              changes: ['Where you are, in one sentence', 'Play at the bottom, in thumb reach', 'No hero, no sample history'],
+            },
+            {
+              key: 'v17-start',
+              screen: 'Tonight, nothing started',
+              before: '/versions/v17/before-new.webp',
+              after: '/versions/v17/new.webp',
+              caption: 'The first tab was named for a feature (Create). It is now the first question, in the person’s words.',
+              changes: ['What would you like to change?', 'Four choices, one tap each', 'Or say it in your own words'],
+            },
+            {
+              key: 'v17-tabs',
+              screen: 'Navigation',
+              before: '/versions/v17/before-tabs.webp',
+              after: '/versions/v17/tabs.webp',
+              caption: 'Three tabs named for the person. The library is one link from Tonight; the floating ask button is gone.',
+              changes: ['Tonight · Journey · Me', 'Library and Made by me as quiet links', 'Asking is a field on Tonight'],
+            },
+          ],
+          changes: [
+            { group: 'Tonight (the home)', items: ['With a plan: the plan’s name and chapter, one sentence from Aurelia, the next milestone, and one Play at the bottom.', 'Before a plan: What would you like to change? with four choices; a tap goes to the second question.', 'A field to ask Aurelia sits above the action. Need someone now? is at the top right.', 'Flat off-white paper, four type sizes, gold only on Play and on progress.'] },
+            { group: 'Navigation', items: ['Three tabs: Tonight, Journey (was Progress) and Me.', 'Discover is the Library, one link from Tonight. No floating ask button.'] },
+            { group: 'Good to know', items: ['A first cut: Journey, Me, the chat, the player and the Library keep their Version 16 screens; desktop keeps its sidebar.', 'From an expert UX audit (docs/design/v17-ux-audit.md), not from real users.', 'Everything else is Version 16. Staging only.'] },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'

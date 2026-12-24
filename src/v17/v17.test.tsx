@@ -1,0 +1,72 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
+import { afterEach, describe, expect, it } from 'vitest'
+import { KICK_FLIPS } from '../v15/kickstart'
+import { applySample } from '../v15/store'
+import { lineOn } from '../versions/inherits'
+import { PRODUCTION_VERSIONS, UI_VERSIONS } from '../versions/versions'
+import TonightV17 from './TonightV17'
+
+const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
+const At = () => { const l = useLocation(); return <p data-testid="at">{l.pathname}:{JSON.stringify(l.state)}</p> }
+const show = () => render(<MemoryRouter initialEntries={['/home']}><TonightV17 /><At /></MemoryRouter>)
+afterEach(() => localStorage.clear())
+
+describe('design version 17 (J484)', () => {
+  it('is the newest on staging, not on production, and inherits v13 to v16', () => {
+    expect(UI_VERSIONS.at(-1)!.id).toBe(17)
+    expect(PRODUCTION_VERSIONS.some((v) => v.ui === 17)).toBe(false)
+    for (const from of [13, 14, 15, 16, 17]) expect(lineOn(17, from)).toBe(true)
+    expect(lineOn(16, 17)).toBe(false)
+  })
+
+  it('every v16 rule also applies to v17; every preview exists; the audit lists what the dialog claims', () => {
+    const css = read('src/styles/motion.css') + read('src/styles/versions.css')
+    for (const sel of css.match(/[^{}]*\[data-ui-version='16'\][^{}]*\{/g) ?? []) expect(sel, sel).toContain("[data-ui-version='17']")
+    const v17 = UI_VERSIONS.find((v) => v.id === 17)!
+    for (const p of v17.previews!) for (const f of [p.before, p.after]) expect(() => readFileSync(resolve(process.cwd(), 'public' + f))).not.toThrow()
+    const audit = read('docs/design/v17-ux-audit.md')
+    for (const id of ['A1', 'A2', 'A3', 'A4', 'A6', 'A8']) expect(audit).toContain(`| ${id} |`)
+    expect(audit).toMatch(/No real user was observed/)
+    expect(audit).toContain('| Create, with a plan | 1,757 | 18 | 116 |')
+  })
+
+  it('before a plan: one question, four choices, and a tap carries the goal to Start', () => {
+    show()
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('What would you like to change?')
+    expect(document.querySelectorAll('[data-v17-goal]')).toHaveLength(KICK_FLIPS.length)
+    expect(document.querySelector('[data-v17-primary]')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: KICK_FLIPS[2].choice }))
+    expect(screen.getByTestId('at').textContent).toBe(`/start:{"goal":"${KICK_FLIPS[2].id}"}`)
+  })
+
+  it('with a plan: one primary action that plays tonight’s chapter, and no sample history', () => {
+    applySample('tonight')
+    show()
+    expect(document.querySelector('[data-v17-tonight]')?.getAttribute('data-v17-tonight')).toBe('plan')
+    expect(document.querySelectorAll('[data-v17-primary]')).toHaveLength(1)
+    expect(screen.queryByText('Example')).toBeNull()
+    expect(screen.queryByText('Recent')).toBeNull()
+    fireEvent.click(document.querySelector('[data-v17-primary="play"]')!)
+    expect(screen.getByTestId('at').textContent).toMatch(/^\/play\//)
+  })
+
+  it('asking is a field: Send opens the chat with the words, and is off while empty', () => {
+    show()
+    const send = screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement
+    expect(send.disabled).toBe(true)
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '  my neck hurts at night ' } })
+    fireEvent.click(send)
+    expect(screen.getByTestId('at').textContent).toBe('/chat:{"ask":"my neck hurts at night"}')
+  })
+
+  it('help is always one tap away, and the library is a link, not a tab', () => {
+    show()
+    expect(screen.getByRole('link', { name: 'Need someone now?' }).getAttribute('href')).toBe('/help-now')
+    expect(screen.getByRole('link', { name: 'Library' }).getAttribute('href')).toBe('/explore')
+    expect(read('src/components/ui/TabBar.tsx')).toMatch(/label: 'Tonight'[\s\S]*label: 'Journey'[\s\S]*label: 'Me'/)
+  })
+})

@@ -1,0 +1,70 @@
+# Design v17: UX audit, then a free redesign
+
+*J484 / U372, 24 December 2026. Staging only (`RELEASES.uiV17`). Code in `src/v17/`.*
+
+Read as head of product, head of design, senior UX designer and head of brand. The audit is of Version 16 at 402px,
+signed in, built and measured on 24 December 2026. **No real user was observed**: this is an expert review plus counts
+taken from the running app.
+
+## 1. What was measured
+
+First screen only (874px tall), tab bar left out. "Actions" are links, buttons and fields in view.
+
+| Screen | Page height | Actions in view | Words in view | Type sizes | Text colours |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Create, no plan | 1,809 | 10 | 68 | 7 | 5 |
+| Create, with a plan | 1,757 | 18 | 116 | 8 | 9 |
+| Discover | 2,943 | 13 | 37 | 5 | 5 |
+| Progress | 1,263 | 6 | 67 | 9 | 6 |
+| Me | 1,160 | 2 | 45 | 7 | 5 |
+| Sessions | 1,138 | 27 | 60 | 7 | 4 |
+| Chat | 904 | 16 | 70 | 6 | 8 |
+| Player | 874 | 7 | 20 | 5 | 3 |
+
+## 2. Findings
+
+Severity: **High** blocks the main job; **Medium** slows or confuses; **Low** is polish.
+
+| # | Sev. | Finding | Evidence |
+| --- | --- | --- | --- |
+| A1 | High | **Home does not answer “what do I do tonight?”** With a plan, Create stacks a coach card, a milestone line, the logo hero, a composer, feeling chips, Recent, a community grid and two links | 18 actions and 116 words in view; the page is two screens long; the plan is one card among eight blocks |
+| A2 | High | **The plan lives in two places.** Tonight’s chapter is on Create (card and dock) and again on Progress (dark card). Neither tab is clearly “my plan” | The same chapter shown three times across two tabs |
+| A3 | High | **The first tab is named for a feature, not for the person.** “Create” made sense when the product was a session maker; the product is now a guided plan | Tab label; the hero says “Create the peace you imagine” every visit, also on day 30 |
+| A4 | High | **Discover shows a different product.** Live sessions with “87k people”, Trusted Creators, Recreate from Community, play counts | 2,943px; every figure is invented; none of it serves a person on a plan |
+| A5 | Medium | **Two onboardings in a row.** Welcome asks three questions, then Start asks two more | `/welcome` then `/start` |
+| A6 | Medium | **Sample data presented as theirs.** “Recent · Example”, “Chapter 1 · Example”, “Your sessions were played · Example” | Four “Example” labels across Create and Progress |
+| A7 | Medium | **Me contradicts the plan.** “0 chapters · 0 min” beside a person on chapter 3; a credit balance of 1,323 with no meaning; a cover photo of a building | Me, first screen |
+| A8 | Medium | **Three layers of floating chrome.** Tab bar, Play dock and the Ask button stack at the bottom | Create with a plan |
+| A9 | Medium | **Too many type sizes and text colours.** Hierarchy comes from size alone, and there are up to nine sizes on one screen | Table above |
+| A10 | Low | **Gold does every job.** Links, eyebrows, icons, the active tab, chips and the primary button all use the warm accent, so none of them stands out | Every screen |
+| A11 | Low | **The warm wash is on every page.** It reads as decoration, and lowers contrast under small grey text | Every screen |
+| A12 | Low | **Imagery is off brand.** Stock faces and landscapes on Discover and Me do not belong to one visual world | Discover, Me |
+
+## 3. Principles for v17
+
+1. **One evening, one thing.** Each screen has one primary action, in thumb reach.
+2. **The plan is home.** Home is “Tonight”. It shows where you are and plays it.
+3. **Three tabs, named for the person:** Tonight, Journey, Me. The library is a link, not a destination.
+4. **Nothing invented on screen.** No sample history shown as theirs, no made-up counts.
+5. **Quiet brand.** Off-white paper, espresso ink, gold only for the one primary action and for progress. Four type sizes.
+
+## 4. What v17 changes (first cut)
+
+| Finding | Change |
+| --- | --- |
+| A1, A2, A3 | A new home, **Tonight**: one sentence for where you are, one Play at the bottom, the next milestone, and nothing else. Before a plan it is the first question |
+| A3, A8 | Three tabs: **Tonight · Journey · Me**. The Ask button is gone; asking is a field on Tonight |
+| A4 | Discover leaves the tab bar and becomes **Library**, one link from Tonight |
+| A6 | Tonight shows no sample history |
+| A9, A10, A11 | Tonight uses four type sizes, flat off-white paper, and gold only on Play and on progress |
+
+## 5. Not in this cut
+
+- A5 (one onboarding), A7 (Me) and A12 (imagery) are not changed yet.
+- Journey, Me, Chat, the Player and the Library keep their Version 16 screens.
+- Desktop keeps its sidebar.
+
+## 6. How we would know
+
+Measured on the new home: actions and words in view, and type sizes (section 1 gives the baseline). Whether people
+start and return more often needs real users; no claim is made here.

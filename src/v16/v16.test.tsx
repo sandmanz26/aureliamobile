@@ -18,7 +18,7 @@ afterEach(() => localStorage.clear())
 
 describe('design version 16 (J483)', () => {
   it('is offered on staging after v15, not on production, and inherits v13 to v15', () => {
-    expect(UI_VERSIONS.at(-1)!.id).toBe(16)
+    expect(UI_VERSIONS.map((v) => v.id)).toContain(16)
     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 16)).toBe(false)
     for (const from of [13, 14, 15, 16]) expect(lineOn(16, from)).toBe(true)
     expect(lineOn(15, 16)).toBe(false)
