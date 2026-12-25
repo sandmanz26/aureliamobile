@@ -600,3 +600,12 @@ button.v18-sun:focus-visible {
     transition: none;
   }
 }
+
+/* J505: a short phone (an iPhone SE is 667px tall). The check-in and what follows it scroll inside the player if they
+   ever do not fit, so the last button can always be reached. */
+@media (max-height: 719px) and (max-width: 1023px) {
+  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

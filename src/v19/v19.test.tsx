@@ -26,6 +26,26 @@ describe('design v19', () => {
   it('every rule written for v18 also names v19', () => {
     for (const f of ['src/styles/versions.css', 'src/styles/motion.css', 'src/styles/desktop.css', 'src/v18/v18.css']) for (const sel of read(f).match(/[^{}]*\[data-ui-version='18'\][^{}]*\{/g) ?? []) expect(sel, `${f}: ${sel}`).toContain("[data-ui-version='19']")
   })
+  it('the tab bar on a real phone (J505): clear of the home indicator, four even tabs, a centred pill, one baseline', () => {
+    // Without viewport-fit=cover Safari reports a zero inset, and the bar sat on the home indicator.
+    expect(read('index.html')).toMatch(/name="viewport" content="[^"]*viewport-fit=cover/)
+    const bar = read('src/components/ui/TabBar.tsx')
+    expect(bar).toContain('pb-[env(safe-area-inset-bottom)]')
+    expect(bar).toContain('h-[calc(72px+env(safe-area-inset-bottom))]')
+    // Every icon in the same 24px box: 22px and 24px icons used to put the labels on two baselines.
+    expect(bar).toMatch(/v18-tab-icon flex size-24 items-center justify-center/)
+    expect(bar).toMatch(/v18 \? 'px-8' : ''/)
+    expect(bar).not.toContain("calc(25% - 16px)")
+    const css = read('src/styles/versions.css')
+    const rule = (sel: string) => css.slice(css.indexOf(`${sel} {`), css.indexOf('}', css.indexOf(`${sel} {`)))
+    expect(rule('.v18-tab-slot')).toMatch(/left: 8px;[\s\S]*width: calc\(\(100% - 16px\) \/ 4\);[\s\S]*justify-content: center;[\s\S]*translateX\(calc\(var\(--i, 0\) \* 100%\)\)/)
+    expect(rule('.v18-tab-pill')).toMatch(/width: min\(100% - 12px, 76px\)/)
+    expect(rule('.v18-tab-pill')).not.toMatch(/position: absolute|left: 0/)
+    expect(rule('.v18-tabbar')).toMatch(/background: rgba\(255, 251, 245/)
+    // Today leaves room for the bar and the inset; a short phone can always reach the last button after a chapter.
+    expect(read('src/v18/TodayV18.tsx')).toContain('-72px-env(safe-area-inset-bottom))]')
+    expect(read('src/v18/v18.css')).toMatch(/@media \(max-height: 719px\) and \(max-width: 1023px\) \{[\s\S]*\[data-v18-after\]\) \{[\s\S]*overflow-y: auto/)
+  })
   it('keeps the health notes in full, and v18’s four for the parts that are v18’s', () => {
     expect(readHealth19()).toBeNull()
     writeHealth19(['panic', 'hearing', 'pain'])

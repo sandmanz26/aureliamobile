@@ -75,17 +75,18 @@ export function TabBar() {
   return (
     <>
       {/* Room at the end of the page so the bar never hides the last row. */}
-      <div aria-hidden="true" className="h-72 lg:hidden" />
+      <div aria-hidden="true" data-tabbar-room="" className="h-[calc(72px+env(safe-area-inset-bottom))] lg:hidden" />
       {createPortal(
         <nav
           aria-label="Main"
-          className={`fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden ${v17 ? 'bg-[#F6EFE4]/95' : 'border-t border-border-subtle bg-surface-default/95'}`}
+          data-tabbar-nav={v18 ? '18' : undefined}
+          className={`fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden ${v17 ? 'bg-[#F6EFE4]/95' : v18 ? 'v18-tabbar' : 'border-t border-border-subtle bg-surface-default/95'}`}
         >
-          <ul className={`relative mx-auto grid h-64 max-w-[480px] ${v17 ? 'grid-cols-3' : 'grid-cols-4'}`}>
+          <ul className={`relative mx-auto grid h-64 max-w-[480px] ${v17 ? 'grid-cols-3' : 'grid-cols-4'} ${v18 ? 'px-8' : ''}`}>
             {/* v18 (J489): the place you are in is a warm pill that slides to where you tap. */}
             {v18 && active && (
-              <li aria-hidden="true" className="pointer-events-none absolute inset-0">
-                <span className="v18-tab-pill" style={{ width: 'calc(25% - 16px)', transform: `translateX(calc(${tabs.findIndex((t) => t.id === active)} * (100% + 16px) + 8px))` }} />
+              <li aria-hidden="true" className="v18-tab-slot pointer-events-none" style={{ '--i': tabs.findIndex((t) => t.id === active) } as React.CSSProperties}>
+                <span className="v18-tab-pill" />
               </li>
             )}
             {tabs.map((tab) => {
@@ -104,7 +105,7 @@ export function TabBar() {
                       on ? 'font-medium text-text-primary' : 'text-text-secondary'
                     }`}
                   >
-                    <span className={v18 ? `v18-tab-icon ${on ? 'text-[#331B04]' : 'text-icon-default'}` : on ? (v17 ? 'text-[#2B1A0B]' : 'text-[#FF881B]') : 'text-icon-default'}>{tab.icon(on)}</span>
+                    <span className={v18 ? `v18-tab-icon flex size-24 items-center justify-center ${on ? 'text-[#331B04]' : 'text-icon-default'}` : on ? (v17 ? 'text-[#2B1A0B]' : 'text-[#FF881B]') : 'text-icon-default'}>{tab.icon(on)}</span>
                     {tab.label}
                     {/* v17 (J485): the place you are in is marked by a small warm dot, not by colour alone. */}
                     {v17 && on && <span aria-hidden="true" className="absolute bottom-6 size-4 rounded-full bg-[#F2B705]" />}

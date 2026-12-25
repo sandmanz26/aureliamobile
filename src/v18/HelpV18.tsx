@@ -16,7 +16,7 @@ export default function HelpV18() {
   const row = 'v18-card u-press flex min-h-[72px] items-center gap-14 rounded-24 px-16 py-12 text-left'
   const icon = <span className="v18-gold flex size-44 shrink-0 items-center justify-center rounded-full text-[#331B04]" aria-hidden="true"><Phone size={19} /></span>
   return (
-    <div data-v18-help={heard ? 'heard' : 'asked'} className="v18-sky -mt-[30px] min-h-[calc(100dvh-var(--staging-bar,0px)-72px)] px-20 pb-32 pt-[42px] lg:mx-auto lg:my-24 lg:min-h-0 lg:max-w-[520px] lg:rounded-32 lg:px-40 lg:py-32">
+    <div data-v18-help={heard ? 'heard' : 'asked'} className="v18-sky -mt-[30px] min-h-[calc(100dvh-var(--staging-bar,0px)-72px-env(safe-area-inset-bottom))] px-20 pb-32 pt-[42px] lg:mx-auto lg:my-24 lg:min-h-0 lg:max-w-[520px] lg:rounded-32 lg:px-40 lg:py-32">
       <PageMeta title="Get help now" />
       <button type="button" aria-label="Back" onClick={() => navigate(-1)} className="v18-card u-press flex size-44 items-center justify-center rounded-full text-[#331B04]"><ArrowLeft size={19} /></button>
       <h1 className="mt-24 text-[32px] font-light leading-[39px] tracking-[-0.02em] text-[#331B04]">{heard ? 'That sounds really heavy.' : 'You do not have to do this alone'}</h1>

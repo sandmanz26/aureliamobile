@@ -152,7 +152,7 @@ export default function TodayV18() {
   const breathing = breath.phase !== null
 
   return (
-    <div data-v18-today={flip ? 'plan' : 'new'} data-time={timeOfDay(hour)} className="v18-sky -mt-[30px] flex min-h-[calc(100dvh-var(--staging-bar,0px)-72px)] flex-col px-20 pb-12 pt-[42px] lg:mx-auto lg:mt-24 lg:min-h-[680px] lg:max-w-[520px] lg:rounded-32 lg:px-40 lg:py-32">
+    <div data-v18-today={flip ? 'plan' : 'new'} data-time={timeOfDay(hour)} className="v18-sky -mt-[30px] flex min-h-[calc(100dvh-var(--staging-bar,0px)-72px-env(safe-area-inset-bottom))] flex-col px-20 pb-12 pt-[42px] lg:mx-auto lg:mt-24 lg:min-h-[680px] lg:max-w-[520px] lg:rounded-32 lg:px-40 lg:py-32">
       <PageMeta title="Today" />
       <div className="v18-sky-clip lg:rounded-32"><MotesV18 /></div>
       <header className="flex items-center gap-12">

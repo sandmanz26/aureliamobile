@@ -88,6 +88,7 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
   const [playAt, setPlayAt] = useState(0)
   const [read, setRead] = useState(false)
   const [askOpen, setAskOpen] = useState(false)
+  const [short] = useState(() => typeof window !== 'undefined' && window.innerHeight < 720)
   const [notForMe, setNotForMe] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [hour] = useState(() => new Date().getHours())
@@ -218,7 +219,8 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
         {stage === 'after' && (
           <div data-v18-after="" className="flex flex-1 flex-col text-center">
             <div className="flex flex-1 flex-col items-center justify-center">
-              <SunV18 size={148} mood="rest" />
+              {/* J505: on a short phone (under 720px tall) the light is smaller, so the button under it is never cut off. */}
+              <SunV18 size={short ? 92 : 148} mood="rest" />
               <p className={`v18-in mt-16 text-[14px] leading-[20px] ${DIM}`}>Chapter {chapter} is done{saved ? ` · you felt ${FEEL_WORDS[saved - 1].toLowerCase()}` : ''}</p>
               <Words as="h1" text={words.title} className={`mt-8 block text-[30px] font-light leading-[37px] tracking-[-0.02em] ${CREAM}`} />
               <p className={`v18-in mt-10 max-w-[30ch] text-[16px] leading-[24px] ${DIM}`} style={{ '--d': 420 } as React.CSSProperties}>{words.line}</p>
