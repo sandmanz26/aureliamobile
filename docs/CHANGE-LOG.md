@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-25 — Design v20: care between chapters (U391, J506)
+
+- `web_app` and `admin_cms`, staging only (`RELEASES.uiV20`). Not on `web_prod`, not on `mobile_app`.
+
 ### 2026-12-25 — The v18 and v19 tab bar on a real phone (U390, J505)
 
 - `web_app` and `admin_cms`. The bar's look changes on v18 and v19 only (staging). `viewport-fit=cover` is in `index.html`, so it reaches every version when `web_prod` next moves: bars that already add the safe-area inset then get a real one on iPhones. Not on `mobile_app`.
