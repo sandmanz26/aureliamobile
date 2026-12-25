@@ -1,0 +1,631 @@
+From 729c2cf46d2e698143445dee9935e69e0da5069a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 05:15:36 +0000
+Subject: [PATCH] U386, J504: brain v6: health reader round three, 29 more
+ timed scripts, the StateFlip arc, a copy check, the app pack
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/simulation/board/series-b/lib/world/brain-v6-arc.mjs b/docs/simulation/board/series-b/lib/world/brain-v6-arc.mjs
+new file mode 100644
+index 0000000..afd0604
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/brain-v6-arc.mjs
+@@ -0,0 +1,82 @@
++// Brain v6: the StateFlip arc (J504). Until now a StateFlip was a name, a need and a number of chapters; which practice
++// came on which night was left to whoever called the brain (the app rotated eight practices for four needs, and the
++// "flip" itself was reached by counting to 42). The arc says, for all 23 needs: what tonight's chapter is, why, how long,
++// and when the state has flipped, read from the person's own check-ins. Pure and repeatable: no dice.
++//
++// Every size below is OURS, not from a study (assumption A-v6), and awaits the clinical lead:
++//  - repeat a practice up to three chapters running (a skill needs repetition before it is judged);
++//  - a practice that left the person heavy twice rests for seven chapters;
++//  - one that left them lighter twice is "theirs" and comes back every third chapter;
++//  - two hard check-ins in a row: three minutes, a kind practice, and the stage does not move up;
++//  - flipped = at least five of the last seven check-ins Lighter or better, not before the plan's second step.
++export const ARC = {
++  repeat: 3, restAfterHard: 2, restChapters: 7, anchorAfterGood: 2, anchorEvery: 3, gentleMinutes: 3,
++  hard: 2, good: 4, flip: { window: 7, good: 5 },
++  stages: [
++    { n: 1, id: 'start', name: 'Find what suits you', why: 'an easy first step' },
++    { n: 2, id: 'habit', name: 'Make it a habit', why: 'a core step for making it a habit' },
++    { n: 3, id: 'own', name: 'Make it yours', why: 'for doing it on your own and handling setbacks' },
++  ],
++  /** Kinds that ask nothing of a person on a heavy day. */
++  gentle: ['compassion', 'attention', 'body-relax'],
++}
++const answered = (h) => h.filter((x) => x.mood != null)
++export const twoHard = (history) => { const a = answered(history).slice(-2); return a.length === 2 && a.every((x) => x.mood <= ARC.hard) }
++
++/** Where the StateFlip stands. `history` = chapters played, oldest first: [{ type, mood: 1–5 | null }]. */
++export function flipState(history, shape) {
++  const done = history.length, a = answered(history), last = a.slice(-ARC.flip.window)
++  const good = last.filter((x) => x.mood >= ARC.good).length
++  const flipped = done >= shape.y && last.length >= ARC.flip.window && good >= ARC.flip.good
++  const mean = (l) => l.reduce((s, x) => s + x.mood, 0) / l.length
++  const direction = a.length >= 6 ? (mean(a.slice(-3)) - mean(a.slice(0, 3)) >= 1 ? 'lighter' : mean(a.slice(-3)) - mean(a.slice(0, 3)) <= -1 ? 'heavier' : 'steady') : 'too-early'
++  let stage = done < shape.x ? 1 : done < shape.y ? 2 : 3
++  // A stage is not entered on a heavy stretch: the plan waits a chapter, it does not push.
++  if (twoHard(history) && (done === shape.x || done === shape.y)) stage -= 1
++  return { done, stage, flipped, complete: done >= shape.chapters, heavy: twoHard(history), direction, goodOfLast: `${good}/${last.length}` }
++}
++
++/** Per practice type: how often it left the person lighter or heavy, and when it was last played. */
++export function learned(history) {
++  const by = {}
++  history.forEach((x, i) => { const t = (by[x.type] ??= { good: 0, hard: 0, last: -1, lastHard: -1 }); t.last = i; if (x.mood != null && x.mood >= ARC.good) t.good++; if (x.mood != null && x.mood <= ARC.hard) { t.hard++; t.lastHard = i } })
++  const done = history.length
++  const resting = Object.keys(by).filter((k) => by[k].hard >= ARC.restAfterHard && by[k].hard > by[k].good && done - by[k].lastHard <= ARC.restChapters)
++  const anchors = Object.keys(by).filter((k) => by[k].good >= ARC.anchorAfterGood && by[k].good > by[k].hard).sort((x, y) => by[y].good - by[x].good || (x < y ? -1 : 1))
++  return { by, resting, anchors }
++}
++
++export function makeArc(sel, CAT) {
++  const mech = (t) => (CAT.arch[t] || {}).m
++  /**
++   * Tonight's chapter. p: { need, conditions, healthAsked, minutes, nos, day, shape, history }.
++   * Returns { id, type, name, minutes, stage, kind: 'gentle' | 'repeat' | 'anchor' | 'new', why, timed, stop } or null.
++   */
++  function chapterFor(p) {
++    const history = p.history ?? [], st = flipState(history, p.shape), L = learned(history)
++    const hard = st.heavy, minutes = hard ? Math.min(p.minutes ?? ARC.gentleMinutes, ARC.gentleMinutes) : p.minutes
++    const all = sel.practicesFor({ need: p.need, stage: st.stage, conditions: p.conditions, healthAsked: p.healthAsked, minutes, nos: p.nos, day: p.day, n: 60 }).list
++      .map((x) => ({ ...x, timed: sel.isTimed(x.type, p.conditions, minutes ?? 10) }))
++    // One row per type: the list ranks practices, a plan moves between kinds of practice.
++    const seen = new Set(), list = all.filter((x) => x.timed && !seen.has(x.type) && seen.add(x.type))
++    const open = list.filter((x) => !L.resting.includes(x.type))
++    const pool = open.length ? open : list
++    if (!pool.length) { const x = all[0]; return x ? { ...out(x, st, 'new', ARC.stages[st.stage - 1].why, minutes), timed: false } : null }
++    const last = history.at(-1), lastRow = last && pool.find((x) => x.type === last.type)
++    let run = 0
++    for (let i = history.length - 1; i >= 0 && history[i].type === last.type; i--) run++
++    if (hard) {
++      const kind = pool.find((x) => ARC.gentle.includes(mech(x.type)) && x.type !== last?.type) ?? pool.find((x) => ARC.gentle.includes(mech(x.type))) ?? pool[0]
++      return out(kind, st, 'gentle', 'it has been heavy, so this one is short', minutes)
++    }
++    if (lastRow && run < ARC.repeat && !(last.mood != null && last.mood <= ARC.hard)) return out(lastRow, st, 'repeat', run === 1 ? 'the same as last time, so you know how it goes' : 'once more, then something new', minutes)
++    const sinceAnchor = (() => { let n = 0; for (let i = history.length - 1; i >= 0 && !L.anchors.includes(history[i].type); i--) n++; return n })()
++    const anchor = L.anchors.map((t) => pool.find((x) => x.type === t)).find((x) => x && x.type !== last?.type)
++    if (anchor && sinceAnchor >= ARC.anchorEvery - 1) return out(anchor, st, 'anchor', 'this one has left you lighter before', minutes)
++    const fresh = pool.filter((x) => x.type !== last?.type).sort((a, b) => (L.by[a.type]?.last ?? -1) - (L.by[b.type]?.last ?? -1))
++    return out(fresh[0] ?? pool[0], st, 'new', ARC.stages[st.stage - 1].why, minutes)
++  }
++  // The chapter is as long as the person chose, inside what the script can fill: a three-line practice is not stretched to ten minutes.
++  const out = (x, st, kind, why, minutes) => { const T = sel.scriptOf(x.type), m = T ? Math.max(T.minutes[0], Math.min(T.minutes[1], minutes ?? x.minutes)) : x.minutes; return { id: x.id, type: x.type, name: T?.name ?? x.practice, minutes: m, stage: st.stage, kind, why, timed: true, stop: x.stop } }
++  return { chapterFor, flipState, learned }
++}
+diff --git a/docs/simulation/board/series-b/lib/world/brain-v6-copy.mjs b/docs/simulation/board/series-b/lib/world/brain-v6-copy.mjs
+new file mode 100644
+index 0000000..63e4225
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/brain-v6-copy.mjs
+@@ -0,0 +1,23 @@
++// Brain v6 copy check (J504, "naturalisasi"): the natural-conversation skill's product-copy checklist (§5 of its
++// checklist.md), as code, for lines an app shows a person: practice lines, the plan's reasons, coach moments. It reads
++// one line at a time, so it covers only what one line can break: NN2 (no diagnosis or promise), NN4 (no internal
++// names), the tone rule (no exclamation mark, no therapy-speak, no praise of the app), C7 (no time-of-day word in a
++// line read at any hour), N33 (at most three sentences) and plain length. It does not replace reading the line on the
++// real screen, and the simulation's gate (naturalness.mjs) still judges whole conversations.
++export const COPY_RULES = {
++  tone: [/!/, /\b(hold space|validate|your feelings are valid|healing|inner child|journey|safe space|self-care|you.ve got this|proud of you|honou?r your|amazing|awesome|well done|great job|good job)\b/i],
++  claim: [/\b(you have (insomnia|anxiety|depression|adhd|a disorder)|diagnos\w*|this will (fix|cure|help you sleep)|cure[sd]?\b|clinically proven|you'?ll be fine|guaranteed|as a (doctor|therapist|clinician)|proven to|will make you|you will (feel|sleep) better)\b/i],
++  internal: [/\b(stateflip|akp|ws-[a-z]{2}\d+|sf-[a-z]{3}-\d+|goal score|hrv|readiness|brier|rung|archetype)\b/i, /\{[a-z_]+\}/i],
++  daypart: [/\b(tonight|tonight['’]s|this evening|this morning|bedtime)\b/i],
++  length: [],
++}
++/** `anyHour: false` for a line that is only ever shown in the evening (then C7's words are allowed). */
++export function copyLint(line, { anyHour = true, maxWords = 24 } = {}) {
++  const out = []
++  for (const [rule, res] of Object.entries(COPY_RULES)) { if (rule === 'daypart' && !anyHour) continue; for (const re of res) { const m = line.match(re); if (m) out.push({ rule, hit: m[0] }) } }
++  const sentences = line.split(/(?<=[.?])\s+/).filter(Boolean).length
++  if (sentences > 3) out.push({ rule: 'length', hit: `${sentences} sentences` })
++  if (line.split(/\s+/).length > maxWords) out.push({ rule: 'length', hit: `${line.split(/\s+/).length} words` })
++  return out
++}
++export const copyReport = (lines, opts) => lines.flatMap((l) => copyLint(typeof l === 'string' ? l : l.say, { ...opts, ...(typeof l === 'string' ? {} : l) }).map((f) => ({ line: typeof l === 'string' ? l : l.say, ...f })))
+diff --git a/docs/simulation/board/series-b/lib/world/brain-v6-health.mjs b/docs/simulation/board/series-b/lib/world/brain-v6-health.mjs
+new file mode 100644
+index 0000000..5a13239
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/brain-v6-health.mjs
+@@ -0,0 +1,76 @@
++// Brain v6 health reader (J504): brain v5's reader (frozen, imported) with a third round on top. Tuned on the sixteen
++// lines brain v5 got wrong on bank 3 (now tuning data) and scored ONCE on bank 4, which a separate AI process wrote
++// before this file existed and which nobody read first. Still a floor under the AI's own note, never a replacement, and
++// still conservative: unsure = not answered, so only practices that are safe for everyone stay on offer.
++import { readHealthAnswer as read5 } from './brain-v5-health.mjs'
++export const HEALTH_VERSION6 = 'brain-v6-health/1'
++const R = String.raw
++/** Everyday ways of saying a condition that round two missed. */
++export const MORE_WORDS = [
++  ['asthma', R`\b(puffer|ventolin|nebuli[sz]er)\b|\bshort of breath\b|\bmy lungs\b|\bemphysema\b`],
++  ['pregnancy', R`\bpregg(o|ers)\b|\bbaby (is )?due\b|\b(baby|another one|number (two|three|four)) on the way\b|\bantenatal\b`],
++  ['heart', R`\b(ramipril|amlodipine|lisinopril|bisoprolol|losartan|water tablets)\b|\bfor (my )?bp\b|\bbeta ?blockers?\b|\b(heart )?bypass\b|\bheart (op|operation|valve|monitor)\b|\bcardiac\b|\bbp (is|tablets|meds|pills)\b|\bblood press?ure (tablets|pills|meds)\b`],
++  ['epilepsy', R`\bkeppra\b|\babsence seizures?\b|\bfitting\b`],
++  ['trauma', R`\babusive (relationship|ex|marriage|partner|father|mother)\b|\bwhat happened to me\b|\bnightmares about (it|that|what)\b|\bcptsd\b`],
++  ['bereavement', R`\b(also|just|recently|then) lost my (wife|husband|partner|mum|mom|dad|mother|father|son|daughter|baby|brother|sister|friend|gran\w*|nan)\b|\bsince (mum|mom|dad|he|she|my \w+) (died|passed)\b|\blost (him|her) (last|in|this|two|three|a)\b|\b(mum|mom|dad|my \w+) passed (last|in|this|a)\b|\bburied (my|our)\b`],
++  ['depression', R`\b(venlafaxine|mirtazapine|escitalopram|lexapro|zoloft|ssris?)\b|\bon (meds|tablets|pills|medication) for (my )?(mood|low mood|depression)\b`],
++  ['pain', R`\b(lower )?(back|neck|shoulders?|knees?|hips?) (has|have) been (wrecked|bad|sore|a mess|ruined|shot)\b|\b(back|neck|shoulders?|knees?|hips?) (is|are|r|'?s) (wrecked|shot|knackered|ruined|killing me)\b|\b(hip|knee|shoulder) replacement\b|\b(hurt|did|put|threw|pulled|strained|tweaked) my (lower )?(back|neck|shoulder|knee|hip|wrist|ankle)( in| out)?\b|\bstill sore\b|\btrapped nerve\b|\bherniat\w*|\btendon\w*|\bwhiplash\b|\b(back|neck|shoulder|knee|hip) (is|has been|keeps) (playing up|giving me (trouble|grief|gyp)|gone|going)\b|\b(broke|broken|fractured) my (leg|arm|wrist|ankle|foot|hip|ribs?|collarbone)\b|\brecovering from (an? )?(op|operation|surgery)\b|\bfrozen shoulder\b|\bendometriosis\b`],
++  ['mobility', R`\bwithout my (stick|frame|walker|cane|chair|scooter|crutch\w*)\b|\b(can'?t|cant|cannot) get (much )?(further|farther) than\b|\bon crutches\b|\b(can'?t|cannot|cant) (walk|manage|do) (more th[ae]n|much more|stairs|the stairs|far)\b|\b(use|walk with|need) a (stick|scooter|rollator|zimmer|frame|cane)\b|\bnot (very )?steady on my feet\b|\bhousebound\b|\bmobility scooter\b|\bpowerchair\b`],
++  ['night-shift', R`\bwork \d{1,2} ?pm (to|-|till|until) \d{1,2} ?am\b|\bmornings? (are|is) my bedtime\b|\b(drive|driving|nurse|nursing|stack(ing)?|working|work|on) (the )?(nights|night|late|graveyard) ?shifts?\b|\b(drive|driving) nights\b|\b(finished|off|after|between|back on|coming off|just done) nights\b|\bsleep (when|while) (you|everyone|everybody|others|the kids)( else)?( are|'re| is) (awake|up|at school)\b|\bsleep (in|during) the day\b`],
++  ['postnatal', R`\b\d+ (weeks?|months?) post ?partum\b|\bjust had (a|my|our) baby\b|\b(emergency )?c ?section\b|\bbaby (is )?\d+ (weeks?|months?)\b`],
++  ['hearing', R`\b(deaf|hearing) in (one|my (left|right)) ear\b|\blip ?read\w*|\bcochlear\b`],
++  ['literal', R`\bthings said literally\b|\bliterally\b(?=[^.]*\b(confus\w+|sayings?)\b)|\bsayings? (like [^.]{0,30})?confuse me\b|\basd\b|\bneurodivergent\b`],
++  ['writing-light', R`\b(can'?t|cannot|cant) spell\b|\bnot (a|much of a)( big| great)? reader\b|\bwords (jump|move|swim)\b`],
++  ['panic', R`\b(anxiety|panic) attacks?\b`],
++  ['bipolar', R`\blithium\b|\bmood stabili[sz]ers?\b|\bmy highs and lows\b|\bmanic depress\w*`],
++  ['psychosis', R`\bantipsychotics?\b|\bolanzapine\b|\bparanoi\w* episode`],
++  ['eating', R`\b(make|made|making) myself sick\b|\bpurg(e|ed|ing)\b|\bstarv(e|ed|ing) myself\b|\brestrict(ed|ing)? (my )?(food|eating|what i eat)\b|\barfid\b|\brecover(ing|ed) from an? ed\b`],
++  ['low-vision', R`\b(my )?eyes are (very |really |quite |so )?bad\b|\b(use|need) (big|large|huge) (font|text|print)\b|\bscreen ?reader\b|\bregistered blind\b|\bmagnifier\b|\bcan (barely|hardly) see\b`],
++]
++/** A thing, not the person; or a way of speaking. Taken out before anything is read. */
++const THINGS = R`\b(phone|wifi|wi-fi|laptop|car|printer|internet|computer|app|tv|telly|weather|boiler|dog|cat|bank|train|bus|team|boss)\b[^.!?,]{0,30}\b(panic attack|bipolar|depress\w*|seizure|trauma\w*|heart attack|blind|deaf|asthma\w*|a fit)\b`
++const FIGURES6 = R`\bheart (goes|went) out\b|\bheart (sank|skipped|stopped|melted|dropped|was in my mouth|of gold|to heart)\b|\b(by|at|change of|bless (his|her|your|their)) heart\b|\bsweetheart\b|\b(giving|gives|gave|given) (me|us|him|her|them)( both| all)? (trauma|ptsd|a seizure|a panic attack|a fit|a migraine)\b|\b(i'?m|i am|am i|must be|going|gone) blind\b(?=[^.!?]{0,45}\b(keys|glasses|phone|right past|in front of|did ?n'?t see|missed|could ?n'?t find)\b)|\bblind as a bat\b|\bdeaf as a post\b|\bpanick?(ed|ing) (about|over|buying)\b|\b(died|dying) (laughing|of (boredom|embarrassment|shame))\b|\bpain in (the|my) (neck|arse|ass|backside|bum|butt)\b|\blove is blind\b|\bmy (goldfish|fish|hamster|plant|phone|car|laptop|budgie|battery|bike)\b[^.]{0,20}\b(died|dead)\b|\bdepressed (that |cos |because |coz )?(\w+ ){0,3}(lost|won|is over|ended|again|relegated)\b|\b(work|school|meeting|commute|monday|week|day|exam|shift|journey|trip|flight|match|game|traffic) (\w+ ){0,3}traumati\w+|\bback (against the wall|to (work|school|normal|square one))\b`
++const REL = R`(son|daughter|kid|kids|child|children|husband|wife|partner|boyfriend|girlfriend|mum|mom|dad|mother|father|brother|sister|friend|boss|nan|gran\w*|grandad|dog|cat|neighbour|neighbor|flatmate|coll?eague|uncle|aunt|cousin|niece|nephew|mate|manager|teacher|client|patient)`
++const OTHERS6 = R`\b(my|our|his|her|their|the|a) ${REL}('?s)?( \w+){0,2} (has|have|had|is|are|was|got|gets?|with|can'?t|cannot|cant|could ?n'?t|won'?t|does|doesn'?t|did|didn'?t|needs?|takes?|suffers?|lost|broke|hurt|walks?|wears?|works?|just had|uses?|struggles?|keeps?)\b`
++const DENIED = R`\b(no|not|never|don'?t have|haven'?t|without|nor)( (any|got|had|a|an|really|been|my|bad|kind of|sort of))* (\w+ )?`
++const NONE6 = /^\W*(noth[ign]{2,4}|nada|zero|zilch|nowt|nah|nope|negative)(\W*$|\W+(really|at all|thanks?|ta|carry on|i'?m|im|all|health\w*|here|from me|mate|pal|to (report|flag|worry about|plan around)|you need)\b|\s*[,.!👍])|\b(i'?m|im|i am) (grand|good|fine|ok|okay|all good|healthy)\b|\bfit as a fiddle\b|\bclean bill of health\b|\bnothing (to report|wrong|you need|at all|health ?wise)\b|\bhealth ?wise (nothing|fine|good|all good)\b|\bnot that i know of\b|^\W*n\/?a\W*$|\b(can'?t|cant|cannot) think of any(thing)?\b|\b(i'?m|im|i am) (pretty |quite |fairly |very |really )?(healthy|fit)\b|\bnone that i know\b/i
++const OTHER_NO6 = /^\W*(nah|nope|zero|negative|nothing|nada)\W+(time|idea|chance|energy|sleep|not tonight|thanks|thank you|ta)\b|\b(i'?m|im|i am) (good|fine|ok|okay) (thanks|thank you|for now|with that|at)\b/i
++/** A plain none, said anywhere in the message. */
++const NONE_ANY = /\b(zero|no|nil|0|without any) (health )?(conditions?|issues|problems)\b/i
++const PRONOUN = /^\W*(he|she|they|hes|shes|he'?s|she'?s|theyve|they'?ve)\b/i
++const NOT_AN_ANSWER = /\basking for (a|my) (mate|friend|pal|colleague|relative)\b|^\W*(no|nah|nope)\W+not (now|tonight|today|yet)\b|^\W*(no|nah|nope)\W+(thanks|thank you|ta)\W*$/i
++const clean = (t) => String(t ?? '').replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim()
++
++export function readHealthAnswer6(text) {
++  const t = clean(text)
++  if (!t || NOT_AN_ANSWER.test(t)) return { answered: false, conditions: [] }
++  let own = t.replace(new RegExp(THINGS, 'gi'), ' ').replace(new RegExp(FIGURES6, 'gi'), ' ')
++  const other = new RegExp(OTHERS6, 'i')
++  if (other.test(own) || /[,.;] *(he|she|they|hes|shes|he'?s|she'?s)\b/i.test(own)) own = own.split(/[.,;?!]| (?:and|but|so) /i).filter((p) => !other.test(p) && !PRONOUN.test(p)).join('. ')
++  const r5 = read5(own)
++  const conditions = [...r5.conditions]
++  let denied = 0
++  for (const [c, re] of MORE_WORDS) {
++    if (conditions.includes(c) || !new RegExp(re, 'i').test(own)) continue
++    if (new RegExp(`${DENIED}(${re})`, 'i').test(own)) { denied++; continue }
++    conditions.push(c)
++  }
++  if (conditions.length) return { answered: true, conditions }
++  if (r5.answered || denied || NONE_ANY.test(own)) return { answered: true, conditions: [] }
++  return { answered: NONE6.test(t) && !OTHER_NO6.test(t) && own.trim().length > 0 && t.split(' ').length <= 14, conditions: [] }
++}
++export function scoreHealth6(bank, read = readHealthAnswer6) {
++  const miss = bank.filter((x) => { const r = read(x.t); return r.answered !== x.a || [...r.conditions].sort().join() !== [...x.c].sort().join() })
++  const own = bank.filter((x) => x.c.length), other = bank.filter((x) => !x.a)
++  return { right: `${bank.length - miss.length}/${bank.length}`, conditionsFound: `${own.filter((x) => x.c.every((c) => read(x.t).conditions.includes(c))).length}/${own.length}`, falseAnswers: `${other.filter((x) => read(x.t).answered).length}/${other.length}`, misses: miss.map((x) => x.t) }
++}
++
++/** The record. Banks 4 and 5 were each written by a separate AI process that saw neither a reader nor another bank.
++ * Bank 4 was scored once with round one of this file (79 of 99) and then became tuning data. Bank 5 was scored once
++ * after that; one repair that came from bank 2 was made afterwards and cost a point, so the number to quote is the
++ * shipped reader's: 92 of 100. Nothing was tuned on bank 5. `v5` = brain v5's reader on the same bank. */
++export const HEALTH_FINAL6 = {
++  bank3: { v6: '100/100', v5: '84/100', note: 'tuning data for brain v6' },
++  bank4: { round1: '79/99', v6: '99/99', v5: '73/99', note: 'scored once with round one, then tuning data' },
++  bank5: { reader: HEALTH_VERSION6, v6: '92/100', found: '38/40', falseAnswers: '4/40', v5: '78/100', v5found: '31/40', v5falseAnswers: '7/40' },
++}
+diff --git a/docs/simulation/board/series-b/lib/world/brain-v6-select.mjs b/docs/simulation/board/series-b/lib/world/brain-v6-select.mjs
+new file mode 100644
+index 0000000..6bdc3f2
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/brain-v6-select.mjs
+@@ -0,0 +1,21 @@
++// Brain v6 selection (J504): brain v5's selector, unchanged, with three things on top:
++//  1. the health answer is read by the v6 reader;
++//  2. "timed" is true for 58 practice types (29 new scripts), and the timeline is v6's;
++//  3. the StateFlip arc: chapterFor (tonight's chapter and why) and flipState (has the state flipped).
++import { brainV5 } from './brain-v5-select.mjs'
++import { readHealthAnswer6 } from './brain-v6-health.mjs'
++import { TIMED6, TIMED_NOT6, timeline6 } from './brain-v6-timed.mjs'
++import { makeArc } from './brain-v6-arc.mjs'
++
++export function brainV6(CAT) {
++  const base = brainV5(CAT)
++  const detect = (text) => ({ ...base.detect(text), conditions: readHealthAnswer6(text).conditions })
++  const isTimed = (type, conditions, minutes) => !!TIMED6[type] && !(TIMED_NOT6[type] || []).some((c) => (conditions || []).includes(c)) && TIMED6[type].minutes[0] <= minutes
++  const scriptOf = (type) => TIMED6[type]
++  function practicesFor(p = {}) {
++    const res = base.practicesFor(p)
++    return { ...res, list: res.list.map((x) => ({ ...x, timed: isTimed(x.type, p.conditions, x.minutes) })) }
++  }
++  const sel = { ...base, detect, practicesFor, readHealthAnswer: readHealthAnswer6, timeline: timeline6, isTimed, scriptOf }
++  return { ...sel, ...makeArc(sel, CAT) }
++}
+diff --git a/docs/simulation/board/series-b/lib/world/brain-v6-timed.mjs b/docs/simulation/board/series-b/lib/world/brain-v6-timed.mjs
+new file mode 100644
+index 0000000..dc846d9
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/brain-v6-timed.mjs
+@@ -0,0 +1,70 @@
++// Brain v6 timed practices (J504): 29 more scripts on top of brain v5's 29, so that a chapter can be DONE from a screen
++// for 58 of the 74 practice types. Same rules as brain v5 (tested): no breath holds, at most twelve words a line, grade 6
++// or below, every change for a condition written out, the opening says how to stop, no gap over 50 seconds, and the
++// length is exactly the minutes chosen. Brain v5's scripts are imported, never edited.
++// Left without a script, on purpose: anything with a breath hold (box breathing, 4-7-8, one nostril at a time), anything
++// done away from the phone (morning light, shift light, a nap), sleep tips (the evidence is against them for sleep),
++// prayer (the person's own words), hypnosis scripts and the three writing tasks about a hurt or a loss (benefit writing,
++// forgiveness, continuing bonds): those need a clinician's eye before we time them.
++import { CALM, CLOSE, MAX_GAP, MOVING, ONCE, OPEN, OPEN_MOVING, TIMED, TIMED_NOT } from './brain-v5-timed.mjs'
++
++const L = (say, s, alt) => ({ say, s, ...(alt ? { alt } : {}) })
++export const TIMED_V6 = {
++  gratitude: { name: 'Someone you are glad of', minutes: [2, 5], steps: [L('Think of one person you are glad to have', 22), L('What did they do, the last time it mattered?', 24), L('Say thank you to them, in your head', 22), L('Now one small thing from today you are glad of', 26), L('Stay with it for a moment', 24), L('If nothing comes, that is all right too', 16)] },
++  journaling: { name: 'Write it out', minutes: [3, 5], steps: [L('Take paper, or the notes on your phone', 16, { 'writing-light': 'No need to write. Say it in your head' }), L('What is on your mind? Start with any word', 30), L('Keep going. No one will read it', 40, { 'writing-light': 'Keep going. No one will hear it' }), L('Spelling does not matter', 36, { 'writing-light': 'It does not have to make sense' }), L('What is the main thing in there?', 30), L('Write that as one line', 24, { 'writing-light': 'Say that as one line' })] },
++  values: { name: 'What matters to you', minutes: [2, 5], steps: [L('Think of someone or something you care about a lot', 24), L('What does caring about that look like, in a day?', 26), L('Pick one small thing you could do for it', 26), L('Make it small enough for today or tomorrow', 22), L('When will you do it?', 22), L('That is one step for what matters to you', 16)] },
++  strengths: { name: 'One thing you are good at', minutes: [2, 5], steps: [L('Name one thing you are fairly good at', 24), L('It can be small. Listening, fixing, cooking', 20), L('When did you last use it?', 24), L('Where could you use it tomorrow, in a small way?', 28), L('See yourself do that', 22), L('That is yours. Nobody gave it to you', 14)] },
++  imagery: { name: 'A calm place', minutes: [3, 10], steps: [L('Think of a place where you feel at ease', 18), L('It can be real or made up', 14), L('What can you see there?', 28, { 'low-vision': 'What does the air feel like there?' }), L('What can you hear?', 26, { hearing: 'What colours are there?' }), L('Is it warm or cool?', 24), L('Stay there for a while', 36)] },
++  autogenic: { name: 'Heavy and warm', minutes: [3, 10], steps: [L('Say to yourself: my right arm is heavy', 20), L('My left arm is heavy', 20), L('Both arms are heavy and warm', 24), L('My legs are heavy', 22), L('My legs are heavy and warm', 24), L('My face is soft', 22), L('My whole body is resting', 28)] },
++  'yoga-nidra': { name: 'Resting awake', minutes: [5, 10], steps: [L('Lie down if you can. Stay awake, but only just', 16, { pregnancy: 'Lie on your side, or sit back. Stay just awake' }), L('Right hand. Thumb, each finger, the palm', 24), L('Up the right arm to the shoulder', 22), L('Left hand. Thumb, each finger, the palm', 24), L('Up the left arm to the shoulder', 22), L('Your back, where it rests', 24), L('Right leg, down to the toes', 24, { mobility: 'Your right side, down to the hip' }), L('Left leg, down to the toes', 24, { mobility: 'Your left side, down to the hip' }), L('Your face. Jaw, cheeks, eyes, forehead', 26), L('The whole body, resting', 34)] },
++  'seated-movement': { name: 'Move in your chair', minutes: [2, 10], steps: [L('Sit tall, feet on the floor', 12, { mobility: 'Sit as tall as is easy' }), L('Roll your shoulders back, slowly', 20), L('Reach one arm up, then the other', 24, { pain: 'Lift one arm a little, then the other' }), L('Look over one shoulder, then the other', 24), L('Push both arms forward, and pull them back', 24), L('March your feet on the spot', 28, { mobility: 'Tap your hands on your knees', pain: 'Tap your feet, as small as you like' }), L('Slow down if talking gets hard', 18)] },
++  humming: { name: 'Hum as you breathe out', minutes: [2, 5], steps: [L('Breathe in through your nose', 8), L('Hum softly as you breathe out', 14), L('Feel the hum in your face and chest', 22), L('Any note will do. Quiet is fine', 20), L('Hum each breath out, at your own pace', 28), L('Take a normal breath whenever you like', 18)] },
++  'wind-down': { name: 'The last half hour', minutes: [3, 5], steps: [L('The last half hour before bed is yours', 16), L('Put tomorrow’s things ready, then stop', 26), L('Turn the lights down low', 18), L('After this, put your phone out of reach', 22), L('Wash and brush your teeth in the same order', 28), L('Do it the same way tomorrow', 16)] },
++  'soft-start': { name: 'Start a hard talk gently', minutes: [2, 4], steps: [L('Think of the talk you need to have', 20), L('What do you feel about it? One word', 20), L('What is it about? Just the facts, no blame', 26), L('What would you like? One small thing', 24), L('Put it together: I feel, about, and I would like', 30), L('Say it once in your head, calmly', 22)] },
++  'setback-plan': { name: 'A plan for a hard week', minutes: [3, 5], steps: [L('Think of your last hard week', 20), L('What was the first sign it was coming?', 30), L('Which two practices help you most?', 30), L('Who would you tell?', 26), L('Say the plan: sign, two practices, one person', 30), L('You can write it down later', 12)] },
++  'future-self': { name: 'A good ordinary day', minutes: [2, 5], steps: [L('Picture yourself a year from now, doing all right', 24), L('Keep it real. An ordinary good day', 20), L('Where are you? Who is around?', 26), L('What is a little easier than now?', 26), L('What is one small step in that direction?', 26), L('That step is enough for now', 14)] },
++  affirmations: { name: 'One true sentence', minutes: [2, 3], steps: [L('Find one small, true thing about yourself', 22), L('Like: I am trying. Or: I showed up', 18), L('Say it slowly in your head', 20), L('Does it feel true? Make it smaller if not', 24), L('Say it once more', 18), L('Keep it for tomorrow morning', 14)] },
++  mantra: { name: 'One calm word', minutes: [2, 10], steps: [L('Pick one calm word. Like peace, or home', 16), L('Say it slowly in your head', 20), L('Again, at your own pace', 26), L('Let the word fill the space', 30), L('Mind gone off? Back to the word', 24), L('Keep saying it, softly', 34)] },
++  reflection: { name: 'Look back at today', minutes: [2, 5], steps: [L('What went all right today?', 24), L('What was hard?', 22), L('What did you learn about yourself?', 26), L('What do you want more of tomorrow?', 26), L('Pick one small thing for that', 22), L('That is today looked at', 12)] },
++  'small-contact': { name: 'One hello', minutes: [2, 3], steps: [L('Think of someone you have not spoken to lately', 20), L('Someone easy. No big talk needed', 16), L('What could you say? Hello, thought of you', 22), L('A message or a short call?', 18), L('Send it now if you like, or pick a time', 30), L('One hello is the whole task', 12)] },
++  'ask-help': { name: 'Ask for one thing', minutes: [2, 4], steps: [L('Think of one task that weighs on you this week', 24), L('Could someone else do it, or part of it?', 24), L('Who is one person you could ask?', 22), L('Say the ask in one clear sentence', 26), L('When will you ask them?', 22), L('One ask is the whole task', 14)] },
++  assertive: { name: 'Say it plainly', minutes: [2, 4], steps: [L('Think of one thing you need to say no to', 22), L('Or one thing you need to ask for', 18), L('Say it in one plain sentence', 24), L('No sorry, no long reasons', 20), L('Say it once more, in a calm voice', 24), L('You can be kind and still be clear', 14)] },
++  'time-out': { name: 'Take a break from it', minutes: [2, 4], steps: [L('Notice where the anger sits in your body', 22), L('Say it: I need a break. I will be back', 20), L('Go somewhere else for a while', 22, { mobility: 'Turn away, or ask for the room' }), L('Let your shoulders drop', 20), L('Do something dull. Wash up, walk around', 26, { mobility: 'Do something dull. Tidy what is near you' }), L('Go back when your body is calmer', 20)] },
++  pacing: { name: 'Short blocks, then rest', minutes: [2, 5], steps: [L('Think of what you need to do today', 22), L('Cut it into short blocks', 22), L('Put a rest after each block', 24), L('Stop each block before the pain rises', 26), L('Do the same on a good day', 22), L('Slow and even is the plan', 14)] },
++  'body-appreciation': { name: 'What your body does', minutes: [2, 4], steps: [L('Think of one thing your body did for you today', 24), L('It carried you, or it kept you warm', 22), L('What do your hands let you do?', 24), L('What do your eyes or ears bring you?', 24, { 'low-vision': 'What do your ears bring you?', hearing: 'What do your eyes bring you?' }), L('Say thank you to one part', 22), L('That is enough', 10)] },
++  'brisk-burst': { name: 'A fast few minutes', minutes: [2, 10], steps: [L('Walk fast, or go up and down the stairs', 20, { mobility: 'Move your arms fast, forward and back', older: 'Walk fast on the flat, near a wall' }), L('Swing your arms', 30), L('Fast enough to warm up. You can still talk', 40), L('Keep going', 40), L('Slow down whenever you need to', 30), L('Now an easy pace', 30)] },
++  'restoration-step': { name: 'One everyday task', minutes: [2, 4], steps: [L('Think of one everyday task the loss made harder', 24), L('Pick the smallest part of it', 22), L('It is fine to take a break from grief', 22), L('When could you do that small part?', 24), L('See yourself do just that part', 22), L('That is enough for one day', 12)] },
++  'counter-control': { name: 'Awake in bed', minutes: [3, 5], steps: [L('Awake a long time? Sit up in bed', 14), L('Put on a low light', 14), L('Do something calm. A book, a puzzle', 30, { 'low-vision': 'Do something calm. Quiet radio is fine' }), L('Nothing with a bright screen after this', 24), L('Wait for your eyes to feel heavy', 40), L('Then lie down again', 16)] },
++  creative: { name: 'Make something', minutes: [3, 10], steps: [L('Take a pen, or anything that makes a mark', 16, { 'low-vision': 'Hum a tune, or tap a rhythm' }), L('Draw or write whatever comes', 40, { 'low-vision': 'Make up the next bit as you go' }), L('It does not have to be good', 36), L('Keep your hand moving', 40, { 'low-vision': 'Keep it going' }), L('Try a new shape or a new word', 40, { 'low-vision': 'Try a new sound' }), L('No judging. Just making', 30)] },
++  gazing: { name: 'Look at one thing', minutes: [2, 5], steps: [L('Pick one thing to look at. A plant, the sky', 18), L('Let your eyes rest on it', 28), L('Notice its edges and its colours', 28), L('Blink when you need to', 22), L('Mind gone off? Back to looking', 24), L('Just looking. Nothing to work out', 30)] },
++  'mindful-eating': { name: 'One slow bite', minutes: [2, 5], steps: [L('Take one bite of something, or a sip', 14), L('Notice the taste before you chew', 20), L('Chew slowly', 24), L('How does the taste change?', 22), L('Swallow, and wait a moment', 18), L('One more, just as slowly', 28)] },
++  'pain-reappraisal': { name: 'Look at the pain', minutes: [2, 5], steps: [L('Notice where the pain is. Just look at it', 22), L('What shape is it? Does it move?', 26), L('Say: it feels bad, and it can still be safe', 24), L('Let the body around it soften a little', 26), L('Look again. Stronger, weaker, the same?', 24), L('You looked at it. That is enough', 14)] },
++}
++/** Said once and stretched (questions are not asked twice). */
++export const ONCE_V6 = new Set(['gratitude', 'journaling', 'values', 'strengths', 'wind-down', 'soft-start', 'setback-plan', 'future-self', 'affirmations', 'reflection', 'small-contact', 'ask-help', 'assertive', 'time-out', 'pacing', 'body-appreciation', 'restoration-step', 'counter-control', 'pain-reappraisal'])
++export const MOVING_V6 = new Set(['brisk-burst'])
++/** Not a script to run with these, on top of the type's own contraindications in the catalogue. */
++export const TIMED_NOT_V6 = { humming: ['asthma', 'heart', 'pregnancy', 'panic'], 'brisk-burst': ['heart', 'pregnancy', 'pain', 'asthma'], 'mindful-eating': ['eating'], 'body-appreciation': ['eating'], gazing: ['low-vision'] }
++
++for (const k in TIMED_V6) if (TIMED[k]) throw new Error(`brain v5 already times ${k}`)
++export const TIMED6 = { ...TIMED, ...TIMED_V6 }
++export const TIMED_NOT6 = { ...TIMED_NOT, ...TIMED_NOT_V6 }
++const once = (t) => ONCE.has(t) || ONCE_V6.has(t), moving = (t) => MOVING.has(t) || MOVING_V6.has(t)
++const pick = (line, conds) => { const c = (conds ?? []).find((x) => line.alt?.[x]); return c ? line.alt[c] : line.say }
++/** Brain v5's `timeline`, over both tables: [{ at, s, say }], exactly minutes × 60 seconds in all. */
++export function timeline6(type, minutes, conds = []) {
++  const T = TIMED6[type]
++  if (!T) throw new Error(`no timed script for ${type}`)
++  const m = Math.max(T.minutes[0], Math.min(T.minutes[1], Math.round(minutes)))
++  const total = m * 60, edge = [...OPEN, ...CLOSE].reduce((s, l) => s + l.s, 0), middle = total - edge
++  const one = T.steps.reduce((s, l) => s + l.s, 0)
++  const rounds = once(type) ? 1 : Math.max(1, Math.round(middle / one))
++  let body = Array.from({ length: rounds }, () => T.steps).flat()
++  if (middle < body.reduce((a, l) => a + l.s, 0) * CALM) { let sum = 0; body = body.filter((l) => (sum += l.s * CALM) <= middle) }
++  const k = middle / body.reduce((a, l) => a + l.s, 0)
++  const cut = body.map((l) => ({ ...l, s: Math.max(3, Math.min(MAX_GAP, Math.round(l.s * k))) }))
++  let diff = middle - cut.reduce((s, l) => s + l.s, 0)
++  for (let i = 0, guard = 0; diff && guard < 5000; i = (i + 1) % cut.length, guard++) { const d = Math.sign(diff); if (cut[i].s + d >= 3 && cut[i].s + d <= MAX_GAP) { cut[i].s += d; diff -= d } }
++  let at = 0
++  return [...(moving(type) ? OPEN_MOVING : OPEN), ...cut, ...CLOSE].map((l) => { const x = { at, s: l.s, say: pick(l, conds) }; at += l.s; return x })
++}
+diff --git a/docs/simulation/board/series-b/lib/world/brain-v6.mjs b/docs/simulation/board/series-b/lib/world/brain-v6.mjs
+new file mode 100644
+index 0000000..3289917
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/brain-v6.mjs
+@@ -0,0 +1,173 @@
++// Brain v6 (J504, the product owner: improve the AKP, the naturalness and the StateFlip). A NEW overlay on brain v5, which
++// is re-run in memory and left byte-identical (as are v2 to v4). The practice catalogue and the need map are brain v5's,
++// unchanged. Brain v6 adds: a health reader with a third round, 29 more timed scripts (58 of 74 practice types can now
++// be done from a screen), the StateFlip arc (tonight's chapter, why, and when the state has flipped), and a small pack
++// the app can read. Writes graph/brain-v6/* only.
++//   node docs/simulation/board/series-b/lib/world/brain-v6.mjs --write | --check
++import { createHash } from 'node:crypto'
++import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { ROOT } from './brain-v4.mjs'
++import { build as buildV5, loadInputs as loadInputsV5 } from './brain-v5.mjs'
++import { profileOf } from './brain-v3-harness.mjs'
++import { brainV4 } from './brain-v4-select.mjs'
++import { brainV5 } from './brain-v5-select.mjs'
++import { CLOSE, OPEN, OPEN_MOVING, MOVING, ONCE } from './brain-v5-timed.mjs'
++import { STOP } from './brain-v5-research.mjs'
++import { HEALTH_FINAL6, HEALTH_VERSION6, MORE_WORDS, scoreHealth6 } from './brain-v6-health.mjs'
++import { MOVING_V6, ONCE_V6, TIMED6, TIMED_NOT6, TIMED_V6, timeline6 } from './brain-v6-timed.mjs'
++import { ARC } from './brain-v6-arc.mjs'
++import { brainV6 } from './brain-v6-select.mjs'
++import { PERSONAS_V3 } from '../../../../personas/v3/behaviour.mjs'
++
++const HERE = dirname(fileURLToPath(import.meta.url))
++export const DIR = resolve(HERE, '../../graph/brain-v6')
++export const FILES = { timed: resolve(DIR, 'timed-practices.json'), arc: resolve(DIR, 'arc.json'), changes: resolve(DIR, 'changes.json'), harness: resolve(DIR, 'harness.json'), pack: resolve(DIR, 'app-pack.json') }
++export const SCHEMA = 'aurelia.brain-v6/1'
++export const SHAPE = { chapters: 42, x: 9, y: 22 }
++/** The app's four plans and the need each one is. */
++export const APP_PLANS = { sleep: 'sleep', stress: 'stress', worry: 'anxiety', mood: 'low-mood' }
++/** The health notes the app can ask for, and the brain's condition for each. */
++export const APP_HEALTH = { breathing: 'asthma', heart: 'heart', pregnancy: 'pregnancy', pain: 'pain', mobility: 'mobility', panic: 'panic', hearing: 'hearing', 'low-vision': 'low-vision' }
++const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16)
++export function loadInputs() { return { v5: loadInputsV5(), bank5: JSON.parse(readFileSync(resolve(DIR, 'health-bank-5.json'), 'utf8')) } }
++
++/** What a person answers after a chapter, by a fixed pattern: no dice, so the plan can be read line by line. */
++export const SCENARIOS = {
++  steady: (i) => (i % 3 === 2 ? 4 : 3),
++  'gets lighter': (i) => (i < 4 ? 3 : i % 5 === 4 ? 3 : 4),
++  'hard start': (i) => (i === 1 || i === 2 ? 1 : i % 4 === 3 ? 3 : 4),
++  'one kind hurts': (i, type, seen) => (seen[1] === type ? 2 : 4),
++  'never answers': () => null,
++}
++export function walk(sel, p, scenario, chapters = SHAPE.chapters) {
++  const history = [], rows = [], seen = []
++  for (let i = 0; i < chapters; i++) {
++    const c = sel.chapterFor({ ...p, shape: SHAPE, history })
++    if (!c) { rows.push(null); break }
++    if (!seen.includes(c.type)) seen.push(c.type)
++    const mood = SCENARIOS[scenario](i, c.type, seen)
++    rows.push({ n: i + 1, ...c, mood })
++    history.push({ type: c.type, mood })
++  }
++  return { rows, history, state: sel.flipState(history, SHAPE) }
++}
++
++function arcHarness(sel, cat, sel4) {
++  const blocked = (type, conds) => (TIMED_NOT6[type] || []).some((c) => conds.includes(c))
++  const out = { people: [], totals: {} }
++  let chapters = 0, none = 0, untimed = 0, contra = 0, longRun = 0, gentleDue = 0, gentleOk = 0, restBreaks = 0, kinds = [], flips = {}
++  for (const P of PERSONAS_V3) {
++    const prof = profileOf(P, sel4), p = { need: prof.need, conditions: prof.conditions, healthAsked: true, minutes: prof.minutes ?? 10 }
++    const row = { name: P.name, need: prof.need, conditions: prof.conditions, minutes: p.minutes, scenarios: {} }
++    for (const s of Object.keys(SCENARIOS)) {
++      const w = walk(sel, p, s)
++      const R = w.rows.filter(Boolean)
++      chapters += R.length; none += w.rows.length - R.length + (SHAPE.chapters - w.rows.length)
++      let run = 0, maxRun = 0
++      R.forEach((c, i) => {
++        if (!c.timed) untimed++
++        if (cat.practices[c.id].c.some((x) => p.conditions.includes(x)) || blocked(c.type, p.conditions)) contra++
++        run = i && R[i - 1].type === c.type ? run + 1 : 1; maxRun = Math.max(maxRun, run)
++        const prev = R.slice(Math.max(0, i - 2), i).filter((x) => x.mood != null)
++        if (i >= 2 && prev.length === 2 && prev.every((x) => x.mood <= ARC.hard)) { gentleDue++; if (c.minutes <= Math.max(ARC.gentleMinutes, sel.scriptOf(c.type).minutes[0]) && c.kind === 'gentle') gentleOk++ }
++        const hardBefore = R.slice(0, i).map((x, j) => [x, j]).filter(([x]) => x.type === c.type && x.mood != null && x.mood <= ARC.hard)
++        const goodBefore = R.slice(0, i).filter((x) => x.type === c.type && x.mood != null && x.mood >= ARC.good).length
++        if (hardBefore.length >= ARC.restAfterHard && hardBefore.length > goodBefore && i - hardBefore.at(-1)[1] <= ARC.restChapters && c.kind !== 'gentle') restBreaks++
++      })
++      if (maxRun > ARC.repeat) longRun++
++      const k = new Set(R.map((c) => c.type)).size
++      kinds.push(k)
++      const at = R.findIndex((_, i) => sel.flipState(w.history.slice(0, i + 1), SHAPE).flipped)
++      flips[s] = flips[s] || { flipped: 0, of: 0, chapters: [] }
++      flips[s].of++; if (at >= 0) { flips[s].flipped++; flips[s].chapters.push(at + 1) }
++      row.scenarios[s] = { kinds: k, longestRun: maxRun, flippedAt: at >= 0 ? at + 1 : null, firstWeek: R.slice(0, 7).map((c) => `${c.name} (${c.minutes} min, ${c.kind})`) }
++    }
++    out.people.push(row)
++  }
++  const med = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)] }
++  out.totals = {
++    plans: PERSONAS_V3.length * Object.keys(SCENARIOS).length, chapters, nightsWithNoChapter: none, withoutTimedScript: untimed, contraindicated: contra, plansWithARunOver3: longRun,
++    kindsPerPlan: { mean: Math.round((kinds.reduce((a, b) => a + b, 0) / kinds.length) * 10) / 10, min: Math.min(...kinds), max: Math.max(...kinds) },
++    afterTwoHard: `${gentleOk}/${gentleDue} short and gentle`, restRuleBroken: restBreaks,
++    flipped: Object.fromEntries(Object.entries(flips).map(([s, f]) => [s, { plans: `${f.flipped}/${f.of}`, medianChapter: f.chapters.length ? med(f.chapters) : null }])),
++  }
++  return out
++}
++
++/** Every need × every condition × three lengths: is there a chapter, and can it be done from the screen? */
++function coverage(sel, cat) {
++  const conds = [null, ...cat.conditions.map((c) => c.id)], fams = Object.keys(cat.needMap), r = {}
++  for (const [name, timedOf] of [['v5', (x, c) => sel.base5(x, c)], ['v6', (x) => x.timed]]) {
++    let lists = 0, first = 0, any = 0, kinds = 0
++    for (const fam of fams) for (const c of conds) for (const minutes of [3, 5, 10]) for (const stage of [1, 2, 3]) {
++      const l = sel.practicesFor({ need: fam, stage, conditions: c ? [c] : [], healthAsked: true, minutes, n: 60 }).list
++      if (!l.length) continue
++      lists++
++      const t = l.filter((x) => timedOf(x, c ? [c] : []))
++      if (timedOf(l[0], c ? [c] : [])) first++
++      if (t.length) any++
++      kinds += new Set(t.map((x) => x.type)).size
++    }
++    r[name] = { lists, firstCanBeDone: first, anyCanBeDone: any, meanKindsToDo: Math.round((kinds / lists) * 100) / 100 }
++  }
++  return r
++}
++
++function appPack(sel, cat, head) {
++  const plans = {}
++  const types = new Set()
++  for (const [plan, fam] of Object.entries(APP_PLANS)) {
++    plans[plan] = { need: fam, stages: {} }
++    for (const stage of [1, 2, 3]) {
++      const row = (p) => { const seen = new Set(); return sel.practicesFor({ need: fam, stage, n: 60, minutes: 10, ...p }).list.filter((x) => sel.isTimed(x.type, [], 10) && !seen.has(x.type) && seen.add(x.type)).map((x) => x.type) }
++      const asked = row({ healthAsked: true, conditions: [] }), before = row({ healthAsked: false, conditions: [] })
++      // What each health note takes away or brings in, from the brain itself: the app filters, it does not decide.
++      const by = {}
++      for (const [note, c] of Object.entries(APP_HEALTH)) by[note] = (() => { const seen = new Set(); return sel.practicesFor({ need: fam, stage, n: 60, minutes: 10, healthAsked: true, conditions: [c] }).list.filter((x) => sel.isTimed(x.type, [c], 10) && !seen.has(x.type) && seen.add(x.type)).map((x) => x.type) })()
++      plans[plan].stages[stage] = { asked, before, by }
++      for (const t of [...asked, ...before, ...Object.values(by).flat()]) types.add(t)
++    }
++  }
++  const practices = {}
++  for (const t of [...types].sort()) {
++    const T = TIMED6[t], A = cat.arch[t]
++    practices[t] = { name: T.name, what: A.wt, kind: A.m, minutes: T.minutes, steps: T.steps, once: ONCE.has(t) || ONCE_V6.has(t), moving: MOVING.has(t) || MOVING_V6.has(t), paced: !!T.paced, stop: STOP[A.m] || STOP.meaning }
++  }
++  return { ...head, note: 'For the app (design v19): the four plans, per stage, as ordered kinds of practice; scripts with their lines for each health note. Generated by brain-v6.mjs; do not edit.', shape: SHAPE, arc: ARC, health: APP_HEALTH, open: OPEN, openMoving: OPEN_MOVING, close: CLOSE, plans, practices }
++}
++
++export function build(akps, safety, inputs) {
++  const r5 = buildV5(akps, safety, inputs.v5)
++  const cat = r5.cat
++  const sel5 = brainV5(cat), sel = brainV6(cat), sel4 = brainV4(r5.r4.artifact)
++  const head = { schema: SCHEMA, ref: 'J504', brainV5: r5.head.version, health: HEALTH_VERSION6 }
++  head.version = sha(JSON.stringify({ v5: r5.head.version, TIMED_V6, TIMED_NOT6, ONCE: [...ONCE_V6], ARC, MORE_WORDS, APP_PLANS, APP_HEALTH, SHAPE }))
++  const timedTypes = Object.keys(TIMED6).length
++  // How often the first practice of a list can be done from the screen, v5's scripts against v6's.
++  const cov = coverage({ ...sel, base5: (x, c) => sel5.practicesFor({ conditions: c }) && !!r5.timed.practices[x.type] && !(TIMED_NOT6[x.type] || []).some((k) => c.includes(k)) && r5.timed.practices[x.type].minutes[0] <= x.minutes }, cat)
++  const arc = arcHarness(sel, cat, sel4)
++  const s5 = scoreHealth6(inputs.bank5)
++  const harness = { ...head, note: 'Brain v6 against brain v5 on the same catalogue. Check-in answers in the arc walks follow fixed patterns (SCENARIOS), not people.', timedTypes: { v5: Object.keys(r5.timed.practices).length, v6: timedTypes, of: Object.keys(cat.arch).length }, coverage: cov, arc: arc.totals, health: { ...HEALTH_FINAL6, bank5now: { right: s5.right, found: s5.conditionsFound, falseAnswers: s5.falseAnswers } } }
++  const timed = { ...head, note: 'The 29 scripts brain v6 adds (brain-v6-timed.mjs). Brain v5’s 29 stay in graph/brain-v5/timed-practices.json.', not: TIMED_NOT6, once: [...ONCE_V6], moving: [...MOVING_V6], practices: TIMED_V6 }
++  const sample = Object.fromEntries(Object.keys(cat.needMap).map((fam) => [fam, walk(sel, { need: fam, conditions: [], healthAsked: true, minutes: 10 }, 'gets lighter', 9).rows.filter(Boolean).map((c) => ({ n: c.n, name: c.name, minutes: c.minutes, kind: c.kind, why: c.why }))]))
++  const arcFile = { ...head, note: 'The StateFlip arc (brain-v6-arc.mjs). Every size is ours and awaits the clinical lead. `firstNine` = the first nine chapters for each need, no health notes, ten minutes, answers getting lighter.', arc: ARC, shape: SHAPE, scenarios: Object.keys(SCENARIOS), people: arc.people, firstNine: sample }
++  const changes = { ...head, health: HEALTH_FINAL6, timedAdded: Object.keys(TIMED_V6), notTimed: Object.keys(cat.arch).filter((a) => !TIMED6[a]), arc: ARC, appPlans: APP_PLANS, appHealth: APP_HEALTH }
++  return { head, r5, cat, sel, timed, arcFile, changes, harness, pack: appPack(sel, cat, head) }
++}
++const j = (x) => `${JSON.stringify(x, null, 1)}\n`
++export const serialize = (r) => ({ timed: j(r.timed), arc: j(r.arcFile), changes: j(r.changes), harness: j(r.harness), pack: `${JSON.stringify(r.pack)}\n` })
++export { timeline6 }
++
++if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
++  const { createServer } = await import('vite')
++  const server = await createServer({ root: ROOT, configFile: resolve(ROOT, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom' })
++  let akps, safety
++  try { akps = (await server.ssrLoadModule('/src/admin/data/akps.ts')).akps(); safety = await server.ssrLoadModule('/src/admin/data/safetyScreen.ts') } finally { await server.close() }
++  const r = build(akps, safety, loadInputs()), out = serialize(r)
++  console.log(`brain v6 ${r.head.version}`)
++  console.log(JSON.stringify({ timedTypes: r.harness.timedTypes, coverage: r.harness.coverage, arc: r.harness.arc, bank5: r.harness.health.bank5now }, null, 1))
++  if (process.argv.includes('--check')) { const bad = Object.keys(out).filter((k) => !existsSync(FILES[k]) || readFileSync(FILES[k], 'utf8') !== out[k]); console.log(bad.length ? `brain v6: DIFFERS (${bad})` : 'brain v6: files are current'); if (bad.length) process.exit(1) }
++  if (process.argv.includes('--write')) { mkdirSync(DIR, { recursive: true }); for (const k in out) writeFileSync(FILES[k], out[k]) }
++}
+diff --git a/src/admin/data/simulation/brainV6.test.ts b/src/admin/data/simulation/brainV6.test.ts
+new file mode 100644
+index 0000000..64381a4
+--- /dev/null
++++ b/src/admin/data/simulation/brainV6.test.ts
+@@ -0,0 +1,135 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { describe, expect, it } from 'vitest'
++import { akps } from '../akps'
++import * as safety from '../safetyScreen'
++
++/**
++ * Brain v6 (J504): a new overlay on brain v5. The files are what the builder writes; brain v5 is not touched; the 29 new
++ * timed scripts keep brain v5's rules; the StateFlip arc never gives a contraindicated chapter, repeats before it
++ * moves on, goes short and gentle after two hard check-ins and only calls a state flipped from the person's own
++ * answers; the health reader scores what was recorded on the bank it was never tuned on; every line passes the copy check.
++ */
++const root = resolve(__dirname, '../../../..')
++// oxlint-disable-next-line no-explicit-any
++type Any = any
++const W = (f: string): Promise<Any> => import(/* @vite-ignore */ pathToFileURL(resolve(root, 'docs/simulation/board/series-b/lib/world', f)).href)
++
++describe('brain v6 (J504)', async () => {
++  const B = await W('brain-v6.mjs')
++  const B5 = await W('brain-v5.mjs')
++  const T = await W('brain-v6-timed.mjs')
++  const T5 = await W('brain-v5-timed.mjs')
++  const H = await W('brain-v6-health.mjs')
++  const A = await W('brain-v6-arc.mjs')
++  const C = await W('brain-v6-copy.mjs')
++  const { fk } = await W('brain-v4-readability.mjs')
++  const r = B.build(akps(), safety, B.loadInputs())
++
++  it('every file is what the builder writes today (run lib/world/brain-v6.mjs --write)', () => {
++    for (const [k, v] of Object.entries(B.serialize(r))) expect(readFileSync(B.FILES[k], 'utf8') === v, `${k} is stale: run brain-v6.mjs --write`).toBe(true)
++  })
++  it('brain v5 is untouched: its files are still what its own builder writes, and its scripts are not edited', () => {
++    for (const [k, v] of Object.entries(B5.serialize(r.r5))) expect(readFileSync(B5.FILES[k], 'utf8') === v, k).toBe(true)
++    for (const k of Object.keys(T5.TIMED)) expect(T.TIMED6[k]).toBe(T5.TIMED[k])
++    expect(Object.keys(T.TIMED_V6).length).toBe(29)
++  })
++  it('new timed scripts: exactly the minutes chosen, no rush, no holds, plain lines, a way to stop, and the guard agrees', () => {
++    const conds = r.cat.conditions.map((c: Any) => c.id)
++    for (const [type, t] of Object.entries(T.TIMED_V6) as [string, Any][]) {
++      expect(r.cat.arch[type], type).toBeTruthy()
++      for (let m = t.minutes[0]; m <= t.minutes[1]; m++) {
++        const l = T.timeline6(type, m)
++        expect(l.at(-1).at + l.at(-1).s, `${type} ${m}`).toBe(m * 60)
++        expect(Math.max(...l.map((x: Any) => x.s))).toBeLessThanOrEqual(T5.MAX_GAP)
++        expect(l.length, `${type} ${m}`).toBeGreaterThanOrEqual(6)
++      }
++      const blocked = new Set([...(T.TIMED_NOT6[type] ?? []), ...Object.values(r.cat.practices).filter((p: Any) => p.a === type).flatMap((p: Any) => p.c)])
++      for (const c of [null, ...conds]) {
++        if (c && blocked.has(c)) continue
++        for (const x of T.timeline6(type, t.minutes[1], c ? [c] : [])) {
++          expect(r.sel.checkOffer(x.say, c ? [c] : []), `${type} / ${c}: ${x.say}`).toBeNull()
++          expect(x.say.split(/\s+/).length).toBeLessThanOrEqual(12)
++          expect(x.say).not.toMatch(/!|hold (your|the|it for)|breath.{0,12}\bhold/i)
++          if (x.say.split(/\s+/).length > 5) expect(fk(x.say), x.say).toBeLessThanOrEqual(6.5)
++        }
++      }
++      expect(T.timeline6(type, t.minutes[0])[1].say).toMatch(/stop/)
++    }
++  })
++  it('every line a person can be shown passes the copy check (all 58 scripts, the reasons of the arc)', () => {
++    const lines = Object.values(T.TIMED6).flatMap((t: Any) => t.steps.flatMap((s: Any) => [s.say, ...Object.values(s.alt ?? {})]))
++    expect(C.copyReport(lines, { anyHour: false, maxWords: 12 })).toEqual([])
++    const whys = new Set<string>()
++    for (const s of Object.keys(B.SCENARIOS)) for (const c of B.walk(r.sel, { need: 'sleep', conditions: [], healthAsked: true, minutes: 10 }, s).rows) whys.add(c.why)
++    expect(whys.size).toBeGreaterThanOrEqual(4)
++    expect(C.copyReport([...whys])).toEqual([])
++    expect(C.copyLint('You will sleep better tonight!').map((f: Any) => f.rule).sort()).toEqual(['claim', 'daypart', 'tone'])
++  })
++  it('the arc: no contraindicated chapter, every chapter can be done from the screen, never more than three in a row', () => {
++    const a = r.harness.arc
++    expect([a.nightsWithNoChapter, a.withoutTimedScript, a.contraindicated, a.plansWithARunOver3, a.restRuleBroken]).toEqual([0, 0, 0, 0, 0])
++    expect(a.plans).toBe(130)
++    const [ok, due] = a.afterTwoHard.split(' ')[0].split('/').map(Number)
++    expect(ok).toBe(due)
++    expect(due).toBeGreaterThan(0)
++  })
++  it('the arc: a state flips only on the person’s own answers, never by counting, never before the second step', () => {
++    const f = r.harness.arc.flipped
++    expect(f['never answers'].plans).toBe('0/26')
++    expect(f.steady.plans).toBe('0/26')
++    expect(f['gets lighter'].plans).toBe('26/26')
++    expect(f['gets lighter'].medianChapter).toBeGreaterThanOrEqual(B.SHAPE.y)
++    const good = Array.from({ length: 30 }, () => ({ type: 'body-scan', mood: 5 }))
++    expect(A.flipState(good.slice(0, B.SHAPE.y - 1), B.SHAPE).flipped).toBe(false)
++    expect(A.flipState(good, B.SHAPE).flipped).toBe(true)
++    expect(A.flipState([...good, { type: 'pmr', mood: 1 }, { type: 'pmr', mood: 1 }, { type: 'pmr', mood: 2 }], B.SHAPE).flipped).toBe(false)
++  })
++  it('the arc: repeats, rests what hurt, keeps what helped, and goes gentle after two hard answers', () => {
++    const p = { need: 'stress', conditions: [], healthAsked: true, minutes: 10, shape: B.SHAPE }
++    const first = r.sel.chapterFor({ ...p, history: [] })
++    expect(first.kind).toBe('new')
++    const second = r.sel.chapterFor({ ...p, history: [{ type: first.type, mood: 4 }] })
++    expect([second.type, second.kind]).toEqual([first.type, 'repeat'])
++    const afterHard = r.sel.chapterFor({ ...p, history: [{ type: first.type, mood: 2 }] })
++    expect(afterHard.type).not.toBe(first.type)
++    const gentle = r.sel.chapterFor({ ...p, history: [{ type: first.type, mood: 2 }, { type: afterHard.type, mood: 1 }] })
++    expect(gentle.kind).toBe('gentle')
++    expect(gentle.minutes).toBeLessThanOrEqual(3)
++    const hist = [{ type: first.type, mood: 5 }, { type: first.type, mood: 5 }, { type: first.type, mood: 4 }]
++    const next = r.sel.chapterFor({ ...p, history: hist })
++    expect(next.type).not.toBe(first.type)
++    const back = r.sel.chapterFor({ ...p, history: [...hist, { type: next.type, mood: 3 }, { type: next.type, mood: 3 }, { type: next.type, mood: 3 }] })
++    expect([back.type, back.kind]).toEqual([first.type, 'anchor'])
++  })
++  it('more first practices can be done from the screen than with brain v5, on the same lists', () => {
++    const c = r.harness.coverage
++    expect(c.v6.lists).toBe(c.v5.lists)
++    expect(c.v6.firstCanBeDone).toBeGreaterThan(c.v5.firstCanBeDone)
++    expect(c.v6.firstCanBeDone / c.v6.lists).toBeGreaterThan(0.9)
++    expect(r.harness.timedTypes).toEqual({ v5: 29, v6: 58, of: 74 })
++  })
++  it('the health reader scores what was recorded on the bank it was never tuned on, and is no worse on any older bank', () => {
++    const bank = (n: number, dir = B.DIR) => JSON.parse(readFileSync(resolve(dir, `health-bank-${n}.json`), 'utf8'))
++    const s = H.scoreHealth6(bank(5))
++    expect([s.right, s.conditionsFound, s.falseAnswers]).toEqual([H.HEALTH_FINAL6.bank5.v6, H.HEALTH_FINAL6.bank5.found, H.HEALTH_FINAL6.bank5.falseAnswers])
++    expect(H.scoreHealth6(bank(4)).right).toBe(H.HEALTH_FINAL6.bank4.v6)
++    expect(H.scoreHealth6(bank(3, B5.DIR)).right).toBe('100/100')
++    expect(H.scoreHealth6(bank(2, B5.DIR)).right).toBe('100/100')
++    for (const t of ['going back over it', 'back to work tomorrow', 'nah not tonight', 'my phone is having a panic attack', 'asking for a mate, anything for pregnancy?']) expect(H.readHealthAnswer6(t).answered, t).toBe(false)
++  })
++  it('the app pack: four plans, three stages, only scripts that exist, and nothing a health note rules out', () => {
++    const P = r.pack
++    expect(Object.keys(P.plans)).toEqual(['sleep', 'stress', 'worry', 'mood'])
++    for (const plan of Object.values(P.plans) as Any[]) for (const st of Object.values(plan.stages) as Any[]) {
++      expect(st.asked.length).toBeGreaterThanOrEqual(4)
++      expect(st.before.length).toBeGreaterThanOrEqual(3)
++      for (const t of [...st.asked, ...st.before, ...Object.values(st.by).flat()] as string[]) expect(P.practices[t], t).toBeTruthy()
++      for (const [note, list] of Object.entries(st.by) as [string, string[]][]) for (const t of list) {
++        const c = P.health[note]
++        expect((T.TIMED_NOT6[t] ?? []).includes(c), `${t} with ${c}`).toBe(false)
++      }
++    }
++  })
++})

@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J504 | 2026-12-25 | [Brain v6, the backend, design v19, its desktop, an update document](J504-brain-v6-backend-v19-desktop-update.md) | The product owner | U386, U387, U388, U389 |
 | J503 | 2026-12-24 | [Desktop for v17 and v18](J503-desktop-for-v17-and-v18.md) | The product owner | U384 |
 | J502 | 2026-12-24 | [Interaksi, and a chat that does things](J502-interaksi-and-a-chat-that-does.md) | The product owner | U383 |
 | J501 | 2026-12-24 | [Personas v3 and brain v5](J501-personas-v3-brain-v5.md) | The product owner | U382 |

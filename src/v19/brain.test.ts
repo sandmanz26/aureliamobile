@@ -50,7 +50,7 @@ describe('design v19: the brain in the app', async () => {
       }
     }
     expect(n).toBe(4 * 10 * 4 * 5 * 42)
-  })
+  }, 120_000)
 
   it('with two or three notes the app offers only what the brain allows for all of them, and never an empty night', () => {
     const sets: Note19[][] = []

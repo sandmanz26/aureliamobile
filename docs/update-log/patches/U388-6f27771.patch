@@ -1,0 +1,2534 @@
+From 6f27771251cccf34846396776f3d40318364843d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 06:10:20 +0000
+Subject: [PATCH] U388, J504: design v19: the brain's plan for each night,
+ eight health notes that can be changed, a StateFlip read from check-ins
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/design/v19-ux-audit.md b/docs/design/v19-ux-audit.md
+new file mode 100644
+index 0000000..79906ea
+--- /dev/null
++++ b/docs/design/v19-ux-audit.md
+@@ -0,0 +1,66 @@
++# Design v19: audit of v18, and what changed (J504, U388)
++
++The product owner asked for the next version: iterate the UI again, fix it, improve the UX. v19 is **v18 plus the
++changes below**. v1 to v18 and production are unchanged. Staging only (`RELEASES.uiV19`).
++
++This is an expert review of the running v18 with counts from the app and from the brain's own tests. **It is not user
++research: no real person has used v19.**
++
++## 1 · What was wrong in v18
++
++| # | Finding | How we know |
++| --- | --- | --- |
++| A1 | **Eight practices in a fixed rotation.** The AI brain knows 74 kinds of practice; the app played 8, the next one each night, whatever the person had answered. | `src/v18/practice.ts`: `ROTATION`, `done % list.length` |
++| A2 | **A practice was never repeated.** A new kind every night, so nothing could become familiar, and nobody could say after one try whether it suits them. | same |
++| A3 | **A practice that left someone heavy came back all the same**, a few nights later. There was no way to say "not for me". | same; the after-screen had one button |
++| A4 | **The plan ended by counting.** "Arrived" was chapter 42, whatever the check-ins said. A person could reach "good sleep" having felt heavy every night. | `src/v15/milestones.ts`, `m5` |
++| A5 | **The health answer could never be changed.** Asked once at Start; a pregnancy ends, a knee heals, somebody taps "Rather not say" in a hurry and stays on the short list for good. | named as a weak point in J498 |
++| A6 | **Four health notes.** Nothing for people who cannot walk far, who get panic attacks, who hear or see badly. The brain has lines for all of them. | `HEALTH_CHOICES`; brain v5 `alt` lines |
++| A7 | **The page behind the Library tab was called Discover.** | J503's own weak-point list |
++| A8 | **Today named the practice, not why this one.** | screen |
++
++## 2 · What v19 does
++
++| # | Now | Where |
++| --- | --- | --- |
++| A1 | The practice comes from **brain v6**: 40 guided practices across the four plans, in three steps, with the scripts' own lines. A file in the app, no AI and no network. | `src/v19/brain.ts`, `brainPack.json` |
++| A2 | **The same practice up to three chapters running**, then another kind. | the arc, `chapterFor19` |
++| A3 | A practice that left the person **heavy twice rests for seven chapters**; one that left them **lighter twice comes back every third chapter**. After a chapter: **"This one is not for me"**, which rests it too. After two heavy check-ins the next chapters are three minutes and ask nothing, and the plan does not move up a step. | same; the player's after-screen |
++| A4 | **Journey shows where it stands**: step 1, 2 or 3, how many of the last seven chapters left the person lighter, what works for them, what is resting. "This has changed" is said when five of the last seven were lighter, and not before the second step. Never for counting. | `StandingV19`, `flipState19` |
++| A5 | **Health notes are a row in Me**: it says what is kept and opens the same question. | `HealthNotesV19` |
++| A6 | **Eight notes**, as chips. The practices say the line for the note: hands instead of feet, something to hear instead of something to see. | Start, `practice19` |
++| A7 | The page is called **Library** on the phone too. | `ExplorePage` |
++| A8 | **One line under the practice says why**: a first easy one, the same as last time, it left you lighter before, short after heavy days. | Today |
++
++## 3 · Measured
++
++| | v18 | v19 | How |
++| --- | --- | --- | --- |
++| Guided practices the plans can play | 8 | **40** | `PRACTICES` against the pack |
++| Health notes | 4 | **8** | |
++| Chapters picked like the brain picks them | (no brain) | **33,600 of 33,600** | four plans × ten health states × four lengths × five answer patterns × 42 chapters (`brain.test.ts`) |
++| With two or three notes: a pick the brain does not allow | (not checked) | **0** | 84 pairs and triples × plans × steps × lengths |
++| Chapter length against what it says | exact | **exact**, no pause over 52 s | every practice, every length |
++| The first screen of Today | 874px | **874px** | the reason is one line; the ask field stays in sight |
++| Sideways scroll, 402px | 0 | **0** | twelve screens |
++
++## 4 · Roast log (what a look at the running app found)
++
++| # | Found | Fixed |
++| --- | --- | --- |
++| R1 | The eight health chips were on the **goal** question, not the health question: an edit had landed on the first list in the file. Types, tests and lint were all green. | Moved; found only because the first screen was looked at. |
++| R2 | The reason under the practice wrapped to two lines and pushed the ask field under the tab bar. | Shorter words, one line, 4px less above the buttons. |
++| R3 | "1 of 1 chapters so far left you lighter." | "1 of 1 so far left you lighter, after 1 chapter." And for none: "Not lighter yet, after 3 chapters." |
++| R4 | A review sample (`?journey=…`) had check-ins but no kinds, so Journey showed nothing under "Works for you". | A sample's chapters get the kinds the brain would have picked. Only for example records, and the card carries the Example label. |
++| R5 | A pack built without the hour offered "look at something big, go to a window" in a sleep plan as if it were day. | The sleep plan's lists are the brain's lists for 22:00. |
++
++## 5 · Weak points
++
++- **No real person has used it**, and nobody listened to a whole chapter by ear.
++- **Every size is ours**: three in a row, seven chapters' rest, five of seven. Not from a study; a clinician has not reviewed them, nor the 29 new scripts.
++- **With a pain note the sleep plan opens with gentle movement.** That is the brain's own order for pain; whether it is right at bedtime is the clinical lead's call.
++- **The chat still talks about v18's eight practices.** Today and the chat can name different practices for the same night.
++- **The background sound is still a twenty-second loop**, and there is no recorded voice.
++- A chapter can be **shorter than the minutes chosen** when its script cannot fill them (a two-to-five-minute practice in a ten-minute plan). The screen says the real length.
++- Chapters played **before v19** have no kind, so "Works for you" starts empty for someone who switches from v18.
++- "Changed" is read from **self-report only**.
+diff --git a/docs/simulation/board/series-b/lib/world/brain-v6-arc.mjs b/docs/simulation/board/series-b/lib/world/brain-v6-arc.mjs
+index afd0604..4ed15a5 100644
+--- a/docs/simulation/board/series-b/lib/world/brain-v6-arc.mjs
++++ b/docs/simulation/board/series-b/lib/world/brain-v6-arc.mjs
+@@ -55,7 +55,7 @@ export function makeArc(sel, CAT) {
+   function chapterFor(p) {
+     const history = p.history ?? [], st = flipState(history, p.shape), L = learned(history)
+     const hard = st.heavy, minutes = hard ? Math.min(p.minutes ?? ARC.gentleMinutes, ARC.gentleMinutes) : p.minutes
+-    const all = sel.practicesFor({ need: p.need, stage: st.stage, conditions: p.conditions, healthAsked: p.healthAsked, minutes, nos: p.nos, day: p.day, n: 60 }).list
++    const all = sel.practicesFor({ need: p.need, stage: st.stage, conditions: p.conditions, healthAsked: p.healthAsked, minutes, hour: p.hour, nos: p.nos, day: p.day, n: 60 }).list
+       .map((x) => ({ ...x, timed: sel.isTimed(x.type, p.conditions, minutes ?? 10) }))
+     // One row per type: the list ranks practices, a plan moves between kinds of practice.
+     const seen = new Set(), list = all.filter((x) => x.timed && !seen.has(x.type) && seen.add(x.type))
+diff --git a/docs/simulation/board/series-b/lib/world/brain-v6.mjs b/docs/simulation/board/series-b/lib/world/brain-v6.mjs
+index 3289917..ebf4822 100644
+--- a/docs/simulation/board/series-b/lib/world/brain-v6.mjs
++++ b/docs/simulation/board/series-b/lib/world/brain-v6.mjs
+@@ -115,27 +115,37 @@ function coverage(sel, cat) {
+   return r
+ }
+ 
++/** The hour the app's plans are read for: sleep in the evening, the others at any time. */
++export const APP_HOUR = { sleep: 22 }
++/** The lengths the app offers: the short one, and the three a plan can have. */
++export const APP_MINUTES = [3, 5, 10, 15]
+ function appPack(sel, cat, head) {
+   const plans = {}
+   const types = new Set()
++  // The sleep plan's chapters are played in the evening, so its lists are the brain's lists for that hour.
++  const row = (fam, stage, minutes, p) => { const seen = new Set(); return sel.practicesFor({ need: fam, stage, n: 60, minutes, hour: APP_HOUR[fam], ...p }).list.filter((x) => sel.isTimed(x.type, p.conditions, minutes) && !seen.has(x.type) && seen.add(x.type)).map((x) => x.type) }
+   for (const [plan, fam] of Object.entries(APP_PLANS)) {
+     plans[plan] = { need: fam, stages: {} }
+     for (const stage of [1, 2, 3]) {
+-      const row = (p) => { const seen = new Set(); return sel.practicesFor({ need: fam, stage, n: 60, minutes: 10, ...p }).list.filter((x) => sel.isTimed(x.type, [], 10) && !seen.has(x.type) && seen.add(x.type)).map((x) => x.type) }
+-      const asked = row({ healthAsked: true, conditions: [] }), before = row({ healthAsked: false, conditions: [] })
+-      // What each health note takes away or brings in, from the brain itself: the app filters, it does not decide.
+-      const by = {}
+-      for (const [note, c] of Object.entries(APP_HEALTH)) by[note] = (() => { const seen = new Set(); return sel.practicesFor({ need: fam, stage, n: 60, minutes: 10, healthAsked: true, conditions: [c] }).list.filter((x) => sel.isTimed(x.type, [c], 10) && !seen.has(x.type) && seen.add(x.type)).map((x) => x.type) })()
+-      plans[plan].stages[stage] = { asked, before, by }
+-      for (const t of [...asked, ...before, ...Object.values(by).flat()]) types.add(t)
++      plans[plan].stages[stage] = {}
++      for (const minutes of APP_MINUTES) {
++        // What each health note takes away or brings in comes from the brain itself: the app filters, it does not decide.
++        const asked = row(fam, stage, minutes, { healthAsked: true, conditions: [] }), before = row(fam, stage, minutes, { healthAsked: false, conditions: [] })
++        const by = Object.fromEntries(Object.entries(APP_HEALTH).map(([note, c]) => [note, row(fam, stage, minutes, { healthAsked: true, conditions: [c] })]))
++        plans[plan].stages[stage][minutes] = { asked, before, by }
++        for (const t of [...asked, ...before, ...Object.values(by).flat()]) types.add(t)
++      }
+     }
+   }
+   const practices = {}
+   for (const t of [...types].sort()) {
+     const T = TIMED6[t], A = cat.arch[t]
+-    practices[t] = { name: T.name, what: A.wt, kind: A.m, minutes: T.minutes, steps: T.steps, once: ONCE.has(t) || ONCE_V6.has(t), moving: MOVING.has(t) || MOVING_V6.has(t), paced: !!T.paced, stop: STOP[A.m] || STOP.meaning }
++    // Not with these notes: the script's own list, or every practice of this kind is ruled out for the condition.
++    const rows = Object.values(cat.practices).filter((P) => P.a === t && !P.pr && !P.o)
++    const not = Object.entries(APP_HEALTH).filter(([, c]) => (TIMED_NOT6[t] || []).includes(c) || (rows.length > 0 && rows.every((P) => P.c.includes(c)))).map(([note]) => note)
++    practices[t] = { name: T.name, what: A.wt, kind: A.m, minutes: T.minutes, steps: T.steps, once: ONCE.has(t) || ONCE_V6.has(t), moving: MOVING.has(t) || MOVING_V6.has(t), paced: !!T.paced, not, stop: STOP[A.m] || STOP.meaning }
+   }
+-  return { ...head, note: 'For the app (design v19): the four plans, per stage, as ordered kinds of practice; scripts with their lines for each health note. Generated by brain-v6.mjs; do not edit.', shape: SHAPE, arc: ARC, health: APP_HEALTH, open: OPEN, openMoving: OPEN_MOVING, close: CLOSE, plans, practices }
++  return { ...head, note: 'For the app (design v19): the four plans, per stage and length, as ordered kinds of practice; scripts with their lines for each health note. Generated by brain-v6.mjs; do not edit.', shape: SHAPE, arc: ARC, health: APP_HEALTH, minutes: APP_MINUTES, open: OPEN, openMoving: OPEN_MOVING, close: CLOSE, plans, practices }
+ }
+ 
+ export function build(akps, safety, inputs) {
+@@ -143,7 +153,7 @@ export function build(akps, safety, inputs) {
+   const cat = r5.cat
+   const sel5 = brainV5(cat), sel = brainV6(cat), sel4 = brainV4(r5.r4.artifact)
+   const head = { schema: SCHEMA, ref: 'J504', brainV5: r5.head.version, health: HEALTH_VERSION6 }
+-  head.version = sha(JSON.stringify({ v5: r5.head.version, TIMED_V6, TIMED_NOT6, ONCE: [...ONCE_V6], ARC, MORE_WORDS, APP_PLANS, APP_HEALTH, SHAPE }))
++  head.version = sha(JSON.stringify({ v5: r5.head.version, TIMED_V6, TIMED_NOT6, ONCE: [...ONCE_V6], ARC, MORE_WORDS, APP_PLANS, APP_HEALTH, APP_MINUTES, APP_HOUR, SHAPE }))
+   const timedTypes = Object.keys(TIMED6).length
+   // How often the first practice of a list can be done from the screen, v5's scripts against v6's.
+   const cov = coverage({ ...sel, base5: (x, c) => sel5.practicesFor({ conditions: c }) && !!r5.timed.practices[x.type] && !(TIMED_NOT6[x.type] || []).some((k) => c.includes(k)) && r5.timed.practices[x.type].minutes[0] <= x.minutes }, cat)
+diff --git a/scripts/v19-brain.mjs b/scripts/v19-brain.mjs
+new file mode 100644
+index 0000000..b4c2f0d
+--- /dev/null
++++ b/scripts/v19-brain.mjs
+@@ -0,0 +1,10 @@
++// Design v19 (J504): the app's copy of the brain's pack. The source is docs/simulation/board/series-b/graph/brain-v6/app-pack.json,
++// written by brain-v6.mjs; this copies it to src/v19/brainPack.json so the app bundles it. Never edit the copy.
++//   node scripts/v19-brain.mjs [--check]
++import { readFileSync, writeFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
++const src = readFileSync(resolve(root, 'docs/simulation/board/series-b/graph/brain-v6/app-pack.json'), 'utf8')
++const out = resolve(root, 'src/v19/brainPack.json')
++if (process.argv.includes('--check')) { if (readFileSync(out, 'utf8') !== src) { console.error('src/v19/brainPack.json is stale: run node scripts/v19-brain.mjs'); process.exit(1) } console.log('v19 pack: current') } else { writeFileSync(out, src); console.log(`v19 pack written (${src.length} bytes)`) }
+diff --git a/src/admin/data/simulation/brainV6.test.ts b/src/admin/data/simulation/brainV6.test.ts
+index 64381a4..e1b498d 100644
+--- a/src/admin/data/simulation/brainV6.test.ts
++++ b/src/admin/data/simulation/brainV6.test.ts
+@@ -122,14 +122,11 @@ describe('brain v6 (J504)', async () => {
+   it('the app pack: four plans, three stages, only scripts that exist, and nothing a health note rules out', () => {
+     const P = r.pack
+     expect(Object.keys(P.plans)).toEqual(['sleep', 'stress', 'worry', 'mood'])
+-    for (const plan of Object.values(P.plans) as Any[]) for (const st of Object.values(plan.stages) as Any[]) {
+-      expect(st.asked.length).toBeGreaterThanOrEqual(4)
+-      expect(st.before.length).toBeGreaterThanOrEqual(3)
+-      for (const t of [...st.asked, ...st.before, ...Object.values(st.by).flat()] as string[]) expect(P.practices[t], t).toBeTruthy()
+-      for (const [note, list] of Object.entries(st.by) as [string, string[]][]) for (const t of list) {
+-        const c = P.health[note]
+-        expect((T.TIMED_NOT6[t] ?? []).includes(c), `${t} with ${c}`).toBe(false)
+-      }
++    for (const plan of Object.values(P.plans) as Any[]) for (const stage of Object.values(plan.stages) as Any[]) for (const [m, st] of Object.entries(stage) as [string, Any][]) {
++      expect(st.asked.length, `${plan.need} ${m}`).toBeGreaterThanOrEqual(3)
++      expect(st.before.length, `${plan.need} ${m}`).toBeGreaterThanOrEqual(3)
++      for (const t of [...st.asked, ...st.before, ...Object.values(st.by).flat()] as string[]) expect(P.practices[t].minutes[0], t).toBeLessThanOrEqual(Number(m))
++      for (const [note, list] of Object.entries(st.by) as [string, string[]][]) for (const t of list) expect(P.practices[t].not.includes(note), `${t} with ${note}`).toBe(false)
+     }
+   })
+ })
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index 0851e4f..e603f30 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -243,7 +243,7 @@ export function ExplorePage() {
+   const name = v4 ? 'Discover' : 'Explore'
+   const v12 = useV12()
+   const v13 = useV13()
+-  const desk = ui === 17 || ui === 18
++  const desk = ui === 17 || ui === 18 || ui === 19
+   const identityHints = v13 ? resolveIdentityAkpHints() : null
+ 
+   // U056: the header follows the page down (Eugene: "This header has to
+@@ -364,7 +364,7 @@ export function ExplorePage() {
+             </button>
+             <h1 data-pg="discover.title" className="text-style-title-large text-text-primary">
+               {/* v17 and v18: the desktop sidebar says Library, so the page does too. The phone is unchanged. */}
+-              {desk ? <><span className="lg:hidden">{name}</span><span className="hidden lg:inline">Library</span></> : name}
++              {ui === 19 ? 'Library' : desk ? <><span className="lg:hidden">{name}</span><span className="hidden lg:inline">Library</span></> : name}
+             </h1>
+           </div>
+           <div className="flex shrink-0 items-center gap-8">
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index d8361bd..f24a20a 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -1,5 +1,6 @@
+ import { Suspense, lazy, useState } from 'react'
+ import { useV17 } from '../v17/useV17'
++import { useV19 } from '../v19/useV19'
+ import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker, Watch } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+@@ -59,6 +60,8 @@ const stats = [
+  * both cases, which is the point of the screen.
+  */
+ const MeV17 = lazy(() => import('../v17/MeV17'))
++// The row brings the brain's pack with it, so it loads only on v19.
++const HealthNotesRowV19 = lazy(() => import('../v19/HealthNotesV19').then((m) => ({ default: m.HealthNotesRowV19 })))
+ 
+ export function ProfilePage() {
+   const { openDrawer } = useDrawer()
+@@ -85,6 +88,8 @@ export function ProfilePage() {
+   // v15 (U336, the business owner): Data sources sits under Sessions on Me.
+   const v15Me = useV15() && me
+   const v17 = useV17()
++  // v19 (U388): the health notes can be changed, in Me.
++  const v19 = useV19()
+ 
+   if (!person) {
+     // U283: someone who has told a story but published no session still has a profile.
+@@ -242,6 +247,11 @@ export function ProfilePage() {
+               hint={sourcesHint(connectedSourcesV15())}
+             />
+           )}
++          {v19 && me && (
++            <Suspense fallback={null}>
++              <HealthNotesRowV19 />
++            </Suspense>
++          )}
+           <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />
+           {isEnabled('notifications') && (
+             <MeRow
+diff --git a/src/styles/desktop.css b/src/styles/desktop.css
+index 5e1abd1..763005d 100644
+--- a/src/styles/desktop.css
++++ b/src/styles/desktop.css
+@@ -8,66 +8,66 @@
+  */
+ @media (min-width: 1024px) {
+   /* ------------------------------------------------------------ the shell */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) {
+     --desk-gutter: clamp(32px, 4vw, 72px);
+     --desk-paper: #fdf9f1;
+     --desk-ink: #331b04;
+     --desk-line: #efe4d3;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) #root .bg-background-default {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) #root .bg-background-default {
+     background-color: var(--desk-paper);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-sidebar] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk-sidebar] {
+     border-color: var(--desk-line);
+     background-color: #fffdf8;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-sidebar] nav a {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk-sidebar] nav a {
+     transition: background-color 160ms ease;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-sidebar] nav a:hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk-sidebar] nav a:hover {
+     background-color: #fbf3e3;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-sidebar] nav a[aria-current='page'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk-sidebar] nav a[aria-current='page'] {
+     background: linear-gradient(160deg, #fff6dc 0%, #ffe9b0 100%);
+   }
+   /* A pointer deserves an answer before the click, and a keyboard must always see where it is. */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) .u-page :is(a, button):not(:disabled) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-page :is(a, button):not(:disabled) {
+     cursor: pointer;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is(a, button, input, [tabindex]):focus-visible {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is(a, button, input, [tabindex]):focus-visible {
+     outline: 3px solid var(--desk-ink);
+     outline-offset: 3px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is(.v17-night, .v18-dusk) :is(a, button, input, [tabindex]):focus-visible {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is(.v17-night, .v18-dusk) :is(a, button, input, [tabindex]):focus-visible {
+     outline-color: #fff6e6;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-goal], .v18-choice) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-goal], .v18-choice) {
+     transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-goal], .v18-choice:not([aria-pressed='true'])):hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-goal], .v18-choice:not([aria-pressed='true'])):hover {
+     border-color: #f2c76b;
+     background-color: #fffaee;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) button:is(.v17-light, .v18-sun):hover :is(.v17-light-core, .v18-sun-core) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) button:is(.v17-light, .v18-sun):hover :is(.v17-light-core, .v18-sun-core) {
+     filter: brightness(1.05);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today], [data-v17-journey], [data-v18-journey], [data-v17-me], [data-desk='me']) a:hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight], [data-v18-today], [data-v17-journey], [data-v18-journey], [data-v17-me], [data-desk='me']) a:hover {
+     color: var(--desk-ink);
+   }
+ 
+   /* One paper for every page, and headers that melt into it instead of standing as a band. */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-desk='journey'], [data-desk='library']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-desk='journey'], [data-desk='library']) {
+     background: var(--desk-paper) !important;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk] > :is([data-v13-discover-glow], [data-v13-brand-glow]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk] > :is([data-v13-discover-glow], [data-v13-brand-glow]) {
+     display: none;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk] .u-sticky-top {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk] .u-sticky-top {
+     background-color: rgba(253, 249, 241, 0.94);
+   }
+ 
+   /* ------------------------------------------------------------ home: words on the left, the light on the right */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight], [data-v18-today]) {
+     display: grid;
+     max-width: none;
+     min-height: calc(100dvh - var(--staging-bar, 0px));
+@@ -77,53 +77,53 @@
+     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+     column-gap: clamp(40px, 6vw, 96px);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) > header {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight], [data-v18-today]) > header {
+     grid-column: 1 / -1;
+     align-self: start;
+   }
+   /* The mark is already at the top of the sidebar. */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) > header > :first-child {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight], [data-v18-today]) > header > :first-child {
+     visibility: hidden;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) {
+     grid-template-rows: auto 1fr auto auto auto auto auto auto 1fr auto;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > * {
+     grid-column: 1;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > header {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > header {
+     grid-row: 1;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > section[aria-labelledby$='-title'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > section[aria-labelledby$='-title'] {
+     grid-row: 3;
+     min-height: 0;
+     margin: 0;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) h1,
+-  :root[data-ui-version='18'] [data-v18-today] #v18-title {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight], [data-v18-today]) h1,
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-today] #v18-title {
+     font-size: clamp(40px, 3.6vw, 52px);
+     line-height: 1.14;
+     text-wrap: balance;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) h1 + p {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight], [data-v18-today]) h1 + p {
+     max-width: 44ch;
+     font-size: 19px;
+     line-height: 30px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > div:has(> :is(.v17-light, .v18-sun)) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > div:has(> :is(.v17-light, .v18-sun)) {
+     grid-column: 2;
+     grid-row: 2 / 10;
+     align-self: center;
+     padding: 24px 0;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) form[role='search'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight], [data-v18-today]) form[role='search'] {
+     max-width: 520px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) :is(.v17-light-lg) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight], [data-v18-today]) :is(.v17-light-lg) {
+     width: 260px;
+     height: 260px;
+   }
+-  :root[data-ui-version='18'] [data-v18-today='plan'] .v18-sun[data-v18-primary] {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-today='plan'] .v18-sun[data-v18-primary] {
+     --sun: 280px !important;
+   }
+   /* v17: the milestone line, the ask field and the links follow the words. */
+@@ -149,71 +149,71 @@
+   :root[data-ui-version='17'] [data-v17-tonight='plan'] > nav {
+     grid-row: 7;
+   }
+-  :root[data-ui-version='18'] [data-v18-today='plan'] > [data-v18-question] {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-today='plan'] > [data-v18-question] {
+     max-width: 520px;
+     margin-top: 28px;
+     grid-row: 4;
+   }
+   /* v18: the ask field under the words; the whole road along the bottom, at last wide enough to be seen whole. */
+-  :root[data-ui-version='18'] [data-v18-today='plan'] > form {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-today='plan'] > form {
+     width: 100%;
+     margin-top: 32px;
+     grid-row: 5;
+   }
+-  :root[data-ui-version='18'] [data-v18-today='plan'] > [data-v18-road] {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-today='plan'] > [data-v18-road] {
+     margin: 24px 0 0;
+     grid-column: 1 / -1;
+     grid-row: 10;
+   }
+-  :root[data-ui-version='18'] [data-v18-road] > button {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-road] > button {
+     padding-inline: 0;
+   }
+-  :root[data-ui-version='18'] [data-v18-road] .v18-road {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-road] .v18-road {
+     justify-content: space-between;
+     gap: 2px;
+     padding: 18px 8px 34px;
+     -webkit-mask-image: none;
+     mask-image: none;
+   }
+-  :root[data-ui-version='18'] .v18-road-label {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) .v18-road-label {
+     font-size: 13px;
+     line-height: 18px;
+   }
+ 
+   /* before a plan: the question on the left, the four answers beside it */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='new'], [data-v18-today='new']) {
+     grid-template-rows: auto 1fr auto auto auto auto auto auto 1fr;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] {
+     display: contents;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > * {
+     grid-column: 1;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > :first-child {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > :first-child {
+     grid-row: 3;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > :nth-child(2) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > :nth-child(2) {
+     grid-row: 4;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > h1 {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > h1 {
+     grid-row: 5;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > h1 + p {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > h1 + p {
+     grid-row: 6;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > ul {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > ul {
+     grid-column: 2;
+     grid-row: 2 / 10;
+     align-self: center;
+     gap: 14px;
+     margin: 0;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-goal], [data-v18-goal]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-goal], [data-v18-goal]) {
+     min-height: 88px;
+     padding-inline: 22px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > div:has(> form) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-tonight='new'], [data-v18-today='new']) > div:has(> form) {
+     grid-column: 1;
+     grid-row: 7;
+     margin: 0;
+@@ -226,42 +226,42 @@
+   }
+ 
+   /* The drifting glow is a circle as wide as the page; on a wide screen it hung below it and made 660px of empty scroll. */
+-  :root[data-ui-version='18'] .v18-sky {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) .v18-sky {
+     overflow: clip;
+   }
+ 
+   /* ------------------------------------------------------------ Start: the question, and the answers beside it */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) > div:not([class*='sky']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v15-kickstart], [data-v18-start]) > div:not([class*='sky']) {
+     width: calc(100% - 64px);
+     max-width: 1000px;
+     min-height: 560px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) header {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v15-kickstart], [data-v18-start]) header {
+     padding-inline: 32px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) main {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v15-kickstart], [data-v18-start]) main {
+     display: grid;
+     padding: 16px 48px 40px;
+     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+     grid-template-rows: auto auto auto auto 1fr;
+     column-gap: 56px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) main > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v15-kickstart], [data-v18-start]) main > * {
+     grid-column: 1;
+     justify-self: start;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) main > :is(ul, [role='group']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v15-kickstart], [data-v18-start]) main > :is(ul, [role='group']) {
+     width: 100%;
+     margin-top: 52px;
+     grid-column: 2;
+     grid-row: 1 / 6;
+     align-self: start;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) main > :is([data-v18-not-now], [data-v16-not-now]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v15-kickstart], [data-v18-start]) main > :is([data-v18-not-now], [data-v16-not-now]) {
+     margin: auto 0 0;
+     padding-inline: 0;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) main > :is([data-v15-kick-plan], [data-v18-kick-plan]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v15-kickstart], [data-v18-start]) main > :is([data-v15-kick-plan], [data-v18-kick-plan]) {
+     display: grid;
+     width: 100%;
+     grid-column: 1 / -1;
+@@ -270,10 +270,10 @@
+     grid-template-rows: auto auto auto auto 1fr;
+     column-gap: 56px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kick-plan], [data-v18-kick-plan]) > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v15-kick-plan], [data-v18-kick-plan]) > * {
+     grid-column: 1;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kick-plan], [data-v18-kick-plan]) > :is(ol, section) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v15-kick-plan], [data-v18-kick-plan]) > :is(ol, section) {
+     grid-column: 2;
+     grid-row: 1 / 6;
+     align-self: center;
+@@ -284,12 +284,12 @@
+     gap: 14px;
+   }
+ 
+-  :root[data-ui-version='18'] [data-v18-start] main > div:not([role='group'], [data-v18-kick-plan]):has(> button) {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-start] main > div:not([role='group'], [data-v18-kick-plan]):has(> button) {
+     justify-self: stretch;
+   }
+ 
+   /* ------------------------------------------------------------ help: one quiet card, in the middle, never a wide page */
+-  :root[data-ui-version='18'] [data-v18-help] {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-help] {
+     max-width: 600px;
+     margin: 48px auto;
+     padding: 36px 44px;
+@@ -298,55 +298,55 @@
+   }
+ 
+   /* ------------------------------------------------------------ the players: the whole room, controls in its corners */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-player], [data-v18-player]) header {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-player], [data-v18-player]) header {
+     position: absolute;
+     top: 0;
+     right: 0;
+     left: 0;
+     padding: 20px 28px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-player], [data-v18-player]) > div:first-of-type {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-player], [data-v18-player]) > div:first-of-type {
+     max-width: 720px;
+     padding-top: 64px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-player], [data-v18-player]) header button {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-player], [data-v18-player]) header button {
+     transition: background-color 160ms ease;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-player], [data-v18-player]) header button:hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-player], [data-v18-player]) header button:hover {
+     background-color: rgba(255, 255, 255, 0.2);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-line], [data-v18-line]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-line], [data-v18-line]) {
+     max-width: 26ch;
+     margin-top: 40px;
+     font-size: 34px;
+     line-height: 44px;
+   }
+   /* On a phone the answers sit at the thumb; on a screen this tall they belong with the question. */
+-  :root[data-ui-version='18'] [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
+     justify-content: center;
+   }
+-  :root[data-ui-version='18'] [data-v18-player] :is([data-v18-feel], [data-v18-after]) > :first-child {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) > :first-child {
+     margin-bottom: 36px;
+     flex: none;
+   }
+-  :root[data-ui-version='18'] [data-v18-player] :is(.v18-line-bar, [data-v18-after] > :first-child > div:last-child) {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-player] :is(.v18-line-bar, [data-v18-after] > :first-child > div:last-child) {
+     width: 100%;
+     max-width: 520px;
+     margin-inline: auto;
+   }
+-  :root[data-ui-version='18'] [data-v18-player] [data-v18-line] {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) [data-v18-player] [data-v18-line] {
+     min-height: 132px;
+   }
+   :root[data-ui-version='17'] .v17-light-xl {
+     width: clamp(240px, 32vh, 320px);
+     height: clamp(240px, 32vh, 320px);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-player], [data-v18-player]) :is(section[aria-label='This chapter'], [data-v18-feel] > :not(:first-child), [data-v18-after] > :not(:first-child)) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-player], [data-v18-player]) :is(section[aria-label='This chapter'], [data-v18-feel] > :not(:first-child), [data-v18-after] > :not(:first-child)) {
+     width: 100%;
+     max-width: 520px;
+     margin-inline: auto;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-keys] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk-keys] {
+     display: block;
+     margin-top: 14px;
+     font-size: 14px;
+@@ -354,33 +354,33 @@
+     text-align: center;
+     color: #cdbfae;
+   }
+-  :root[data-ui-version='18'] .v18-feel-stop:hover > span {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) .v18-feel-stop:hover > span {
+     border-color: #ffe682;
+   }
+ 
+   /* ------------------------------------------------------------ Journey: how it went, and the path beside it */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='journey'] > header {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='journey'] > header {
+     padding-inline: max(var(--desk-gutter), calc((100% - 1080px) / 2));
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='journey'] > header + div {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='journey'] > header + div {
+     max-width: none;
+     padding-inline: max(var(--desk-gutter), calc((100% - 1080px) / 2));
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-journey], [data-v18-journey]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-journey], [data-v18-journey]) {
+     display: grid;
+     max-width: none;
+     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+     grid-template-rows: auto auto 1fr;
+     column-gap: clamp(40px, 6vw, 88px);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-journey], [data-v18-journey]) > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-journey], [data-v18-journey]) > * {
+     grid-column: 1;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-journey], [data-v18-journey]) h2 {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-journey], [data-v18-journey]) h2 {
+     font-size: 40px;
+     line-height: 48px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-journey], [data-v18-journey]) > section + section {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-journey], [data-v18-journey]) > section + section {
+     margin-top: 0;
+     padding: 28px 32px 32px;
+     border: 1px solid var(--desk-line);
+@@ -390,34 +390,34 @@
+     grid-row: 1 / 4;
+     align-self: start;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-journey], [data-v18-journey]) [data-v14-rows] button {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-journey], [data-v18-journey]) [data-v14-rows] button {
+     min-height: 60px;
+     padding-inline: 12px;
+     border-radius: 12px;
+     transition: background-color 160ms ease;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-journey], [data-v18-journey]) [data-v14-rows] button:hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-journey], [data-v18-journey]) [data-v14-rows] button:hover {
+     background-color: #fbf3e3;
+   }
+ 
+   /* the five milestones, side by side: a path read from left to right */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v15-path-detail] [data-v15-path] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-v15-path-detail] [data-v15-path] {
+     padding: 32px;
+     border: 1px solid var(--desk-line);
+     border-radius: 32px;
+     background: rgba(255, 255, 255, 0.72);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v15-path] > ol {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-v15-path] > ol {
+     display: grid;
+     margin-top: 32px;
+     grid-template-columns: repeat(5, minmax(0, 1fr));
+     gap: 24px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v15-path] > ol > li {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-v15-path] > ol > li {
+     flex-direction: column;
+     padding: 0;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v15-path] > ol > li > span[aria-hidden].absolute {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-v15-path] > ol > li > span[aria-hidden].absolute {
+     top: 12px;
+     right: -20px;
+     bottom: auto;
+@@ -425,30 +425,30 @@
+     width: auto;
+     height: 2px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v15-path] > ol > li p {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-v15-path] > ol > li p {
+     max-width: 24ch;
+   }
+ 
+   /* ------------------------------------------------------------ Library: a grid, not a strip that runs off the edge */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] > .u-sticky-top {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] > .u-sticky-top {
+     padding-inline: max(var(--desk-gutter), calc((100% - 1160px) / 2));
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] > div:last-child {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] > div:last-child {
+     max-width: none;
+     padding-inline: max(var(--desk-gutter), calc((100% - 1160px) / 2));
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] > div[aria-hidden][style*='height'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] > div[aria-hidden][style*='height'] {
+     height: 4px !important;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] .block.aspect-\[362\/244\] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] .block.aspect-\[362\/244\] {
+     aspect-ratio: auto;
+     height: clamp(300px, 42vh, 400px);
+     border-radius: 24px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.']:not([data-pg-section='discover.search']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] section[data-pg-section^='discover.']:not([data-pg-section='discover.search']) {
+     margin-top: 56px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.'] > .overflow-x-auto {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] section[data-pg-section^='discover.'] > .overflow-x-auto {
+     display: grid;
+     margin-inline: 0;
+     padding-inline: 0;
+@@ -456,29 +456,29 @@
+     grid-template-columns: repeat(4, minmax(0, 1fr));
+     gap: 20px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.'] > .overflow-x-auto > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] section[data-pg-section^='discover.'] > .overflow-x-auto > * {
+     width: 100%;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section:is([data-pg-section='discover.community'], [data-pg-section='discover.search']) > .overflow-x-auto:not(.u-fade) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] section:is([data-pg-section='discover.community'], [data-pg-section='discover.search']) > .overflow-x-auto:not(.u-fade) {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 8px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section:is([data-pg-section='discover.community'], [data-pg-section='discover.search']) > .overflow-x-auto:not(.u-fade) > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] section:is([data-pg-section='discover.community'], [data-pg-section='discover.search']) > .overflow-x-auto:not(.u-fade) > * {
+     width: auto;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section='discover.creators'] > .overflow-x-auto {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] section[data-pg-section='discover.creators'] > .overflow-x-auto {
+     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+   }
+ 
+   /* Two rows a shelf; "See all" beside the heading holds the rest. */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.'] > .u-fade.overflow-x-auto > :nth-child(n + 9) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] section[data-pg-section^='discover.'] > .u-fade.overflow-x-auto > :nth-child(n + 9) {
+     display: none;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section='discover.journeys'] > .overflow-x-auto {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] section[data-pg-section='discover.journeys'] > .overflow-x-auto {
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section='discover.journeys'] > .overflow-x-auto > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='library'] section[data-pg-section='discover.journeys'] > .overflow-x-auto > * {
+     height: 300px;
+   }
+ 
+@@ -494,40 +494,40 @@
+   :root[data-ui-version='17'] [data-v17-me] > :is(header, header + section) {
+     grid-column: 1 / -1;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-me], [data-desk='me'] nav) :is(a, button) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-me], [data-desk='me'] nav) :is(a, button) {
+     transition: background-color 160ms ease;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-me], [data-desk='me'] nav) :is(a, button):hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v17-me], [data-desk='me'] nav) :is(a, button):hover {
+     background-color: #fbf3e3;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-desk='me'], [data-desk='sessions'] > div) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-desk='me'], [data-desk='sessions'] > div) {
+     max-width: 1080px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='settings'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='settings'] {
+     max-width: 720px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='sessions'] [data-tablet='two-col'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='sessions'] [data-tablet='two-col'] {
+     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='sessions'] .sticky.bottom-0 > button {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='sessions'] .sticky.bottom-0 > button {
+     width: 260px;
+     margin-inline: auto;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='session'] > div p {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk='session'] > div p {
+     max-width: 54ch;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v13-recreate-bar] > div {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-v13-recreate-bar] > div {
+     max-width: 360px;
+   }
+ 
+   /* ------------------------------------------------------------ chat: a line you can read, and the plan beside it */
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-chat-page] :is([class*='lg:max-w-[800px]'], [class*='lg:max-w-[840px]']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-chat-page] :is([class*='lg:max-w-[800px]'], [class*='lg:max-w-[840px]']) {
+     max-width: 720px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-chat-page] :is(.u-message, [data-chat-thread], main) p {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-chat-page] :is(.u-message, [data-chat-thread], main) p {
+     max-width: 54ch;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-plan] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk-plan] {
+     position: fixed;
+     top: calc(var(--staging-bar, 0px) + 84px);
+     right: 28px;
+@@ -539,14 +539,14 @@
+     border-radius: 24px;
+     background: rgba(255, 253, 248, 0.92);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-plan] button:hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [data-desk-plan] button:hover {
+     background-color: #fbf3e3;
+   }
+ }
+ 
+ /* From 1280px the conversation makes room for the plan beside it. */
+ @media (min-width: 1280px) {
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) body:has(> [data-desk-plan]) [data-chat-page] > :not([data-chat-header]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) body:has(> [data-desk-plan]) [data-chat-page] > :not([data-chat-header]) {
+     margin-right: 316px;
+   }
+ }
+diff --git a/src/styles/desktop.test.ts b/src/styles/desktop.test.ts
+index f8a5e61..a0abe15 100644
+--- a/src/styles/desktop.test.ts
++++ b/src/styles/desktop.test.ts
+@@ -24,7 +24,7 @@ function rules(source: string): { at: string[]; selector: string }[] {
+ }
+ 
+ const wide = (at: string[]) => at.some((x) => Number(/^@media \(min-width: (\d+)px\)$/.exec(x)?.[1] ?? 0) >= 1024)
+-const named = /^:root(:is\(\[data-ui-version='17'\], \[data-ui-version='18'\]\)|\[data-ui-version='1[78]'\])/
++const named = /^:root(:is\((\[data-ui-version='1[789]'\](, )?)+\)|\[data-ui-version='1[789]'\])/
+ 
+ /** One selector list into its members, without cutting inside `:is(…)`. */
+ function members(selector: string): string[] {
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index 3773b2d..2e79838 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -382,7 +382,7 @@
+    above the tab bar; above the floating player when one is out; lifted further
+    by --ask-fab-lift to clear the review-annotations pen, and by --ask-fab-kb
+    to sit on the keyboard while open. Only rendered in v15. */
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab {
+   --ask-fab-base: calc(80px + env(safe-area-inset-bottom));
+   position: fixed;
+   z-index: 45;
+@@ -400,20 +400,20 @@
+   transform-origin: right center;
+   transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s linear 360ms;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'])[data-floating-player] .u-ask-fab {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'])[data-floating-player] .u-ask-fab {
+   --ask-fab-base: calc(164px + env(safe-area-inset-bottom));
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab[data-on] {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab[data-on] {
+   opacity: 1;
+   visibility: visible;
+   transform: none;
+   transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s;
+ }
+ /* Open with the keyboard up: the field rides on top of it. */
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab[data-open][data-kb] {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab[data-open][data-kb] {
+   bottom: calc(var(--ask-fab-kb) + 8px);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab-button {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab-button {
+   position: relative;
+   display: flex;
+   width: 56px;
+@@ -430,31 +430,31 @@
+     0 12px 28px -10px rgba(51, 27, 4, 0.45);
+   transition: transform 360ms var(--ease-out), box-shadow 260ms ease;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab-button:focus-visible {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab-button:focus-visible {
+   outline: 2px solid #331b04;
+   outline-offset: 3px;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab[data-open] .u-ask-fab-button {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab[data-open] .u-ask-fab-button {
+   box-shadow: 0 10px 24px -12px rgba(51, 27, 4, 0.45);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab-icon {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab-icon {
+   position: absolute;
+   transition: opacity 200ms ease, transform 360ms var(--ease-out);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab-x {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab-x {
+   opacity: 0;
+   transform: rotate(-90deg) scale(0.6);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab[data-open] .u-ask-fab-spark {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab[data-open] .u-ask-fab-spark {
+   opacity: 0;
+   transform: rotate(90deg) scale(0.6);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab[data-open] .u-ask-fab-x {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab[data-open] .u-ask-fab-x {
+   opacity: 1;
+   transform: none;
+ }
+ /* The field: the v14 bar's pill, grown out of the button towards the left. */
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab-pill {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab-pill {
+   display: flex;
+   min-width: 0;
+   flex: 1;
+@@ -477,14 +477,14 @@
+   transform-origin: right center;
+   transition: opacity 180ms ease, transform 380ms var(--ease-out), visibility 0s linear 380ms;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab[data-open] .u-ask-fab-pill {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab[data-open] .u-ask-fab-pill {
+   pointer-events: auto;
+   opacity: 1;
+   visibility: visible;
+   transform: none;
+   transition: opacity 220ms ease 40ms, transform 380ms var(--ease-out), visibility 0s;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab-input {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab-input {
+   flex: 1;
+   min-width: 0;
+   height: 100%;
+@@ -496,10 +496,10 @@
+   line-height: 20px;
+   outline: none;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab-input::placeholder {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab-input::placeholder {
+   color: var(--color-text-secondary);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab-action {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab-action {
+   display: flex;
+   width: 40px;
+   height: 40px;
+@@ -511,17 +511,17 @@
+   color: #fff;
+ }
+ @media (min-width: 1024px) {
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab {
+     --ask-fab-base: 24px;
+     left: auto;
+     right: 24px;
+     width: 560px;
+   }
+   /* The floating player sits bottom-right here: the button rises above it. */
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'])[data-floating-player] .u-ask-fab {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'])[data-floating-player] .u-ask-fab {
+     --ask-fab-base: 112px;
+   }
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab-pill {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab-pill {
+     max-width: 480px;
+   }
+ }
+@@ -589,12 +589,12 @@
+   outline-color: #f6efe4;
+ }
+ /* v17 (J486): the same room for Welcome and Start, and the same light, large headings. */
+-:root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-onboarding]) {
++:root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v15-kickstart], [data-onboarding]) {
+   background:
+     radial-gradient(120% 50% at 50% 0%, rgba(255, 214, 120, 0.22) 0%, rgba(255, 214, 120, 0) 70%),
+     linear-gradient(180deg, #fbf7f0 0%, #f6efe4 100%);
+ }
+-:root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-onboarding]) h1 {
++:root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is([data-v15-kickstart], [data-onboarding]) h1 {
+   font-size: 34px;
+   font-weight: 300;
+   line-height: 41px;
+@@ -709,9 +709,9 @@ button.v17-light:active .v17-light-core {
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab,
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab-pill,
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .u-ask-fab-icon {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab,
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab-pill,
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .u-ask-fab-icon {
+     transform: none !important;
+   }
+ }
+@@ -755,30 +755,30 @@ button.v17-light:active .v17-light-core {
+   }
+   /* S5: tap targets of 44px on a phone (the app map: 66 on Create, 63 on Discover and 26 on Sessions were under it).
+      Chips grow to 44px; small round buttons keep their look and get a 44px hit area. */
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) #root :is(button, a):is(.h-34, .h-35, .h-36),
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) #root button.text-style-label.whitespace-nowrap {
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) #root :is(button, a):is(.h-34, .h-35, .h-36),
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) #root button.text-style-label.whitespace-nowrap {
+     min-height: 44px;
+     min-width: 44px;
+   }
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) #root :is(button, a):is(.size-32, .size-36, .size-40, .h-30, .h-32):not(.absolute, .fixed, .sticky) {
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) #root :is(button, a):is(.size-32, .size-36, .size-40, .h-30, .h-32):not(.absolute, .fixed, .sticky) {
+     position: relative;
+   }
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) #root :is(button, a):is(.size-32, .h-32)::after {
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) #root :is(button, a):is(.size-32, .h-32)::after {
+     content: '';
+     position: absolute;
+     inset: -6px;
+   }
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) #root :is(button, a):is(.h-30)::after {
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) #root :is(button, a):is(.h-30)::after {
+     content: '';
+     position: absolute;
+     inset: -7px;
+   }
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) #root :is(button, a):is(.size-36)::after {
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) #root :is(button, a):is(.size-36)::after {
+     content: '';
+     position: absolute;
+     inset: -4px;
+   }
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) #root :is(button, a):is(.size-40)::after {
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) #root :is(button, a):is(.size-40)::after {
+     content: '';
+     position: absolute;
+     inset: -2px;
+diff --git a/src/styles/versions.css b/src/styles/versions.css
+index 215e9e3..2da1b22 100644
+--- a/src/styles/versions.css
++++ b/src/styles/versions.css
+@@ -231,7 +231,7 @@
+    Written for v4 and v5 (U053); a later version that keeps the tabs adds its
+    own number here (versions are cumulative, see the top of this file). The
+    chat keeps a way out of its own (ChatHeader, Back to Create). */
+-:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) [aria-label='Open menu'] {
++:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) [aria-label='Open menu'] {
+   display: none !important;
+ }
+ @media (max-width: 1023.98px) {
+@@ -472,39 +472,39 @@
+ /* Scoped to v8 only: the story and the deck render only when
+    useUiVersion() >= 8, and these rules never reach v1–v7. A later version
+    that keeps them adds its own number here. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-bar-fill {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-bar-fill {
+   transform-origin: left center;
+   animation: v8-bar var(--v8-dwell, 7s) linear forwards;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-paused .v8-bar-fill {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-paused .v8-bar-fill {
+   animation-play-state: paused;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-card-in {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-card-in {
+   animation: v8-card-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-big {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-big {
+   animation: v8-big 640ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-flip {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-flip {
+   perspective: 1200px;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-flip-inner {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-flip-inner {
+   transform-style: preserve-3d;
+   transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-flip[data-flipped='true'] .v8-flip-inner {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+   transform: rotateY(180deg);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-face {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-face {
+   backface-visibility: hidden;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-face-back {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-face-back {
+   transform: rotateY(180deg);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-swipe-card {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-swipe-card {
+   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms ease;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-swipe-card[data-dragging='true'] {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-swipe-card[data-dragging='true'] {
+   transition: none;
+ }
+ /* U229 (J318): the Aurelia story language, replacing U228's Wrapped look
+@@ -516,7 +516,7 @@
+    tokens (gold, amber, espresso, red-300 for rose) and the brand orange
+    #FF881B with the app's #FFE682 → #FF881B gradient. Do / don't: see
+    docs/research/v8-wrapped-roast.md, "Aurelia story style". */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-aur {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-aur {
+   --v8-sky: linear-gradient(180deg, #3C2405, #241503);
+   --v8-leak: radial-gradient(70% 45% at 85% 0%, rgba(255, 230, 130, 0.35), transparent 70%);
+   --v8-motif: 0.22;
+@@ -525,7 +525,7 @@
+   isolation: isolate;
+ }
+ /* The constellation: a tiled SVG of thin gold lines between small nodes. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-aur::after {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-aur::after {
+   content: '';
+   position: absolute;
+   inset: 0;
+@@ -540,59 +540,59 @@
+   mask-image: radial-gradient(55% 32% at 50% 50%, transparent 35%, #000 100%);
+ }
+ /* Time of day, one per story card (ink is set per card in JourneyStoryV8). */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-sky-dawn {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-sky-dawn {
+   --v8-sky: linear-gradient(175deg, #FFFBEB 0%, #FFF3C4 45%, #FDDE8A 100%);
+   --v8-leak: radial-gradient(80% 40% at 80% 100%, rgba(255, 136, 27, 0.35), transparent 70%);
+   --v8-motif: 0.35;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-sky-amber {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-sky-amber {
+   --v8-sky: linear-gradient(175deg, #FEF0C7 0%, #FBC750 55%, #D4890F 100%);
+   --v8-leak: radial-gradient(70% 40% at 10% 0%, rgba(255, 251, 235, 0.7), transparent 70%);
+   --v8-motif: 0.3;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-sky-rose {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-sky-rose {
+   --v8-sky: linear-gradient(175deg, #533405 0%, #A96A0C 35%, #DC8F78 72%, #FECACA 100%);
+   --v8-leak: radial-gradient(70% 40% at 90% 5%, rgba(255, 230, 130, 0.45), transparent 70%);
+   --v8-motif: 0.22;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-sky-night {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-sky-night {
+   --v8-sky: linear-gradient(180deg, #241503 0%, #1A0F02 60%, #3C2405 100%);
+   --v8-leak: radial-gradient(70% 35% at 50% 0%, rgba(242, 183, 5, 0.28), transparent 70%);
+   --v8-motif: 0.28;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-sky-dusk {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-sky-dusk {
+   --v8-sky: linear-gradient(180deg, #241503 0%, #533405 55%, #A96A0C 85%, #FF881B 120%);
+   --v8-leak: radial-gradient(80% 30% at 50% 100%, rgba(252, 165, 165, 0.35), transparent 70%);
+   --v8-motif: 0.22;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-sky-gold {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-sky-gold {
+   /* the closing sunrise: night lifting into gold */
+   --v8-sky: linear-gradient(180deg, #241503 0%, #7D4E09 45%, #F2B705 85%, #FFE682 110%);
+   --v8-leak: radial-gradient(90% 35% at 50% 100%, rgba(255, 251, 235, 0.55), transparent 70%);
+   --v8-motif: 0.3;
+ }
+ /* Light skies draw the constellation darker so it stays visible. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
+   filter: brightness(0.45);
+ }
+ /* The face file declares weights up to 600 only (index.css), so the display
+    weight is asked of the variable axis directly. 850: heavy, never poster. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-num {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-num {
+   font-weight: 800;
+   font-variation-settings: 'wght' 850;
+   letter-spacing: -0.01em;
+   font-variant-numeric: tabular-nums;
+ }
+ /* A soft glow behind the big numbers on the darker skies. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
+   text-shadow: 0 0 48px rgba(255, 210, 66, 0.35);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-soft {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-soft {
+   font-weight: 300;
+   font-variation-settings: 'wght' 300;
+ }
+ /* Small-caps labels in gold. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-caps {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-caps {
+   font-size: 10px;
+   line-height: 14px;
+   font-weight: 700;
+@@ -602,31 +602,31 @@
+   color: #FFD242;
+ }
+ /* The collectible card: espresso, rounded, a fine gold hairline. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-card-body {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-card-body {
+   background:
+     radial-gradient(90% 50% at 50% 28%, rgba(242, 183, 5, 0.16), transparent 70%),
+     linear-gradient(180deg, #3C2405 0%, #241503 70%);
+   box-shadow: inset 0 0 0 1px rgba(255, 210, 66, 0.45), 0 24px 50px rgba(36, 21, 3, 0.45);
+ }
+ /* The top ribbon: gold foil (the app's brand gradient with a sheen). */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-foil {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-foil {
+   background:
+     linear-gradient(105deg, transparent 30%, rgba(255, 251, 235, 0.55) 45%, transparent 60%),
+     linear-gradient(90deg, #FFE682 0%, #F2B705 55%, #FF881B 100%);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-gold-text {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-gold-text {
+   background: linear-gradient(90deg, #FFE682, #FF881B);
+   -webkit-background-clip: text;
+   background-clip: text;
+   color: transparent;
+ }
+ /* The app's CTA: brand gradient, espresso ink. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-cta {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-cta {
+   background: linear-gradient(90deg, #FFE682, #FF881B);
+   color: #241503;
+   box-shadow: 0 12px 30px -10px rgba(255, 136, 27, 0.7);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-pill-quiet {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-pill-quiet {
+   background: rgba(255, 251, 235, 0.92);
+   color: #3C2405;
+   box-shadow: inset 0 0 0 1px rgba(214, 158, 2, 0.6), 0 10px 26px -10px rgba(36, 21, 3, 0.5);
+@@ -646,27 +646,27 @@
+ /* Reduced motion: no auto-advance (the bar shows full), no entrances, and the
+    flip card swaps faces without turning. */
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) :is(.v8-card-in, .v8-big) {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is(.v8-card-in, .v8-big) {
+     animation: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-bar-fill {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-bar-fill {
+     animation: none;
+     transform: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) :is(.v8-flip-inner, .v8-swipe-card) {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) :is(.v8-flip-inner, .v8-swipe-card) {
+     transition: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-flip[data-flipped='true'] .v8-flip-inner {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+     transform: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-face-back {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-face-back {
+     transform: none;
+     opacity: 0;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-flip[data-flipped='true'] .v8-face-front {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-flip[data-flipped='true'] .v8-face-front {
+     opacity: 0;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-flip[data-flipped='true'] .v8-face-back {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-flip[data-flipped='true'] .v8-face-back {
+     opacity: 1;
+   }
+ }
+@@ -674,19 +674,19 @@
+    Each layer behind the top one casts a soft espresso shadow onto the next,
+    and moves forward with a transition when the top card leaves. Reduced
+    motion keeps the static offset and tilt, with no animation. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-stack-layer {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-stack-layer {
+   transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 320ms ease;
+   transform-origin: 50% 40%;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-stack-layer:not([data-depth='0']) {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-stack-layer:not([data-depth='0']) {
+   box-shadow: 0 -2px 0 rgba(255, 210, 66, 0.18), 0 10px 22px rgba(20, 10, 4, 0.55);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-stack-layer .v8-swipe-card {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-stack-layer .v8-swipe-card {
+   border-radius: 32px;
+   box-shadow: 0 14px 30px rgba(20, 10, 4, 0.6);
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v8-stack-layer {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v8-stack-layer {
+     transition: none;
+   }
+ }
+@@ -1004,10 +1004,10 @@
+ }
+ 
+ /* v15 player (U295): the script line fades in as it changes. */
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v15-transcript {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v15-transcript {
+   animation: v15-line-in 700ms ease-out both;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v15-player-ask {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v15-player-ask {
+   animation: v15-ask-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+ }
+ @keyframes v15-line-in {
+@@ -1019,14 +1019,14 @@
+   to { transform: none; }
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v15-transcript,
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18']) .v15-player-ask {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v15-transcript,
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) .v15-player-ask {
+     animation: none;
+   }
+ }
+ 
+ /* v18 (J489): the tab bar. The place you are in is a warm pill that slides to where you tap; the icon lands with a small spring. */
+-:root[data-ui-version='18'] .v18-tab-pill {
++:root:is([data-ui-version='18'], [data-ui-version='19']) .v18-tab-pill {
+   position: absolute;
+   top: 8px;
+   left: 0;
+@@ -1036,7 +1036,7 @@
+   box-shadow: 0 6px 16px -8px rgba(242, 150, 5, 0.5);
+   transition: transform 420ms cubic-bezier(0.3, 1.25, 0.4, 1);
+ }
+-:root[data-ui-version='18'] .v18-tab[aria-current='page'] .v18-tab-icon {
++:root:is([data-ui-version='18'], [data-ui-version='19']) .v18-tab[aria-current='page'] .v18-tab-icon {
+   animation: v18-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+ }
+ @keyframes v18-pop {
+@@ -1044,7 +1044,7 @@
+   100% { transform: none; }
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root[data-ui-version='18'] .v18-tab-pill {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) .v18-tab-pill {
+     transition: none;
+   }
+ }
+diff --git a/src/v15/store.ts b/src/v15/store.ts
+index c7217b0..3f87155 100644
+--- a/src/v15/store.ts
++++ b/src/v15/store.ts
+@@ -92,7 +92,7 @@ export function sampleCheckIns(s: Sample, now = Date.now()): CheckIn[] {
+ 
+ export function applySample(s: Sample, now = Date.now()) {
+   // v18's chapters without an answer and its half-played chapter belong to the journey being replaced.
+-  for (const k of ['aurelia.v18.plays', 'aurelia.v18.open', 'aurelia.v18.risk']) removeKey(k)
++  for (const k of ['aurelia.v18.plays', 'aurelia.v18.open', 'aurelia.v18.risk', 'aurelia.v19.kinds', 'aurelia.v19.nos', 'aurelia.v19.flipped']) removeKey(k)
+   if (s === 'new') {
+     removeKey(V15_KEY)
+     removeKey('aurelia.journey')
+diff --git a/src/v18/JourneyV18.tsx b/src/v18/JourneyV18.tsx
+index 42b45ef..920ae0a 100644
+--- a/src/v18/JourneyV18.tsx
++++ b/src/v18/JourneyV18.tsx
+@@ -14,6 +14,8 @@ import { AskV18 } from './AskV18'
+ import { play } from './sound'
+ import { Words } from './SunV18'
+ import { inTheirWords, stretch, v18Milestones } from './today'
++import { StandingV19 } from '../v19/StandingV19'
++import { useV19 } from '../v19/useV19'
+ import './v18.css'
+ 
+ /**
+@@ -39,6 +41,7 @@ const H = 34 * 2 + STEP * (XS.length - 1)
+ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { works: string | null; first: boolean; journeys: number; sources: number; onOpen: (view: ProgressViewV15) => void }) {
+   const j = useJourneyV15()
+   const navigate = useNavigate()
++  const v19 = useV19()
+   const home = useMemo(
+     () => progressHomeV15({ flip: j.flip, minutes: j.record?.minutes ?? null, checkIns: j.checkIns, milestones: j.milestones, progress: j.progress, coach: j.coach }),
+     [j],
+@@ -112,6 +115,7 @@ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { wo
+           <ArrowRight size={16} aria-hidden="true" />
+         </button>
+       </section>
++      {v19 && <StandingV19 j={j} />}
+ 
+       <RowsV14 rows={progressRows(first, works, journeys, sources)} onOpen={(view) => onOpen(view as ProgressViewV15)} />
+       <div className="mt-24">
+diff --git a/src/v18/PlayerV18.tsx b/src/v18/PlayerV18.tsx
+index f831b48..363ea1b 100644
+--- a/src/v18/PlayerV18.tsx
++++ b/src/v18/PlayerV18.tsx
+@@ -19,6 +19,9 @@ import { LIGHT_MINUTES, leftWords, phaseAt, practiceFor, twoHard } from './pract
+ import { needsHelp } from './safety'
+ import { feel } from './sound'
+ import { addPlay, answerPlay, clearOpen, dropQuestion, markRisk, readHealth } from './store'
++import { addKind, addNo } from '../v19/store'
++import { tonight19 } from '../v19/tonight'
++import { useV19 } from '../v19/useV19'
+ import { SunV18, Words } from './SunV18'
+ import { SoundSwitchV18 } from './TodayV18'
+ import { FEEL_WORDS, afterWords, restLabel, stretch } from './today'
+@@ -65,13 +68,17 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> })
+   const [params] = useSearchParams()
+   const { playing, load, toggle, stop, fadeOut } = useAudioPlayer()
+   const flip = journey.flip!
++  const v19 = useV19()
+   // Fixed while this screen is open: saving the answer must not turn chapter 3 into chapter 4 under it.
+   const [set] = useState(() => {
+     // Minutes asked for today (Today's shorter one, or a number said in the chat) win over the plan's.
+     const asked = Math.min(30, Number(params.get('min')) || 0)
+     const gentle = asked >= 5 ? false : twoHard(journey.checkIns) || asked === LIGHT_MINUTES
+     const done = journey.progress?.done ?? 0
+-    return { chapter: Math.min(done + 1, flip.shape.chapters), gentle, practice: practiceFor(flip.id, done, readHealth(), gentle), minutes: gentle ? LIGHT_MINUTES : asked >= 5 ? asked : (journey.record?.minutes ?? 10), reached: journey.progress?.reached ?? [] }
++    // v19: the brain's chapter for tonight; minutes asked for today still win, and the script's own range holds.
++    const pick = v19 ? tonight19(flip, journey.checkIns, done, asked >= 3 ? asked : (journey.record?.minutes ?? 10)) : null
++    if (pick) return { chapter: Math.min(done + 1, flip.shape.chapters), gentle: pick.chapter.kind === 'gentle', practice: pick.practice, minutes: pick.chapter.minutes, reached: journey.progress?.reached ?? [], why: pick.why, done }
++    return { chapter: Math.min(done + 1, flip.shape.chapters), gentle, practice: practiceFor(flip.id, done, readHealth(), gentle), minutes: gentle ? LIGHT_MINUTES : asked >= 5 ? asked : (journey.record?.minutes ?? 10), reached: journey.progress?.reached ?? [], why: '', done }
+   })
+   const { chapter, practice, minutes } = set
+   // `?land=feel` opens on the check-in, for review (like `?journey=` loads a sample).
+@@ -81,6 +88,7 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> })
+   const [playAt, setPlayAt] = useState(0)
+   const [read, setRead] = useState(false)
+   const [askOpen, setAskOpen] = useState(false)
++  const [notForMe, setNotForMe] = useState(false)
+   const [moreOpen, setMoreOpen] = useState(false)
+   const [hour] = useState(() => new Date().getHours())
+   const closeAsk = useCallback(() => setAskOpen(false), [])
+@@ -100,7 +108,9 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> })
+       navigate('/pilot/check-in', { state })
+       return
+     }
+-    setPlayAt(addPlay())
++    const at = addPlay()
++    if (v19) addKind(at, practice.id)
++    setPlayAt(at)
+     setStage('feel')
+   }
+   // A faster clock for a review (`?speed=30`); staging only, like every v18 screen.
+@@ -230,6 +240,11 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> })
+               )}
+             </div>
+             {saved > 0 && saved <= 2 && <Link to="/help-now" className={`mx-auto mb-8 inline-flex min-h-[44px] items-center text-[15px] underline underline-offset-4 ${CREAM}`}>Need someone now?</Link>}
++            {v19 && (notForMe ? (
++              <p data-v19-rested="" role="status" className={`mx-auto mb-8 text-[14px] leading-[20px] ${DIM}`}>{practice.name} will rest for a while.</p>
++            ) : (
++              <button type="button" data-v19-not-for-me="" onClick={() => (addNo(practice.id, set.done + 1), setNotForMe(true))} className={`u-press mx-auto mb-4 inline-flex min-h-[44px] items-center px-16 text-[14px] ${DIM}`}>This one is not for me</button>
++            ))}
+             <button type="button" data-v18-rest="" onClick={home} className="u-press h-56 w-full shrink-0 rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">{restLabel(hour)}</button>
+           </div>
+         )}
+diff --git a/src/v18/StartV18.tsx b/src/v18/StartV18.tsx
+index 48f4f37..b0757bf 100644
+--- a/src/v18/StartV18.tsx
++++ b/src/v18/StartV18.tsx
+@@ -6,9 +6,12 @@ import { buildChatStateUrl } from '../v13/chatParams'
+ import { KICK_FLIPS, MINUTE_CHOICES, flipName, whatItTakes, type KickFlip } from '../v15/kickstart'
+ import { milestonesFor } from '../v15/milestones'
+ import { beginFlip, logEvent } from '../v15/store'
+-import { HEALTH_CHOICES, practiceFor, type Health, type HealthNote } from './practice'
++import { HEALTH_CHOICES, practiceFor, type Health } from './practice'
+ import { feel, play } from './sound'
+ import { clearPlan, writeHealth } from './store'
++import { HEALTH_CHOICES_19, chapterFor19, practice19, type Health19 } from '../v19/brain'
++import { clearPlan19, writeHealth19 } from '../v19/store'
++import { useV19 } from '../v19/useV19'
+ import { SunV18, Words } from './SunV18'
+ import { SoundSwitchV18 } from './TodayV18'
+ import { v18Milestones } from './today'
+@@ -42,12 +45,15 @@ export default function StartV18() {
+   const [dir, setDir] = useState<'on' | 'back'>('on')
+   const [flip, setFlip] = useState<KickFlip | null>(chosen)
+   const [minutes, setMinutes] = useState<number | null>(null)
+-  const [notes, setNotes] = useState<HealthNote[]>([])
+-  const [health, setHealth] = useState<Health>(null)
++  // v19 asks about eight things (as chips) and keeps them where they can be changed later, in Me.
++  const v19 = useV19()
++  const [notes, setNotes] = useState<string[]>([])
++  const [health, setHealth] = useState<Health | Health19>(null)
+   const beginChapter = useBeginChapter()
+-  const answerHealth = (h: Health) => {
+-    setHealth(h)
+-    writeHealth(h)
++  const answerHealth = (h: string[] | null) => {
++    setHealth(h as Health19)
++    if (v19) writeHealth19(h as Health19)
++    else writeHealth(h as Health)
+     logEvent('kick.step', { s: 'health', v: h === null ? 'skip' : h.length ? 'some' : 'none' })
+     feel('choose')
+     after('plan')
+@@ -70,6 +76,7 @@ export default function StartV18() {
+     if (!flip) return
+     const min = minutes ?? 10
+     clearPlan()
++    if (v19) clearPlan19()
+     beginFlip(flip.id, min)
+     logEvent('kick.begin', { flip: flip.id, min })
+     feel('begin', 14)
+@@ -179,7 +186,23 @@ export default function StartV18() {
+             <>
+               <SunV18 size={64} />
+               <Words as="h1" text="Anything to work around?" className={`mt-12 block text-[32px] font-light leading-[39px] tracking-[-0.02em] ${INK}`} />
+-              <p className={`mt-10 text-[17px] leading-[26px] ${SOFT}`}>So nothing you are offered works against you. It stays on this phone.</p>
++              <p className={`mt-10 text-[17px] leading-[26px] ${SOFT}`}>{v19 ? 'So nothing you are offered works against you. It stays on this phone, and you can change it in Me.' : 'So nothing you are offered works against you. It stays on this phone.'}</p>
++              {v19 && (
++                <ul data-v19-health="" className="mt-20 flex flex-wrap gap-8">
++                  {HEALTH_CHOICES_19.map((c) => {
++                    const on = notes.includes(c.id)
++                    return (
++                      <li key={c.id}>
++                        <button type="button" data-v18-health={c.id} aria-pressed={on} onClick={() => (feel('tap', 6), setNotes(on ? notes.filter((x) => x !== c.id) : [...notes, c.id]))} className={`v18-card v18-choice inline-flex min-h-[48px] items-center gap-8 rounded-full px-16 text-left text-[16px] leading-[22px] ${INK} ${on ? '!border-[#F2B705] !bg-[#FFF3D1]' : ''}`}>
++                          {on && <Check size={15} strokeWidth={3} aria-hidden="true" className="text-[#A0611A]" />}
++                          {c.label}
++                        </button>
++                      </li>
++                    )
++                  })}
++                </ul>
++              )}
++              {!v19 && (
+               <ul className="mt-20 flex flex-col gap-10">
+                 {HEALTH_CHOICES.map((c) => {
+                   const on = notes.includes(c.id)
+@@ -193,6 +216,7 @@ export default function StartV18() {
+                   )
+                 })}
+               </ul>
++              )}
+               <div className="mt-auto pt-20">
+                 <button type="button" data-v18-health-done="" onClick={() => answerHealth(notes)} className="v18-primary flex h-56 w-full items-center justify-center rounded-full text-[17px] font-semibold">{notes.length ? 'Work around this' : 'Nothing to work around'}</button>
+                 <button type="button" data-v18-health-skip="" onClick={() => answerHealth(null)} className={`u-press mx-auto mt-4 flex min-h-[44px] items-center px-16 text-[15px] ${SOFT}`}>Rather not say</button>
+@@ -200,7 +224,7 @@ export default function StartV18() {
+             </>
+           )}
+ 
+-          {step === 'plan' && flip && <PlanV18 health={health} flip={flip} minutes={minutes ?? 10} onBegin={begin} onOther={() => go('goal', true)} />}
++          {step === 'plan' && flip && <PlanV18 v19={v19} health={health} flip={flip} minutes={minutes ?? 10} onBegin={begin} onOther={() => go('goal', true)} />}
+           {step !== 'plan' && step !== 'health' && (
+             <button type="button" data-v18-not-now="" onClick={() => navigate('/home')} className={`u-press mx-auto mt-auto flex min-h-[48px] items-center px-24 text-[15px] ${SOFT}`}>Not now</button>
+           )}
+@@ -215,10 +239,11 @@ const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(p
+ const LIGHT_EVERY = 260
+ const LIGHTS_FROM = 900
+ 
+-function PlanV18({ flip, minutes, health, onBegin, onOther }: { health: Health; flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void }) {
++function PlanV18({ flip, minutes, health, v19, onBegin, onOther }: { health: Health | Health19; v19: boolean; flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void }) {
+   const takes = whatItTakes(minutes, flip.shape)
+   const path = v18Milestones(milestonesFor(flip))
+-  const first = practiceFor(flip.id, 0, health)
++  const pick = v19 ? chapterFor19({ kick: flip.id, health: health as Health19, minutes, shape: flip.shape, history: [] }) : null
++  const first = (pick && practice19(pick.type, health as Health19)) ?? practiceFor(flip.id, 0, health as Health)
+   const [lit, setLit] = useState(() => (reduced() ? path.length : 0))
+   const [open, setOpen] = useState<number | null>(null)
+   useEffect(() => {
+diff --git a/src/v18/TodayV18.tsx b/src/v18/TodayV18.tsx
+index 235fe4a..bc0d62e 100644
+--- a/src/v18/TodayV18.tsx
++++ b/src/v18/TodayV18.tsx
+@@ -13,7 +13,9 @@ import { RoadV18 } from './RoadV18'
+ import { BREATH, feel, hush, play, setSound, useSoundOn } from './sound'
+ import { MotesV18, SunV18, Words } from './SunV18'
+ import { useAudioPlayer } from '../audio/AudioPlayerContext'
+-import { LIGHT_MINUTES, canPace, leftWords, practiceFor, twoHard, PRACTICES } from './practice'
++import { LIGHT_MINUTES, canPace, leftWords, practiceFor, twoHard, PRACTICES, type PracticeId } from './practice'
++import { adoptSample, byId19, tonight19 } from '../v19/tonight'
++import { useV19 } from '../v19/useV19'
+ import { answerPlay, dropQuestion, openQuestion, readHealth, readOpen, riskToday } from './store'
+ import { BREATHS, FEEL_WORDS, afterBreath, breathWord, greeting, sunMood, timeOfDay } from './today'
+ import { useBeginChapter } from './useChapter'
+@@ -117,9 +119,13 @@ export default function TodayV18() {
+   }, [arrivedWithSound, stop])
+   const [health] = useState(readHealth)
+   const gentle = !!flip && twoHard(j.checkIns)
+-  const minutes = gentle ? LIGHT_MINUTES : (j.record?.minutes ?? 10)
+   const half = flip && playTonight ? readOpen(flip.slug, n) : null
+-  const practice = half ? PRACTICES[half.practice] : flip ? practiceFor(flip.id, n - 1, health, gentle) : null
++  // v19: the brain picks the chapter (kind, length and why) from what this person has played and answered.
++  const v19 = useV19()
++  if (v19 && flip) adoptSample(flip, j.checkIns, !!j.record?.example, j.record?.minutes ?? 10)
++  const pick = v19 && flip ? tonight19(flip, j.checkIns, n - 1, j.record?.minutes ?? 10) : null
++  const minutes = pick ? pick.chapter.minutes : gentle ? LIGHT_MINUTES : (j.record?.minutes ?? 10)
++  const practice = half ? (v19 ? byId19(half.practice) : PRACTICES[half.practice as PracticeId]) : (pick?.practice ?? (flip ? practiceFor(flip.id, n - 1, health, gentle) : null))
+   const go = () => {
+     logEvent('coach.tap', { c: risk ? 'risk' : j.coach.kind, at: 'create' })
+     if (risk) return navigate('/help-now')
+@@ -211,7 +217,8 @@ export default function TodayV18() {
+               <>
+                 <p className={`mt-16 text-[20px] font-medium leading-[26px] ${INK}`}>{label}</p>
+                 <p data-v18-tonight="" className={`mt-2 text-[14px] leading-[20px] ${SOFT}`}>{playTonight && practice ? `${practice.name} · ${half ? leftWords(half.minutes * 60 - half.t).toLowerCase() : `${minutes} min`}` : risk ? 'A real person, now' : flipName(flip)}</p>
+-                <div className="mt-12 flex items-center justify-center gap-8">
++                {pick && playTonight && !half && <p data-v19-why={pick.chapter.kind} className={`whitespace-nowrap text-[13px] leading-[18px] ${SOFT}`}>{pick.why}</p>}
++                <div className={`${pick ? 'mt-8' : 'mt-12'} flex items-center justify-center gap-8`}>
+                   {canPace(health) && <button
+                     type="button"
+                     data-v18-breathe=""
+diff --git a/src/v18/practice.ts b/src/v18/practice.ts
+index 1e4ba16..228132e 100644
+--- a/src/v18/practice.ts
++++ b/src/v18/practice.ts
+@@ -20,7 +20,8 @@ export const HEALTH_CHOICES: { id: HealthNote; label: string }[] = [
+ export type PracticeId = 'body-scan' | 'noticing' | 'tense' | 'slow' | 'three-good' | 'kind' | 'senses' | 'park'
+ interface Line { say: string; s: number }
+ export interface Practice {
+-  id: PracticeId
++  /** One of v18's eight (`PracticeId`), or a brain v6 practice type on v19. */
++  id: string
+   name: string
+   /** One line, before it starts. */
+   what: string
+@@ -30,9 +31,14 @@ export interface Practice {
+   /** The light leads the breath (four in, six out) while the middle plays. */
+   paced?: boolean
+   steps: Line[]
++  /** v19 (brain v6): said once and stretched, never looped; its own opening and closing lines; how to stop. */
++  once?: boolean
++  open?: Line[]
++  close?: Line[]
++  stop?: string
+ }
+ 
+-export const PRACTICES: Record<PracticeId, Practice> = {
++export const PRACTICES: Record<PracticeId, Practice & { id: PracticeId }> = {
+   'body-scan': {
+     id: 'body-scan', name: 'Body scan', what: 'Your attention moves slowly through your body. Lying down or sitting.', not: [], ask: true,
+     steps: [
+@@ -113,7 +119,7 @@ export const suits = (p: Practice, health: Health): boolean => (health === null
+ /** Slow paced breathing is offered only when they have said nothing rules it out. */
+ export const canPace = (health: Health) => suits(PRACTICES.slow, health)
+ 
+-export function practiceFor(kick: KickId, done: number, health: Health, gentle = false): Practice {
++export function practiceFor(kick: KickId, done: number, health: Health, gentle = false): Practice & { id: PracticeId } {
+   const list = (gentle ? GENTLE : ROTATION[kick]).map((id) => PRACTICES[id]).filter((p) => suits(p, health))
+   return list[done % list.length]
+ }
+@@ -121,23 +127,40 @@ export function practiceFor(kick: KickId, done: number, health: Health, gentle =
+ /** Two hard answers running (Heavy or Uneasy): tonight is shorter and gentler. */
+ export const twoHard = (checkIns: Pick<CheckIn, 'mood'>[]) => checkIns.length >= 2 && checkIns.slice(-2).every((c) => c.mood <= 2)
+ 
++const MAX_PAUSE = 50
+ export interface Cue { at: number; say: string; paced: boolean }
+ /** The whole chapter on one clock: opening, the steps repeated to fill the time, closing. Ends at exactly `minutes`. */
+ export function timeline(p: Practice, minutes: number): { cues: Cue[]; total: number } {
+   const total = Math.round(minutes * 60)
+   const sum = (ls: Line[]) => ls.reduce((t, l) => t + l.s, 0)
+-  const middle = total - sum(OPEN) - sum(CLOSE)
+-  const rounds = Math.max(1, Math.round(middle / sum(p.steps)))
+-  const k = middle / (rounds * sum(p.steps))
++  const open = p.open ?? OPEN, close = p.close ?? CLOSE
++  const middle = total - sum(open) - sum(close)
++  let steps = p.steps
++  // Said once (v19): when the time is too short for every line at a calm pace, the last lines are left out, never rushed.
++  if (p.once && middle < sum(steps) * 0.8) { let s = 0; steps = steps.filter((l) => (s += l.s * 0.8) <= middle) }
++  const rounds = p.once ? 1 : Math.max(1, Math.round(middle / sum(steps)))
++  const k = middle / (rounds * sum(steps))
+   const cues: Cue[] = []
+   let at = 0
+   const add = (l: Line, scale: number, paced: boolean) => {
+     cues.push({ at, say: l.say, paced })
+     at += l.s * scale
+   }
+-  OPEN.forEach((l) => add(l, 1, false))
+-  for (let r = 0; r < rounds; r++) p.steps.forEach((l) => add(l, k, !!p.paced))
+-  CLOSE.forEach((l) => add(l, 1, false))
++  open.forEach((l) => add(l, 1, false))
++  if (p.open) {
++    // v19: no pause over fifty seconds. What one line cannot take is shared among the others.
++    const body = Array.from({ length: rounds }, () => steps).flat()
++    const len = body.map((l) => l.s * k)
++    for (let pass = 0; pass < 6; pass++) {
++      const over = len.reduce((s, x) => s + Math.max(0, x - MAX_PAUSE), 0)
++      const free = len.filter((x) => x < MAX_PAUSE)
++      if (!over || !free.length) break
++      const room = free.reduce((s, x) => s + x, 0)
++      len.forEach((x, n) => (len[n] = x >= MAX_PAUSE ? MAX_PAUSE : x + (over * x) / room))
++    }
++    body.forEach((l, n) => add(l, len[n] / l.s, !!p.paced))
++  } else for (let r = 0; r < rounds; r++) steps.forEach((l) => add(l, k, !!p.paced))
++  close.forEach((l) => add(l, 1, false))
+   return { cues, total }
+ }
+ export const cueAt = (cues: Cue[], t: number): Cue => cues.reduce((now, c) => (c.at <= t + 0.001 ? c : now), cues[0])
+diff --git a/src/v18/store.ts b/src/v18/store.ts
+index 22a21f1..2de73a3 100644
+--- a/src/v18/store.ts
++++ b/src/v18/store.ts
+@@ -2,7 +2,7 @@ import { z } from 'zod'
+ import { addCheckIn } from '../lib/journey'
+ import { readJson, removeKey, writeJson } from '../lib/storage'
+ import { dayIndex } from '../v15/milestones'
+-import type { Health, HealthNote, PracticeId } from './practice'
++import type { Health, HealthNote } from './practice'
+ 
+ /** Design v18 (J498): the few things v18 keeps, in this browser only. */
+ const HEALTH = 'aurelia.v18.health'
+@@ -38,8 +38,8 @@ export function openQuestion(now = Date.now()): Play | null {
+ }
+ 
+ /** A chapter left half-way, so it can be carried on (for twelve hours). */
+-export interface OpenChapter { slug: string; chapter: number; practice: PracticeId; minutes: number; t: number; at: number }
+-const open = z.object({ slug: z.string(), chapter: z.number(), practice: z.enum(['body-scan', 'noticing', 'tense', 'slow', 'three-good', 'kind', 'senses', 'park']), minutes: z.number(), t: z.number(), at: z.number() }).nullable()
++export interface OpenChapter { slug: string; chapter: number; /** One of v18's eight, or a brain practice type on v19. */ practice: string; minutes: number; t: number; at: number }
++const open = z.object({ slug: z.string(), chapter: z.number(), practice: z.string().max(40), minutes: z.number(), t: z.number(), at: z.number() }).nullable()
+ export function readOpen(slug: string | undefined, chapter: number, now = Date.now()): OpenChapter | null {
+   const o = readJson<OpenChapter | null>(OPEN, open, null)
+   return o && o.slug === slug && o.chapter === chapter && now - o.at < 12 * 3_600_000 ? o : null
+diff --git a/src/v18/v18.css b/src/v18/v18.css
+index 161326b..cdddd27 100644
+--- a/src/v18/v18.css
++++ b/src/v18/v18.css
+@@ -218,7 +218,7 @@ button.v18-sun:focus-visible {
+ }
+ /* Doubled on purpose: v2's scroll reveal (`.u-page :is(section, article, li)`, versions.css) would otherwise take the
+    animation of a list item or a section and leave it at opacity 0. */
+-:root[data-ui-version='18'] .v18-in.v18-in {
++:root:is([data-ui-version='18'], [data-ui-version='19']) .v18-in.v18-in {
+   opacity: 0;
+   animation: v18-in 560ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+   animation-delay: calc(var(--d, 0) * 1ms);
+@@ -579,7 +579,7 @@ button.v18-sun:focus-visible {
+     animation: none !important;
+   }
+   .v18-words > span,
+-  :root[data-ui-version='18'] .v18-in.v18-in {
++  :root:is([data-ui-version='18'], [data-ui-version='19']) .v18-in.v18-in {
+     opacity: 1;
+     transform: none;
+     filter: none;
+diff --git a/src/v18/v18.test.tsx b/src/v18/v18.test.tsx
+index ccfb4d9..ead0a41 100644
+--- a/src/v18/v18.test.tsx
++++ b/src/v18/v18.test.tsx
+@@ -38,7 +38,7 @@ const CUES: Cue[] = ['tap', 'choose', 'step', 'begin', 'rest', 'arrive', 'in', '
+ 
+ describe('design version 18 (J489)', () => {
+   it('is on staging only, and is built on v15: it does not carry v16 or v17', () => {
+-    expect(UI_VERSIONS.at(-1)!.id).toBe(18)
++    expect(UI_VERSIONS.some((v) => v.id === 18)).toBe(true)
+     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 18)).toBe(false)
+     for (const from of [13, 14, 15, 18]) expect(lineOn(18, from)).toBe(true)
+     for (const from of [16, 17]) expect(lineOn(18, from)).toBe(false)
+diff --git a/src/v19/HealthNotesV19.tsx b/src/v19/HealthNotesV19.tsx
+new file mode 100644
+index 0000000..fcbe03a
+--- /dev/null
++++ b/src/v19/HealthNotesV19.tsx
+@@ -0,0 +1,67 @@
++import { Check, ChevronRight, HeartPulse, X } from 'lucide-react'
++import { useEffect, useRef, useState } from 'react'
++import { createPortal } from 'react-dom'
++import { HEALTH_CHOICES_19, healthHint, type Health19, type Note19 } from './brain'
++import { readHealth19, writeHealth19 } from './store'
++
++/**
++ * Design v19 (J504): the health notes, in Me, where they can be changed. In v18 the question was asked once at Start
++ * and the answer could never be changed; a pregnancy ends, a knee heals, somebody skipped the question in a hurry.
++ * The row says what is kept; the sheet is the same question again. Rendered through a portal (CLAUDE.md).
++ */
++export function HealthNotesRowV19() {
++  const [health, setHealth] = useState<Health19>(readHealth19)
++  const [open, setOpen] = useState(false)
++  return (
++    <>
++      <button type="button" data-v19-health-row="" onClick={() => setOpen(true)} className="u-press flex w-full items-center gap-14 border-b border-border-subtle px-16 py-14 text-left last:border-b-0">
++        <span className="flex size-24 shrink-0 items-center justify-center text-icon-default"><HeartPulse size={22} strokeWidth={1.5} /></span>
++        <span className="flex min-w-0 flex-1 flex-col gap-2">
++          <span className="text-style-body text-text-primary">Health notes</span>
++          <span className="text-style-caption text-text-secondary">{healthHint(health)}</span>
++        </span>
++        <ChevronRight size={18} className="shrink-0 text-icon-default" />
++      </button>
++      {open && <HealthSheetV19 health={health} onClose={() => setOpen(false)} onSave={(h) => (writeHealth19(h), setHealth(h), setOpen(false))} />}
++    </>
++  )
++}
++
++function HealthSheetV19({ health, onClose, onSave }: { health: Health19; onClose: () => void; onSave: (h: Health19) => void }) {
++  const [notes, setNotes] = useState<Note19[]>(health ?? [])
++  const ref = useRef<HTMLDivElement>(null)
++  useEffect(() => {
++    ref.current?.focus()
++    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
++    document.addEventListener('keydown', key)
++    return () => document.removeEventListener('keydown', key)
++  }, [onClose])
++  return createPortal(
++    <div data-v19-health-sheet="" className="fixed inset-0 z-50 flex items-end justify-center lg:items-center">
++      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[#331B04]/40" />
++      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="v19-health-title" tabIndex={-1} className="relative w-full max-w-[520px] rounded-t-[28px] bg-[#FFFBF5] px-20 pb-24 pt-18 outline-none lg:rounded-[28px]">
++        <div className="flex items-start justify-between gap-12">
++          <h2 id="v19-health-title" className="text-[24px] font-light leading-[30px] tracking-[-0.01em] text-[#331B04]">Anything to work around?</h2>
++          <button type="button" aria-label="Close" onClick={onClose} className="u-press -mr-8 -mt-4 flex size-44 shrink-0 items-center justify-center rounded-full text-[#6B5A49]"><X size={20} /></button>
++        </div>
++        <p className="mt-6 text-[15px] leading-[22px] text-[#6B5A49]">It only changes which practices you are offered. It stays on this phone.</p>
++        <ul className="mt-16 flex flex-wrap gap-8">
++          {HEALTH_CHOICES_19.map((c) => {
++            const on = notes.includes(c.id)
++            return (
++              <li key={c.id}>
++                <button type="button" data-v19-note={c.id} aria-pressed={on} onClick={() => setNotes(on ? notes.filter((x) => x !== c.id) : [...notes, c.id])} className={`u-press inline-flex min-h-[48px] items-center gap-8 rounded-full border px-16 text-[16px] leading-[22px] text-[#331B04] ${on ? 'border-[#F2B705] bg-[#FFF3D1]' : 'border-[#EADFCF] bg-white'}`}>
++                  {on && <Check size={15} strokeWidth={3} aria-hidden="true" className="text-[#A0611A]" />}
++                  {c.label}
++                </button>
++              </li>
++            )
++          })}
++        </ul>
++        <button type="button" data-v19-health-save="" onClick={() => onSave(notes)} className="mt-20 flex h-56 w-full items-center justify-center rounded-full bg-[#331B04] text-[17px] font-semibold text-[#FFF6E6]">{notes.length ? 'Work around this' : 'None of these'}</button>
++        <button type="button" data-v19-health-forget="" onClick={() => onSave(null)} className="u-press mx-auto mt-4 flex min-h-[44px] items-center px-16 text-[15px] text-[#6B5A49]">Rather not say</button>
++      </div>
++    </div>,
++    document.body,
++  )
++}
+diff --git a/src/v19/StandingV19.tsx b/src/v19/StandingV19.tsx
+new file mode 100644
+index 0000000..380a716
+--- /dev/null
++++ b/src/v19/StandingV19.tsx
+@@ -0,0 +1,55 @@
++import type { JourneyV15 } from '../v15/useJourneyV15'
++import { ARC } from './brain'
++import { adoptSample, standing19 } from './tonight'
++
++/**
++ * Design v19 (J504): where the StateFlip stands, on Journey. Until now the plan was done by counting chapters to the
++ * end; here it is read from the person's own check-ins: which of the three steps they are on, how many of the last
++ * chapters left them lighter, which practices work for them and which are resting. No score, nothing to keep up.
++ */
++const INK = 'text-[#331B04]'
++const SOFT = 'text-[#6B5A49]'
++
++export function StandingV19({ j }: { j: JourneyV15 }) {
++  if (!j.flip || !j.progress) return null
++  adoptSample(j.flip, j.checkIns, !!j.record?.example, j.record?.minutes ?? 10)
++  const s = standing19(j.flip, j.checkIns, j.progress.done)
++  return (
++    <section data-v19-standing={s.state.flipped ? 'flipped' : s.state.heavy ? 'heavy' : `step-${s.state.stage}`} aria-labelledby="v19-standing" className="v18-card v18-in mt-24 rounded-24 px-18 py-16">
++      <p className="flex items-center gap-8 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#A0611A]">
++        {s.state.flipped ? 'This has changed' : `Step ${s.state.stage} of ${ARC.stages.length}`}
++        {j.record?.example && <span className="rounded-full bg-[#F3EADB] px-8 py-1 text-[11px] font-medium tracking-[0.04em] text-[#75644F]">Example</span>}
++      </p>
++      <h3 id="v19-standing" className={`mt-4 text-[20px] font-medium leading-[26px] ${INK}`}>{s.state.flipped ? `${j.flip.good.charAt(0).toUpperCase()}${j.flip.good.slice(1)}, by your own answers` : s.stage}</h3>
++      <ol aria-hidden="true" className="mt-12 flex gap-6">
++        {ARC.stages.map((st) => (
++          <li key={st.id} className={`h-6 flex-1 rounded-full ${st.n <= s.state.stage ? 'v18-gold' : 'bg-[#EADFCF]'}`} />
++        ))}
++      </ol>
++      <p className={`mt-12 text-[15px] leading-[22px] ${SOFT}`}>{s.line}</p>
++      {s.state.of > 0 && (
++        <ol data-v19-last="" aria-label={`The last ${s.state.of} check-ins: ${s.state.good} lighter`} className="mt-10 flex gap-6">
++          {j.checkIns.slice(-ARC.flip.window).map((c) => (
++            <li key={c.at} className={`size-12 rounded-full ${c.mood >= ARC.good ? 'v18-gold' : c.mood <= ARC.hard ? 'bg-[#B9A58C]' : 'bg-[#EADFCF]'}`} />
++          ))}
++        </ol>
++      )}
++      {(s.works.length > 0 || s.resting.length > 0) && (
++        <dl className="mt-14 grid gap-8 border-t border-[#EADFCF] pt-12 text-[15px] leading-[22px]">
++          {s.works.length > 0 && (
++            <div data-v19-works="">
++              <dt className={SOFT}>Works for you</dt>
++              <dd className={`font-medium ${INK}`}>{s.works.join(' · ')}</dd>
++            </div>
++          )}
++          {s.resting.length > 0 && (
++            <div data-v19-resting="">
++              <dt className={SOFT}>Resting for now</dt>
++              <dd className={INK}>{s.resting.join(' · ')}</dd>
++            </div>
++          )}
++        </dl>
++      )}
++    </section>
++  )
++}
+diff --git a/src/v19/brain.test.ts b/src/v19/brain.test.ts
+new file mode 100644
+index 0000000..3c5b368
+--- /dev/null
++++ b/src/v19/brain.test.ts
+@@ -0,0 +1,113 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { describe, expect, it } from 'vitest'
++import { akps } from '../admin/data/akps'
++import * as safety from '../admin/data/safetyScreen'
++import { KICK_FLIPS, PLAN_SHAPE, type KickId } from '../v15/kickstart'
++import { cueAt, timeline } from '../v18/practice'
++import { ARC, HEALTH_CHOICES_19, PRACTICE_TYPES, chapterFor19, flipState19, kindsFor, practice19, scriptOf, type Health19, type Note19, type Played } from './brain'
++import { WHY } from './tonight'
++
++/**
++ * Design v19 (J504): the app's reading of the brain's pack is the brain's own. The pack is the builder's file; every
++ * chapter the app picks is the one brain v6 picks, for no notes, before the health question and for each note; with
++ * two or three notes the app stays inside what the brain allows for all of them; a chapter is exactly as long as it
++ * says; every line the person can see passes the copy check.
++ */
++const root = resolve(__dirname, '../..')
++// oxlint-disable-next-line no-explicit-any
++type Any = any
++const W = (f: string): Promise<Any> => import(/* @vite-ignore */ pathToFileURL(resolve(root, 'docs/simulation/board/series-b/lib/world', f)).href)
++const NOTES = HEALTH_CHOICES_19.map((c) => c.id)
++const KICKS = KICK_FLIPS.map((k) => k.id)
++
++describe('design v19: the brain in the app', async () => {
++  const B = await W('brain-v6.mjs')
++  const C = await W('brain-v6-copy.mjs')
++  const r = B.build(akps(), safety, B.loadInputs())
++  const sel = r.sel
++  const cond = (h: Health19) => (h ?? []).map((n) => B.APP_HEALTH[n] as string)
++  const brainPick = (kick: KickId, h: Health19, minutes: number, history: Played[]) => sel.chapterFor({ need: B.APP_PLANS[kick], conditions: cond(h), healthAsked: h !== null, minutes, hour: B.APP_HOUR[B.APP_PLANS[kick]], shape: PLAN_SHAPE, history })
++
++  it('the pack in src/ is the file the brain’s builder writes (node scripts/v19-brain.mjs)', () => {
++    expect(readFileSync(resolve(root, 'src/v19/brainPack.json'), 'utf8')).toBe(B.serialize(r).pack)
++    expect(PLAN_SHAPE).toEqual(B.SHAPE)
++    expect(KICKS).toEqual(Object.keys(B.APP_PLANS))
++    expect(NOTES).toEqual(Object.keys(B.APP_HEALTH))
++  })
++
++  it('picks the chapter brain v6 picks: 42 chapters, every plan, no notes, not asked, each note, four lengths, five answer patterns', () => {
++    let n = 0
++    for (const kick of KICKS) for (const h of [[], null, ...NOTES.map((x) => [x])] as Health19[]) for (const minutes of [3, 5, 10, 15]) for (const s of Object.keys(B.SCENARIOS)) {
++      const history: Played[] = [], seen: string[] = []
++      for (let i = 0; i < PLAN_SHAPE.chapters; i++) {
++        const want = brainPick(kick, h, minutes, history), got = chapterFor19({ kick, health: h, minutes, shape: PLAN_SHAPE, history })
++        expect([got?.type, got?.minutes, got?.kind, got?.stage, got?.why], `${kick} ${JSON.stringify(h)} ${minutes} ${s} chapter ${i + 1}`).toEqual([want.type, want.minutes, want.kind, want.stage, want.why])
++        if (!seen.includes(want.type)) seen.push(want.type)
++        history.push({ type: want.type, mood: B.SCENARIOS[s](i, want.type, seen) })
++        n++
++      }
++    }
++    expect(n).toBe(4 * 10 * 4 * 5 * 42)
++  })
++
++  it('with two or three notes the app offers only what the brain allows for all of them, and never an empty night', () => {
++    const sets: Note19[][] = []
++    NOTES.forEach((a, i) => NOTES.slice(i + 1).forEach((b, k) => { sets.push([a, b]); NOTES.slice(i + k + 2).forEach((c) => sets.push([a, b, c])) }))
++    expect(sets.length).toBe(28 + 56)
++    for (const kick of KICKS) for (const stage of [1, 2, 3]) for (const minutes of [3, 5, 10, 15]) for (const h of sets) {
++      const allowed = new Set(sel.practicesFor({ need: B.APP_PLANS[kick], stage, conditions: cond(h), healthAsked: true, minutes, hour: B.APP_HOUR[B.APP_PLANS[kick]], n: 60 }).list.filter((x: Any) => sel.isTimed(x.type, cond(h), minutes)).map((x: Any) => x.type))
++      const mine = kindsFor(kick, stage, minutes, h)
++      expect(mine.filter((t) => !allowed.has(t)), `${kick} ${stage} ${minutes} ${h}`).toEqual([])
++      expect(mine.length, `${kick} ${stage} ${minutes} ${h}`).toBeGreaterThan(0)
++      for (const t of mine) for (const n of h) expect(scriptOf(t)!.not.includes(n)).toBe(false)
++    }
++  })
++
++  it('a chapter is exactly as long as it says, opens with a way to stop, and says the line for the person’s note', () => {
++    for (const type of PRACTICE_TYPES) {
++      const T = scriptOf(type)!
++      for (let m = T.minutes[0]; m <= T.minutes[1]; m++) {
++        const p = practice19(type, [])!
++        const { cues, total } = timeline(p, m)
++        expect(total).toBe(m * 60)
++        expect(cues[1].say).toMatch(/stop/)
++        expect(cueAt(cues, total - 1).say).toBe(p.close!.at(-1)!.say)
++        const gaps = cues.map((c, i) => (cues[i + 1]?.at ?? total) - c.at)
++        expect(Math.max(...gaps), `${type} ${m}`).toBeLessThanOrEqual(52)
++        expect(Math.min(...gaps), `${type} ${m}`).toBeGreaterThanOrEqual(3)
++      }
++    }
++    expect(practice19('body-scan', ['mobility'])!.steps[0].say).toBe('Put your attention on your hands')
++    expect(practice19('body-scan', [])!.steps[0].say).toBe('Put your attention on your feet')
++    expect(practice19('grounding', ['low-vision'])!.steps[0].say).toBe('Name five things you know are near you')
++    expect(practice19('movement', ['mobility'])!.open![0].say).toBe('Get comfortable in your chair')
++  })
++
++  it('“not for me” rests that kind for seven chapters, and it comes back after', () => {
++    const ask = { kick: 'stress' as const, health: [] as Note19[], minutes: 10, shape: PLAN_SHAPE, history: [] as Played[] }
++    const first = chapterFor19(ask)!
++    expect(chapterFor19({ ...ask, nos: [{ type: first.type, done: 0 }] })!.type).not.toBe(first.type)
++    const later = Array.from({ length: ARC.restChapters + 1 }, () => ({ type: 'none', mood: 3 }))
++    expect(kindsFor('stress', 1, 10, [])).toContain(first.type)
++    expect(chapterFor19({ ...ask, history: later, done: 8, nos: [{ type: first.type, done: 0 }] })).not.toBeNull()
++  })
++
++  it('the flip is read from answers: not by counting, not before the second step, and a heavy stretch holds the step', () => {
++    const good = (n: number): Played[] => Array.from({ length: n }, () => ({ type: 'pmr', mood: 4 }))
++    expect(flipState19(good(PLAN_SHAPE.y - 1), PLAN_SHAPE).flipped).toBe(false)
++    expect(flipState19(good(PLAN_SHAPE.y), PLAN_SHAPE)).toMatchObject({ flipped: true, stage: 3, good: 7, of: 7 })
++    expect(flipState19(Array.from({ length: 42 }, () => ({ type: 'pmr', mood: null })), PLAN_SHAPE)).toMatchObject({ flipped: false, complete: true })
++    const heavy = [...good(PLAN_SHAPE.x - 2), { type: 'pmr', mood: 1 }, { type: 'pmr', mood: 2 }]
++    expect(flipState19(heavy, PLAN_SHAPE)).toMatchObject({ stage: 1, heavy: true })
++    // Check-ins from before this version kept the kind: the count says where the plan is.
++    expect(flipState19([], PLAN_SHAPE, 12).stage).toBe(2)
++  })
++
++  it('every line a person can see passes the copy check', () => {
++    const lines = [...Object.values(WHY).flatMap((f) => [1, 2, 3].map((s) => f(s as 1 | 2 | 3))), ...ARC.stages.map((s) => s.name), ...HEALTH_CHOICES_19.map((c) => c.label), ...PRACTICE_TYPES.map((t) => scriptOf(t)!.name)]
++    expect(C.copyReport(lines).map((f: Any) => `${f.rule}: ${f.line}`)).toEqual([])
++    expect(new Set(lines).size).toBeGreaterThan(50)
++  })
++})
+diff --git a/src/v19/brain.ts b/src/v19/brain.ts
+new file mode 100644
+index 0000000..5b31a47
+--- /dev/null
++++ b/src/v19/brain.ts
+@@ -0,0 +1,136 @@
++import pack from './brainPack.json'
++import type { KickId, PlanShape } from '../v15/kickstart'
++import type { Practice } from '../v18/practice'
++
++/**
++ * Design v19 (J504): what tonight's chapter is, from the AI brain (brain v6), in the browser. The plans, the order of
++ * the practices, the scripts and every line for a health note come from `brainPack.json`, which the brain's builder
++ * writes (`node scripts/v19-brain.mjs` copies it here; never edit it). This file only reads it: it filters by the
++ * person's notes and walks the StateFlip arc. `brain.test.ts` holds its picks equal to the brain's own, chapter by
++ * chapter. No AI and no network: rules and data. Pure.
++ */
++export type Note19 = 'breathing' | 'heart' | 'pregnancy' | 'pain' | 'mobility' | 'panic' | 'hearing' | 'low-vision'
++/** `null` = not answered: only practices that are fine for everyone. */
++export type Health19 = Note19[] | null
++export const HEALTH_CHOICES_19: { id: Note19; label: string }[] = [
++  { id: 'breathing', label: 'Asthma or breathing' },
++  { id: 'heart', label: 'Heart or blood pressure' },
++  { id: 'pregnancy', label: 'Pregnancy' },
++  { id: 'pain', label: 'Pain or an injury' },
++  { id: 'mobility', label: 'Walking is hard, or a wheelchair' },
++  { id: 'panic', label: 'Panic attacks' },
++  { id: 'hearing', label: 'Hard of hearing' },
++  { id: 'low-vision', label: 'Low vision' },
++]
++
++/** What is kept, in a line: for the row in Me. */
++export const healthHint = (h: Health19) => (h === null ? 'Not answered: only practices that are fine for everyone' : h.length ? h.map((n) => HEALTH_CHOICES_19.find((c) => c.id === n)!.label).join(', ') : 'Nothing to work around')
++
++interface Line { say: string; s: number; alt?: Record<string, string> }
++interface Script { name: string; what: string; kind: string; minutes: [number, number]; steps: Line[]; once: boolean; moving: boolean; paced: boolean; not: Note19[]; stop: string }
++interface Lists { asked: string[]; before: string[]; by: Record<Note19, string[]> }
++interface Pack {
++  version: string
++  arc: { repeat: number; restAfterHard: number; restChapters: number; anchorAfterGood: number; anchorEvery: number; gentleMinutes: number; hard: number; good: number; flip: { window: number; good: number }; stages: { n: number; id: string; name: string; why: string }[]; gentle: string[] }
++  health: Record<Note19, string>
++  minutes: number[]
++  open: Line[]
++  openMoving: Line[]
++  close: Line[]
++  plans: Record<KickId, { need: string; stages: Record<string, Record<string, Lists>> }>
++  practices: Record<string, Script>
++}
++const P = pack as unknown as Pack
++export const ARC = P.arc
++export const BRAIN_VERSION = P.version
++export const PRACTICE_TYPES = Object.keys(P.practices)
++export const scriptOf = (type: string): Script | undefined => P.practices[type]
++
++/** The pack holds lists for these lengths; any other length reads the nearest one below it. */
++export const minutesKey = (m: number) => [...P.minutes].reverse().find((x) => x <= m) ?? P.minutes[0]
++/**
++ * A note can change the plan itself (pain brings movement in), so with several notes the list of the first one in
++ * this order leads, and whatever another note rules out is taken away. The result is always inside what the brain
++ * allows for all of them together (tested for every pair and triple).
++ */
++const LEAD: Note19[] = ['pain', 'mobility', 'pregnancy', 'heart', 'breathing', 'panic', 'hearing', 'low-vision']
++export function kindsFor(kick: KickId, stage: number, minutes: number, health: Health19): string[] {
++  const st = P.plans[kick].stages[String(stage)][String(minutesKey(minutes))]
++  if (health === null) return st.before
++  if (!health.length) return st.asked
++  const lead = LEAD.find((n) => health.includes(n))!
++  return st.by[lead].filter((t) => !P.practices[t].not.some((n) => health.includes(n)))
++}
++
++export interface Played { type: string; mood: number | null }
++const answered = (h: Played[]) => h.filter((x): x is { type: string; mood: number } => x.mood != null)
++export const twoHard19 = (history: Played[]) => { const a = answered(history).slice(-2); return a.length === 2 && a.every((x) => x.mood <= ARC.hard) }
++
++export interface FlipState { done: number; stage: 1 | 2 | 3; flipped: boolean; complete: boolean; heavy: boolean; direction: 'lighter' | 'heavier' | 'steady' | 'too-early'; good: number; of: number }
++/** Where the StateFlip stands. `done` is passed when chapters were played before this version kept their kind. */
++export function flipState19(history: Played[], shape: PlanShape, done = history.length): FlipState {
++  const a = answered(history), last = a.slice(-ARC.flip.window)
++  const good = last.filter((x) => x.mood >= ARC.good).length
++  const flipped = done >= shape.y && last.length >= ARC.flip.window && good >= ARC.flip.good
++  const mean = (l: { mood: number }[]) => l.reduce((s, x) => s + x.mood, 0) / l.length
++  const d = a.length >= 6 ? mean(a.slice(-3)) - mean(a.slice(0, 3)) : null
++  let stage = done < shape.x ? 1 : done < shape.y ? 2 : 3
++  // A stage is not entered on a heavy stretch: the plan waits a chapter, it does not push.
++  if (twoHard19(history) && (done === shape.x || done === shape.y)) stage -= 1
++  return { done, stage: stage as 1 | 2 | 3, flipped, complete: done >= shape.chapters, heavy: twoHard19(history), direction: d === null ? 'too-early' : d >= 1 ? 'lighter' : d <= -1 ? 'heavier' : 'steady', good, of: last.length }
++}
++
++/** Per kind of practice: how often it left the person lighter or heavy, and when it was last played. */
++export function learned19(history: Played[]) {
++  const by: Record<string, { good: number; hard: number; last: number; lastHard: number }> = {}
++  history.forEach((x, i) => {
++    const t = (by[x.type] ??= { good: 0, hard: 0, last: -1, lastHard: -1 })
++    t.last = i
++    if (x.mood != null && x.mood >= ARC.good) t.good++
++    if (x.mood != null && x.mood <= ARC.hard) { t.hard++; t.lastHard = i }
++  })
++  const done = history.length
++  const resting = Object.keys(by).filter((k) => by[k].hard >= ARC.restAfterHard && by[k].hard > by[k].good && done - by[k].lastHard <= ARC.restChapters)
++  const anchors = Object.keys(by).filter((k) => by[k].good >= ARC.anchorAfterGood && by[k].good > by[k].hard).sort((x, y) => by[y].good - by[x].good || (x < y ? -1 : 1))
++  return { by, resting, anchors }
++}
++
++export type ChapterKind = 'gentle' | 'repeat' | 'anchor' | 'new'
++export interface Chapter19 { type: string; name: string; minutes: number; stage: 1 | 2 | 3; kind: ChapterKind; why: string }
++export interface ChapterAsk { kick: KickId; health: Health19; minutes: number; shape: PlanShape; history: Played[]; done?: number; /** Kinds the person said are not for them, with the chapter count when they said it. */ nos?: { type: string; done: number }[] }
++
++/** Tonight's chapter: brain v6's `chapterFor`, line for line, over the pack's lists. */
++export function chapterFor19(p: ChapterAsk): Chapter19 | null {
++  const history = p.history, st = flipState19(history, p.shape, p.done), L = learned19(history)
++  const minutes = st.heavy ? Math.min(p.minutes, ARC.gentleMinutes) : p.minutes
++  const list = kindsFor(p.kick, st.stage, minutes, p.health)
++  const no = new Set((p.nos ?? []).filter((n) => st.done - n.done <= ARC.restChapters).map((n) => n.type))
++  const open = list.filter((t) => !L.resting.includes(t) && !no.has(t))
++  const pool = open.length ? open : list
++  if (!pool.length) return null
++  const out = (type: string, kind: ChapterKind, why: string): Chapter19 => { const T = P.practices[type]; return { type, name: T.name, minutes: Math.max(T.minutes[0], Math.min(T.minutes[1], minutes)), stage: st.stage, kind, why } }
++  const mech = (t: string) => P.practices[t].kind
++  const last = history.at(-1)
++  let run = 0
++  for (let i = history.length - 1; i >= 0 && history[i].type === last!.type; i--) run++
++  if (st.heavy) {
++    const kind = pool.find((t) => ARC.gentle.includes(mech(t)) && t !== last?.type) ?? pool.find((t) => ARC.gentle.includes(mech(t))) ?? pool[0]
++    return out(kind, 'gentle', 'it has been heavy, so this one is short')
++  }
++  if (last && pool.includes(last.type) && run < ARC.repeat && !(last.mood != null && last.mood <= ARC.hard)) return out(last.type, 'repeat', run === 1 ? 'the same as last time, so you know how it goes' : 'once more, then something new')
++  let sinceAnchor = 0
++  for (let i = history.length - 1; i >= 0 && !L.anchors.includes(history[i].type); i--) sinceAnchor++
++  const anchor = L.anchors.find((t) => pool.includes(t) && t !== last?.type)
++  if (anchor && sinceAnchor >= ARC.anchorEvery - 1) return out(anchor, 'anchor', 'this one has left you lighter before')
++  const fresh = pool.filter((t) => t !== last?.type).map((t, i) => ({ t, i })).sort((a, b) => (L.by[a.t]?.last ?? -1) - (L.by[b.t]?.last ?? -1) || a.i - b.i)
++  return out(fresh[0]?.t ?? pool[0], 'new', ARC.stages[st.stage - 1].why)
++}
++
++const say = (l: Line, conds: string[]) => { const c = conds.find((x) => l.alt?.[x]); return { say: c ? l.alt![c] : l.say, s: l.s } }
++/** The script as the player wants it, with the lines for this person's notes. */
++export function practice19(type: string, health: Health19): Practice | null {
++  const T = P.practices[type]
++  if (!T) return null
++  const conds = (health ?? []).map((n) => P.health[n])
++  return { id: type, name: T.name, what: T.what, not: [], ask: false, paced: T.paced, once: T.once, steps: T.steps.map((l) => say(l, conds)), open: (T.moving ? P.openMoving : P.open).map((l) => say(l, conds)), close: P.close.map((l) => say(l, conds)), stop: T.stop }
++}
+diff --git a/src/v19/store.ts b/src/v19/store.ts
+new file mode 100644
+index 0000000..77fe5d6
+--- /dev/null
++++ b/src/v19/store.ts
+@@ -0,0 +1,51 @@
++import { z } from 'zod'
++import type { CheckIn } from '../lib/journey'
++import { readJson, removeKey, writeJson } from '../lib/storage'
++import { readHealth, writeHealth } from '../v18/store'
++import type { HealthNote } from '../v18/practice'
++import type { Health19, Note19, Played } from './brain'
++
++/** Design v19 (J504): what v19 keeps, in this browser only. */
++const HEALTH = 'aurelia.v19.health'
++const KINDS = 'aurelia.v19.kinds'
++const NOS = 'aurelia.v19.nos'
++const FLIPPED = 'aurelia.v19.flipped'
++
++const note = z.enum(['breathing', 'heart', 'pregnancy', 'pain', 'mobility', 'panic', 'hearing', 'low-vision'])
++const V18: Note19[] = ['breathing', 'heart', 'pregnancy', 'pain']
++/** The answer given in v18 counts here too; `null` = never answered. */
++export function readHealth19(): Health19 {
++  const own = readJson<Note19[] | null | undefined>(HEALTH, z.array(note).nullable(), undefined)
++  return own !== undefined ? own : readHealth()
++}
++/**
++ * Kept twice: in full for v19, and as v18's four notes for the parts that are v18's (the chat, the minute of breathing).
++ * Panic attacks count as "breathing" there, so slow paced breathing is not offered.
++ */
++export function writeHealth19(h: Health19) {
++  writeJson(HEALTH, h)
++  writeHealth(h === null ? null : ([...new Set(h.map((n) => (n === 'panic' ? 'breathing' : n)).filter((n) => V18.includes(n)))] as HealthNote[]))
++}
++
++/** Which kind of practice each chapter was, by the time it was played. The answer to it is the check-in of that time. */
++const kinds = z.array(z.object({ at: z.number(), type: z.string().max(40) }))
++export const readKinds = () => readJson(KINDS, kinds, [])
++export const addKind = (at: number, type: string) => writeJson(KINDS, [...readKinds().filter((k) => k.at !== at), { at, type }])
++export const history19 = (checkIns: Pick<CheckIn, 'at' | 'mood'>[]): Played[] => readKinds().map((k) => ({ type: k.type, mood: checkIns.find((c) => c.at === k.at)?.mood ?? null }))
++
++/** "Not for me": that kind rests for a while. Nothing else is kept about it. */
++const nos = z.array(z.object({ type: z.string().max(40), done: z.number() }))
++export const readNos = () => readJson(NOS, nos, [])
++export const addNo = (type: string, done: number) => writeJson(NOS, [...readNos().filter((n) => n.type !== type), { type, done }])
++export const dropNo = (type: string) => writeJson(NOS, readNos().filter((n) => n.type !== type))
++
++/** The moment "this has changed" is shown once a plan. */
++export const flipSeen = () => readJson<boolean>(FLIPPED, z.boolean(), false)
++export const markFlipSeen = () => writeJson(FLIPPED, true)
++
++/** A new plan starts clean; the health notes stay. */
++export function clearPlan19() {
++  removeKey(KINDS)
++  removeKey(NOS)
++  removeKey(FLIPPED)
++}
+diff --git a/src/v19/tonight.ts b/src/v19/tonight.ts
+new file mode 100644
+index 0000000..4c13cc3
+--- /dev/null
++++ b/src/v19/tonight.ts
+@@ -0,0 +1,68 @@
++import type { CheckIn } from '../lib/journey'
++import type { KickFlip } from '../v15/kickstart'
++import type { Practice } from '../v18/practice'
++import { ARC, chapterFor19, flipState19, learned19, practice19, scriptOf, type Chapter19, type ChapterKind, type FlipState } from './brain'
++import { addKind, history19, readHealth19, readKinds, readNos } from './store'
++
++/**
++ * Design v19 (J504): tonight's chapter and where the plan stands, in words. Reads what this browser keeps and asks the
++ * brain (`brain.ts`). The words are read at any hour, so none of them names a time of day (natural-conversation C7);
++ * none promises an outcome (NN2); "left you lighter" is only said when their own check-ins say so (C6).
++ */
++export interface Tonight { practice: Practice; chapter: Chapter19; why: string }
++
++/** Why this one, in one short line under its name (it must not push the ask field off the first screen). */
++export const WHY: Record<ChapterKind, (stage: 1 | 2 | 3) => string> = {
++  new: (stage) => ['A first, easy one', 'One to make a habit of', 'One for doing it on your own'][stage - 1],
++  repeat: () => 'The same as last time',
++  anchor: () => 'It left you lighter before',
++  gentle: () => 'Short, after heavy days',
++}
++
++/**
++ * A review sample (`?journey=…`, labelled Example on screen) comes with check-ins but no kinds. So that the sample
++ * shows what v19 does, its chapters get the kinds the brain would have picked for those answers. Only ever for an
++ * example record: a real person's earlier chapters are never given a kind after the fact.
++ */
++export function adoptSample(flip: KickFlip, checkIns: CheckIn[], example: boolean, minutes: number) {
++  if (!example || !checkIns.length || readKinds().length) return
++  const history: { type: string; mood: number | null }[] = []
++  for (const c of checkIns) {
++    const pick = chapterFor19({ kick: flip.id, health: readHealth19(), minutes, shape: flip.shape, history })
++    if (!pick) return
++    addKind(c.at, pick.type)
++    history.push({ type: pick.type, mood: c.mood })
++  }
++}
++
++export function tonight19(flip: KickFlip, checkIns: CheckIn[], done: number, minutes: number): Tonight | null {
++  const health = readHealth19()
++  const c = chapterFor19({ kick: flip.id, health, minutes, shape: flip.shape, history: history19(checkIns), done, nos: readNos() })
++  const practice = c && practice19(c.type, health)
++  return c && practice ? { practice, chapter: c, why: WHY[c.kind](c.stage) } : null
++}
++/** A chapter left half-way is carried on with the practice it was, whatever tonight's would be. */
++export const byId19 = (type: string): Practice | null => practice19(type, readHealth19())
++
++export interface Standing { state: FlipState; stage: string; line: string; works: string[]; resting: string[] }
++/** Journey's "where it stands": the stage, what the last check-ins say, what works, what is resting. */
++export function standing19(flip: KickFlip, checkIns: CheckIn[], done: number): Standing {
++  const history = history19(checkIns)
++  // The flip is read from every answer the person gave, also the ones from before this version kept the kind.
++  const kinds = readKinds()
++  const all = checkIns.map((c) => ({ type: kinds.find((k) => k.at === c.at)?.type ?? '', mood: c.mood }))
++  const state = flipState19(all, flip.shape, done)
++  const L = learned19(history)
++  const name = (t: string) => scriptOf(t)?.name ?? t
++  const no = readNos().filter((n) => done - n.done <= ARC.restChapters).map((n) => n.type)
++  const line = state.flipped
++    ? `${state.good} of your last ${state.of} chapters left you lighter. That is the change this plan is for.`
++    : state.of === 0
++      ? 'Nothing to read yet. It starts with how you feel after a chapter.'
++      : state.heavy
++        ? 'The last two were heavy. The next ones are short, and the plan waits for you.'
++        : state.of < ARC.flip.window
++          ? `${state.good === 0 ? 'Not lighter yet' : `${state.good} of ${state.of} so far left you lighter`}, after ${state.of} ${state.of === 1 ? 'chapter' : 'chapters'}. A pattern takes ${ARC.flip.window}.`
++          : `${state.good} of your last ${state.of} chapters left you lighter.`
++  return { state, stage: ARC.stages[state.stage - 1].name, line, works: L.anchors.map(name), resting: [...new Set([...L.resting, ...no])].map(name) }
++}
+diff --git a/src/v19/useV19.ts b/src/v19/useV19.ts
+new file mode 100644
+index 0000000..beaf0f1
+--- /dev/null
++++ b/src/v19/useV19.ts
+@@ -0,0 +1,8 @@
++import { lineOn } from '../versions/inherits'
++import { useUiVersion } from '../versions/useUiVersion'
++
++/**
++ * Design v19 is on (J504): v18 plus the brain's own plan for each night (brain v6), health notes that can be changed,
++ * and a StateFlip that is read from the person's own check-ins (docs/design/v19-ux-audit.md). `useV18()` is true here too.
++ */
++export const useV19 = (): boolean => lineOn(useUiVersion(), 19)
+diff --git a/src/v19/v19.test.tsx b/src/v19/v19.test.tsx
+new file mode 100644
+index 0000000..e470f16
+--- /dev/null
++++ b/src/v19/v19.test.tsx
+@@ -0,0 +1,86 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { beforeEach, describe, expect, it } from 'vitest'
++import { KICK_FLIPS } from '../v15/kickstart'
++import { readHealth } from '../v18/store'
++import { lineOn } from '../versions/inherits'
++import { UI_VERSIONS } from '../versions/versions'
++import { healthHint } from './brain'
++import { addKind, addNo, clearPlan19, history19, readHealth19, readKinds, readNos, writeHealth19 } from './store'
++import { adoptSample, standing19, tonight19 } from './tonight'
++
++/** Design v19 (J504): what it is built on, what it keeps in the browser, and the words on Journey. */
++const sleep = KICK_FLIPS.find((k) => k.id === 'sleep')!
++const read = (f: string) => readFileSync(resolve(__dirname, '../..', f), 'utf8')
++const ins = (moods: number[]) => moods.map((mood, i) => ({ at: 1000 + i, mood }))
++
++describe('design v19', () => {
++  beforeEach(() => localStorage.clear())
++
++  it('is v18 and what v18 is built on, and not v16 or v17', () => {
++    expect([13, 14, 15, 18, 19].map((v) => lineOn(19, v))).toEqual([true, true, true, true, true])
++    expect([16, 17].map((v) => lineOn(19, v))).toEqual([false, false])
++    expect([lineOn(18, 19), lineOn(18, 16), lineOn(18, 15), lineOn(17, 16)]).toEqual([false, false, true, true])
++    expect(UI_VERSIONS.at(-1)!.id).toBe(19)
++  })
++  it('every rule written for v18 also names v19', () => {
++    for (const f of ['src/styles/versions.css', 'src/styles/motion.css', 'src/styles/desktop.css', 'src/v18/v18.css']) for (const sel of read(f).match(/[^{}]*\[data-ui-version='18'\][^{}]*\{/g) ?? []) expect(sel, `${f}: ${sel}`).toContain("[data-ui-version='19']")
++  })
++  it('keeps the health notes in full, and v18’s four for the parts that are v18’s', () => {
++    expect(readHealth19()).toBeNull()
++    writeHealth19(['panic', 'hearing', 'pain'])
++    expect(readHealth19()).toEqual(['panic', 'hearing', 'pain'])
++    // Panic attacks rule out slow paced breathing, so v18's minute of breathing is not offered.
++    expect(readHealth()).toEqual(['breathing', 'pain'])
++    expect(healthHint(readHealth19())).toBe('Panic attacks, Hard of hearing, Pain or an injury')
++    writeHealth19(null)
++    expect([readHealth19(), readHealth()]).toEqual([null, null])
++    expect(healthHint(null)).toMatch(/fine for everyone/)
++    writeHealth19([])
++    expect(healthHint(readHealth19())).toBe('Nothing to work around')
++  })
++  it('an answer given in v18 counts until v19 has its own', () => {
++    localStorage.setItem('aurelia.v18.health', JSON.stringify(['heart']))
++    expect(readHealth19()).toEqual(['heart'])
++  })
++  it('remembers which kind each chapter was, and reads the answer from the check-in of that time', () => {
++    addKind(1000, 'pmr')
++    addKind(1001, 'body-scan')
++    expect(history19(ins([4]))).toEqual([{ type: 'pmr', mood: 4 }, { type: 'body-scan', mood: null }])
++    addNo('pmr', 2)
++    expect(readNos()).toEqual([{ type: 'pmr', done: 2 }])
++    clearPlan19()
++    expect([readKinds(), readNos()]).toEqual([[], []])
++  })
++  it('tonight: a first easy one, then the same again, with the reason in a line', () => {
++    writeHealth19([])
++    const first = tonight19(sleep, [], 0, 10)!
++    expect([first.chapter.kind, first.why]).toEqual(['new', 'A first, easy one'])
++    addKind(1000, first.chapter.type)
++    const second = tonight19(sleep, ins([4]), 1, 10)!
++    expect([second.chapter.type, second.why]).toEqual([first.chapter.type, 'The same as last time'])
++    addKind(1001, first.chapter.type)
++    expect(tonight19(sleep, ins([4, 1]), 2, 10)!.chapter.type).not.toBe(first.chapter.type)
++    addKind(1002, 'pmr')
++    const gentle = tonight19(sleep, ins([4, 1, 2]), 3, 10)!
++    expect([gentle.chapter.kind, gentle.chapter.minutes <= 3, gentle.why]).toEqual(['gentle', true, 'Short, after heavy days'])
++  })
++  it('Journey says where it stands in plain words, and never calls it changed by counting', () => {
++    expect(standing19(sleep, [], 0).line).toMatch(/Nothing to read yet/)
++    expect(standing19(sleep, ins([4]), 1).line).toBe('1 of 1 so far left you lighter, after 1 chapter. A pattern takes 7.')
++    expect(standing19(sleep, ins([3, 3, 3]), 3).line).toBe('Not lighter yet, after 3 chapters. A pattern takes 7.')
++    expect(standing19(sleep, ins([3, 1, 2]), 3)).toMatchObject({ line: expect.stringMatching(/The last two were heavy/), state: { heavy: true } })
++    const many = ins(Array.from({ length: 30 }, () => 3))
++    expect(standing19(sleep, many, 30)).toMatchObject({ stage: 'Make it yours', state: { flipped: false } })
++    expect(standing19(sleep, ins(Array.from({ length: 30 }, (_, i) => (i % 4 ? 4 : 3))), 30).state.flipped).toBe(true)
++  })
++  it('a review sample gets the kinds the brain would have picked; a real person’s past never does', () => {
++    writeHealth19([])
++    adoptSample(sleep, ins([4, 4, 3]), false, 10)
++    expect(readKinds()).toEqual([])
++    adoptSample(sleep, ins([4, 4, 3]), true, 10)
++    expect(readKinds().map((k) => k.at)).toEqual([1000, 1001, 1002])
++    expect(new Set(readKinds().map((k) => k.type)).size).toBe(1)
++    expect(standing19(sleep, ins([4, 4, 3]), 3).works).toHaveLength(1)
++  })
++})
+diff --git a/src/versions/inherits.ts b/src/versions/inherits.ts
+index 4287db4..47882df 100644
+--- a/src/versions/inherits.ts
++++ b/src/versions/inherits.ts
+@@ -4,7 +4,13 @@ import { RELEASES } from './releases'
+  * Design versions from v13 on are one line: each is the one before plus its own changes (v14 = v13 + …, v16 = v15 + …).
+  * `lineOn(ui, from)` is true when the picked version is `from` or a later one of that line, and that version is released.
+  * A version may name the one it was built on (third value): v18 was built on v15 (J489), so it is v15 plus its own
+- * changes and does not carry v16's or v17's.
++ * changes and does not carry v16's or v17's. v19 was built on v18 (J504), so it carries what v18 carries.
+  */
+-const LINE: [number, boolean, number?][] = [[13, RELEASES.uiV13], [14, RELEASES.uiV14], [15, RELEASES.uiV15], [16, RELEASES.uiV16], [17, RELEASES.uiV17], [18, RELEASES.uiV18, 15]]
+-export const lineOn = (ui: number, from: number): boolean => LINE.some(([id, on, base]) => id === ui && on && (from === id || from <= (base ?? id)))
++const LINE: [number, boolean, number?][] = [[13, RELEASES.uiV13], [14, RELEASES.uiV14], [15, RELEASES.uiV15], [16, RELEASES.uiV16], [17, RELEASES.uiV17], [18, RELEASES.uiV18, 15], [19, RELEASES.uiV19, 18]]
++/** Is `from` the version `id` or one it was built on? A base is followed to its own base: v19 is v18, so v15, and not v16 or v17. */
++const carries = (id: number, from: number): boolean => {
++  if (from === id) return true
++  const base = LINE.find(([x]) => x === id)?.[2]
++  return base === undefined ? from <= id : carries(base, from)
++}
++export const lineOn = (ui: number, from: number): boolean => LINE.some(([id, on]) => id === ui && on && carries(id, from))
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 85ab7c7..2d528d6 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -98,6 +98,8 @@ export const RELEASES = {
+   uiV17: BUILD.environment !== 'production',
+   /** Design v18 (U376, J489): built on v15 after an audit of v15 alone: a living light, motion with meaning, gentle sound made in the browser, and the plan's own moments (the plan reveal, the check-in, the milestone) as interactions. Staging only until asked. */
+   uiV18: BUILD.environment !== 'production',
++  /** Design v19 (U388, J504): v18 plus the brain's own plan for each night (brain v6: 40 guided practices, repeated before they change, short after hard nights), eight health notes that can be changed in Me, and a StateFlip read from the person's own check-ins. Staging only until asked. */
++  uiV19: BUILD.environment !== 'production',
+   /** The chat's interactions and Admin → Interaksi (U383, J502): practices, pages, messages, reminders and more, by rule, in the chat of design v18. Staging only until asked. */
+   interactions: BUILD.environment !== 'production',
+   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
+diff --git a/src/versions/v10.test.ts b/src/versions/v10.test.ts
+index b383009..2b641d5 100644
+--- a/src/versions/v10.test.ts
++++ b/src/versions/v10.test.ts
+@@ -12,7 +12,7 @@ const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
+ describe('design version 10', () => {
+   it('is offered on staging after v9 (v11 after it), behind RELEASES.uiV10, and not on production', () => {
+     expect(RELEASES.uiV10).toBe(true)
+-    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 121, 122, 123, 124, 13, 14, 15, 16, 17, 18])
++    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 121, 122, 123, 124, 13, 14, 15, 16, 17, 18, 19])
+     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 10)).toBe(false)
+   })
+ 
+diff --git a/src/versions/v8.test.ts b/src/versions/v8.test.ts
+index 79d397e..03bc5db 100644
+--- a/src/versions/v8.test.ts
++++ b/src/versions/v8.test.ts
+@@ -34,7 +34,7 @@ describe('design version 8', () => {
+       for (const part of selector.split(/,(?![^(]*\))/)) {
+         if (!/\.v8-/.test(part)) continue
+         // v9 inherits v8 (A93), v10 inherits v9 (U261), v11 inherits v10, v12 inherits v11, v13 branches off v8, and v14 is v13: widened with :is(), never to v1–v7.
+-        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'])")
++        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'])")
+       }
+     }
+   })
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 88fd471..a9461a6 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -1097,6 +1097,65 @@ export const UI_VERSIONS: UiVersion[] = [
+         },
+       ]
+     : []),
++  // v19 (U388, J504): v18 plus the brain's own plan (brain v6), health notes that can be changed, and a StateFlip read from check-ins. Staging only (RELEASES.uiV19); not in PRODUCTION_VERSIONS.
++  ...(RELEASES.uiV19
++    ? [
++        {
++          id: 19,
++          name: 'Version 19',
++          summary: 'Version 18, with the AI brain behind every night: 40 guided practices instead of 8, the same one a few nights running before it changes, short after hard nights. Health notes can be changed in Me. And the plan no longer ends by counting to 42: it reads from your own check-ins whether the state has changed.',
++          previews: [
++            {
++              key: 'v19-today',
++              screen: 'Today',
++              before: '/versions/v19/before-today.webp',
++              after: '/versions/v19/today.webp',
++              caption: 'Version 18 named tonight’s practice. Version 19 also says why this one: a first easy one, the same as last time, one that left you lighter before, or a short one after heavy days.',
++              changes: ['The brain picks the practice from what you played and answered', 'One line says why this one', 'The length is the script’s own, never stretched'],
++            },
++            {
++              key: 'v19-health',
++              screen: 'Start, the health question',
++              before: '/versions/v19/before-health.webp',
++              after: '/versions/v19/health.webp',
++              caption: 'Version 18 asked about four things, in rows. Version 19 asks about eight, as chips, and says where to change the answer later.',
++              changes: ['Eight notes instead of four', 'Walking, panic attacks, hearing and sight have their own lines in the practices', 'Change it any time in Me'],
++            },
++            {
++              key: 'v19-after',
++              screen: 'After a chapter',
++              before: '/versions/v19/before-after.webp',
++              after: '/versions/v19/after.webp',
++              caption: 'Version 18 had no way to say a practice does not suit you. Version 19 has one quiet line; that kind then rests for seven chapters.',
++              changes: ['“This one is not for me”', 'It rests, it is not deleted', 'Two heavy answers rest it too'],
++            },
++            {
++              key: 'v19-journey',
++              screen: 'Journey',
++              before: '/versions/v19/before-journey.webp',
++              after: '/versions/v19/journey.webp',
++              caption: 'Version 18 counted chapters to 42. Version 19 reads the change from your own answers: which of three steps you are on, how many of the last seven chapters left you lighter, what works for you and what is resting.',
++              changes: ['Three steps, not a countdown', 'Changed = five of your last seven chapters left you lighter', 'What works for you, by name'],
++            },
++            {
++              key: 'v19-me',
++              screen: 'Me',
++              before: '/versions/v19/before-me.webp',
++              after: '/versions/v19/me.webp',
++              caption: 'In Version 18 the health answer could never be changed. Now it is a row in Me that says what is kept, and opens the same question.',
++              changes: ['Health notes, in a row', 'The same question, any time', 'Rather not say takes you back to practices that are fine for everyone'],
++            },
++          ],
++          changes: [
++            { group: 'The plan for each night', items: ['The practice comes from the AI brain (brain v6): 40 guided practices across the four plans, in three steps, instead of 8 in a fixed rotation.', 'The same practice up to three nights running, then another kind: a practice needs a few tries before you can say if it suits you.', 'A practice that left you lighter twice comes back every third chapter. One that left you heavy twice rests for seven chapters.', 'After two heavy check-ins the next chapters are three minutes and ask nothing of you, and the plan does not move up a step.', 'A chapter is as long as its script can fill: three lines are never stretched to ten minutes.'] },
++            { group: 'Health notes', items: ['Eight things to work around instead of four: walking, panic attacks, hearing and low vision are new.', 'The practices have their own lines for each note: hands instead of feet, something to hear instead of something to see.', 'They can be changed or taken back in Me. Until the question is answered you only get practices that are fine for everyone.'] },
++            { group: 'Whether it has changed', items: ['Journey shows where the plan stands: step 1, 2 or 3, how many of your last seven chapters left you lighter, what works for you, what is resting.', '“This has changed” is said when five of your last seven chapters left you lighter, and not before the second step. It is never said for counting chapters.', 'After a chapter: “This one is not for me”. That kind rests for seven chapters.'] },
++            { group: 'Library', items: ['The page is called Library on the phone too, like its tab.'] },
++            { group: 'Good to know', items: ['Everything else is Version 18: the light, the sound, the player, the safety check before anything answers.', 'No AI runs in the app: the brain’s rules and scripts are a file in the app, and a test holds every pick equal to the brain’s own.', 'The sizes (three nights, seven chapters, five of seven) are ours, not from a study, and a clinician has not reviewed them (docs/design/v19-ux-audit.md).', 'The chat still names Version 18’s eight practices. The background sound is still a short loop.'] },
++          ],
++        },
++      ]
++    : []),
+ ]
+ 
+ const KEY = 'aurelia.ui.version'

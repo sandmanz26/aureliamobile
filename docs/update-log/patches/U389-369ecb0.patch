@@ -1,0 +1,60 @@
+From 369ecb0457817f128eebd090fa06f3e83beec6a1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 06:13:34 +0000
+Subject: [PATCH] U389, J504: v19 on a desktop: where it stands in the left
+ column, the after line centred, the health sheet as a dialog
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/design/v19-ux-audit.md b/docs/design/v19-ux-audit.md
+index 79906ea..5babb4a 100644
+--- a/docs/design/v19-ux-audit.md
++++ b/docs/design/v19-ux-audit.md
+@@ -64,3 +64,19 @@ research: no real person has used v19.**
+ - A chapter can be **shorter than the minutes chosen** when its script cannot fill them (a two-to-five-minute practice in a ten-minute plan). The screen says the real length.
+ - Chapters played **before v19** have no kind, so "Works for you" starts empty for someone who switches from v18.
+ - "Changed" is read from **self-report only**.
++
++## 6 · On a computer (U389)
++
++v19 carries v18's desktop layout (J503) and adds three rules of its own in `src/styles/desktop.css`, all inside a
++1024px query and naming version 19: where the plan stands sits in the left column of Journey, under the person's line
++(it had landed on top of the path card); the quiet line after a chapter is centred; the health sheet is a centred
++dialog. Looked at 1440 × 900 and 1024 × 768, eight screens each: no sideways scroll, Today and Journey fit one screen.
++
++![Today](v19/desktop-today.webp)
++![Journey](v19/desktop-journey.webp)
++![Health question](v19/desktop-health.webp)
++![After a chapter](v19/desktop-after.webp)
++![Health notes in Me](v19/desktop-me-sheet.webp)
++
++Not done: Welcome is still one 520px card, and Me and Sessions leave the lower half empty on a 1920px screen (both
++named in J503).
+diff --git a/src/styles/desktop.css b/src/styles/desktop.css
+index 763005d..ea52bfb 100644
+--- a/src/styles/desktop.css
++++ b/src/styles/desktop.css
+@@ -545,6 +545,22 @@
+ }
+ 
+ /* From 1280px the conversation makes room for the plan beside it. */
++/* v19 (J504): its own two pieces on a wide screen. Where the plan stands sits in the left column, under the person's
++   line (the path keeps the right column); the quiet line after a chapter is centred with the button under it. */
++@media (min-width: 1024px) {
++  :root[data-ui-version='19'] [data-v18-journey] > section[data-v19-standing] {
++    margin-top: 28px;
++    grid-column: 1;
++    grid-row: auto;
++  }
++  :root[data-ui-version='19'] [data-v18-player] :is([data-v19-not-for-me], [data-v19-rested]) {
++    justify-content: center;
++    text-align: center;
++  }
++  :root[data-ui-version='19'] [data-v19-health-sheet] [role='dialog'] {
++    padding: 28px 32px 28px;
++  }
++}
+ @media (min-width: 1280px) {
+   :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) body:has(> [data-desk-plan]) [data-chat-page] > :not([data-chat-header]) {
+     margin-right: 316px;

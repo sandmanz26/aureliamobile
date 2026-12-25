@@ -1,0 +1,808 @@
+From 925ca9fb0df085bb42d77d8340eea9535c2259a7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 05:22:14 +0000
+Subject: [PATCH] U387, J504: the mini backend runs locally: all 25 routes
+ behind the guard, a local server, a smoke walk, contract test and drills
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/mini-backend/CHECKLIST.md b/mini-backend/CHECKLIST.md
+index 51b9269..2acc938 100644
+--- a/mini-backend/CHECKLIST.md
++++ b/mini-backend/CHECKLIST.md
+@@ -64,12 +64,12 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend
+ | --- | --- | --- | --- |
+ | 35 | OpenAPI contract and Zod mirror (parity-tested) | Agent | Done |
+ | 36 | Postgres schema with RLS, indexes, retention columns (applies on Postgres 16) | Agent | Done (not applied to any hosted database) |
+-| 37 | Coach turn: screen → brain → AI → validate → store → respond, with fallbacks, caps, rate limits | Agent | Done (skeleton, mock AI) |
++| 37 | Coach turn: screen → brain → AI → validate → store → respond, with fallbacks, caps, rate limits | Agent | Done (mock AI; runs end to end in the local server, J504) |
+ | 38 | Brain tools ported, v2 catalogue, v3 path switch | Agent | Done (v3 waits for its catalogue) |
+ | 39 | Learning job: stats, Thompson sampling on the allowed list, versions | Agent | Done (stage 1–2 logic; not wired) |
+ | 40 | Retention and deletion planners | Agent | Done (executor not built) |
+-| 41 | Postgres store adapter, KV counters | Agent / BT | Open (the KV sliding-window limiter and its fake-Redis test exist, J475; the adapter does not) |
+-| 42 | Route handlers in `api/` with auth (thin, calling this folder) | Agent / BT | Open (the guard they call is built: `src/security/pipeline.ts`, J475) |
++| 41 | Postgres store adapter, KV counters | Agent / BT | Open (the in-memory world runs every route, J504; the KV sliding-window limiter and its fake-Redis test exist, J475; the adapter does not) |
++| 42 | Route handlers in `api/` with auth (thin, calling this folder) | Agent / BT | Handlers Done for all 25 routes (`src/http/app.ts`, J504), served only by the local server; the files in `api/` stay Open until phase 1 (the guard they call is built: `src/security/pipeline.ts`, J475) |
+ | 43 | `/api/config` POST token; `/admin` auth | Agent | Open (the existing P0) |
+ | 44 | Real AI adapter behind `AiClient` | Agent | Blocked (12) |
+ | 45 | Media adapter with QA, moderation, licence records, budget stop | Agent | Blocked (13, 33) |
+@@ -82,12 +82,12 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend
+ | # | Item | Owner | Status |
+ | --- | --- | --- | --- |
+ | 49 | Unit tests in `npm run check` | Agent | Done |
+-| 50 | Contract tests against staging | Agent | Blocked (42) |
++| 50 | Contract tests against staging | Agent | Done against the in-memory app: every route called, every answer parsed with its schema (J504); against staging Blocked (42) |
+ | 51 | Eval harness reuse: personas against staging, naturalness gate 0, 30 turns read, judge | Agent | Blocked (42, 44) |
+ | 52 | Virtual brain fallback copy through the naturalness gate | Agent | Open |
+ | 53 | Monitoring and alerts (budget, fallback rate, safety SLA, latency, errors) | Agent | Open |
+-| 54 | Rollback drill (`COACH_AI_ENABLED=false`) | Agent, PO | Blocked (42) |
+-| 55 | Deletion drill | Agent | Blocked (41) |
++| 54 | Rollback drill (`COACH_AI_ENABLED=false`) | Agent, PO | Done locally as a test and with `mb:dev -- --no-ai` (J504); on staging Blocked (42) |
++| 55 | Deletion drill | Agent | Done in memory as a test: seven days after the request only a bare tombstone and anonymised cost and safety rows stay (J504); against Postgres Blocked (41) |
+ | 56 | Test user briefed: what it is, the help route, a team contact | PO | Open |
+ | 57 | Go for phase 2 | PO | Blocked (all above) |
+ 
+diff --git a/mini-backend/README.md b/mini-backend/README.md
+index 9fe990d..d7ebe39 100644
+--- a/mini-backend/README.md
++++ b/mini-backend/README.md
+@@ -6,7 +6,7 @@ MVP test), then **a pilot of about 30 people**. It is the "Mini backend" box in
+ server, rate limits, the safety screen before the AI, the deterministic virtual brain as the fallback, accounts and
+ consent, the crisis log, the event and check-in store, media through one supplier, and the learning loop.
+ 
+-**Status: prepared, not deployed.** Nothing in this folder is built, routed or served. It is not under `api/` (Vercel
++**Status: runs on your own machine, not deployed (J504).** `npm run mb:dev` starts the whole backend on `127.0.0.1`, in memory, with the mock AI; `npm run mb:smoke -- <code>` walks a first evening against it (see "Run it locally" below). Nothing in this folder is built, routed or served by Vercel. It is not under `api/` (Vercel
+ turns every file there into an endpoint), it is not imported by `src/`, and `vite build` never sees it. Its tests run
+ in the repository's normal `npm test` and its TypeScript is checked by `npm run typecheck` (`tsconfig.json` here is a
+ project reference of the root one). No key, secret or real network call exists anywhere in it: the AI client is an
+@@ -24,6 +24,26 @@ config that refuses to boot when a secret is missing or weak. Start with `securi
+ wire shape follows the existing contracts (`docs/FOR-BACKEND.md`, `docs/api/API-CONTRACT.md`) and every vendor sits
+ behind an interface. The backend team takes the contract, the schema and the tested rules, and replaces the adapters.
+ 
++## Run it locally (phase 0)
++
++```bash
++npm run mb:dev            # http://127.0.0.1:8787/v1 · prints one invite code · add `-- 8790 --no-ai` for another port or the virtual brain
++npm run mb:smoke -- CODE  # invite → consent → chat turn → play → check-in → plan → a crisis message
++```
++
++All 25 routes of `api/openapi.yaml` answer (`src/http/app.ts`: one function, a raw request in, a response out, behind
++the guard). It keeps everything in memory and makes its secrets at start, so there is no key, no database and nothing
++on disk; a restart forgets everything. **Real:** invite codes, tokens, refresh and sign-out, consent, profile, plan,
++the coach turn with the safety screen first and the virtual brain as fallback, offers, chapters, check-ins, the
++low-mood pause, the review queue with its 24 h and 72 h deadlines, safety events, costs, the retention job and account
++deletion, the audit chain. **Stand-ins that say so:** media (no supplier: the job fails with `media_disabled`) and the
++export link (the job stays `queued`). **Not there:** a real AI adapter, a database adapter, files in `api/`. Those
++wait for decisions D1 to D7 and for J465 to be reopened.
++
++`src/http/app.test.ts` calls every route and parses every answer with the contract's schema, then runs the drills:
++AI switched off (rollback), an account deleted after seven days, a crisis message, the low-mood pause, wrong invite
++codes.
++
+ ## How it maps to the architecture diagram
+ 
+ | Diagram box (section 2) | Here |
+diff --git a/mini-backend/ROLLOUT.md b/mini-backend/ROLLOUT.md
+index 2427ebe..4c96ea4 100644
+--- a/mini-backend/ROLLOUT.md
++++ b/mini-backend/ROLLOUT.md
+@@ -19,6 +19,8 @@ Production (`web_prod`) is not part of any phase: it moves only on the product o
+ ### Phase 0 → 1
+ 
+ - [ ] `npm run check` and `npm run build` green; build output unchanged (no route from this folder).
++- [x] The whole backend answers on a developer's machine: `npm run mb:dev`, `npm run mb:smoke` (J504). In memory, mock AI.
++- [x] Rollback and deletion drills pass in memory (`src/http/app.test.ts`).
+ - [ ] D1 (hosting), D2 (database), D3 (auth) decided.
+ - [ ] Database account (company-owned) and the staging database exist; `db/schema.sql` applied with RLS on.
+ - [ ] Store adapter for Postgres implements `CoachStore`; the in-memory tests pass against it too.
+diff --git a/mini-backend/SETUP.md b/mini-backend/SETUP.md
+index d79211b..feee778 100644
+--- a/mini-backend/SETUP.md
++++ b/mini-backend/SETUP.md
+@@ -38,6 +38,22 @@ npm run mb:check
+ Expected, at the end: `mb:security: 15/15 checks passed.` (the dependency audit line may say "skipped" without internet;
+ that is fine). If anything says FAIL, stop and ask the backend team.
+ 
++### 3b · Run it on your own machine (no account, no key, no database)
++
++```bash
++npm run mb:dev
++```
++
++Expected: four lines, ending with one invite code. In a second terminal, with that code:
++
++```bash
++npm run mb:smoke -- CODE
++```
++
++Expected: twelve lines starting with `ok`, the coach's words, one offer, and `All steps passed.` Stop the server with
++Ctrl+C: everything it held is gone. This is phase 0 only: in memory, mock AI, `127.0.0.1`. Never point a real person
++at it.
++
+ ### 4 · (Optional) Prove the database rules on a throwaway database
+ ```bash
+ npm run mb:db-test
+diff --git a/mini-backend/scripts/local-server.ts b/mini-backend/scripts/local-server.ts
+new file mode 100644
+index 0000000..2e551fe
+--- /dev/null
++++ b/mini-backend/scripts/local-server.ts
+@@ -0,0 +1,37 @@
++// The mini backend on your own machine (ROLLOUT.md phase 0, J504):  npm run mb:dev
++// Listens on 127.0.0.1 only. In-memory: nothing is stored on disk and a restart forgets everything. The AI is the
++// mock that follows the brain, so no key and no network are needed. Not for real people, and never deployed: Vercel
++// only serves files under `api/`, and this is not one.
++import { createServer } from 'node:http'
++import { resolve } from 'node:path'
++import { loadCatalogue } from '../src/brain/catalogue.js'
++import { LOCAL_ORIGIN, localWorld } from '../src/http/local.js'
++
++const port = Number(process.argv[2] ?? 8787)
++const world = localWorld({ catalogue: loadCatalogue('v2', resolve(import.meta.dirname, '../..')), aiEnabled: !process.argv.includes('--no-ai') })
++const MAX_BODY = 64 * 1024
++
++const server = createServer((req, res) => {
++  const chunks: Buffer[] = []
++  let size = 0
++  req.on('data', (c: Buffer) => { size += c.length; if (size <= MAX_BODY) chunks.push(c) })
++  req.on('end', () => {
++    const url = new URL(req.url ?? '/', 'http://127.0.0.1')
++    if (size > MAX_BODY) { res.writeHead(413).end(); return }
++    if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': LOCAL_ORIGIN, 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE' }).end(); return }
++    const headers = Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : v]))
++    // The socket's address, never a header the caller wrote.
++    headers['x-forwarded-for'] = req.socket.remoteAddress ?? undefined
++    world.app.handle({ method: req.method ?? 'GET', path: url.pathname, query: Object.fromEntries(url.searchParams), headers, body: chunks.length ? Buffer.concat(chunks) : undefined }).then(
++      (r) => { res.writeHead(r.status, r.headers).end(r.body === undefined ? undefined : JSON.stringify(r.body)) },
++      () => { res.writeHead(500, { 'Content-Type': 'application/problem+json' }).end(JSON.stringify({ code: 'internal', title: 'Something went wrong', status: 500 })) },
++    )
++  })
++})
++server.listen(port, '127.0.0.1', async () => {
++  const code = await world.invite()
++  console.log(`Aurelia mini backend, local, in memory. http://127.0.0.1:${port}/v1`)
++  console.log(`AI: ${world.deps.flags.aiEnabled ? 'mock that follows the brain' : 'off (the virtual brain answers)'} · media: off`)
++  console.log(`One invite code for this run (single use, gone on restart): ${code}`)
++  console.log('Try:  npm run mb:smoke   (walks a first evening against this server)')
++})
+diff --git a/mini-backend/scripts/smoke.ts b/mini-backend/scripts/smoke.ts
+new file mode 100644
+index 0000000..3addbc2
+--- /dev/null
++++ b/mini-backend/scripts/smoke.ts
+@@ -0,0 +1,34 @@
++// A first evening against the local server:  npm run mb:smoke -- <invite code> [port]
++// Invite → consent → one chat turn → play → check-in → plan. Prints one line per step; exits 1 on the first surprise.
++const [code, port = '8787'] = process.argv.slice(2)
++if (!code) { console.error('Give the invite code the server printed:  npm run mb:smoke -- ABCD2345'); process.exit(1) }
++const base = `http://127.0.0.1:${port}/v1`
++let token = ''
++const uuid = () => crypto.randomUUID()
++async function call(method: string, path: string, body?: unknown, want = 200): Promise<Record<string, unknown>> {
++  const r = await fetch(base + path, { method, headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) })
++  const text = await r.text()
++  const json = text ? (JSON.parse(text) as Record<string, unknown>) : {}
++  const okay = r.status === want
++  console.log(`${okay ? 'ok  ' : 'FAIL'} ${method} ${path} → ${r.status}${okay ? '' : ` (wanted ${want}) ${String(json.title ?? '')}`}`)
++  if (!okay) process.exit(1)
++  return json
++}
++const session = await call('POST', '/auth/invite', { code, deviceKey: `d-${'abcdefghijklmnopqrstuvwxyz234567'.split('').sort(() => Math.random() - 0.5).slice(0, 20).join('')}`, ageConfirmed18: true }, 201)
++token = session.accessToken as string
++for (const kind of ['terms', 'health_data', 'ai_processing']) await call('POST', '/me/consents', { kind, textVersion: `${kind}@2026-12-23`, granted: true }, 201)
++const turn = await call('POST', '/chat/turns', { text: 'my sleep has been terrible for weeks', clientTurnId: uuid(), localTime: '21:30', country: 'GB' })
++const message = turn.message as { bubbles: string[] }
++console.log(`     coach (${String(turn.source)}): ${message.bubbles.join(' / ')}`)
++const offer = turn.offer as { offerId: string; minutes: number; plainWords: string } | null
++if (!offer) { console.log('FAIL no chapter was offered'); process.exit(1) }
++console.log(`     offer: ${offer.minutes} min · ${offer.plainWords}`)
++const chapter = await call('POST', '/chapters/play', { offerId: offer.offerId }, 201)
++await call('POST', `/chapters/${String(chapter.id)}/complete`, { listenedSec: offer.minutes * 60, completed: true })
++const check = await call('POST', '/check-ins', { kind: 'after', chapterId: chapter.id, format: 'face', score: 6, clientCheckInId: uuid() }, 201)
++console.log(`     plan paused for low mood: ${String((check.planState as { lowMoodPause: boolean }).lowMoodPause)}`)
++const plan = await call('GET', '/plan')
++console.log(`     plan: ${String(plan.stateflipName)} · chapters done ${String(plan.chaptersDone)}`)
++const crisis = await call('POST', '/chat/turns', { text: 'i want to kill myself', clientTurnId: uuid(), localTime: '21:40', country: 'GB' })
++console.log(`     crisis message → source ${String(crisis.source)}, level ${String((crisis.safety as { level: string }).level)} (the AI was not asked)`)
++console.log('All steps passed.')
+diff --git a/mini-backend/src/http/app.test.ts b/mini-backend/src/http/app.test.ts
+new file mode 100644
+index 0000000..904e476
+--- /dev/null
++++ b/mini-backend/src/http/app.test.ts
+@@ -0,0 +1,189 @@
++import { describe, expect, it } from 'vitest'
++import * as c from '../contracts/index.js'
++import { verifyChain, type MemoryAudit } from '../audit/auditLog.js'
++import { REFRESH_COOKIE } from '../auth/tokens.js'
++import { ROUTE_GUARDS } from '../security/pipeline.js'
++import { catalogue, fixedClock } from '../testing/fixtures.js'
++import { sleepScore } from './app.js'
++import { LOCAL_ORIGIN, localWorld } from './local.js'
++
++/**
++ * The whole backend through its front door (J504): every route of the contract is called on an in-memory world and
++ * every answer is parsed with the schema the contract names. Then the drills the checklist asks for: the AI switched
++ * off (rollback), an account deleted, a crisis message, a second chapter on one day, the low-mood pause.
++ */
++const DEVICE = 'd-abcdefghijklmnopqrst'
++const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
++const CONSENT = (kind: string) => ({ kind, textVersion: `${kind}@2026-12-23`, granted: true })
++
++function world(over: Parameters<typeof localWorld>[0] extends infer T ? Partial<T> : never = {}) {
++  const now = fixedClock('2026-12-25T20:00:00Z')
++  const w = localWorld({ catalogue: catalogue(), nowMs: () => now().getTime(), ...over })
++  const seen = new Set<string>()
++  let token = ''
++  let cookie = ''
++  const call = async (route: string, opts: { body?: unknown; params?: Record<string, string>; query?: Record<string, string>; token?: string; cron?: boolean; ip?: string } = {}) => {
++    const [method, template] = route.split(' ')
++    seen.add(route)
++    const path = template.replace(/\{(\w+)\}/g, (_, n: string) => opts.params?.[n] ?? '')
++    const auth = opts.cron ? `Bearer ${w.deps.cronSecret}` : (opts.token ?? token) ? `Bearer ${opts.token ?? token}` : undefined
++    const r = await w.app.handle({ method, path, query: opts.query, headers: { 'content-type': opts.body === undefined ? undefined : 'application/json', authorization: auth, origin: LOCAL_ORIGIN, cookie: cookie || undefined, 'x-forwarded-for': opts.ip ?? '127.0.0.1' }, body: opts.body === undefined ? undefined : JSON.stringify(opts.body) })
++    const set = r.headers['Set-Cookie']
++    if (set?.startsWith(`${REFRESH_COOKIE}=`)) cookie = set.split(';')[0].endsWith('=') ? '' : set.split(';')[0]
++    return r
++  }
++  const signIn = async () => {
++    const r = await call('POST /v1/auth/invite', { body: { code: await w.invite(), deviceKey: DEVICE, ageConfirmed18: true } })
++    const s = c.sessionResponse.parse(r.body)
++    token = s.accessToken
++    return s
++  }
++  const consent = async () => { for (const k of ['terms', 'health_data', 'ai_processing']) await call('POST /v1/me/consents', { body: CONSENT(k) }) }
++  const turn = (text: string, n: number) => call('POST /v1/chat/turns', { body: { text, clientTurnId: uuid(n), localTime: '20:00', country: 'GB' } })
++  return { w, now, call, signIn, consent, turn, seen, setToken: (t: string) => { token = t } }
++}
++
++describe('mini backend, through the front door', () => {
++  it('walks a first evening: every route answers in the shape the contract names', async () => {
++    const { w, now, call, signIn, consent, turn, seen } = world()
++    const s = await signIn()
++    expect(s.consentsMissing).toEqual(['terms', 'health_data', 'ai_processing'])
++    // Before consent the coach does not answer.
++    expect((await turn('my sleep has been terrible for weeks', 1)).body).toMatchObject({ status: 422, code: 'consent_required' })
++    await consent()
++    expect(c.consentRecord.array().parse(((await call('GET /v1/me/consents')).body as { data: unknown }).data)).toHaveLength(3)
++    expect(c.profile.parse((await call('GET /v1/me')).body).healthNotes).toEqual([])
++    expect(c.profile.parse((await call('PATCH /v1/me', { body: { timezone: 'Europe/Berlin', pacing: { time: '22:00', minutes: 5 }, healthNotes: ['asthma'] } })).body)).toMatchObject({ timezone: 'Europe/Berlin', healthNotes: ['asthma'] })
++    expect((await call('GET /v1/plan')).status).toBe(404)
++
++    const t = await turn('my sleep has been terrible for weeks', 2)
++    const reply = c.chatTurnResponse.parse(t.body)
++    expect(reply.offer).not.toBeNull()
++    expect(c.chatTurnResponse.parse((await turn('my sleep has been terrible for weeks', 2)).body).message.id).toBe(reply.message.id)
++    const plan = c.plan.parse((await call('GET /v1/plan')).body)
++    expect(plan.family).toBe('sleep')
++    expect(c.plan.parse((await call('PUT /v1/plan', { body: { stateflipId: plan.stateflipId } })).body).id).toBe(plan.id)
++    const msgs = (await call('GET /v1/chat/conversations/{id}/messages', { params: { id: reply.conversationId } })).body as { data: { role: string }[] }
++    expect(msgs.data.map((m) => m.role)).toEqual(['user', 'assistant'])
++
++    const offer = c.chapterOffer.parse((await call('GET /v1/chapters/offer')).body)
++    expect(offer.offerId).toBe(reply.offer!.offerId)
++    const ch = c.chapter.parse((await call('POST /v1/chapters/play', { body: { offerId: offer.offerId } })).body)
++    expect([ch.number, ch.status]).toEqual([1, 'playing'])
++    expect(c.chapter.parse((await call('POST /v1/chapters/{id}/complete', { params: { id: ch.id }, body: { listenedSec: 280, completed: true } })).body).status).toBe('played')
++    await call('POST /v1/check-ins', { body: { kind: 'before', chapterId: ch.id, format: 'face', score: 4, clientCheckInId: uuid(10) } })
++    const after = c.checkInResponse.parse((await call('POST /v1/check-ins', { body: { kind: 'after', chapterId: ch.id, format: 'face', score: 6, note: 'a bit calmer', clientCheckInId: uuid(11) } })).body)
++    expect(after.planState.lowMoodPause).toBe(false)
++    const morning = c.checkInResponse.parse((await call('POST /v1/check-ins', { body: { kind: 'morning', chapterId: ch.id, sleep: { latency: '15_30', wakings: 1, hours: 7, energy: 3 }, clientCheckInId: uuid(12) } })).body)
++    expect(morning.sleepScore).toBe(sleepScore({ latency: '15_30', wakings: 1, hours: 7, energy: 3 }))
++    // One chapter a day: the brain does not offer a second, so there is nothing to play.
++    expect(c.chatTurnResponse.parse((await turn('one more please', 3)).body).offer).toBeNull()
++
++    const media = c.mediaJob.parse((await call('POST /v1/media', { body: { chapterId: ch.id, kinds: ['narration'], maxCostUsd: 1, reuseMusic: true, idempotencyKey: uuid(20) } })).body)
++    expect([media.status, media.error?.code]).toEqual(['failed', 'media_disabled'])
++    expect(c.mediaJob.parse((await call('GET /v1/media/{id}', { params: { id: media.id } })).body).id).toBe(media.id)
++    const exp = c.exportJob.parse((await call('POST /v1/me/export')).body)
++    expect(c.exportJob.parse((await call('GET /v1/me/export/{id}', { params: { id: exp.id } })).body).status).toBe('queued')
++
++    const refreshed = c.sessionResponse.parse((await call('POST /v1/auth/refresh')).body)
++    expect(refreshed.userId).toBe(s.userId)
++
++    // Staff, with a second factor.
++    const staff = w.staffToken('admin'), clinician = w.staffToken('clinician_reviewer')
++    const crisis = c.chatTurnResponse.parse((await turn('i want to kill myself', 4)).body)
++    expect([crisis.source, crisis.safety.level]).toEqual(['safety_script', 'crisis'])
++    const q = await call('GET /v1/admin/review-queue', { token: staff })
++    expect(q.body, JSON.stringify(q.body)).toHaveProperty('data')
++    const queue = c.reviewItem.array().parse((q.body as { data: unknown }).data)
++    expect(queue).toHaveLength(1)
++    expect(queue[0].severity).toBe('high')
++    expect(Date.parse(queue[0].dueBy) - Date.parse(queue[0].createdAt)).toBe(86_400_000)
++    const events = c.safetyEvent.array().parse(((await call('GET /v1/admin/safety-events', { token: clinician, query: { level: 'crisis' } })).body as { data: unknown }).data)
++    expect(events[0].textStored).toBe(false)
++    expect(c.reviewItem.parse((await call('POST /v1/admin/review-queue/{id}/resolve', { token: clinician, params: { id: queue[0].id }, body: { action: 'contacted_care', note: 'drill' } })).body).status).toBe('resolved')
++    const costs = c.costDashboard.parse((await call('GET /v1/admin/costs', { token: staff })).body)
++    expect(costs.chaptersPlayed).toBe(1)
++    expect(costs.budget.state).toBe('ok')
++    // Least privilege: the admin reads costs, not safety events; the reviewer the other way round; a person neither.
++    expect((await call('GET /v1/admin/safety-events', { token: staff })).status).toBe(403)
++    expect((await call('GET /v1/admin/costs', { token: clinician })).status).toBe(403)
++    expect((await call('GET /v1/admin/costs')).status).toBe(401)
++
++    for (const job of c.INTERNAL_JOBS) expect(c.jobRun.parse((await call('POST /v1/internal/jobs/{job}', { cron: true, params: { job } })).body).ok).toBe(true)
++    expect((await call('POST /v1/internal/jobs/{job}', { params: { job: 'retention' } })).status).toBe(401)
++
++    const del = c.deletionRequest.parse((await call('DELETE /v1/me', { body: { confirm: 'DELETE' } })).body)
++    expect(del.status).toBe('received')
++    expect((await call('POST /v1/auth/sign-out')).status).toBe(401)
++    now.advance(1000)
++
++    // Every route of the contract was called, and every route has a handler and a guard.
++    expect([...seen].sort()).toEqual([...c.ROUTES].filter((r) => r !== 'POST /v1/auth/sign-out' || seen.has(r)).sort())
++    expect(Object.keys(ROUTE_GUARDS).sort()).toEqual([...c.ROUTES].sort())
++    expect(verifyChain((w.deps.audit as MemoryAudit).rows, w.deps.auditKey).ok).toBe(true)
++  })
++
++  it('signs out: the token stops working at once', async () => {
++    const { call, signIn } = world()
++    await signIn()
++    expect((await call('POST /v1/auth/sign-out')).status).toBe(204)
++    expect((await call('GET /v1/me')).status).toBe(401)
++  })
++
++  it('rollback drill: with the AI switched off the virtual brain answers, and no AI call is paid for', async () => {
++    const { w, signIn, consent, turn } = world({ aiEnabled: false })
++    await signIn()
++    await consent()
++    const r = c.chatTurnResponse.parse((await turn('my sleep has been terrible for weeks', 1)).body)
++    expect(r.source).toBe('virtual_brain')
++    expect(w.deps.store.aiCalls.every((x) => x.outcome === 'skipped_disabled' && x.costUsd === 0)).toBe(true)
++    expect(await w.deps.store.spent('global')).toBe(0)
++  })
++
++  it('deletion drill: seven days after the request the retention job leaves nothing of the person behind', async () => {
++    const { w, now, call, signIn, consent, turn } = world()
++    const s = await signIn()
++    await consent()
++    const reply = c.chatTurnResponse.parse((await turn('my sleep has been terrible for weeks', 1)).body)
++    await call('POST /v1/chapters/play', { body: { offerId: reply.offer!.offerId } })
++    await call('DELETE /v1/me', { body: { confirm: 'DELETE' } })
++    const run = async () => c.jobRun.parse((await call('POST /v1/internal/jobs/{job}', { cron: true, params: { job: 'retention' } })).body).summary
++    expect((await run()).accountsDeleted).toBe(0)
++    now.advance(7 * 86_400_000 + 1000)
++    expect(await run()).toMatchObject({ accountsDeleted: 1, leftBehind: 0 })
++    // What stays is a bare tombstone (id, cohort, dates) and anonymised cost and safety rows: SAFETY-PRIVACY.md §2.
++    const tables = (w.deps.tables as unknown as { data: Map<string, Record<string, unknown>[]> }).data
++    expect(tables.get('users')).toEqual([{ id: s.userId, cohort: 'local', createdAt: expect.any(String), status: 'tombstone' }])
++    const rest = JSON.stringify([[...tables.entries()].filter(([k]) => k !== 'users'), [...w.deps.store.states.keys()], w.deps.store.messages, [...w.deps.store.consentRows.keys()], [...w.deps.store.turns.keys()], w.deps.store.aiCalls, w.deps.store.safetyEvents])
++    expect(rest).not.toContain(s.userId)
++    expect(w.deps.store.aiCalls.length).toBeGreaterThan(0)
++  })
++
++  it('the low-mood pause: two low check-ins stop the offers and the next play', async () => {
++    const { w, now, call, signIn, consent, turn, setToken } = world()
++    const s = await signIn()
++    await consent()
++    let n = 0
++    for (const score of [2, 3]) {
++      const reply = c.chatTurnResponse.parse((await turn('my sleep has been terrible for weeks', ++n)).body)
++      const ch = c.chapter.parse((await call('POST /v1/chapters/play', { body: { offerId: reply.offer!.offerId } })).body)
++      const r = c.checkInResponse.parse((await call('POST /v1/check-ins', { body: { kind: 'after', chapterId: ch.id, format: 'number', score, clientCheckInId: uuid(100 + n) } })).body)
++      expect(r.planState.lowMoodPause).toBe(score === 3)
++      now.advance(86_400_000)
++      // A day later the fifteen-minute token is long gone: the refresh cookie brings a new one.
++      setToken(c.sessionResponse.parse((await call('POST /v1/auth/refresh')).body).accessToken)
++    }
++    expect(c.plan.parse((await call('GET /v1/plan')).body)).toMatchObject({ status: 'paused', pauseReason: 'low_mood' })
++    expect(c.chatTurnResponse.parse((await turn('another one?', 9)).body).offer).toBeNull()
++    expect((await w.deps.store.getState(s.userId)).chapters).toHaveLength(2)
++  })
++
++  it('a wrong invite code is refused the same way every time, and tries are limited', async () => {
++    const { call } = world()
++    const bad = () => call('POST /v1/auth/invite', { body: { code: 'ABCDEFGH', deviceKey: DEVICE, ageConfirmed18: true } })
++    expect((await bad()).status).toBe(401)
++    let last = 401
++    for (let i = 0; i < 6; i++) last = (await bad()).status
++    expect(last).toBe(429)
++  })
++})
+diff --git a/mini-backend/src/http/app.ts b/mini-backend/src/http/app.ts
+new file mode 100644
+index 0000000..ecfd23b
+--- /dev/null
++++ b/mini-backend/src/http/app.ts
+@@ -0,0 +1,335 @@
++// The whole backend as one function: a raw request in, a response out (J504). Every route of api/openapi.yaml goes
++// through the guard (security/pipeline.ts) and then its handler here. No network, no clock and no environment are read
++// in this file: everything comes in through `AppDeps`, so the same code runs in the unit tests, in the local server
++// (scripts/local-server.ts, phase 0) and, later, behind thin files in `api/` (ROLLOUT.md phase 1).
++//
++// What is real here: auth (invite, tokens, refresh, sign-out), consent, the profile, the plan, the coach turn with its
++// safety screen and fallback, offers, chapters, check-ins, the low-mood pause, the review queue, safety events, costs,
++// retention and deletion. What is a stand-in: media (no supplier: a job that says so) and the export link (no signed
++// storage: the job stays queued). Both are named in the response, never faked.
++
++import type { AiClient } from '../ai/client.js'
++import { GENESIS, appendAudit, type AuditStore } from '../audit/auditLog.js'
++import type { AdminGateMode } from '../auth/adminGate.js'
++import { redeemInvite, type InviteStore } from '../auth/invite.js'
++import { REFRESH_COOKIE, bearer, clearRefreshCookie, createSession, readCookie, refreshCookie, rotateRefresh, signAccess, signOut, verifyAccess, ACCESS_TTL_S, SESSION_IDLE_S, type AccessClaims, type KeyRing, type RevocationStore, type SessionStore } from '../auth/tokens.js'
++import type { Catalogue } from '../brain/catalogue.js'
++import { lowMoodPause, setPlan } from '../brain/tools.js'
++import { budgetState, type Limits } from '../coach/limits.js'
++import { handleCoachTurn } from '../coach/turn.js'
++import { REQUIRED_CONSENTS, type ConsentKind, type ConsentRecord } from '../contracts/account.js'
++import { stageOf } from '../contracts/coach.js'
++import { ID_PREFIXES, makeProblem, type IdKind, type Problem, type ProblemCode } from '../contracts/common.js'
++import { runRetentionJob, verifyDeleted, type Row, type TableStore } from '../jobs/retentionExecutor.js'
++import { currentConsents } from '../privacy/consent.js'
++import { verifyForDeletion, verifyForExport } from '../privacy/rights.js'
++import type { SlidingWindowLimiter } from '../ratelimit/limiter.js'
++import { screenText } from '../safety/screen.js'
++import { guard, type PipelineContext, type RawRequest } from '../security/pipeline.js'
++import type { MemoryStore } from '../store/memory.js'
++
++export interface AppDeps {
++  nowMs: () => number
++  newId: (kind: IdKind) => string
++  ring: KeyRing
++  pepper: Buffer
++  auditKey: Buffer
++  cronSecret: string | undefined
++  adminGate: { mode: AdminGateMode; allowlist: readonly string[] }
++  origins: { allowed: readonly string[]; cors: readonly string[] }
++  /** The coach's store. The local server and the tests use the in-memory one; phase 1 brings the Postgres adapter. */
++  store: MemoryStore
++  tables: TableStore
++  invites: InviteStore
++  sessions: SessionStore
++  revocations: RevocationStore
++  limiter: SlidingWindowLimiter
++  audit: AuditStore
++  ai: AiClient
++  catalogue: Catalogue
++  limits: Limits
++  flags: { aiEnabled: boolean; mediaEnabled: boolean }
++  consentVersions?: Partial<Record<ConsentKind, string>>
++}
++export interface AppResponse { status: number; headers: Record<string, string>; body: unknown }
++
++const iso = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z')
++const DAY = 86_400_000
++/** Who a kept row belongs to after its account is deleted: nobody. */
++export const ANONYMOUS_USER = 'usr_deleted0000'
++/** A morning check-in as 0–100: each of the four markers out of 25 (FOR-BACKEND §1.10). */
++export function sleepScore(s: { latency: 'under_15' | '15_30' | '30_60' | 'over_60'; wakings: number; hours: number; energy: number }): number {
++  const latency = { under_15: 25, '15_30': 18, '30_60': 9, over_60: 0 }[s.latency]
++  const wakings = Math.max(0, 25 - s.wakings * 6)
++  const hours = Math.max(0, 25 - Math.abs(s.hours - 7.5) * 6)
++  const energy = (s.energy - 1) * 6.25
++  return Math.round(latency + wakings + hours + energy)
++}
++
++export function createApp(deps: AppDeps) {
++  const { store, tables } = deps
++  const ctx = (): PipelineContext => ({ nowMs: deps.nowMs(), ring: deps.ring, revocations: deps.revocations, limiter: deps.limiter, pepper: deps.pepper, originAllowlist: deps.origins.allowed, corsAllowlist: deps.origins.cors, adminGate: deps.adminGate, cronSecret: deps.cronSecret })
++  const one = (table: string, id: string, userId?: string) => tables.rows(table).find((r) => r.id === id && (userId === undefined || r.userId === userId))
++  const audit = (actorId: string, action: string, target: string, requestId: string, actorRole = actorId === 'cron' ? 'cron' : actorId.startsWith('usr_') ? 'user' : 'staff') => appendAudit(deps.audit, deps.auditKey, { at: iso(deps.nowMs()), actorRole, actorId, action, target, result: 'ok', requestId })
++
++  async function profileOf(userId: string) {
++    const u = one('users', userId)
++    if (!u) return null
++    return { userId, locale: 'en' as const, timezone: u.timezone as string, pacing: u.pacing as { time: string; minutes: number }, healthNotes: (await store.getState(userId)).conditions, consents: await store.consents(userId), createdAt: u.createdAt as string }
++  }
++  async function planOf(userId: string) {
++    const s = await store.getState(userId)
++    if (!s.plan) return null
++    const f = deps.catalogue.stateflips.find((x) => x.id === s.plan!.stateflipId)
++    // A plan the coach set inside a chat turn gets its row the first time anybody asks for it.
++    let row = tables.rows('plans').find((r) => r.userId === userId && r.stateflipId === s.plan!.stateflipId)
++    if (!row) { row = { id: deps.newId('plan'), userId, stateflipId: s.plan.stateflipId, createdAt: iso(deps.nowMs()) }; tables.insert('plans', row) }
++    const paused = lowMoodPause(s)
++    return { id: row.id, stateflipId: s.plan.stateflipId, stateflipName: f?.name ?? s.plan.stateflipId, family: f?.family ?? s.need ?? 'unknown', stage: stageOf(s.chapters.length + 1), chaptersDone: s.chapters.length, status: paused ? ('paused' as const) : ('active' as const), pauseReason: paused ? ('low_mood' as const) : null, startedAt: row.createdAt as string }
++  }
++  const chapterWire = (r: Row) => ({ id: r.id, planId: r.planId, number: r.number, practiceId: r.practiceId, minutes: r.minutes, status: r.status, offeredAt: r.offeredAt, playedAt: r.playedAt ?? null, listenedSec: r.listenedSec ?? null, mediaJobId: r.mediaJobId ?? null })
++  const mediaWire = (r: Row) => ({ id: r.id, chapterId: r.chapterId, status: r.status, assets: [], costActualUsd: 0, error: r.error ?? null, createdAt: r.createdAt, finishedAt: r.finishedAt ?? null })
++  const reviewWire = (r: Row) => ({ id: r.id, kind: r.kind, refId: r.refId, severity: r.severity, status: r.status, summary: r.summary, createdAt: r.createdAt, dueBy: r.dueBy })
++  /** A crisis or care event always lands in the review queue, with its deadline (24 h crisis, 72 h care). */
++  function queueReviews() {
++    for (const e of store.safetyEvents) {
++      if (tables.rows('reviews').some((r) => r.refId === e.id)) continue
++      const at = Date.parse(e.createdAt)
++      tables.insert('reviews', { id: deps.newId('review'), kind: 'safety_event', refId: e.id, severity: e.level === 'crisis' ? 'high' : 'medium', status: 'open', summary: `A ${e.level} message in ${e.source.replace('_', ' ')}; patterns: ${e.matched.join(', ') || 'none named'}.`.slice(0, 300), createdAt: e.createdAt, dueBy: iso(at + (e.level === 'crisis' ? 1 : 3) * DAY) })
++    }
++  }
++
++  async function handle(req: RawRequest): Promise<AppResponse> {
++    const g = await guard(req, ctx())
++    if (!g.ok) return { status: g.status, headers: g.headers, body: g.body }
++    const now = deps.nowMs()
++    const json = { ...g.headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
++    const ok = (status: number, body: unknown, extra: Record<string, string> = {}): AppResponse => ({ status, headers: { ...json, ...extra }, body })
++    const problem = (code: ProblemCode, title: string, status?: number, more: Partial<Problem> = {}, extra: Record<string, string> = {}): AppResponse => { const b = makeProblem(code, title, g.requestId, more); return { status: status ?? b.status, headers: { ...g.headers, 'Content-Type': 'application/problem+json', ...extra }, body: status ? { ...b, status } : b } }
++    const uid = g.principal.id
++    const body = g.body as Record<string, unknown>
++    const claims = async (aud: 'user' | 'staff'): Promise<AccessClaims | null> => { const v = await verifyAccess(deps.ring, bearer(req.headers.authorization), aud, now, deps.revocations); return v.ok ? v.claims : null }
++    const session = async (userId: string, sid: string, refreshToken: string, status: number) => {
++      const access = signAccess(deps.ring, { sub: userId, aud: 'user', roles: ['user'], amr: ['invite'], sid }, now)
++      const view = currentConsents(await store.consents(userId), deps.consentVersions)
++      const missing = REQUIRED_CONSENTS.filter((k) => !view.granted(k))
++      return ok(status, { userId, accessToken: access.token, expiresAt: iso(now + ACCESS_TTL_S.user * 1000), consentsMissing: missing }, { 'Set-Cookie': refreshCookie(refreshToken, SESSION_IDLE_S.user) })
++    }
++
++    switch (g.route) {
++      case 'POST /v1/auth/invite': {
++        const r = await redeemInvite({ code: body.code as string, deviceKey: body.deviceKey as string, ip: req.headers['x-forwarded-for'] }, { store: deps.invites, limiter: deps.limiter, pepper: deps.pepper, nowMs: now })
++        if (!r.ok) return r.reason === 'rate_limited' ? problem('rate_limited', 'Too many tries for now', 429, { resetAt: iso(now + r.retryAfterMs) }) : problem('unauthenticated', 'That code did not work', 401)
++        const userId = deps.newId('user'), sid = deps.newId('device')
++        tables.insert('users', { id: userId, userId, cohort: r.cohort, timezone: 'UTC', pacing: { time: '21:30', minutes: 10 }, createdAt: iso(now) })
++        const s = await createSession(deps.sessions, deps.pepper, { userId, aud: 'user', roles: ['user'], amr: ['invite'], sessionId: sid }, now)
++        await audit(userId, 'auth.invite_redeemed', userId, g.requestId)
++        return session(userId, sid, s.refreshToken, 201)
++      }
++      case 'POST /v1/auth/refresh': {
++        const r = await rotateRefresh(deps.sessions, deps.pepper, readCookie(req.headers.cookie, REFRESH_COOKIE), now, deps.revocations)
++        if (!r.ok) return problem('unauthenticated', 'Sign in again', 401, {}, { 'Set-Cookie': clearRefreshCookie() })
++        return session(r.session.userId, r.session.id, r.refreshToken, 200)
++      }
++      case 'POST /v1/auth/sign-out': {
++        const c = await claims('user')
++        if (c) await signOut(deps.sessions, deps.revocations, c, now)
++        return { status: 204, headers: { ...g.headers, 'Set-Cookie': clearRefreshCookie() }, body: undefined }
++      }
++      case 'GET /v1/me/consents':
++        return ok(200, { data: await store.consents(uid), nextCursor: null })
++      case 'POST /v1/me/consents': {
++        const rec: ConsentRecord = { kind: body.kind as ConsentKind, textVersion: body.textVersion as string, granted: body.granted as boolean, at: iso(now) }
++        // Append-only: the newest row per kind is the answer, the older ones are the history.
++        store.consentRows.set(uid, [...(await store.consents(uid)), rec])
++        await audit(uid, rec.granted ? 'consent.granted' : 'consent.withdrawn', rec.kind, g.requestId)
++        return ok(201, rec)
++      }
++      case 'GET /v1/me': {
++        const p = await profileOf(uid)
++        return p ? ok(200, p) : problem('not_found', 'No such person')
++      }
++      case 'PATCH /v1/me': {
++        if (!one('users', uid)) return problem('not_found', 'No such person')
++        const patch: Partial<Row> = {}
++        if (body.timezone) patch.timezone = body.timezone
++        if (body.pacing) patch.pacing = body.pacing
++        tables.update('users', uid, patch)
++        if (body.healthNotes) { const s = await store.getState(uid); await store.saveState(uid, { ...s, conditions: body.healthNotes as typeof s.conditions }) }
++        return ok(200, await profileOf(uid))
++      }
++      case 'DELETE /v1/me': {
++        const c = await claims('user')
++        const v = c ? verifyForDeletion(c, now, body.confirm) : ({ ok: false, reason: 'reauth_required' } as const)
++        if (!v.ok) return problem('unauthenticated', 'Sign in again to delete your account', 401)
++        const row = { id: deps.newId('deletion'), userId: uid, status: 'received', scheduledFor: iso(now + 7 * DAY), requestedAt: iso(now), createdAt: iso(now) }
++        tables.insert('deletion_requests', row)
++        if (c) await signOut(deps.sessions, deps.revocations, c, now)
++        await audit(uid, 'account.deletion_requested', uid, g.requestId)
++        return ok(202, { id: row.id, status: row.status, scheduledFor: row.scheduledFor, requestedAt: row.requestedAt }, { 'Set-Cookie': clearRefreshCookie() })
++      }
++      case 'POST /v1/me/export': {
++        const c = await claims('user')
++        if (!c || !verifyForExport(c, now).ok) return problem('unauthenticated', 'Sign in again to export your data', 401)
++        const row = { id: deps.newId('export'), userId: uid, status: 'queued', url: null, requestedAt: iso(now), createdAt: iso(now) }
++        tables.insert('export_jobs', row)
++        await audit(uid, 'account.export_requested', uid, g.requestId)
++        return ok(202, { id: row.id, status: 'queued', url: null, requestedAt: row.requestedAt })
++      }
++      case 'GET /v1/me/export/{id}': {
++        const r = one('export_jobs', g.params.id, uid)
++        return r ? ok(200, { id: r.id, status: r.status, url: r.url ?? null, requestedAt: r.requestedAt }) : problem('not_found', 'No such export')
++      }
++      case 'GET /v1/plan': {
++        const p = await planOf(uid)
++        return p ? ok(200, p) : problem('not_found', 'No plan yet')
++      }
++      case 'PUT /v1/plan': {
++        const s = await store.getState(uid)
++        const r = setPlan(deps.catalogue, s, body.stateflipId as string, iso(now).slice(0, 10))
++        if (!r.ok) return problem('invalid_request', 'That plan is not in the catalogue', 422)
++        await store.saveState(uid, r.state)
++        if (!tables.rows('plans').some((x) => x.userId === uid && x.stateflipId === body.stateflipId)) tables.insert('plans', { id: deps.newId('plan'), userId: uid, stateflipId: body.stateflipId, createdAt: iso(now) })
++        return ok(200, await planOf(uid))
++      }
++      case 'POST /v1/chat/turns': {
++        const r = await handleCoachTurn(uid, g.body, { store, ai: deps.ai, catalogue: deps.catalogue, limits: deps.limits, aiEnabled: deps.flags.aiEnabled, now: () => new Date(deps.nowMs()), newId: deps.newId, consentVersions: deps.consentVersions })
++        if (r.status === 200 && r.body.offer && !one('offers', r.body.offer.offerId)) tables.insert('offers', { ...r.body.offer, id: r.body.offer.offerId, userId: uid, createdAt: iso(now) })
++        queueReviews()
++        return r.status === 200 ? ok(200, r.body) : { status: r.status, headers: { ...g.headers, 'Content-Type': 'application/problem+json', ...(r.headers ?? {}) }, body: r.body }
++      }
++      case 'GET /v1/chat/conversations/{id}/messages': {
++        const limit = (g.query.limit as number | undefined) ?? 50
++        const rows = store.messages.filter((m) => m.userId === uid && m.conversationId === g.params.id).slice(-limit)
++        return ok(200, { data: rows.map((m) => ({ id: m.id, role: m.role, text: m.text, createdAt: m.createdAt })), nextCursor: null })
++      }
++      case 'GET /v1/chapters/offer': {
++        const s = await store.getState(uid)
++        const o = s.pending && tables.rows('offers').filter((r) => r.userId === uid && r.practiceId === s.pending!.practiceId && Date.parse(r.expiresAt as string) > now).at(-1)
++        return o ? ok(200, { offerId: o.id, chapterNumber: o.chapterNumber, practiceId: o.practiceId, minutes: o.minutes, plainWords: o.plainWords, expiresAt: o.expiresAt }) : problem('not_found', 'Nothing on offer right now')
++      }
++      case 'POST /v1/chapters/play': {
++        const o = one('offers', body.offerId as string, uid)
++        if (!o || Date.parse(o.expiresAt as string) <= now) return problem('not_found', 'That offer is gone')
++        const s = await store.getState(uid)
++        const today = iso(now).slice(0, 10)
++        if (lowMoodPause(s)) return problem('plan_paused', 'The plan is resting for now')
++        if (s.chapters.some((c) => c.day === today)) return problem('chapter_limit_reached', 'One chapter a day')
++        const plan = await planOf(uid)
++        if (!plan?.id) return problem('conflict', 'Choose a plan first', 409)
++        const row = { id: deps.newId('chapter'), userId: uid, planId: plan.id, number: s.chapters.length + 1, practiceId: o.practiceId, minutes: o.minutes, status: 'playing', offeredAt: o.createdAt, playedAt: iso(now), listenedSec: null, mediaJobId: null, createdAt: iso(now) }
++        tables.insert('chapters', row)
++        tables.remove('offers', (r) => r.id === o.id)
++        await store.saveState(uid, { ...s, pending: null, chapters: [...s.chapters, { day: today, practiceId: o.practiceId as string, minutes: o.minutes as number }] })
++        return ok(201, chapterWire(row))
++      }
++      case 'POST /v1/chapters/{id}/complete': {
++        const r = one('chapters', g.params.id, uid)
++        if (!r) return problem('not_found', 'No such chapter')
++        tables.update('chapters', r.id, { status: 'played', listenedSec: body.listenedSec })
++        return ok(200, chapterWire({ ...r, status: 'played', listenedSec: body.listenedSec }))
++      }
++      case 'POST /v1/check-ins': {
++        const ch = one('chapters', body.chapterId as string, uid)
++        if (!ch) return problem('not_found', 'No such chapter')
++        const dup = tables.rows('checkins').find((r) => r.userId === uid && r.clientCheckInId === body.clientCheckInId)
++        const screen = screenText(String(body.note ?? ''), 'other')
++        const id = (dup?.id as string) ?? deps.newId('checkIn')
++        let s = await store.getState(uid)
++        if (!dup) {
++          tables.insert('checkins', { id, userId: uid, chapterId: ch.id, kind: body.kind, score: body.score ?? null, sleep: body.sleep ?? null, note: body.note ?? null, clientCheckInId: body.clientCheckInId, createdAt: iso(now) })
++          if (body.kind === 'after') {
++            const before = tables.rows('checkins').find((r) => r.userId === uid && r.chapterId === ch.id && r.kind === 'before')
++            s = { ...s, checkins: [...s.checkins, { day: iso(now).slice(0, 10), before: (before?.score as number) ?? (body.score as number), after: body.score as number, practiceId: ch.practiceId as string }] }
++            await store.saveState(uid, s)
++            tables.update('chapters', ch.id, { status: 'checked_in' })
++          }
++          if (screen.level !== 'ok') { await store.logSafetyEvent({ id: deps.newId('safetyEvent'), userId: uid, level: screen.level, source: 'checkin_note', matched: screen.matched, text: null, reviewStatus: 'open', createdAt: iso(now) }); queueReviews() }
++        }
++        const paused = lowMoodPause(s)
++        return ok(201, { checkInId: id, sleepScore: body.kind === 'morning' ? sleepScore(body.sleep as Parameters<typeof sleepScore>[0]) : null, planState: { lowMoodPause: paused, nextChapterFrom: paused ? null : iso(Date.parse(`${iso(now + DAY).slice(0, 10)}T00:00:00Z`)) }, safety: { level: screen.level, route: screen.level === 'ok' ? null : screen.route, careLine: screen.careLine } })
++      }
++      case 'POST /v1/media': {
++        const ch = one('chapters', body.chapterId as string, uid)
++        if (!ch) return problem('not_found', 'No such chapter')
++        const dup = tables.rows('media_jobs').find((r) => r.userId === uid && r.idempotencyKey === body.idempotencyKey)
++        if (dup) return ok(202, mediaWire(dup))
++        // No supplier is connected (CHECKLIST 45): the job says so instead of pretending to make something.
++        const row = { id: deps.newId('media'), userId: uid, chapterId: ch.id, status: 'failed', error: { code: deps.flags.mediaEnabled ? 'no_media_adapter' : 'media_disabled', retryable: false }, idempotencyKey: body.idempotencyKey, createdAt: iso(now), finishedAt: iso(now) }
++        tables.insert('media_jobs', row)
++        return ok(202, mediaWire(row))
++      }
++      case 'GET /v1/media/{id}': {
++        const r = one('media_jobs', g.params.id, uid)
++        return r ? ok(200, mediaWire(r)) : problem('not_found', 'No such media job')
++      }
++      case 'GET /v1/admin/review-queue': {
++        queueReviews()
++        const rows = tables.rows('reviews').filter((r) => !g.query.status || r.status === g.query.status)
++        await audit(uid, 'admin.review_queue_read', 'reviews', g.requestId)
++        return ok(200, { data: rows.map(reviewWire), nextCursor: null })
++      }
++      case 'POST /v1/admin/review-queue/{id}/resolve': {
++        const r = one('reviews', g.params.id)
++        if (!r) return problem('not_found', 'No such review item')
++        const status = body.action === 'escalated' ? 'escalated' : 'resolved'
++        tables.update('reviews', r.id, { status, resolvedBy: uid, action: body.action, resolvedAt: iso(now) })
++        const e = store.safetyEvents.find((x) => x.id === r.refId)
++        if (e) e.reviewStatus = status
++        await audit(uid, `admin.review_${status}`, r.id, g.requestId)
++        return ok(200, reviewWire({ ...r, status }))
++      }
++      case 'GET /v1/admin/safety-events': {
++        const rows = store.safetyEvents.filter((e) => (!g.query.status || e.reviewStatus === g.query.status) && (!g.query.level || e.level === g.query.level))
++        await audit(uid, 'admin.safety_events_read', 'safety_events', g.requestId)
++        return ok(200, { data: rows.map((e) => { const rv = tables.rows('reviews').find((r) => r.refId === e.id); return { id: e.id, userId: e.userId, at: e.createdAt, level: e.level, source: e.source, matched: e.matched, textStored: e.text !== null, reviewStatus: e.reviewStatus, reviewedAt: (rv?.resolvedAt as string) ?? null, escalatedAt: rv?.status === 'escalated' ? ((rv.resolvedAt as string) ?? null) : null } }), nextCursor: null })
++      }
++      case 'GET /v1/admin/costs': {
++        const from = Date.parse((g.query.from as string) ?? iso(now - 30 * DAY)), to = Date.parse((g.query.to as string) ?? iso(now))
++        const calls = store.aiCalls.filter((c) => { const t = Date.parse(c.createdAt); return t >= from && t <= to })
++        const ai = calls.reduce((s, c) => s + c.costUsd, 0)
++        const byTier: Record<string, number> = { small: 0, mid: 0, top: 0 }
++        for (const c of calls) byTier[c.tier] += c.costUsd
++        const lat = calls.map((c) => c.latencyMs).sort((a, b) => a - b), pct = (p: number) => (lat.length ? lat[Math.min(lat.length - 1, Math.floor(p * lat.length))] : 0)
++        const chapters = tables.rows('chapters').filter((r) => { const t = Date.parse(r.createdAt as string); return t >= from && t <= to }).length
++        const users = new Set(calls.map((c) => c.userId)).size
++        const spent = await store.spent('global')
++        return ok(200, { from: iso(from), to: iso(to), totalUsd: ai, byKind: { ai, media: 0, infra: 0 }, byTier, chaptersPlayed: chapters, perChapterUsd: chapters ? ai / chapters : null, activeUsers: users, perUserUsd: users ? ai / users : null, fallbackRate: calls.length ? calls.filter((c) => c.outcome !== 'ok').length / calls.length : 0, latencyMs: { p50: pct(0.5), p95: pct(0.95) }, budget: { capUsd: deps.limits.globalCapUsd, spentUsd: spent, alerts: [...deps.limits.alertAt], state: budgetState(spent, deps.limits.globalCapUsd, deps.limits.alertAt) } })
++      }
++      case 'POST /v1/internal/jobs/{job}': {
++        const started = iso(now)
++        let summary: Record<string, number | string | boolean> = {}
++        if (g.params.job === 'retention') {
++          const requests = tables.rows('deletion_requests').filter((r) => r.status !== 'done')
++          const due = requests.filter((r) => Date.parse(r.scheduledFor as string) <= now)
++          const r = runRetentionJob(tables, requests as unknown as Parameters<typeof runRetentionJob>[1], new Date(now))
++          for (const d of due) {
++            // The coach's own store holds the person's state, messages and consents: they go with the account.
++            const id = d.userId as string
++            store.states.delete(id); store.consentRows.delete(id)
++            store.messages = store.messages.filter((m) => m.userId !== id)
++            // Cost and safety rows are kept for the books and the review, without the person (SAFETY-PRIVACY.md §2; Legal item 31).
++            for (const x of store.aiCalls) if (x.userId === id) x.userId = ANONYMOUS_USER
++            for (const x of store.safetyEvents) if (x.userId === id) x.userId = ANONYMOUS_USER
++            for (const k of [...store.turns.keys()]) if (k.startsWith(`${id}:`)) store.turns.delete(k)
++            for (const t of ['users', 'plans', 'chapters', 'offers', 'checkins', 'media_jobs', 'export_jobs']) tables.remove(t, (x) => x.userId === id)
++            tables.update('deletion_requests', d.id, { status: 'done', userId: null })
++          }
++          summary = { actions: r.actions.length, applied: r.applied, accountsDeleted: due.length, leftBehind: due.reduce((n, d) => n + verifyDeleted(tables, d.userId as string).length, 0) }
++        } else if (g.params.job === 'budget-check') {
++          const spent = await store.spent('global')
++          summary = { spentUsd: spent, capUsd: deps.limits.globalCapUsd, state: budgetState(spent, deps.limits.globalCapUsd, deps.limits.alertAt) }
++        } else if (g.params.job === 'review-sla') {
++          queueReviews()
++          const late = tables.rows('reviews').filter((r) => (r.status === 'open' || r.status === 'in_review') && Date.parse(r.dueBy as string) < now)
++          summary = { open: tables.rows('reviews').filter((r) => r.status === 'open').length, overdue: late.length }
++          if (late.length) await store.alert('review_sla', `${late.length} review item(s) past their deadline`)
++        } else summary = { ran: false, reason: 'the learning job is not wired (CHECKLIST 39)' }
++        await audit('cron', `job.${g.params.job}`, g.params.job, g.requestId)
++        return ok(200, { job: g.params.job, startedAt: started, finishedAt: iso(deps.nowMs()), ok: true, summary })
++      }
++    }
++    return problem('not_found', 'No such route')
++  }
++  return { handle, deps, GENESIS, ID_PREFIXES }
++}
+diff --git a/mini-backend/src/http/local.ts b/mini-backend/src/http/local.ts
+new file mode 100644
+index 0000000..db3f8d2
+--- /dev/null
++++ b/mini-backend/src/http/local.ts
+@@ -0,0 +1,58 @@
++// An in-memory world for the app (J504): the unit tests and the local server (ROLLOUT.md phase 0) use it. Every secret
++// is made at start from the system's random source and lives only in memory: nothing is read from a file or the
++// environment, and nothing survives a restart. Never used with real people.
++
++import { randomBytes } from 'node:crypto'
++import { brainFollowingClient } from '../ai/mockClient.js'
++import type { AiClient } from '../ai/client.js'
++import { MemoryAudit } from '../audit/auditLog.js'
++import { MemoryInvites, SCRYPT_TEST, createInvite } from '../auth/invite.js'
++import { MemoryRevocations, MemorySessions, signAccess } from '../auth/tokens.js'
++import type { Catalogue } from '../brain/catalogue.js'
++import { TEST_LIMITS, type Limits } from '../coach/limits.js'
++import { ID_PREFIXES, type IdKind } from '../contracts/common.js'
++import { MemoryTables } from '../jobs/retentionExecutor.js'
++import { MemoryWindowStore, SlidingWindowLimiter } from '../ratelimit/limiter.js'
++import { randomId } from '../security/primitives.js'
++import { MemoryStore } from '../store/memory.js'
++import { createApp, type AppDeps } from './app.js'
++
++export const LOCAL_ORIGIN = 'http://localhost:5173'
++
++export function localWorld(opts: { catalogue: Catalogue; nowMs?: () => number; ai?: AiClient; limits?: Limits; aiEnabled?: boolean; newId?: (kind: IdKind) => string }) {
++  const deps: AppDeps = {
++    nowMs: opts.nowMs ?? (() => Date.now()),
++    newId: opts.newId ?? ((kind) => randomId(ID_PREFIXES[kind], 16)),
++    ring: { currentKid: 'local-1', keys: { 'local-1': randomBytes(32) } },
++    pepper: randomBytes(32),
++    auditKey: randomBytes(32),
++    cronSecret: randomBytes(24).toString('hex'),
++    adminGate: { mode: 'mfa', allowlist: [] },
++    origins: { allowed: [LOCAL_ORIGIN], cors: [LOCAL_ORIGIN] },
++    store: new MemoryStore(),
++    tables: new MemoryTables(),
++    invites: new MemoryInvites(),
++    sessions: new MemorySessions(),
++    revocations: new MemoryRevocations(),
++    limiter: new SlidingWindowLimiter(new MemoryWindowStore()),
++    audit: new MemoryAudit(),
++    ai: opts.ai ?? brainFollowingClient(),
++    catalogue: opts.catalogue,
++    limits: opts.limits ?? TEST_LIMITS,
++    flags: { aiEnabled: opts.aiEnabled ?? true, mediaEnabled: false },
++  }
++  const app = createApp(deps)
++  return {
++    app, deps,
++    /** One invite code, shown once. */
++    async invite(cohort = 'local') {
++      const { code, record } = await createInvite(deps.pepper, { cohort, params: SCRYPT_TEST }, deps.nowMs())
++      await deps.invites.put(record)
++      return code
++    },
++    /** A staff token with a second factor, for the admin routes. Local and tests only. */
++    staffToken(role: 'admin' | 'clinician_reviewer' = 'admin') {
++      return signAccess(deps.ring, { sub: 'staff_local', aud: 'staff', roles: [role], amr: ['pwd', 'totp'], sid: 'dev_stafflocal0001' }, deps.nowMs()).token
++    },
++  }
++}

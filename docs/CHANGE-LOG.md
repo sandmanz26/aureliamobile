@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-25 — Brain v6, the mini backend runs locally, design v19 on phone and desktop (U386–U389, J504)
+
+- `web_app` and `admin_cms`, staging only (`RELEASES.uiV19`). Brain v6 and the mini backend are not served to anybody. Not on `web_prod`, not on `mobile_app`.
+
 ### 2026-12-24 — Desktop for v17 and v18 (U384, J503)
 
 - `web_app` and `admin_cms`, staging only, 1024px and wider. The phone layout is unchanged. Not on `mobile_app`.
