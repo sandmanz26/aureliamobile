@@ -80,3 +80,23 @@ dialog. Looked at 1440 × 900 and 1024 × 768, eight screens each: no sideways s
 
 Not done: Welcome is still one 520px card, and Me and Sessions leave the lower half empty on a 1920px screen (both
 named in J503).
+
+## 7 · Found on a real phone (J505, U390)
+
+The product owner opened v19 on an iPhone and sent a capture: "the navbar is a mess". Every check until then was a
+402 × 874 Chromium window.
+
+| # | Found | Cause | Fixed |
+| --- | --- | --- | --- |
+| R6 | The bar sat on the home indicator and the screen's rounded corners. | `index.html` never asked for `viewport-fit=cover`, so `env(safe-area-inset-bottom)` was 0 in Safari, although the bar adds it. | The viewport asks for it; the bar, the room under the page and Today's height include the inset. |
+| R7 | The first pill hugged the left edge (8px away) and looked oversized. | The pill was as wide as its tab minus 16px, from the screen edge. | Tabs inside an 8px gutter; the pill centred on its tab, at most 76px wide. |
+| R8 | The labels were on two baselines. | Icons of 22px and 24px, each centred with its label. Measured: 748 / 749 / 749 / 748. | Every icon in a 24px box. Measured: 749 / 749 / 749 / 749, at 320 to 430px. |
+| R9 | A white slab with a grey line under a cream page. | The bar kept the old versions' surface colour. | The page's cream, a warm hairline. |
+| R10 | On a 667px-tall phone "Rest well" was cut off after a chapter. | A 148px light in a fixed-height screen; v19 added one more line. | The light is 92px under 720px tall, and that screen can scroll. |
+
+![393px, before above, after below](v19/navbar-393-new.webp)
+![With a 34px home-indicator inset, before left, after right](v19/navbar-393-inset.webp)
+
+Not seen in real Safari: the inset was emulated in Chromium. On real phones Today is taller than the screen once the
+browser's own bars and the inset are taken off, so the ask field is reached by a short scroll. The floating review pen
+in the capture is the staging annotation tool, not part of the app.
