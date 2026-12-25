@@ -243,7 +243,7 @@ export function ExplorePage() {
   const name = v4 ? 'Discover' : 'Explore'
   const v12 = useV12()
   const v13 = useV13()
-  const desk = ui === 17 || ui === 18 || ui === 19
+  const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20
   const identityHints = v13 ? resolveIdentityAkpHints() : null
 
   // U056: the header follows the page down (Eugene: "This header has to
@@ -364,7 +364,7 @@ export function ExplorePage() {
             </button>
             <h1 data-pg="discover.title" className="text-style-title-large text-text-primary">
               {/* v17 and v18: the desktop sidebar says Library, so the page does too. The phone is unchanged. */}
-              {ui === 19 ? 'Library' : desk ? <><span className="lg:hidden">{name}</span><span className="hidden lg:inline">Library</span></> : name}
+              {ui >= 19 && ui < 100 ? 'Library' : desk ? <><span className="lg:hidden">{name}</span><span className="hidden lg:inline">Library</span></> : name}
             </h1>
           </div>
           <div className="flex shrink-0 items-center gap-8">

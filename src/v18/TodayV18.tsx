@@ -16,6 +16,8 @@ import { useAudioPlayer } from '../audio/AudioPlayerContext'
 import { LIGHT_MINUTES, canPace, leftWords, practiceFor, twoHard, PRACTICES, type PracticeId } from './practice'
 import { adoptSample, byId19, tonight19 } from '../v19/tonight'
 import { useV19 } from '../v19/useV19'
+import { NightV20, NowLinkV20, ReminderAskV20 } from '../v20/CareV20'
+import { useV20 } from '../v20/useV20'
 import { answerPlay, dropQuestion, openQuestion, readHealth, readOpen, riskToday } from './store'
 import { BREATHS, FEEL_WORDS, afterBreath, breathWord, greeting, sunMood, timeOfDay } from './today'
 import { useBeginChapter } from './useChapter'
@@ -122,6 +124,7 @@ export default function TodayV18() {
   const half = flip && playTonight ? readOpen(flip.slug, n) : null
   // v19: the brain picks the chapter (kind, length and why) from what this person has played and answered.
   const v19 = useV19()
+  const v20 = useV20()
   if (v19 && flip) adoptSample(flip, j.checkIns, !!j.record?.example, j.record?.minutes ?? 10)
   const pick = v19 && flip ? tonight19(flip, j.checkIns, n - 1, j.record?.minutes ?? 10) : null
   const minutes = pick ? pick.chapter.minutes : gentle ? LIGHT_MINUTES : (j.record?.minutes ?? 10)
@@ -241,8 +244,11 @@ export default function TodayV18() {
 
           {!breathing && j.progress && (
             <>
+              {v20 && !risk && <NightV20 flip={flip} checkIns={j.checkIns} />}
+              {v20 && !risk && j.progress.done >= 1 && <div data-v20-slot="" className="mt-16"><ReminderAskV20 flip={flip} done={j.progress.done} /></div>}
               {!risk && <RoadV18 shape={flip.shape} milestones={j.milestones} progress={j.progress} onOpen={() => navigate('/wellness', { state: { tab: 'Path' } })} />}
               <AskV18 placeholder="Ask Aurelia anything" />
+              {v20 && !risk && <NowLinkV20 flip={flip} />}
             </>
           )}
         </>

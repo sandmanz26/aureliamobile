@@ -12,6 +12,8 @@ import { clearPlan, writeHealth } from './store'
 import { HEALTH_CHOICES_19, chapterFor19, practice19, type Health19 } from '../v19/brain'
 import { clearPlan19, writeHealth19 } from '../v19/store'
 import { useV19 } from '../v19/useV19'
+import { clearPlan20 } from '../v20/store'
+import { useV20 } from '../v20/useV20'
 import { SunV18, Words } from './SunV18'
 import { SoundSwitchV18 } from './TodayV18'
 import { v18Milestones } from './today'
@@ -47,6 +49,7 @@ export default function StartV18() {
   const [minutes, setMinutes] = useState<number | null>(null)
   // v19 asks about eight things (as chips) and keeps them where they can be changed later, in Me.
   const v19 = useV19()
+  const v20 = useV20()
   const [notes, setNotes] = useState<string[]>([])
   const [health, setHealth] = useState<Health | Health19>(null)
   const beginChapter = useBeginChapter()
@@ -77,6 +80,7 @@ export default function StartV18() {
     const min = minutes ?? 10
     clearPlan()
     if (v19) clearPlan19()
+    if (v20) clearPlan20()
     beginFlip(flip.id, min)
     logEvent('kick.begin', { flip: flip.id, min })
     feel('begin', 14)
@@ -224,7 +228,7 @@ export default function StartV18() {
             </>
           )}
 
-          {step === 'plan' && flip && <PlanV18 v19={v19} health={health} flip={flip} minutes={minutes ?? 10} onBegin={begin} onOther={() => go('goal', true)} />}
+          {step === 'plan' && flip && <PlanV18 v19={v19} v20={v20} health={health} flip={flip} minutes={minutes ?? 10} onBegin={begin} onOther={() => go('goal', true)} />}
           {step !== 'plan' && step !== 'health' && (
             <button type="button" data-v18-not-now="" onClick={() => navigate('/home')} className={`u-press mx-auto mt-auto flex min-h-[48px] items-center px-24 text-[15px] ${SOFT}`}>Not now</button>
           )}
@@ -239,7 +243,7 @@ const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(p
 const LIGHT_EVERY = 260
 const LIGHTS_FROM = 900
 
-function PlanV18({ flip, minutes, health, v19, onBegin, onOther }: { health: Health | Health19; v19: boolean; flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void }) {
+function PlanV18({ flip, minutes, health, v19, v20, onBegin, onOther }: { health: Health | Health19; v19: boolean; v20: boolean; flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void }) {
   const takes = whatItTakes(minutes, flip.shape)
   const path = v18Milestones(milestonesFor(flip))
   const pick = v19 ? chapterFor19({ kick: flip.id, health: health as Health19, minutes, shape: flip.shape, history: [] }) : null
@@ -296,6 +300,7 @@ function PlanV18({ flip, minutes, health, v19, onBegin, onOther }: { health: Hea
         </p>
       </section>
       <p className={`v18-in mt-10 text-[14px] leading-[20px] ${SOFT}`} style={{ '--d': 880 } as React.CSSProperties}>First: {first.name.toLowerCase()}. {first.what} Miss a night and nothing is lost.</p>
+      {v20 && <p data-v20-what-this-is="" className={`mt-6 text-[13px] leading-[18px] ${SOFT}`}>This is practice, not treatment. If things get heavy, Need someone now? is on every screen.</p>}
 
       <div className="mt-auto pt-16">
         <button type="button" data-v18-begin="" onClick={onBegin} className="v18-primary flex h-60 w-full items-center justify-center gap-12 rounded-full text-[17px] font-semibold">

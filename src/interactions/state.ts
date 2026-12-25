@@ -7,6 +7,9 @@ import { dayIndex } from '../v15/milestones'
 import { readV15, readV15Journey, writeV15 } from '../v15/store'
 import { practiceFor, twoHard, type Health, type PracticeId } from '../v18/practice'
 import { markRisk, readHealth, readPlays, riskToday, writeHealth } from '../v18/store'
+import { tonight19 } from '../v19/tonight'
+import { lineOn } from '../versions/inherits'
+import { readVersion } from '../versions/versions'
 
 /**
  * J502: what the chat's interactions know and keep. Everything is in this browser; nothing here sends anything.
@@ -27,7 +30,7 @@ const schema = z.object({
 })
 export const readThings = (): Things => readJson(KEY, schema, EMPTY)
 
-export interface Plan { kick: KickId; name: string; flip: KickFlip; minutes: number; done: number; practice: PracticeId; startedAt: number }
+export interface Plan { kick: KickId; name: string; flip: KickFlip; minutes: number; done: number; practice: PracticeId; startedAt: number; /** v20: the chapter the brain picks for tonight, so the chat names what Today plays. */ tonight?: { name: string; what: string; minutes: number } }
 export interface Ctx {
   now: number
   plan: Plan | null
@@ -67,6 +70,13 @@ KEYS.all = [...Object.values(KEYS).flat(), KEY, 'aurelia.v18.risk']
 let chatsOff = false
 export const keepsChats = () => !chatsOff
 
+/** On v20 the plan's chapters come from the brain; older versions keep v18's eight. */
+function tonightOf(flip: KickFlip, checkIns: CheckIn[], done: number, minutes: number): Plan['tonight'] {
+  if (!lineOn(readVersion(), 20)) return undefined
+  const t = tonight19(flip, checkIns, done, minutes)
+  return t ? { name: t.practice.name, what: t.practice.what, minutes: t.chapter.minutes } : undefined
+}
+
 export function readCtx(now = Date.now()): Ctx {
   const j = readV15Journey()
   const checkIns = j?.checkIns ?? []
@@ -80,7 +90,7 @@ export function readCtx(now = Date.now()): Ctx {
     things: { ...readThings(), reminder: readThings().reminder ?? readJourney()?.reminder ?? null },
     risk: riskToday(now),
     other: { chats: readRecentChats().length, daily: readString('aurelia.daily') !== null, first: readString('aurelia.onboarding') !== null },
-    plan: j ? { kick: j.flip.id, name: flipName(j.flip), flip: j.flip, minutes: j.record.minutes, done, practice: practiceFor(j.flip.id, done, health, twoHard(checkIns)).id, startedAt: j.record.startedAt } : null,
+    plan: j ? { kick: j.flip.id, name: flipName(j.flip), flip: j.flip, minutes: j.record.minutes, done, practice: practiceFor(j.flip.id, done, health, twoHard(checkIns)).id, startedAt: j.record.startedAt, tonight: tonightOf(j.flip, checkIns, done, j.record.minutes) } : null,
   }
 }
 

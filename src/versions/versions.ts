@@ -1156,6 +1156,65 @@ export const UI_VERSIONS: UiVersion[] = [
         },
       ]
     : []),
+  // v20 (U391, J506): v19 plus what the evidence and other apps do well. Staging only (RELEASES.uiV20); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV20
+    ? [
+        {
+          id: 20,
+          name: 'Version 20',
+          summary: 'Version 19, after a look at what other apps do and what the studies say keeps people: a reminder in one tap, something for right now, a word for the feeling, the night asked about in the morning, the week in words, and three nights in a week instead of three in a row.',
+          previews: [
+            {
+              key: 'v20-today',
+              screen: 'Today',
+              before: '/versions/v20/before-today.webp',
+              after: '/versions/v20/today.webp',
+              caption: 'Version 19 offered tonight’s chapter or nothing. Version 20 adds one quiet line: something for right now, three minutes, inside your health notes.',
+              changes: ['Something for right now, three minutes', 'The next light is three nights in a week, not in a row', 'In the morning after a sleep chapter: how was the night?'],
+            },
+            {
+              key: 'v20-now',
+              screen: 'Right now',
+              before: '/versions/v20/before-today.webp',
+              after: '/versions/v20/now.webp',
+              caption: 'Three short helps that fit your plan. They are not chapters: nothing is counted, nothing is asked after.',
+              changes: ['Cannot sleep, thoughts racing, tense, feeling low', 'From the brain’s own scripts', 'A breathing exercise is never offered against a health note'],
+            },
+            {
+              key: 'v20-after',
+              screen: 'After a chapter',
+              before: '/versions/v20/before-after.webp',
+              after: '/versions/v20/after.webp',
+              caption: 'Version 19 kept a number from 1 to 5. Version 20 offers six words that fit your answer; one tap, or none.',
+              changes: ['A word for the feeling', 'Only you see it', 'It shows up in your week'],
+            },
+            {
+              key: 'v20-journey',
+              screen: 'Journey',
+              before: '/versions/v20/before-journey.webp',
+              after: '/versions/v20/journey.webp',
+              caption: 'Version 19 showed the whole plan. Version 20 adds this week, in words: chapters, nights, the words you chose, what left you lighter.',
+              changes: ['This week, in four lines at most', 'A quiet week is said plainly', 'What helped is named only when it did twice'],
+            },
+            {
+              key: 'v20-reminder',
+              screen: 'The reminder',
+              before: '/versions/v20/before-reminder.webp',
+              after: '/versions/v20/reminder.webp',
+              caption: 'Version 19 had no reminder in the journey. Version 20 asks once, after the first chapter: four times, one tap, a calendar file your phone keeps.',
+              changes: ['Asked once, after chapter 1', 'Your phone’s own calendar rings: no account', 'Change it in Me'],
+            },
+          ],
+          changes: [
+            { group: 'Coming back', items: ['A reminder in one tap, asked once after the first chapter. It is a calendar file: your own phone rings, nothing is sent from a server. Change it in Me.', 'The second light is three nights in a week, not three in a row. A missed night takes nothing back and is never announced.'] },
+            { group: 'Right now', items: ['One line on Today opens three short helps that fit your plan (cannot sleep, thoughts racing, tense, feeling low), three minutes each, line by line.', 'They come from the brain’s scripts and stay inside your health notes; before you answer the health question, only what is fine for everyone.', 'They are not chapters: nothing is counted and nothing is asked after.'] },
+            { group: 'Being heard', items: ['After the scale, six words that fit your answer. One tap, or none.', 'In the morning after a sleep chapter: How was the night? Rough, Okay, Good.', 'Journey has This week, in words: chapters, nights, your words, and what left you lighter when it did so twice.'] },
+            { group: 'Saying what it is', items: ['The plan says it once: this is practice, not treatment, and Need someone now? is on every screen.', 'The chat names the practice Today will play.'] },
+            { group: 'Good to know', items: ['Everything else is Version 19.', 'From desk research and an expert review, not from user research: the sources are in docs/design/v20-research-and-roast.md.', 'No pets, points or streaks to break: in 79 trials, reminders and human support went with more engagement and gamification did not.', 'A clinician has not reviewed the words or the three-minute helps.'] },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'

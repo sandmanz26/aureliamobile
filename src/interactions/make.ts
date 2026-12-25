@@ -36,7 +36,7 @@ export function planDoc(ctx: Ctx): Doc | null {
   const p = ctx.plan
   if (!p) return null
   const chapters = p.flip.shape.chapters
-  const next = PRACTICES[p.practice]
+  const next = p.tonight ?? PRACTICES[p.practice]
   return {
     file: file(ctx, 'my-plan'), title: p.name, sub: `Your plan. ${longDay(ctx.now)}`, size: 'a4', example: ctx.example,
     blocks: [

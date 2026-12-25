@@ -1,6 +1,7 @@
 import { Suspense, lazy, useState } from 'react'
 import { useV17 } from '../v17/useV17'
 import { useV19 } from '../v19/useV19'
+import { useV20 } from '../v20/useV20'
 import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker, Watch } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -61,6 +62,7 @@ const stats = [
  */
 const MeV17 = lazy(() => import('../v17/MeV17'))
 // The row brings the brain's pack with it, so it loads only on v19.
+const ReminderRowMeV20 = lazy(() => import('../v20/MeV20'))
 const HealthNotesRowV19 = lazy(() => import('../v19/HealthNotesV19').then((m) => ({ default: m.HealthNotesRowV19 })))
 
 export function ProfilePage() {
@@ -90,6 +92,7 @@ export function ProfilePage() {
   const v17 = useV17()
   // v19 (U388): the health notes can be changed, in Me.
   const v19 = useV19()
+  const v20 = useV20()
 
   if (!person) {
     // U283: someone who has told a story but published no session still has a profile.
@@ -250,6 +253,7 @@ export function ProfilePage() {
           {v19 && me && (
             <Suspense fallback={null}>
               <HealthNotesRowV19 />
+              {v20 && <ReminderRowMeV20 />}
             </Suspense>
           )}
           <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />

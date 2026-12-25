@@ -16,11 +16,11 @@ export function TonightCard(props: CardProps) {
   const { world, begin, run } = props
   const p = world.ctx.plan
   if (!p) return <StartCard {...props} />
-  const next = PRACTICES[p.practice]
+  const next = p.tonight ?? PRACTICES[p.practice]
   return (
     <Box name="tonight">
       <p className="text-[17px] font-medium leading-[24px]">{next.name}</p>
-      <Small>{next.what} {p.minutes} minutes.</Small>
+      <Small>{next.what} {p.tonight?.minutes ?? p.minutes} minutes.</Small>
       <Row><Go onClick={() => begin()}>Begin</Go><Quiet onClick={() => run({ label: 'Make it shorter', run: 'change' })}>Shorter</Quiet></Row>
     </Box>
   )
@@ -51,7 +51,7 @@ export function PlanCard(props: CardProps) {
   return (
     <Box name="plan">
       <p className="text-[17px] font-medium leading-[24px]">{p.name}</p>
-      <Small>{p.flip.shape.chapters} short chapters, up to six a week, {p.minutes} minutes each. {p.done === 0 ? 'None played yet.' : `${p.done} played.`} Next: {PRACTICES[p.practice].name.toLowerCase()}.</Small>
+      <Small>{p.flip.shape.chapters} short chapters, up to six a week, {p.minutes} minutes each. {p.done === 0 ? 'None played yet.' : `${p.done} played.`} Next: {(p.tonight ?? PRACTICES[p.practice]).name.toLowerCase()}.</Small>
       <Row><PaperButton doc={() => planDoc(world.ctx)} onMade={() => patch({ state: 'made' })} /><Quiet onClick={() => run({ label: 'Change the minutes', run: 'change' })}>Change the minutes</Quiet></Row>
     </Box>
   )

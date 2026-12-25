@@ -24,7 +24,7 @@ function rules(source: string): { at: string[]; selector: string }[] {
 }
 
 const wide = (at: string[]) => at.some((x) => Number(/^@media \(min-width: (\d+)px\)$/.exec(x)?.[1] ?? 0) >= 1024)
-const named = /^:root(:is\((\[data-ui-version='1[789]'\](, )?)+\)|\[data-ui-version='1[789]'\])/
+const named = /^:root(:is\((\[data-ui-version='(1[789]|20)'\](, )?)+\)|\[data-ui-version='(1[789]|20)'\])/
 
 /** One selector list into its members, without cutting inside `:is(…)`. */
 function members(selector: string): string[] {

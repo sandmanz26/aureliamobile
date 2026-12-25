@@ -21,7 +21,7 @@ describe('design v19', () => {
     expect([13, 14, 15, 18, 19].map((v) => lineOn(19, v))).toEqual([true, true, true, true, true])
     expect([16, 17].map((v) => lineOn(19, v))).toEqual([false, false])
     expect([lineOn(18, 19), lineOn(18, 16), lineOn(18, 15), lineOn(17, 16)]).toEqual([false, false, true, true])
-    expect(UI_VERSIONS.at(-1)!.id).toBe(19)
+    expect(UI_VERSIONS.some((v) => v.id === 19)).toBe(true)
   })
   it('every rule written for v18 also names v19', () => {
     for (const f of ['src/styles/versions.css', 'src/styles/motion.css', 'src/styles/desktop.css', 'src/v18/v18.css']) for (const sel of read(f).match(/[^{}]*\[data-ui-version='18'\][^{}]*\{/g) ?? []) expect(sel, `${f}: ${sel}`).toContain("[data-ui-version='19']")

@@ -100,6 +100,8 @@ export const RELEASES = {
   uiV18: BUILD.environment !== 'production',
   /** Design v19 (U388, J504): v18 plus the brain's own plan for each night (brain v6: 40 guided practices, repeated before they change, short after hard nights), eight health notes that can be changed in Me, and a StateFlip read from the person's own check-ins. Staging only until asked. */
   uiV19: BUILD.environment !== 'production',
+  /** Design v20 (U391, J506): v19 plus what the evidence and other apps do well: a reminder in one tap, something for right now, a word after the check-in, the night asked about in the morning, a week in view, and three nights in a week instead of in a row. Staging only until asked. */
+  uiV20: BUILD.environment !== 'production',
   /** The chat's interactions and Admin → Interaksi (U383, J502): practices, pages, messages, reminders and more, by rule, in the chat of design v18. Staging only until asked. */
   interactions: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */

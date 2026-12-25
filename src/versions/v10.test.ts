@@ -12,7 +12,7 @@ const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
 describe('design version 10', () => {
   it('is offered on staging after v9 (v11 after it), behind RELEASES.uiV10, and not on production', () => {
     expect(RELEASES.uiV10).toBe(true)
-    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 121, 122, 123, 124, 13, 14, 15, 16, 17, 18, 19])
+    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 121, 122, 123, 124, 13, 14, 15, 16, 17, 18, 19, 20])
     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 10)).toBe(false)
   })
 

@@ -16,6 +16,8 @@ import { Words } from './SunV18'
 import { inTheirWords, stretch, v18Milestones } from './today'
 import { StandingV19 } from '../v19/StandingV19'
 import { useV19 } from '../v19/useV19'
+import { WeekV20 } from '../v20/CareV20'
+import { useV20 } from '../v20/useV20'
 import './v18.css'
 
 /**
@@ -42,6 +44,7 @@ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { wo
   const j = useJourneyV15()
   const navigate = useNavigate()
   const v19 = useV19()
+  const v20 = useV20()
   const home = useMemo(
     () => progressHomeV15({ flip: j.flip, minutes: j.record?.minutes ?? null, checkIns: j.checkIns, milestones: j.milestones, progress: j.progress, coach: j.coach }),
     [j],
@@ -116,6 +119,7 @@ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { wo
         </button>
       </section>
       {v19 && <StandingV19 j={j} />}
+      {v20 && j.flip && <WeekV20 checkIns={j.checkIns} example={!!j.record?.example} />}
 
       <RowsV14 rows={progressRows(first, works, journeys, sources)} onOpen={(view) => onOpen(view as ProgressViewV15)} />
       <div className="mt-24">

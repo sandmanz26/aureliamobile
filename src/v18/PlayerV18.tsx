@@ -22,6 +22,8 @@ import { addPlay, answerPlay, clearOpen, dropQuestion, markRisk, readHealth } fr
 import { addKind, addNo } from '../v19/store'
 import { tonight19 } from '../v19/tonight'
 import { useV19 } from '../v19/useV19'
+import { WordsV20 } from '../v20/CareV20'
+import { useV20 } from '../v20/useV20'
 import { SunV18, Words } from './SunV18'
 import { SoundSwitchV18 } from './TodayV18'
 import { FEEL_WORDS, afterWords, restLabel, stretch } from './today'
@@ -69,6 +71,7 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
   const { playing, load, toggle, stop, fadeOut } = useAudioPlayer()
   const flip = journey.flip!
   const v19 = useV19()
+  const v20 = useV20()
   // Fixed while this screen is open: saving the answer must not turn chapter 3 into chapter 4 under it.
   const [set] = useState(() => {
     // Minutes asked for today (Today's shorter one, or a number said in the chat) win over the plan's.
@@ -217,10 +220,12 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
         )}
 
         {stage === 'after' && (
-          <div data-v18-after="" className="flex flex-1 flex-col text-center">
+          <div data-v18-after="" className={`flex flex-1 flex-col text-center ${v19 ? 'min-h-0' : ''}`}>
+            {/* v19 and later add lines here: on a short phone they scroll, and the button under them stays in reach. */}
+            <div data-v19-after-scroll="" className={v19 ? 'flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-12' : 'contents'}>
             <div className="flex flex-1 flex-col items-center justify-center">
               {/* J505: on a short phone (under 720px tall) the light is smaller, so the button under it is never cut off. */}
-              <SunV18 size={short ? 92 : 148} mood="rest" />
+              <SunV18 size={short ? 92 : v20 ? 112 : 148} mood="rest" />
               <p className={`v18-in mt-16 text-[14px] leading-[20px] ${DIM}`}>Chapter {chapter} is done{saved ? ` · you felt ${FEEL_WORDS[saved - 1].toLowerCase()}` : ''}</p>
               <Words as="h1" text={words.title} className={`mt-8 block text-[30px] font-light leading-[37px] tracking-[-0.02em] ${CREAM}`} />
               <p className={`v18-in mt-10 max-w-[30ch] text-[16px] leading-[24px] ${DIM}`} style={{ '--d': 420 } as React.CSSProperties}>{words.line}</p>
@@ -242,11 +247,13 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
               )}
             </div>
             {saved > 0 && saved <= 2 && <Link to="/help-now" className={`mx-auto mb-8 inline-flex min-h-[44px] items-center text-[15px] underline underline-offset-4 ${CREAM}`}>Need someone now?</Link>}
+            {v20 && saved > 0 && <div className="mb-12"><WordsV20 mood={saved} at={playAt} /></div>}
             {v19 && (notForMe ? (
               <p data-v19-rested="" role="status" className={`mx-auto mb-8 text-[14px] leading-[20px] ${DIM}`}>{practice.name} will rest for a while.</p>
             ) : (
               <button type="button" data-v19-not-for-me="" onClick={() => (addNo(practice.id, set.done + 1), setNotForMe(true))} className={`u-press mx-auto mb-4 inline-flex min-h-[44px] items-center px-16 text-[14px] ${DIM}`}>This one is not for me</button>
             ))}
+            </div>
             <button type="button" data-v18-rest="" onClick={home} className="u-press h-56 w-full shrink-0 rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">{restLabel(hour)}</button>
           </div>
         )}
