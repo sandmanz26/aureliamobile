@@ -19,6 +19,8 @@ Production (`web_prod`) is not part of any phase: it moves only on the product o
 ### Phase 0 → 1
 
 - [ ] `npm run check` and `npm run build` green; build output unchanged (no route from this folder).
+- [x] The whole backend answers on a developer's machine: `npm run mb:dev`, `npm run mb:smoke` (J504). In memory, mock AI.
+- [x] Rollback and deletion drills pass in memory (`src/http/app.test.ts`).
 - [ ] D1 (hosting), D2 (database), D3 (auth) decided.
 - [ ] Database account (company-owned) and the staging database exist; `db/schema.sql` applied with RLS on.
 - [ ] Store adapter for Postgres implements `CoachStore`; the in-memory tests pass against it too.

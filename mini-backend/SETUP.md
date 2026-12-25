@@ -38,6 +38,22 @@ npm run mb:check
 Expected, at the end: `mb:security: 15/15 checks passed.` (the dependency audit line may say "skipped" without internet;
 that is fine). If anything says FAIL, stop and ask the backend team.
 
+### 3b · Run it on your own machine (no account, no key, no database)
+
+```bash
+npm run mb:dev
+```
+
+Expected: four lines, ending with one invite code. In a second terminal, with that code:
+
+```bash
+npm run mb:smoke -- CODE
+```
+
+Expected: twelve lines starting with `ok`, the coach's words, one offer, and `All steps passed.` Stop the server with
+Ctrl+C: everything it held is gone. This is phase 0 only: in memory, mock AI, `127.0.0.1`. Never point a real person
+at it.
+
 ### 4 · (Optional) Prove the database rules on a throwaway database
 ```bash
 npm run mb:db-test

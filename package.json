@@ -21,6 +21,8 @@
     "typecheck": "tsc -b",
     "qa:contrast": "node scripts/qa/contrast-sweep.mjs",
     "mb:check": "tsc -b mini-backend/tsconfig.json && vitest run --maxWorkers=2 mini-backend && node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/config-dry-run.ts && npm run mb:security",
+    "mb:dev": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/local-server.ts",
+    "mb:smoke": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/smoke.ts",
     "mb:doctor": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/doctor.ts",
     "mb:security": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/security-scan.ts",
     "mb:redteam": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/redteam.ts",

@@ -6,7 +6,7 @@ MVP test), then **a pilot of about 30 people**. It is the "Mini backend" box in 
 server, rate limits, the safety screen before the AI, the deterministic virtual brain as the fallback, accounts and
 consent, the crisis log, the event and check-in store, media through one supplier, and the learning loop.
 
-**Status: prepared, not deployed.** Nothing in this folder is built, routed or served. It is not under `api/` (Vercel
+**Status: runs on your own machine, not deployed (J504).** `npm run mb:dev` starts the whole backend on `127.0.0.1`, in memory, with the mock AI; `npm run mb:smoke -- <code>` walks a first evening against it (see "Run it locally" below). Nothing in this folder is built, routed or served by Vercel. It is not under `api/` (Vercel
 turns every file there into an endpoint), it is not imported by `src/`, and `vite build` never sees it. Its tests run
 in the repository's normal `npm test` and its TypeScript is checked by `npm run typecheck` (`tsconfig.json` here is a
 project reference of the root one). No key, secret or real network call exists anywhere in it: the AI client is an
@@ -23,6 +23,26 @@ config that refuses to boot when a secret is missing or weak. Start with `securi
 **Why it is shaped this way.** The full backend comes later from a backend team that may run its own model. So every
 wire shape follows the existing contracts (`docs/FOR-BACKEND.md`, `docs/api/API-CONTRACT.md`) and every vendor sits
 behind an interface. The backend team takes the contract, the schema and the tested rules, and replaces the adapters.
+
+## Run it locally (phase 0)
+
+```bash
+npm run mb:dev            # http://127.0.0.1:8787/v1 · prints one invite code · add `-- 8790 --no-ai` for another port or the virtual brain
+npm run mb:smoke -- CODE  # invite → consent → chat turn → play → check-in → plan → a crisis message
+```
+
+All 25 routes of `api/openapi.yaml` answer (`src/http/app.ts`: one function, a raw request in, a response out, behind
+the guard). It keeps everything in memory and makes its secrets at start, so there is no key, no database and nothing
+on disk; a restart forgets everything. **Real:** invite codes, tokens, refresh and sign-out, consent, profile, plan,
+the coach turn with the safety screen first and the virtual brain as fallback, offers, chapters, check-ins, the
+low-mood pause, the review queue with its 24 h and 72 h deadlines, safety events, costs, the retention job and account
+deletion, the audit chain. **Stand-ins that say so:** media (no supplier: the job fails with `media_disabled`) and the
+export link (the job stays `queued`). **Not there:** a real AI adapter, a database adapter, files in `api/`. Those
+wait for decisions D1 to D7 and for J465 to be reopened.
+
+`src/http/app.test.ts` calls every route and parses every answer with the contract's schema, then runs the drills:
+AI switched off (rollback), an account deleted after seven days, a crisis message, the low-mood pause, wrong invite
+codes.
 
 ## How it maps to the architecture diagram
 

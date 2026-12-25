@@ -64,12 +64,12 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend 
 | --- | --- | --- | --- |
 | 35 | OpenAPI contract and Zod mirror (parity-tested) | Agent | Done |
 | 36 | Postgres schema with RLS, indexes, retention columns (applies on Postgres 16) | Agent | Done (not applied to any hosted database) |
-| 37 | Coach turn: screen → brain → AI → validate → store → respond, with fallbacks, caps, rate limits | Agent | Done (skeleton, mock AI) |
+| 37 | Coach turn: screen → brain → AI → validate → store → respond, with fallbacks, caps, rate limits | Agent | Done (mock AI; runs end to end in the local server, J504) |
 | 38 | Brain tools ported, v2 catalogue, v3 path switch | Agent | Done (v3 waits for its catalogue) |
 | 39 | Learning job: stats, Thompson sampling on the allowed list, versions | Agent | Done (stage 1–2 logic; not wired) |
 | 40 | Retention and deletion planners | Agent | Done (executor not built) |
-| 41 | Postgres store adapter, KV counters | Agent / BT | Open (the KV sliding-window limiter and its fake-Redis test exist, J475; the adapter does not) |
-| 42 | Route handlers in `api/` with auth (thin, calling this folder) | Agent / BT | Open (the guard they call is built: `src/security/pipeline.ts`, J475) |
+| 41 | Postgres store adapter, KV counters | Agent / BT | Open (the in-memory world runs every route, J504; the KV sliding-window limiter and its fake-Redis test exist, J475; the adapter does not) |
+| 42 | Route handlers in `api/` with auth (thin, calling this folder) | Agent / BT | Handlers Done for all 25 routes (`src/http/app.ts`, J504), served only by the local server; the files in `api/` stay Open until phase 1 (the guard they call is built: `src/security/pipeline.ts`, J475) |
 | 43 | `/api/config` POST token; `/admin` auth | Agent | Open (the existing P0) |
 | 44 | Real AI adapter behind `AiClient` | Agent | Blocked (12) |
 | 45 | Media adapter with QA, moderation, licence records, budget stop | Agent | Blocked (13, 33) |
@@ -82,12 +82,12 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend 
 | # | Item | Owner | Status |
 | --- | --- | --- | --- |
 | 49 | Unit tests in `npm run check` | Agent | Done |
-| 50 | Contract tests against staging | Agent | Blocked (42) |
+| 50 | Contract tests against staging | Agent | Done against the in-memory app: every route called, every answer parsed with its schema (J504); against staging Blocked (42) |
 | 51 | Eval harness reuse: personas against staging, naturalness gate 0, 30 turns read, judge | Agent | Blocked (42, 44) |
 | 52 | Virtual brain fallback copy through the naturalness gate | Agent | Open |
 | 53 | Monitoring and alerts (budget, fallback rate, safety SLA, latency, errors) | Agent | Open |
-| 54 | Rollback drill (`COACH_AI_ENABLED=false`) | Agent, PO | Blocked (42) |
-| 55 | Deletion drill | Agent | Blocked (41) |
+| 54 | Rollback drill (`COACH_AI_ENABLED=false`) | Agent, PO | Done locally as a test and with `mb:dev -- --no-ai` (J504); on staging Blocked (42) |
+| 55 | Deletion drill | Agent | Done in memory as a test: seven days after the request only a bare tombstone and anonymised cost and safety rows stay (J504); against Postgres Blocked (41) |
 | 56 | Test user briefed: what it is, the help route, a team contact | PO | Open |
 | 57 | Go for phase 2 | PO | Blocked (all above) |
 
