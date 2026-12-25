@@ -19,6 +19,9 @@ import { LIGHT_MINUTES, leftWords, phaseAt, practiceFor, twoHard } from './pract
 import { needsHelp } from './safety'
 import { feel } from './sound'
 import { addPlay, answerPlay, clearOpen, dropQuestion, markRisk, readHealth } from './store'
+import { addKind, addNo } from '../v19/store'
+import { tonight19 } from '../v19/tonight'
+import { useV19 } from '../v19/useV19'
 import { SunV18, Words } from './SunV18'
 import { SoundSwitchV18 } from './TodayV18'
 import { FEEL_WORDS, afterWords, restLabel, stretch } from './today'
@@ -65,13 +68,17 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
   const [params] = useSearchParams()
   const { playing, load, toggle, stop, fadeOut } = useAudioPlayer()
   const flip = journey.flip!
+  const v19 = useV19()
   // Fixed while this screen is open: saving the answer must not turn chapter 3 into chapter 4 under it.
   const [set] = useState(() => {
     // Minutes asked for today (Today's shorter one, or a number said in the chat) win over the plan's.
     const asked = Math.min(30, Number(params.get('min')) || 0)
     const gentle = asked >= 5 ? false : twoHard(journey.checkIns) || asked === LIGHT_MINUTES
     const done = journey.progress?.done ?? 0
-    return { chapter: Math.min(done + 1, flip.shape.chapters), gentle, practice: practiceFor(flip.id, done, readHealth(), gentle), minutes: gentle ? LIGHT_MINUTES : asked >= 5 ? asked : (journey.record?.minutes ?? 10), reached: journey.progress?.reached ?? [] }
+    // v19: the brain's chapter for tonight; minutes asked for today still win, and the script's own range holds.
+    const pick = v19 ? tonight19(flip, journey.checkIns, done, asked >= 3 ? asked : (journey.record?.minutes ?? 10)) : null
+    if (pick) return { chapter: Math.min(done + 1, flip.shape.chapters), gentle: pick.chapter.kind === 'gentle', practice: pick.practice, minutes: pick.chapter.minutes, reached: journey.progress?.reached ?? [], why: pick.why, done }
+    return { chapter: Math.min(done + 1, flip.shape.chapters), gentle, practice: practiceFor(flip.id, done, readHealth(), gentle), minutes: gentle ? LIGHT_MINUTES : asked >= 5 ? asked : (journey.record?.minutes ?? 10), reached: journey.progress?.reached ?? [], why: '', done }
   })
   const { chapter, practice, minutes } = set
   // `?land=feel` opens on the check-in, for review (like `?journey=` loads a sample).
@@ -81,6 +88,7 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
   const [playAt, setPlayAt] = useState(0)
   const [read, setRead] = useState(false)
   const [askOpen, setAskOpen] = useState(false)
+  const [notForMe, setNotForMe] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [hour] = useState(() => new Date().getHours())
   const closeAsk = useCallback(() => setAskOpen(false), [])
@@ -100,7 +108,9 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
       navigate('/pilot/check-in', { state })
       return
     }
-    setPlayAt(addPlay())
+    const at = addPlay()
+    if (v19) addKind(at, practice.id)
+    setPlayAt(at)
     setStage('feel')
   }
   // A faster clock for a review (`?speed=30`); staging only, like every v18 screen.
@@ -230,6 +240,11 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
               )}
             </div>
             {saved > 0 && saved <= 2 && <Link to="/help-now" className={`mx-auto mb-8 inline-flex min-h-[44px] items-center text-[15px] underline underline-offset-4 ${CREAM}`}>Need someone now?</Link>}
+            {v19 && (notForMe ? (
+              <p data-v19-rested="" role="status" className={`mx-auto mb-8 text-[14px] leading-[20px] ${DIM}`}>{practice.name} will rest for a while.</p>
+            ) : (
+              <button type="button" data-v19-not-for-me="" onClick={() => (addNo(practice.id, set.done + 1), setNotForMe(true))} className={`u-press mx-auto mb-4 inline-flex min-h-[44px] items-center px-16 text-[14px] ${DIM}`}>This one is not for me</button>
+            ))}
             <button type="button" data-v18-rest="" onClick={home} className="u-press h-56 w-full shrink-0 rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">{restLabel(hour)}</button>
           </div>
         )}

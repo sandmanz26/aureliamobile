@@ -20,7 +20,8 @@ export const HEALTH_CHOICES: { id: HealthNote; label: string }[] = [
 export type PracticeId = 'body-scan' | 'noticing' | 'tense' | 'slow' | 'three-good' | 'kind' | 'senses' | 'park'
 interface Line { say: string; s: number }
 export interface Practice {
-  id: PracticeId
+  /** One of v18's eight (`PracticeId`), or a brain v6 practice type on v19. */
+  id: string
   name: string
   /** One line, before it starts. */
   what: string
@@ -30,9 +31,14 @@ export interface Practice {
   /** The light leads the breath (four in, six out) while the middle plays. */
   paced?: boolean
   steps: Line[]
+  /** v19 (brain v6): said once and stretched, never looped; its own opening and closing lines; how to stop. */
+  once?: boolean
+  open?: Line[]
+  close?: Line[]
+  stop?: string
 }
 
-export const PRACTICES: Record<PracticeId, Practice> = {
+export const PRACTICES: Record<PracticeId, Practice & { id: PracticeId }> = {
   'body-scan': {
     id: 'body-scan', name: 'Body scan', what: 'Your attention moves slowly through your body. Lying down or sitting.', not: [], ask: true,
     steps: [
@@ -113,7 +119,7 @@ export const suits = (p: Practice, health: Health): boolean => (health === null 
 /** Slow paced breathing is offered only when they have said nothing rules it out. */
 export const canPace = (health: Health) => suits(PRACTICES.slow, health)
 
-export function practiceFor(kick: KickId, done: number, health: Health, gentle = false): Practice {
+export function practiceFor(kick: KickId, done: number, health: Health, gentle = false): Practice & { id: PracticeId } {
   const list = (gentle ? GENTLE : ROTATION[kick]).map((id) => PRACTICES[id]).filter((p) => suits(p, health))
   return list[done % list.length]
 }
@@ -121,23 +127,40 @@ export function practiceFor(kick: KickId, done: number, health: Health, gentle =
 /** Two hard answers running (Heavy or Uneasy): tonight is shorter and gentler. */
 export const twoHard = (checkIns: Pick<CheckIn, 'mood'>[]) => checkIns.length >= 2 && checkIns.slice(-2).every((c) => c.mood <= 2)
 
+const MAX_PAUSE = 50
 export interface Cue { at: number; say: string; paced: boolean }
 /** The whole chapter on one clock: opening, the steps repeated to fill the time, closing. Ends at exactly `minutes`. */
 export function timeline(p: Practice, minutes: number): { cues: Cue[]; total: number } {
   const total = Math.round(minutes * 60)
   const sum = (ls: Line[]) => ls.reduce((t, l) => t + l.s, 0)
-  const middle = total - sum(OPEN) - sum(CLOSE)
-  const rounds = Math.max(1, Math.round(middle / sum(p.steps)))
-  const k = middle / (rounds * sum(p.steps))
+  const open = p.open ?? OPEN, close = p.close ?? CLOSE
+  const middle = total - sum(open) - sum(close)
+  let steps = p.steps
+  // Said once (v19): when the time is too short for every line at a calm pace, the last lines are left out, never rushed.
+  if (p.once && middle < sum(steps) * 0.8) { let s = 0; steps = steps.filter((l) => (s += l.s * 0.8) <= middle) }
+  const rounds = p.once ? 1 : Math.max(1, Math.round(middle / sum(steps)))
+  const k = middle / (rounds * sum(steps))
   const cues: Cue[] = []
   let at = 0
   const add = (l: Line, scale: number, paced: boolean) => {
     cues.push({ at, say: l.say, paced })
     at += l.s * scale
   }
-  OPEN.forEach((l) => add(l, 1, false))
-  for (let r = 0; r < rounds; r++) p.steps.forEach((l) => add(l, k, !!p.paced))
-  CLOSE.forEach((l) => add(l, 1, false))
+  open.forEach((l) => add(l, 1, false))
+  if (p.open) {
+    // v19: no pause over fifty seconds. What one line cannot take is shared among the others.
+    const body = Array.from({ length: rounds }, () => steps).flat()
+    const len = body.map((l) => l.s * k)
+    for (let pass = 0; pass < 6; pass++) {
+      const over = len.reduce((s, x) => s + Math.max(0, x - MAX_PAUSE), 0)
+      const free = len.filter((x) => x < MAX_PAUSE)
+      if (!over || !free.length) break
+      const room = free.reduce((s, x) => s + x, 0)
+      len.forEach((x, n) => (len[n] = x >= MAX_PAUSE ? MAX_PAUSE : x + (over * x) / room))
+    }
+    body.forEach((l, n) => add(l, len[n] / l.s, !!p.paced))
+  } else for (let r = 0; r < rounds; r++) steps.forEach((l) => add(l, k, !!p.paced))
+  close.forEach((l) => add(l, 1, false))
   return { cues, total }
 }
 export const cueAt = (cues: Cue[], t: number): Cue => cues.reduce((now, c) => (c.at <= t + 0.001 ? c : now), cues[0])

@@ -6,9 +6,12 @@ import { buildChatStateUrl } from '../v13/chatParams'
 import { KICK_FLIPS, MINUTE_CHOICES, flipName, whatItTakes, type KickFlip } from '../v15/kickstart'
 import { milestonesFor } from '../v15/milestones'
 import { beginFlip, logEvent } from '../v15/store'
-import { HEALTH_CHOICES, practiceFor, type Health, type HealthNote } from './practice'
+import { HEALTH_CHOICES, practiceFor, type Health } from './practice'
 import { feel, play } from './sound'
 import { clearPlan, writeHealth } from './store'
+import { HEALTH_CHOICES_19, chapterFor19, practice19, type Health19 } from '../v19/brain'
+import { clearPlan19, writeHealth19 } from '../v19/store'
+import { useV19 } from '../v19/useV19'
 import { SunV18, Words } from './SunV18'
 import { SoundSwitchV18 } from './TodayV18'
 import { v18Milestones } from './today'
@@ -42,12 +45,15 @@ export default function StartV18() {
   const [dir, setDir] = useState<'on' | 'back'>('on')
   const [flip, setFlip] = useState<KickFlip | null>(chosen)
   const [minutes, setMinutes] = useState<number | null>(null)
-  const [notes, setNotes] = useState<HealthNote[]>([])
-  const [health, setHealth] = useState<Health>(null)
+  // v19 asks about eight things (as chips) and keeps them where they can be changed later, in Me.
+  const v19 = useV19()
+  const [notes, setNotes] = useState<string[]>([])
+  const [health, setHealth] = useState<Health | Health19>(null)
   const beginChapter = useBeginChapter()
-  const answerHealth = (h: Health) => {
-    setHealth(h)
-    writeHealth(h)
+  const answerHealth = (h: string[] | null) => {
+    setHealth(h as Health19)
+    if (v19) writeHealth19(h as Health19)
+    else writeHealth(h as Health)
     logEvent('kick.step', { s: 'health', v: h === null ? 'skip' : h.length ? 'some' : 'none' })
     feel('choose')
     after('plan')
@@ -70,6 +76,7 @@ export default function StartV18() {
     if (!flip) return
     const min = minutes ?? 10
     clearPlan()
+    if (v19) clearPlan19()
     beginFlip(flip.id, min)
     logEvent('kick.begin', { flip: flip.id, min })
     feel('begin', 14)
@@ -179,7 +186,23 @@ export default function StartV18() {
             <>
               <SunV18 size={64} />
               <Words as="h1" text="Anything to work around?" className={`mt-12 block text-[32px] font-light leading-[39px] tracking-[-0.02em] ${INK}`} />
-              <p className={`mt-10 text-[17px] leading-[26px] ${SOFT}`}>So nothing you are offered works against you. It stays on this phone.</p>
+              <p className={`mt-10 text-[17px] leading-[26px] ${SOFT}`}>{v19 ? 'So nothing you are offered works against you. It stays on this phone, and you can change it in Me.' : 'So nothing you are offered works against you. It stays on this phone.'}</p>
+              {v19 && (
+                <ul data-v19-health="" className="mt-20 flex flex-wrap gap-8">
+                  {HEALTH_CHOICES_19.map((c) => {
+                    const on = notes.includes(c.id)
+                    return (
+                      <li key={c.id}>
+                        <button type="button" data-v18-health={c.id} aria-pressed={on} onClick={() => (feel('tap', 6), setNotes(on ? notes.filter((x) => x !== c.id) : [...notes, c.id]))} className={`v18-card v18-choice inline-flex min-h-[48px] items-center gap-8 rounded-full px-16 text-left text-[16px] leading-[22px] ${INK} ${on ? '!border-[#F2B705] !bg-[#FFF3D1]' : ''}`}>
+                          {on && <Check size={15} strokeWidth={3} aria-hidden="true" className="text-[#A0611A]" />}
+                          {c.label}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+              {!v19 && (
               <ul className="mt-20 flex flex-col gap-10">
                 {HEALTH_CHOICES.map((c) => {
                   const on = notes.includes(c.id)
@@ -193,6 +216,7 @@ export default function StartV18() {
                   )
                 })}
               </ul>
+              )}
               <div className="mt-auto pt-20">
                 <button type="button" data-v18-health-done="" onClick={() => answerHealth(notes)} className="v18-primary flex h-56 w-full items-center justify-center rounded-full text-[17px] font-semibold">{notes.length ? 'Work around this' : 'Nothing to work around'}</button>
                 <button type="button" data-v18-health-skip="" onClick={() => answerHealth(null)} className={`u-press mx-auto mt-4 flex min-h-[44px] items-center px-16 text-[15px] ${SOFT}`}>Rather not say</button>
@@ -200,7 +224,7 @@ export default function StartV18() {
             </>
           )}
 
-          {step === 'plan' && flip && <PlanV18 health={health} flip={flip} minutes={minutes ?? 10} onBegin={begin} onOther={() => go('goal', true)} />}
+          {step === 'plan' && flip && <PlanV18 v19={v19} health={health} flip={flip} minutes={minutes ?? 10} onBegin={begin} onOther={() => go('goal', true)} />}
           {step !== 'plan' && step !== 'health' && (
             <button type="button" data-v18-not-now="" onClick={() => navigate('/home')} className={`u-press mx-auto mt-auto flex min-h-[48px] items-center px-24 text-[15px] ${SOFT}`}>Not now</button>
           )}
@@ -215,10 +239,11 @@ const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(p
 const LIGHT_EVERY = 260
 const LIGHTS_FROM = 900
 
-function PlanV18({ flip, minutes, health, onBegin, onOther }: { health: Health; flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void }) {
+function PlanV18({ flip, minutes, health, v19, onBegin, onOther }: { health: Health | Health19; v19: boolean; flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void }) {
   const takes = whatItTakes(minutes, flip.shape)
   const path = v18Milestones(milestonesFor(flip))
-  const first = practiceFor(flip.id, 0, health)
+  const pick = v19 ? chapterFor19({ kick: flip.id, health: health as Health19, minutes, shape: flip.shape, history: [] }) : null
+  const first = (pick && practice19(pick.type, health as Health19)) ?? practiceFor(flip.id, 0, health as Health)
   const [lit, setLit] = useState(() => (reduced() ? path.length : 0))
   const [open, setOpen] = useState<number | null>(null)
   useEffect(() => {

@@ -1097,6 +1097,65 @@ export const UI_VERSIONS: UiVersion[] = [
         },
       ]
     : []),
+  // v19 (U388, J504): v18 plus the brain's own plan (brain v6), health notes that can be changed, and a StateFlip read from check-ins. Staging only (RELEASES.uiV19); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV19
+    ? [
+        {
+          id: 19,
+          name: 'Version 19',
+          summary: 'Version 18, with the AI brain behind every night: 40 guided practices instead of 8, the same one a few nights running before it changes, short after hard nights. Health notes can be changed in Me. And the plan no longer ends by counting to 42: it reads from your own check-ins whether the state has changed.',
+          previews: [
+            {
+              key: 'v19-today',
+              screen: 'Today',
+              before: '/versions/v19/before-today.webp',
+              after: '/versions/v19/today.webp',
+              caption: 'Version 18 named tonight’s practice. Version 19 also says why this one: a first easy one, the same as last time, one that left you lighter before, or a short one after heavy days.',
+              changes: ['The brain picks the practice from what you played and answered', 'One line says why this one', 'The length is the script’s own, never stretched'],
+            },
+            {
+              key: 'v19-health',
+              screen: 'Start, the health question',
+              before: '/versions/v19/before-health.webp',
+              after: '/versions/v19/health.webp',
+              caption: 'Version 18 asked about four things, in rows. Version 19 asks about eight, as chips, and says where to change the answer later.',
+              changes: ['Eight notes instead of four', 'Walking, panic attacks, hearing and sight have their own lines in the practices', 'Change it any time in Me'],
+            },
+            {
+              key: 'v19-after',
+              screen: 'After a chapter',
+              before: '/versions/v19/before-after.webp',
+              after: '/versions/v19/after.webp',
+              caption: 'Version 18 had no way to say a practice does not suit you. Version 19 has one quiet line; that kind then rests for seven chapters.',
+              changes: ['“This one is not for me”', 'It rests, it is not deleted', 'Two heavy answers rest it too'],
+            },
+            {
+              key: 'v19-journey',
+              screen: 'Journey',
+              before: '/versions/v19/before-journey.webp',
+              after: '/versions/v19/journey.webp',
+              caption: 'Version 18 counted chapters to 42. Version 19 reads the change from your own answers: which of three steps you are on, how many of the last seven chapters left you lighter, what works for you and what is resting.',
+              changes: ['Three steps, not a countdown', 'Changed = five of your last seven chapters left you lighter', 'What works for you, by name'],
+            },
+            {
+              key: 'v19-me',
+              screen: 'Me',
+              before: '/versions/v19/before-me.webp',
+              after: '/versions/v19/me.webp',
+              caption: 'In Version 18 the health answer could never be changed. Now it is a row in Me that says what is kept, and opens the same question.',
+              changes: ['Health notes, in a row', 'The same question, any time', 'Rather not say takes you back to practices that are fine for everyone'],
+            },
+          ],
+          changes: [
+            { group: 'The plan for each night', items: ['The practice comes from the AI brain (brain v6): 40 guided practices across the four plans, in three steps, instead of 8 in a fixed rotation.', 'The same practice up to three nights running, then another kind: a practice needs a few tries before you can say if it suits you.', 'A practice that left you lighter twice comes back every third chapter. One that left you heavy twice rests for seven chapters.', 'After two heavy check-ins the next chapters are three minutes and ask nothing of you, and the plan does not move up a step.', 'A chapter is as long as its script can fill: three lines are never stretched to ten minutes.'] },
+            { group: 'Health notes', items: ['Eight things to work around instead of four: walking, panic attacks, hearing and low vision are new.', 'The practices have their own lines for each note: hands instead of feet, something to hear instead of something to see.', 'They can be changed or taken back in Me. Until the question is answered you only get practices that are fine for everyone.'] },
+            { group: 'Whether it has changed', items: ['Journey shows where the plan stands: step 1, 2 or 3, how many of your last seven chapters left you lighter, what works for you, what is resting.', '“This has changed” is said when five of your last seven chapters left you lighter, and not before the second step. It is never said for counting chapters.', 'After a chapter: “This one is not for me”. That kind rests for seven chapters.'] },
+            { group: 'Library', items: ['The page is called Library on the phone too, like its tab.'] },
+            { group: 'Good to know', items: ['Everything else is Version 18: the light, the sound, the player, the safety check before anything answers.', 'No AI runs in the app: the brain’s rules and scripts are a file in the app, and a test holds every pick equal to the brain’s own.', 'The sizes (three nights, seven chapters, five of seven) are ours, not from a study, and a clinician has not reviewed them (docs/design/v19-ux-audit.md).', 'The chat still names Version 18’s eight practices. The background sound is still a short loop.'] },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'

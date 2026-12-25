@@ -55,7 +55,7 @@ export function makeArc(sel, CAT) {
   function chapterFor(p) {
     const history = p.history ?? [], st = flipState(history, p.shape), L = learned(history)
     const hard = st.heavy, minutes = hard ? Math.min(p.minutes ?? ARC.gentleMinutes, ARC.gentleMinutes) : p.minutes
-    const all = sel.practicesFor({ need: p.need, stage: st.stage, conditions: p.conditions, healthAsked: p.healthAsked, minutes, nos: p.nos, day: p.day, n: 60 }).list
+    const all = sel.practicesFor({ need: p.need, stage: st.stage, conditions: p.conditions, healthAsked: p.healthAsked, minutes, hour: p.hour, nos: p.nos, day: p.day, n: 60 }).list
       .map((x) => ({ ...x, timed: sel.isTimed(x.type, p.conditions, minutes ?? 10) }))
     // One row per type: the list ranks practices, a plan moves between kinds of practice.
     const seen = new Set(), list = all.filter((x) => x.timed && !seen.has(x.type) && seen.add(x.type))

@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { addCheckIn } from '../lib/journey'
 import { readJson, removeKey, writeJson } from '../lib/storage'
 import { dayIndex } from '../v15/milestones'
-import type { Health, HealthNote, PracticeId } from './practice'
+import type { Health, HealthNote } from './practice'
 
 /** Design v18 (J498): the few things v18 keeps, in this browser only. */
 const HEALTH = 'aurelia.v18.health'
@@ -38,8 +38,8 @@ export function openQuestion(now = Date.now()): Play | null {
 }
 
 /** A chapter left half-way, so it can be carried on (for twelve hours). */
-export interface OpenChapter { slug: string; chapter: number; practice: PracticeId; minutes: number; t: number; at: number }
-const open = z.object({ slug: z.string(), chapter: z.number(), practice: z.enum(['body-scan', 'noticing', 'tense', 'slow', 'three-good', 'kind', 'senses', 'park']), minutes: z.number(), t: z.number(), at: z.number() }).nullable()
+export interface OpenChapter { slug: string; chapter: number; /** One of v18's eight, or a brain practice type on v19. */ practice: string; minutes: number; t: number; at: number }
+const open = z.object({ slug: z.string(), chapter: z.number(), practice: z.string().max(40), minutes: z.number(), t: z.number(), at: z.number() }).nullable()
 export function readOpen(slug: string | undefined, chapter: number, now = Date.now()): OpenChapter | null {
   const o = readJson<OpenChapter | null>(OPEN, open, null)
   return o && o.slug === slug && o.chapter === chapter && now - o.at < 12 * 3_600_000 ? o : null

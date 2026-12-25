@@ -38,7 +38,7 @@ const CUES: Cue[] = ['tap', 'choose', 'step', 'begin', 'rest', 'arrive', 'in', '
 
 describe('design version 18 (J489)', () => {
   it('is on staging only, and is built on v15: it does not carry v16 or v17', () => {
-    expect(UI_VERSIONS.at(-1)!.id).toBe(18)
+    expect(UI_VERSIONS.some((v) => v.id === 18)).toBe(true)
     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 18)).toBe(false)
     for (const from of [13, 14, 15, 18]) expect(lineOn(18, from)).toBe(true)
     for (const from of [16, 17]) expect(lineOn(18, from)).toBe(false)

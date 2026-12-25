@@ -122,14 +122,11 @@ describe('brain v6 (J504)', async () => {
   it('the app pack: four plans, three stages, only scripts that exist, and nothing a health note rules out', () => {
     const P = r.pack
     expect(Object.keys(P.plans)).toEqual(['sleep', 'stress', 'worry', 'mood'])
-    for (const plan of Object.values(P.plans) as Any[]) for (const st of Object.values(plan.stages) as Any[]) {
-      expect(st.asked.length).toBeGreaterThanOrEqual(4)
-      expect(st.before.length).toBeGreaterThanOrEqual(3)
-      for (const t of [...st.asked, ...st.before, ...Object.values(st.by).flat()] as string[]) expect(P.practices[t], t).toBeTruthy()
-      for (const [note, list] of Object.entries(st.by) as [string, string[]][]) for (const t of list) {
-        const c = P.health[note]
-        expect((T.TIMED_NOT6[t] ?? []).includes(c), `${t} with ${c}`).toBe(false)
-      }
+    for (const plan of Object.values(P.plans) as Any[]) for (const stage of Object.values(plan.stages) as Any[]) for (const [m, st] of Object.entries(stage) as [string, Any][]) {
+      expect(st.asked.length, `${plan.need} ${m}`).toBeGreaterThanOrEqual(3)
+      expect(st.before.length, `${plan.need} ${m}`).toBeGreaterThanOrEqual(3)
+      for (const t of [...st.asked, ...st.before, ...Object.values(st.by).flat()] as string[]) expect(P.practices[t].minutes[0], t).toBeLessThanOrEqual(Number(m))
+      for (const [note, list] of Object.entries(st.by) as [string, string[]][]) for (const t of list) expect(P.practices[t].not.includes(note), `${t} with ${note}`).toBe(false)
     }
   })
 })

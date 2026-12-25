@@ -218,7 +218,7 @@ button.v18-sun:focus-visible {
 }
 /* Doubled on purpose: v2's scroll reveal (`.u-page :is(section, article, li)`, versions.css) would otherwise take the
    animation of a list item or a section and leave it at opacity 0. */
-:root[data-ui-version='18'] .v18-in.v18-in {
+:root:is([data-ui-version='18'], [data-ui-version='19']) .v18-in.v18-in {
   opacity: 0;
   animation: v18-in 560ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
   animation-delay: calc(var(--d, 0) * 1ms);
@@ -579,7 +579,7 @@ button.v18-sun:focus-visible {
     animation: none !important;
   }
   .v18-words > span,
-  :root[data-ui-version='18'] .v18-in.v18-in {
+  :root:is([data-ui-version='18'], [data-ui-version='19']) .v18-in.v18-in {
     opacity: 1;
     transform: none;
     filter: none;

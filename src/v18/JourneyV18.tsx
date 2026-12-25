@@ -14,6 +14,8 @@ import { AskV18 } from './AskV18'
 import { play } from './sound'
 import { Words } from './SunV18'
 import { inTheirWords, stretch, v18Milestones } from './today'
+import { StandingV19 } from '../v19/StandingV19'
+import { useV19 } from '../v19/useV19'
 import './v18.css'
 
 /**
@@ -39,6 +41,7 @@ const H = 34 * 2 + STEP * (XS.length - 1)
 export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { works: string | null; first: boolean; journeys: number; sources: number; onOpen: (view: ProgressViewV15) => void }) {
   const j = useJourneyV15()
   const navigate = useNavigate()
+  const v19 = useV19()
   const home = useMemo(
     () => progressHomeV15({ flip: j.flip, minutes: j.record?.minutes ?? null, checkIns: j.checkIns, milestones: j.milestones, progress: j.progress, coach: j.coach }),
     [j],
@@ -112,6 +115,7 @@ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { wo
           <ArrowRight size={16} aria-hidden="true" />
         </button>
       </section>
+      {v19 && <StandingV19 j={j} />}
 
       <RowsV14 rows={progressRows(first, works, journeys, sources)} onOpen={(view) => onOpen(view as ProgressViewV15)} />
       <div className="mt-24">

@@ -13,7 +13,9 @@ import { RoadV18 } from './RoadV18'
 import { BREATH, feel, hush, play, setSound, useSoundOn } from './sound'
 import { MotesV18, SunV18, Words } from './SunV18'
 import { useAudioPlayer } from '../audio/AudioPlayerContext'
-import { LIGHT_MINUTES, canPace, leftWords, practiceFor, twoHard, PRACTICES } from './practice'
+import { LIGHT_MINUTES, canPace, leftWords, practiceFor, twoHard, PRACTICES, type PracticeId } from './practice'
+import { adoptSample, byId19, tonight19 } from '../v19/tonight'
+import { useV19 } from '../v19/useV19'
 import { answerPlay, dropQuestion, openQuestion, readHealth, readOpen, riskToday } from './store'
 import { BREATHS, FEEL_WORDS, afterBreath, breathWord, greeting, sunMood, timeOfDay } from './today'
 import { useBeginChapter } from './useChapter'
@@ -117,9 +119,13 @@ export default function TodayV18() {
   }, [arrivedWithSound, stop])
   const [health] = useState(readHealth)
   const gentle = !!flip && twoHard(j.checkIns)
-  const minutes = gentle ? LIGHT_MINUTES : (j.record?.minutes ?? 10)
   const half = flip && playTonight ? readOpen(flip.slug, n) : null
-  const practice = half ? PRACTICES[half.practice] : flip ? practiceFor(flip.id, n - 1, health, gentle) : null
+  // v19: the brain picks the chapter (kind, length and why) from what this person has played and answered.
+  const v19 = useV19()
+  if (v19 && flip) adoptSample(flip, j.checkIns, !!j.record?.example, j.record?.minutes ?? 10)
+  const pick = v19 && flip ? tonight19(flip, j.checkIns, n - 1, j.record?.minutes ?? 10) : null
+  const minutes = pick ? pick.chapter.minutes : gentle ? LIGHT_MINUTES : (j.record?.minutes ?? 10)
+  const practice = half ? (v19 ? byId19(half.practice) : PRACTICES[half.practice as PracticeId]) : (pick?.practice ?? (flip ? practiceFor(flip.id, n - 1, health, gentle) : null))
   const go = () => {
     logEvent('coach.tap', { c: risk ? 'risk' : j.coach.kind, at: 'create' })
     if (risk) return navigate('/help-now')
@@ -211,7 +217,8 @@ export default function TodayV18() {
               <>
                 <p className={`mt-16 text-[20px] font-medium leading-[26px] ${INK}`}>{label}</p>
                 <p data-v18-tonight="" className={`mt-2 text-[14px] leading-[20px] ${SOFT}`}>{playTonight && practice ? `${practice.name} · ${half ? leftWords(half.minutes * 60 - half.t).toLowerCase() : `${minutes} min`}` : risk ? 'A real person, now' : flipName(flip)}</p>
-                <div className="mt-12 flex items-center justify-center gap-8">
+                {pick && playTonight && !half && <p data-v19-why={pick.chapter.kind} className={`whitespace-nowrap text-[13px] leading-[18px] ${SOFT}`}>{pick.why}</p>}
+                <div className={`${pick ? 'mt-8' : 'mt-12'} flex items-center justify-center gap-8`}>
                   {canPace(health) && <button
                     type="button"
                     data-v18-breathe=""
