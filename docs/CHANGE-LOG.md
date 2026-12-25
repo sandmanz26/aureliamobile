@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-25 — A running-cost report by person and by budget (J507)
+
+- Documents only, `web_app` and `admin_cms`: `docs/reports/usage-cost/`. No app code.
+
 ### 2026-12-25 — Design v20: care between chapters (U391, J506)
 
 - `web_app` and `admin_cms`, staging only (`RELEASES.uiV20`). Not on `web_prod`, not on `mobile_app`.

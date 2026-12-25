@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J507 | 2026-12-25 | [What it costs to run, by person and by budget](J507-usage-cost-per-person.md) | The product owner | — |
 | J506 | 2026-12-25 | [Design v20: care between chapters, after research and a roast](J506-design-v20-care-between-chapters.md) | The product owner | U391 |
 | J505 | 2026-12-25 | [The tab bar on a real phone](J505-tab-bar-on-a-real-phone.md) | The product owner | U390 |
 | J504 | 2026-12-25 | [Brain v6, the backend, design v19, its desktop, an update document](J504-brain-v6-backend-v19-desktop-update.md) | The product owner | U386, U387, U388, U389 |
