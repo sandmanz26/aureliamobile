@@ -13,3 +13,10 @@ export const testing = v.test * reply
 export const fixed = (days) => higgs(days) + host(days) + testing
 export const cost = (people, days, replies = v.replies) => fixed(days) + people * days * perDay(replies)
 export const peopleFor = (budget, days, replies = v.replies) => Math.max(0, Math.floor((budget - fixed(days)) / (days * perDay(replies))))
+
+// Later, when it is tuned (estimates, not measured; prices read 25 December 2026 from the supplier's pricing page):
+// most of what the AI reads for each reply is the same text every time, and that part can be billed at the cached-read price.
+export const LATER = { cachedTokens: 10000, cacheRead: 0.1, smallIn: 0.1, smallOut: 0.5 } // USD per million tokens
+export const replyCached = ((v.tin - LATER.cachedTokens) * v.pin + LATER.cachedTokens * LATER.cacheRead + v.tout * v.pout) / 1e6 / v.fx
+export const replySmall = (v.tin * LATER.smallIn + v.tout * LATER.smallOut) / 1e6 / v.fx
+export const costLater = (people, days, replies = v.replies) => fixed(days) - testing + people * days * replies * replyCached

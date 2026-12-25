@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J508 | 2026-12-25 | [The mini-backend PDF for the MVP, running cost merged in](J508-mini-backend-pdf-for-the-mvp.md) | The product owner | — |
 | J507 | 2026-12-25 | [What it costs to run, by person and by budget](J507-usage-cost-per-person.md) | The product owner | — |
 | J506 | 2026-12-25 | [Design v20: care between chapters, after research and a roast](J506-design-v20-care-between-chapters.md) | The product owner | U391 |
 | J505 | 2026-12-25 | [The tab bar on a real phone](J505-tab-bar-on-a-real-phone.md) | The product owner | U390 |
