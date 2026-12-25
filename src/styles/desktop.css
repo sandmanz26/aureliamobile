@@ -545,6 +545,22 @@
 }
 
 /* From 1280px the conversation makes room for the plan beside it. */
+/* v19 (J504): its own two pieces on a wide screen. Where the plan stands sits in the left column, under the person's
+   line (the path keeps the right column); the quiet line after a chapter is centred with the button under it. */
+@media (min-width: 1024px) {
+  :root[data-ui-version='19'] [data-v18-journey] > section[data-v19-standing] {
+    margin-top: 28px;
+    grid-column: 1;
+    grid-row: auto;
+  }
+  :root[data-ui-version='19'] [data-v18-player] :is([data-v19-not-for-me], [data-v19-rested]) {
+    justify-content: center;
+    text-align: center;
+  }
+  :root[data-ui-version='19'] [data-v19-health-sheet] [role='dialog'] {
+    padding: 28px 32px 28px;
+  }
+}
 @media (min-width: 1280px) {
   :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19']) body:has(> [data-desk-plan]) [data-chat-page] > :not([data-chat-header]) {
     margin-right: 316px;

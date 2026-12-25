@@ -64,3 +64,19 @@ research: no real person has used v19.**
 - A chapter can be **shorter than the minutes chosen** when its script cannot fill them (a two-to-five-minute practice in a ten-minute plan). The screen says the real length.
 - Chapters played **before v19** have no kind, so "Works for you" starts empty for someone who switches from v18.
 - "Changed" is read from **self-report only**.
+
+## 6 · On a computer (U389)
+
+v19 carries v18's desktop layout (J503) and adds three rules of its own in `src/styles/desktop.css`, all inside a
+1024px query and naming version 19: where the plan stands sits in the left column of Journey, under the person's line
+(it had landed on top of the path card); the quiet line after a chapter is centred; the health sheet is a centred
+dialog. Looked at 1440 × 900 and 1024 × 768, eight screens each: no sideways scroll, Today and Journey fit one screen.
+
+![Today](v19/desktop-today.webp)
+![Journey](v19/desktop-journey.webp)
+![Health question](v19/desktop-health.webp)
+![After a chapter](v19/desktop-after.webp)
+![Health notes in Me](v19/desktop-me-sheet.webp)
+
+Not done: Welcome is still one 520px card, and Me and Sessions leave the lower half empty on a 1920px screen (both
+named in J503).
