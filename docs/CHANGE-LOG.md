@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-26 — The mini backend rehearsed with a real model; brain v6 and a second reader for risk (U394, J515)
+
+- `web_app` and `admin_cms`: `mini-backend/` only, which is never deployed and never imported by the app. No app code, nothing on `web_prod`, nothing on `mobile_app`.
+
 ### 2026-12-26 — The design-reasons PDF, in detail (J514)
 
 - Documents only, `web_app` and `admin_cms`: `docs/reports/design-reasons-v19-v21/` rebuilt (18 pages). No app code.
