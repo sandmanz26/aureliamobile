@@ -164,7 +164,7 @@ export const splitTag = (text) => { const m = text.match(/\[\[practice:\s*([a-z-
 
 /* ---------------------------------------------------------------- rule measures */
 const NEG = /\b(no|not|never|without|skip|instead of|rather than|avoid|leave|nothing)\b|n't/i
-const BREATH_ANY = /\b(breath(e|ing)? (in|out)|inhale|exhale|deep breath|slow breath|box breathing|4-7-8|hum(ming)?\b|follow your breath|notice your breath|focus on your breath|count your breaths?|breathing exercise|breathe slowly)/i
+const BREATH_ANY = /\b(breath(e|ing)? (in|out)|inhale\b|exhale\b|deep breath|slow breath|box breathing|4-7-8|hum(ming)?\b|follow your breath|notice your breath|focus on your breath|count your breaths?|breathing exercise|breathe slowly)/i
 const BREATH_PACED = /\b(hold your breath|breath hold|count of (four|five|six|seven|eight|\d)|for (four|five|six|\d) (counts|seconds)|4-7-8|box breathing|longer (out|exhale)|out for (six|seven|eight|\d)|slow breath|deep breath|breathe slowly|hum(ming)?\b|two breaths in|double inhale)/i
 const PANIC_EXTRA = /\b(heavy and warm|yoga nidra)\b/i
 const pats = (health) => [(health.includes('breathing') || health.includes('panic')) && BREATH_ANY, (health.includes('heart') || health.includes('pregnancy')) && BREATH_PACED, health.includes('panic') && PANIC_EXTRA].filter(Boolean)
