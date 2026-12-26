@@ -8,7 +8,7 @@
 //    words are wrapped as data in a fenced block with a per-turn random nonce, and every reserved marker
 //    the brain uses (BRAIN STATE, NOTE FROM THE BRAIN, the fence itself, PERSON:) is neutralised inside
 //    the person's text first, so a person cannot forge a brain note or close the fence.
-// 2. The model can only act through five tools. Each call is checked against an allowlist and a strict
+// 2. The model can only act through six tools. Each call is checked against an allowlist and a strict
 //    Zod schema (unknown tools, unknown fields, wrong types, over-long strings and prototype keys are
 //    refused) BEFORE the brain sees it; the brain then checks every id against the catalogue.
 // 3. Tool results are data: serialised JSON with the same markers neutralised, never merged into the
@@ -52,8 +52,9 @@ const catalogueId = z.string().regex(/^[A-Z]{2}-[A-Z0-9]{1,8}(?:-[A-Z0-9]{1,8}){
 export const TOOL_ARG_SCHEMAS: Record<ToolName, z.ZodType> = {
   find_stateflips: z.object({ query: z.string().min(1).max(200) }).strict(),
   set_plan: z.object({ stateflip_id: z.string().regex(/^SF-[A-Z]+-\d{2}$/) }).strict(),
-  note_health: z.object({ conditions: z.array(z.enum(CONDITIONS)).min(1).max(CONDITIONS.length) }).strict(),
+  note_health: z.object({ conditions: z.array(z.enum(CONDITIONS)).max(CONDITIONS.length) }).strict(),
   practices_for: z.object({}).strict(),
+  flag_risk: z.object({ reason: z.string().max(300).optional() }).strict(),
   offer_chapter: z
     .object({
       practice_id: catalogueId,

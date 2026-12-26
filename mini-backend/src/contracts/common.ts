@@ -36,8 +36,12 @@ export const timestamp = z.iso.datetime({ offset: false })
 /** "21:30": a person's local clock time (reminders, the late-night rule). */
 export const clockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
 
-/** The seven health notes the safety screen and the brain know (`src/admin/data/safetyScreen.ts` CONDITIONS). */
-export const CONDITIONS = ['asthma', 'pregnancy', 'heart', 'epilepsy', 'trauma', 'bereavement', 'depression'] as const
+/**
+ * The health notes the brain knows. The first seven are the safety screen's (`src/admin/data/safetyScreen.ts`
+ * CONDITIONS); the last five came with brain v6 and the app's design v19 (J515), which asks about them at Start.
+ */
+export const SCREEN_CONDITIONS = ['asthma', 'pregnancy', 'heart', 'epilepsy', 'trauma', 'bereavement', 'depression'] as const
+export const CONDITIONS = [...SCREEN_CONDITIONS, 'pain', 'mobility', 'panic', 'hearing', 'low-vision'] as const
 export const condition = z.enum(CONDITIONS)
 export type Condition = z.infer<typeof condition>
 

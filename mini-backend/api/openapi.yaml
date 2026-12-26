@@ -597,7 +597,7 @@ components:
         healthNotes: { type: array, maxItems: 7, items: { $ref: '#/components/schemas/Condition' } }
     Condition:
       type: string
-      enum: [asthma, pregnancy, heart, epilepsy, trauma, bereavement, depression]
+      enum: [asthma, pregnancy, heart, epilepsy, trauma, bereavement, depression, pain, mobility, panic, hearing, low-vision]
     ExportJob:
       type: object
       required: [id, status, url, requestedAt]

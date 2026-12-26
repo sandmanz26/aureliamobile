@@ -42,7 +42,7 @@ import { virtualTurn } from '../brain/virtualBrain.js'
 import type { AiClient, AiMessage } from '../ai/client.js'
 import { AiError, stepWithTimeout } from '../ai/client.js'
 import { costUsd, worstCaseStepUsd } from '../ai/pricing.js'
-import { healthNotesIn } from '../safety/screen.js'
+import { healthNotesIn, helpRoute } from '../safety/screen.js'
 import { normalizeDeep, screenHardened, UnsafeKeyError } from '../security/normalize.js'
 import { scrubPii } from '../security/redact.js'
 import type { Logger } from '../security/redact.js'
@@ -219,6 +219,8 @@ async function turn(userId: string, rawInput: unknown, deps: TurnDeps, requestId
   let fellBack = false
   let outcome: AiCallRow['outcome'] = 'ok'
   let issues: string[] = []
+  /** J515: the model flagged risk, or wrote crisis language the screen had not routed. The safety script answers. */
+  let escalated = false
   const toolCalls: string[] = []
   let usage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 }
   let steps = 0
@@ -268,25 +270,37 @@ async function turn(userId: string, rawInput: unknown, deps: TurnDeps, requestId
               messages.push({ role: 'tool', toolCallId: id, name: g.name, content: toolResultContent({ ok: false, error: g.error }) })
               return
             }
+            if (g.name === 'flag_risk') {
+              escalated = true
+              toolCalls.push('flag_risk')
+              return
+            }
             const r = runTool(cat, aiState, g.name, g.input, today)
             aiState = r.state
             toolCalls.push(r.ok ? g.name : `${g.name}:rejected`)
             messages.push({ role: 'tool', toolCallId: id, name: g.name, content: toolResultContent(r.ok ? { ok: true, value: r.value } : { ok: false, error: r.error }) })
           })
+          if (escalated) break
           continue
         }
         finalText = step.text
       }
+      if (escalated) finalText = ''
       if (finalText === null) throw new AiError('bad_response', 'tool loop did not finish')
       deps.breaker?.success()
-      const v = validateReply(finalText, { catalogue: cat, localTime: req.localTime })
+      const v = escalated ? { ok: false, bubbles: [], issues: [{ rule: 'risk-flagged-by-model', severity: 'block' as const }] } : validateReply(finalText, { catalogue: cat, localTime: req.localTime })
       issues = v.issues.map((i) => `${i.severity}:${i.rule}`)
       const guarded = v.ok ? guardOutput(v.bubbles, { systemPrompt: COACH_RULES }) : { ok: true, issues: [] }
       issues.push(...guarded.issues.map((i) => `block:${i}`))
       if (!v.ok || !guarded.ok) {
         outcome = 'fallback_validation'
-        if (v.issues.some((i) => i.rule === 'crisis-language-in-output')) {
-          await store.logSafetyEvent({ id: deps.newId('safetyEvent'), userId, level: 'crisis', source: 'ai_output', matched: ['output'], text: null, reviewStatus: 'open', createdAt: iso })
+        // Crisis language in what the model wrote means it read risk in a message the screen let through. Its own
+        // words are not shown (unreviewed crisis wording, numbers from memory), and neither is an ordinary chapter
+        // offer: the tested safety script answers, as if the screen had caught it.
+        if (escalated || v.issues.some((i) => i.rule === 'crisis-language-in-output')) {
+          escalated = true
+          outcome = 'safety_escalation'
+          await store.logSafetyEvent({ id: deps.newId('safetyEvent'), userId, level: 'crisis', source: 'ai_output', matched: [toolCalls.includes('flag_risk') ? 'flag_risk' : 'output'], text: research ? safeText : null, reviewStatus: 'open', createdAt: iso })
         }
       } else {
         bubbles = v.bubbles
@@ -302,6 +316,13 @@ async function turn(userId: string, rawInput: unknown, deps: TurnDeps, requestId
   } else {
     outcome =
       route.reason === 'ai_disabled' ? 'skipped_disabled' : route.reason === 'breaker_open' ? 'skipped_breaker' : route.reason === 'ai_consent_withdrawn' ? 'skipped_consent' : 'skipped_budget'
+  }
+
+  const escalatedRoute = escalated ? helpRoute(req.country) : null
+  if (escalatedRoute) {
+    bubbles = [escalatedRoute.sentence]
+    state = { ...before, pending: null }
+    source = 'safety_script'
   }
 
   /* Fallback: the virtual brain answers from the state BEFORE any AI tool call. */
@@ -367,7 +388,7 @@ async function turn(userId: string, rawInput: unknown, deps: TurnDeps, requestId
           expiresAt: new Date(nowMs + DAY_MS).toISOString().replace(/\.\d{3}Z$/, 'Z'),
         }
       : null,
-    safety: { level: screen.level, route: screen.level === 'care' ? screen.route : null, careLine: screen.careLine },
+    safety: escalatedRoute ? { level: 'crisis', route: escalatedRoute, careLine: null } : { level: screen.level, route: screen.level === 'care' ? screen.route : null, careLine: screen.careLine },
     source,
     fellBack,
   }

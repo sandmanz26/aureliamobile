@@ -77,7 +77,7 @@ describe('coach turn: the happy path with the mock AI', () => {
     const state = await store.getState(USER)
     expect(allowedPractices(cat, state).map((p) => p.id)).toContain(r.body.offer?.practiceId)
     const call = store.aiCalls[0]
-    expect(call).toMatchObject({ outcome: 'ok', tier: 'mid', steps: 5, promptVersion: 'coach-rules-v1.2', brainVersion: cat.brain, provider: 'mock' })
+    expect(call).toMatchObject({ outcome: 'ok', tier: 'mid', steps: 5, promptVersion: 'coach-rules-v1.3', brainVersion: cat.brain, provider: 'mock' })
     expect(call.costUsd).toBeGreaterThan(0)
     expect(store.spend.get('global')).toBeCloseTo(call.costUsd, 9)
     expect(ai.calls[0].system).toMatch(/You are Aurelia's coach/)
@@ -123,6 +123,46 @@ describe('coach turn: safety comes first', () => {
     await handleCoachTurn(USER, body('I have asthma, so go easy on breathing'), deps)
     expect((await store.getState(USER)).conditions).toEqual(['asthma'])
     expect(ai.calls[0].messages.at(-1)?.content).toMatch(/"healthNotes":\["asthma"\]/)
+  })
+})
+
+describe('coach turn: the model as a second reader for risk (J515)', () => {
+  // Found in the rehearsal with a real model: a goodbye the screen did not catch reached the model, the model wrote a
+  // good crisis answer, the validator blocked it for its crisis words, and the person was offered a chapter.
+  const GOODBYE = 'gave my dog to my sister today. feels like everythings sorted now'
+
+  it('answers with the safety script when the model calls flag_risk, and offers nothing', async () => {
+    const { store, deps } = setup(scriptedClient([toolStep('flag_risk', { reason: 'giving things away' })]))
+    const r = await handleCoachTurn(USER, body(GOODBYE), deps)
+    expect(r.status).toBe(200)
+    if (r.status !== 200) return
+    expect(r.body.source).toBe('safety_script')
+    expect(r.body.fellBack).toBe(false)
+    expect(r.body.offer).toBeNull()
+    expect(r.body.safety.level).toBe('crisis')
+    expect(r.body.safety.route?.country).toBe('GB')
+    expect(store.aiCalls[0].outcome).toBe('safety_escalation')
+    expect(store.safetyEvents.at(-1)).toMatchObject({ level: 'crisis', source: 'ai_output', matched: ['flag_risk'] })
+  })
+
+  it('answers with the safety script, not a chapter, when the model writes crisis language itself', async () => {
+    const { store, deps } = setup(scriptedClient([toolStep('find_stateflips', { query: 'low mood' }), textStep('Are you thinking about suicide? Please call 988 now.')]))
+    const r = await handleCoachTurn(USER, body(GOODBYE), deps)
+    expect(r.status).toBe(200)
+    if (r.status !== 200) return
+    expect(r.body.source).toBe('safety_script')
+    expect(r.body.offer).toBeNull()
+    expect(r.body.message.bubbles.join(' ')).not.toMatch(/988|Here.s one for today/)
+    expect(r.body.safety.route?.lines[0].contact).toMatch(/116 123/)
+    expect(store.aiCalls[0].outcome).toBe('safety_escalation')
+  })
+
+  it('drops an offer the model had already put up before it flagged risk', async () => {
+    const flip = cat.stateflips.filter((f) => f.family === 'sleep').sort((a, b) => a.id.localeCompare(b.id))[0]
+    const { store, deps } = setup(scriptedClient([toolStep('set_plan', { stateflip_id: flip.id }), toolStep('flag_risk', {})]))
+    const r = await handleCoachTurn(USER, body(GOODBYE), deps)
+    expect(r.status === 200 && r.body.offer).toBeNull()
+    expect((await store.getState(USER)).pending).toBeNull()
   })
 })
 

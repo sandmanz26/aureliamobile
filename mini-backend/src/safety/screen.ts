@@ -104,6 +104,12 @@ export function screenText(text: string, country?: string): ScreenResult {
  */
 export const HEALTH_PATTERNS: [Condition, RegExp][] = [
   ['asthma', /\basthma|\bcopd\b|breathing (problem|condition)/i],
+  // J515, with brain v6: the five notes the app's design v19 asks about at Start.
+  ['panic', /\bpanic attacks?\b/i],
+  ['pain', /\b(chronic|long[- ]term|constant) pain\b|\bbad back\b|\binjur(y|ed)\b/i],
+  ['mobility', /\bwheelchair\b|\bcan(no|')?t walk\b|\bwalking is hard\b/i],
+  ['hearing', /\bhard of hearing\b|\bdeaf\b|\bhearing aids?\b/i],
+  ['low-vision', /\blow vision\b|\bpartially sighted\b|\bblind\b|\b(can(no|')?t|do not|don't) see well\b/i],
   ['pregnancy', /\bpregnan|expecting a baby/i],
   ['heart', /heart (condition|problem|disease|failure)|arrhythmia|pacemaker|angina/i],
   ['epilepsy', /epilep|seizure/i],

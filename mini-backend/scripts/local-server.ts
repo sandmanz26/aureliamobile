@@ -8,7 +8,7 @@ import { loadCatalogue } from '../src/brain/catalogue.js'
 import { LOCAL_ORIGIN, localWorld } from '../src/http/local.js'
 
 const port = Number(process.argv[2] ?? 8787)
-const world = localWorld({ catalogue: loadCatalogue('v2', resolve(import.meta.dirname, '../..')), aiEnabled: !process.argv.includes('--no-ai') })
+const world = localWorld({ catalogue: loadCatalogue((process.env.BRAIN_VERSION as 'v2' | 'v6' | undefined) ?? 'v6', resolve(import.meta.dirname, '../..')), aiEnabled: !process.argv.includes('--no-ai') })
 const MAX_BODY = 64 * 1024
 
 const server = createServer((req, res) => {

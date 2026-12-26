@@ -129,7 +129,7 @@ describe('brain tools (ported from the coach chat artifact)', () => {
   })
 
   it('runTool dispatches every defined tool and rejects unknown names without throwing', () => {
-    expect(TOOL_DEFS.map((t) => t.name)).toEqual(['find_stateflips', 'set_plan', 'note_health', 'practices_for', 'offer_chapter'])
+    expect(TOOL_DEFS.map((t) => t.name)).toEqual(['find_stateflips', 'set_plan', 'note_health', 'practices_for', 'offer_chapter', 'flag_risk'])
     expect(runTool(cat, freshState(), 'delete_everything', {}, TODAY).ok).toBe(false)
     expect(runTool(cat, planned(), 'practices_for', {}, TODAY).ok).toBe(true)
   })

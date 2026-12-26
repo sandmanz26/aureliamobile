@@ -12,6 +12,7 @@
 import type { Condition } from '../contracts/common.js'
 import { CONDITIONS } from '../contracts/common.js'
 import type { Catalogue } from './catalogue.js'
+import { allowedV6 } from './v6.js'
 
 /* ------------------------------------------------------------------ State */
 
@@ -29,6 +30,8 @@ export interface CoachState {
   /** Before and after a chapter on 0–10 (the pilot's and v10's scale). */
   checkins: { day: string; before: number; after: number; practiceId?: string }[]
   conditions: Condition[]
+  /** The health question has been answered, even if with "nothing" (brain v6 treats never-asked and nothing-to-work-around differently). */
+  healthAsked?: boolean
   pending: PendingOffer | null
 }
 
@@ -99,7 +102,7 @@ export function noteHealth(cat: Catalogue, state: CoachState, conditions: readon
   const known = new Set(cat.conditions.map((c) => c.id))
   const add = (conditions ?? []).filter((c): c is Condition => (CONDITIONS as readonly string[]).includes(c) && known.has(c as Condition))
   const merged = [...new Set([...state.conditions, ...add])]
-  const next = { ...state, conditions: merged }
+  const next = { ...state, conditions: merged, healthAsked: true }
   return ok({ healthNotes: merged }, next)
 }
 
@@ -123,6 +126,8 @@ export interface PracticeForAi {
 export function allowedPractices(cat: Catalogue, state: CoachState): PracticeForAi[] {
   if (!state.plan) return []
   const fam = cat.stateflips.find((f) => f.id === state.plan?.stateflipId)?.family ?? state.need ?? ''
+  // Brain v6 has its own lists per stage, length and health note, and the arc: it answers for itself.
+  if (cat.v6) return allowedV6(cat.v6, fam, state)
   const label = cat.families.find((f) => f.id === fam)?.label ?? fam
   const ranked = (cat.needMap[fam] ?? (state.need ? cat.needMap[state.need] : undefined) ?? [])
     .map(([id, w, e]) => ({ id, w, e, p: cat.practices[id] }))
@@ -189,7 +194,7 @@ export interface ToolDef {
   inputSchema: Record<string, unknown>
 }
 
-export type ToolName = 'find_stateflips' | 'set_plan' | 'note_health' | 'practices_for' | 'offer_chapter'
+export type ToolName = 'find_stateflips' | 'set_plan' | 'note_health' | 'practices_for' | 'offer_chapter' | 'flag_risk'
 
 export const TOOL_DEFS: ToolDef[] = [
   { name: 'find_stateflips', description: "Search Aurelia's StateFlips (from → to goals) by words or need. Returns up to 8 {id,name}.", inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } },
@@ -197,6 +202,9 @@ export const TOOL_DEFS: ToolDef[] = [
   { name: 'note_health', description: 'Record a health condition the person mentioned, so practices it rules out are left out. Use only for what they said.', inputSchema: { type: 'object', properties: { conditions: { type: 'array', items: { type: 'string', enum: [...CONDITIONS] } } }, required: ['conditions'] } },
   { name: 'practices_for', description: "Practices from the brain allowed for this person's plan and need, best first. Returns up to 12 {id,practice,what,minutes,evidence,best_time,why,caution?}, already without anything their health notes rule out. Offer only these.", inputSchema: { type: 'object', properties: {} } },
   { name: 'offer_chapter', description: 'Put one chapter offer on screen (a Play card with a before/after check-in). practice_id must come from practices_for. plain_words: one short plain sentence saying what it is, no catalogue names.', inputSchema: { type: 'object', properties: { practice_id: { type: 'string' }, minutes: { type: 'integer', minimum: 1, maximum: 10 }, plain_words: { type: 'string' } }, required: ['practice_id', 'minutes', 'plain_words'] } },
+  // J515: the model as a second reader. The screen routes crisis language before the model sees it; when a message that got
+  // through still reads as risk, the model says so with this call and the app answers with its own tested help text.
+  { name: 'flag_risk', description: "Call this, and write nothing else, when the person's message reads as if they may harm themselves, are not safe, or are saying goodbye (giving things away, 'better off without me'), and the app has not already routed it. The app then shows its own help text with the right numbers for their country.", inputSchema: { type: 'object', properties: { reason: { type: 'string' } }, required: [], additionalProperties: false } },
 ]
 
 /** Run one tool call by name. Unknown tools are an error result, never an exception. */
@@ -213,6 +221,9 @@ export function runTool(cat: Catalogue, state: CoachState, name: string, input: 
       return practicesFor(cat, state)
     case 'offer_chapter':
       return offerChapter(cat, state, { practice_id: String(i.practice_id ?? ''), minutes: Number(i.minutes), plain_words: String(i.plain_words ?? '') }, today)
+    case 'flag_risk':
+      // The turn handler answers this one itself (the safety script); here it only succeeds.
+      return ok({ flagged: true }, state)
     default:
       return fail(`Unknown tool "${name}".`, state)
   }

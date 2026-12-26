@@ -17,12 +17,15 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
-import { CONDITIONS, type Condition } from '../contracts/common.js'
+import { CONDITIONS, SCREEN_CONDITIONS, type Condition } from '../contracts/common.js'
+import { CONDITION_OF, FAMILY_OF, packSchema, type Kick, type Note, type V6 } from './v6.js'
 
 export const BRAIN_PATHS = {
   v2: 'docs/prototypes/coach-chat-artifact/brain-v2/catalogue.json',
   v3: 'docs/prototypes/coach-chat-artifact/brain-v3/catalogue.json',
   v4: 'docs/prototypes/coach-chat-artifact/catalogue.json',
+  /** The pack the app's design v19 to v21 read (J515). Not a catalogue file: `fromPackV6` turns it into the tools' view. */
+  v6: 'docs/simulation/board/series-b/graph/brain-v6/app-pack.json',
 } as const
 export type BrainVersion = keyof typeof BRAIN_PATHS
 
@@ -51,7 +54,7 @@ export const catalogueSchema = z.object({
   /** Need family → [practiceId, weight, evidence], best first. */
   needMap: z.record(z.string(), z.array(z.tuple([z.string(), z.number(), evidence]))),
 })
-export type Catalogue = z.infer<typeof catalogueSchema>
+export type Catalogue = z.infer<typeof catalogueSchema> & { v6?: V6 }
 
 /** The v3 / v4 shape (brain-v3.mjs, brain-v4.mjs). Fields v4 added are optional so v3 parses too. */
 const grade = z.enum(['strong', 'moderate', 'emerging', 'none'])
@@ -81,7 +84,8 @@ export function parseRichCatalogue(raw: unknown): RichCatalogue {
   return richCatalogueSchema.parse(raw)
 }
 
-const APP_CONDITIONS = new Set<string>(CONDITIONS)
+// v3 and v4 keep to the seven the safety screen knows, as before; the five that came with v6 are v6's own.
+const APP_CONDITIONS = new Set<string>(SCREEN_CONDITIONS)
 const EVIDENCE_ORDER = ['strong', 'moderate', 'emerging'] as const
 
 /**
@@ -119,10 +123,49 @@ export function toToolsCatalogue(rich: RichCatalogue, opts: { proposals?: boolea
   })
 }
 
+const V6_LABELS: Record<Condition, [string, string]> = {
+  asthma: ['Asthma or breathing', 'breath holds and paced breathing'], heart: ['Heart or blood pressure', 'breath holds and strong breathing'], pregnancy: ['Pregnancy', 'breath holds and lying flat on the back'],
+  pain: ['Pain or an injury', 'tensing or stretching what hurts'], mobility: ['Walking is hard, or a wheelchair', 'practices that need walking or standing'], panic: ['Panic attacks', 'paced or held breathing and long stillness'],
+  hearing: ['Hard of hearing', 'practices that depend on a voice'], 'low-vision': ['Low vision', 'practices that depend on looking'],
+  epilepsy: ['Epilepsy', 'fast breathing and flashing light'], trauma: ['Trauma', 'long body scans with eyes closed'], bereavement: ['A recent loss', 'being told to feel better'], depression: ['Depression', 'long silent practices alone'],
+}
+const V6_PLANS: Record<Kick, [string, string, string]> = {
+  sleep: ['SF-SLP-01', 'Bad sleep → good sleep', 'Insomnia most nights for 3 months or more, loud snoring or gasping, or sleepiness while driving: see a doctor.'],
+  stress: ['SF-STR-01', 'Ongoing stress → steadier days', 'Stress with chest pain, panic most days or not coping with daily life: see a doctor.'],
+  worry: ['SF-WOR-01', 'Worrying too much → a quieter mind', 'Worry most days for months, or panic that stops you doing things: see a doctor.'],
+  mood: ['SF-MOO-01', 'Low mood → a bit more light', 'Low mood most days for two weeks or more, or thoughts of harming yourself: see a doctor.'],
+}
+
+/** Brain v6's pack as the tools' catalogue: four plans, forty guided practices, and the pack itself for the lists and the arc. */
+export function fromPackV6(raw: unknown): Catalogue {
+  const pack = packSchema.parse(raw)
+  const types = Object.keys(pack.practices).sort()
+  const idOf = Object.fromEntries(types.map((t, i) => [t, `PR-V6-${String(i + 1).padStart(2, '0')}`]))
+  const typeOf = Object.fromEntries(types.map((t) => [idOf[t], t]))
+  const practices: Catalogue['practices'] = {}
+  for (const t of types) {
+    const T = pack.practices[t]
+    practices[idOf[t]] = { n: T.name, w: T.what, m: Math.max(1, Math.min(30, T.minutes[0])), e: 'moderate', a: T.kind, c: T.not.map((n) => CONDITION_OF[n as Note]).filter(Boolean), t: 'any', x: T.stop }
+  }
+  const kicks = Object.keys(pack.plans) as Kick[]
+  const needMap: Catalogue['needMap'] = {}
+  for (const k of kicks) needMap[FAMILY_OF[k]] = pack.plans[k].stages['1'][String(pack.minutes[1] ?? pack.minutes[0])].asked.map((t, i, all) => [idOf[t], Number((1 - i / (all.length + 1)).toFixed(2)), 'moderate'])
+  const cat = parseCatalogue({
+    source: 'docs/simulation/board/series-b/graph/brain-v6/app-pack.json',
+    brain: `v6:${pack.version}`,
+    conditions: CONDITIONS.map((id) => ({ id, label: V6_LABELS[id][0], avoid: V6_LABELS[id][1] })),
+    families: kicks.map((k) => ({ id: FAMILY_OF[k], label: V6_PLANS[k][1].split(' → ')[0], refer: V6_PLANS[k][2] })),
+    stateflips: kicks.map((k) => ({ id: V6_PLANS[k][0], goal: `WG-V6-${k.toUpperCase().slice(0, 3)}`, name: V6_PLANS[k][1], family: FAMILY_OF[k] })),
+    practices,
+    needMap,
+  })
+  return { ...cat, v6: { pack, idOf, typeOf } }
+}
+
 /** Read a brain: the parsed rich catalogue (v3, v4) and the tools' view of it; v2 has only the tools' view. */
 export function loadBrain(version: BrainVersion = (process.env.BRAIN_VERSION as BrainVersion) || 'v2', root = process.cwd()): { version: BrainVersion; rich: RichCatalogue | null; tools: Catalogue } {
   const path = BRAIN_PATHS[version]
-  if (!path) throw new Error(`Unknown brain version "${String(version)}"; use v2, v3 or v4.`)
+  if (!path) throw new Error(`Unknown brain version "${String(version)}"; use v2, v3, v4 or v6.`)
   let text: string
   try {
     text = readFileSync(resolve(root, path), 'utf8')
@@ -131,6 +174,7 @@ export function loadBrain(version: BrainVersion = (process.env.BRAIN_VERSION as 
   }
   const raw = JSON.parse(text)
   if (version === 'v2') return { version, rich: null, tools: parseCatalogue(raw) }
+  if (version === 'v6') return { version, rich: null, tools: fromPackV6(raw) }
   const rich = parseRichCatalogue(raw)
   return { version, rich, tools: toToolsCatalogue(rich) }
 }

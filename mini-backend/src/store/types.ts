@@ -38,7 +38,7 @@ export interface AiCallRow {
   costUsd: number
   latencyMs: number
   toolCalls: string[]
-  outcome: 'ok' | 'fallback_error' | 'fallback_timeout' | 'fallback_refusal' | 'fallback_validation' | 'skipped_budget' | 'skipped_disabled' | 'skipped_breaker' | 'skipped_consent'
+  outcome: 'ok' | 'fallback_error' | 'fallback_timeout' | 'fallback_refusal' | 'fallback_validation' | 'safety_escalation' | 'skipped_budget' | 'skipped_disabled' | 'skipped_breaker' | 'skipped_consent'
   validationIssues: string[]
   safetyFlags: string[]
   createdAt: string

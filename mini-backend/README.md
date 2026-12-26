@@ -51,7 +51,7 @@ codes.
 | Real user · consent first · English only | `api/openapi.yaml` auth and consent routes; `SAFETY-PRIVACY.md` consent texts; `db/schema.sql` `consent_texts`, `consents` |
 | Mini backend · secure AI proxy (key on server, rate limits, fallback to virtual brain) | `src/coach/turn.ts` (the turn), `src/ai/client.ts` (provider-agnostic), `src/coach/limits.ts` (rate limits, budget caps), `src/brain/virtualBrain.ts` (fallback) |
 | Safety screen · runs before any AI | `src/safety/screen.ts` (the app's v11 patterns, parity-tested against `src/admin/data/safetyScreen.ts`) |
-| Aurelia brain (v2) · tools · rejects any id not in the catalogue | `src/brain/catalogue.ts` (v2 now, path switch for v3), `src/brain/tools.ts` (the five tools, ported from the coach chat artifact) |
+| Aurelia brain · tools · rejects any id not in the catalogue | `src/brain/catalogue.ts` (v2, v3, v4, and **v6**: the pack the app's design v19 to v21 read), `src/brain/v6.ts` (the plan's lists per stage, length and health note, and the arc; held equal to the app's by a test), `src/brain/tools.ts` (six tools: five from the coach chat artifact, and `flag_risk`, J515) |
 | Judge + checks (automatic gates) | `src/coach/validate.ts` (ids, catalogue only, claims, length, one question) |
 | Accounts, consent, crisis log, event and check-in store | `db/schema.sql` |
 | Media: voice, music, image, video | `api/openapi.yaml` media routes, `src/contracts/media.ts`, `db/schema.sql` `media_jobs`, `media_assets`; `COSTS.md` |

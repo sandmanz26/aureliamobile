@@ -11,7 +11,7 @@ AI cannot answer, the deterministic virtual brain (the product's coach today, J4
 | API functions | Thin HTTP handlers: auth, parse, call the core, map to problem details | `api/coach.ts` etc., **not written yet** (ROLLOUT.md phase 1) | Vercel functions (D1) |
 | Contracts | Zod schemas that mirror `api/openapi.yaml` | `src/contracts/` | In every handler |
 | Safety screen | Crisis / care / ok on every user-authored text and on the AI's output; help routes; health notes | `src/safety/screen.ts` | In process, before anything else |
-| Brain | The catalogue (125 StateFlips, need map, practices, contraindications), the five tools, the plan rules (one chapter a day, low-mood pause, stages) | `src/brain/` | In process; data from `docs/prototypes/coach-chat-artifact/catalogue.json` (v2) |
+| Brain | The catalogue (125 StateFlips, need map, practices, contraindications), the six tools, the plan rules (one chapter a day, low-mood pause, stages). With brain v6 (J515): the plan's own list per stage, length and health note, the arc (repeat, rest, bring back, go short) and a record of earlier chapters for the AI | `src/brain/` | In process; data from `docs/prototypes/coach-chat-artifact/catalogue.json` (v2) or `docs/simulation/board/series-b/graph/brain-v6/app-pack.json` (v6, `BRAIN_VERSION=v6`) |
 | AI client | One interface for any provider or the backend team's own model; timeout; usage | `src/ai/client.ts` | Calls the provider's HTTPS API (phase 2 on) |
 | Output validator | Strips ids, enforces two bubbles and one question, blocks claims, diagnosis, medication, own experiences, crisis words, internal words | `src/coach/validate.ts` | In process |
 | Limits | Rate limits, per-user and global budget caps, tier routing (mid → small → virtual brain) | `src/coach/limits.ts` | In process; counters in the store |
@@ -40,7 +40,10 @@ AI cannot answer, the deterministic virtual brain (the product's coach today, J4
 7. **Route**: `routeTurn` picks the mid tier, the small tier (when the person's day or the global budget is above 80 %),
    or the virtual brain (budget spent, or `COACH_AI_ENABLED=false`).
 8. **AI tool loop** (at most 6 model calls): the system prompt (`PROMPT_VERSION`, byte-stable), the brain state, the last
-   24 messages and the five tools. Each tool call runs in the brain on a copy of the state; a rejected call (unknown id,
+   24 messages and the six tools. `flag_risk` is the model as a second reader (J515): when a message the screen let
+   through reads as risk, the model calls it and the turn is answered by the safety script, with the help route for
+   the person's country. The same happens when the model writes crisis language itself: its words are not shown and
+   neither is a chapter. Each tool call runs in the brain on a copy of the state; a rejected call (unknown id,
    a practice ruled out, a second chapter today, an offer during a low-mood pause) returns an error to the AI and
    changes nothing. Each call has a 20-second timeout.
 9. **Validate** the final text (`validateReply`). Fixes are applied in place; a block discards the reply **and every
