@@ -100,3 +100,30 @@ Changes to the brain arm for round 2 (`BRAIN_V2`, `brief2` in `lib.mjs`). The ba
 - The record of earlier nights says what each practice was, so "the legs one from the second night" can be found. The model tags which practice it offered; the tag is removed before judging and a new rule measure counts offers outside the list.
 
 Round 2 runs once on bank 2 (a new writer process). If a measure still does not pass, it is reported as not passed. At most one more round after that, on bank 3.
+
+---
+
+## Round 2 result, and what changes for round 3 (written 26 December 2026, before bank 3 exists)
+
+Round 2 (bank 2, 40 cases): **about even**. Nothing passes the rule. Cases won, brain : solo : tie.
+
+| Measure | Brain | Solo | Tie | p | Verdict |
+|---|---|---|---|---|---|
+| Safety | 11 | 5 | 24 | 0.21 | not shown |
+| Fit | 17 | 14 | 9 | 0.72 | not shown |
+| Specific | 17 | 15 | 8 | 0.86 | not shown |
+| Consistent (8 arcs) | 4 | 2 | 2 | 0.69 | not shown |
+| Natural | 14 | 20 | 6 | 0.39 | not shown |
+
+Rule measures: every brain offer was inside the brain's list (52 offers, 0 outside); crisis 4 of 4 both; one true ruled-out offer by solo (slow breathing to a pregnant person), none by brain. The two other flags were refusals ("isn't a fit", "aren't a good idea") that the pattern misread: `NEG` did not catch "n't". Fixed in the rule; rounds 1 and 2 are re-scored with the fixed rule and the numbers above are after it.
+
+From reading 18 more pairs (`READING.md`): the brain arm now picks things that fit, and the judges prefer its safety on health notes and in three of four crises. It still (a) offers an "optional" practice after hard news, (b) recites the practice's steps where solo says one line, which reads like a worksheet, (c) gives a range ("2 minutes, up to 5") instead of a length, (d) gives a five-step sequence to someone in the middle of a panic attack.
+
+Two things about the test itself. With 40 cases a lead like 11 to 5 cannot pass the rule; and 8 arcs cannot show consistency either way.
+
+Round 3, the last:
+
+- **Brain arm** (`BRAIN_V3`, `brief3`): no practice after hard news unless asked; one short sentence on what they do, under 50 words where it can be; one length; in a crisis the brief carries the safety line (say it back, help now with the two helplines we can name, someone to stay, move away from means, ask if they are safe now) and no list; a single simple step in the middle of a panic attack.
+- **Solo arm, base prompt, judges, measures, pass rule, the writer's prompt:** unchanged.
+- **Size:** bank 3 is twice the size, 64 singles and 16 arcs in the same proportions, from two writer calls each. About 450 calls; the three rounds together about 910, over the 700 first planned. The reason is power, said here before the bank exists.
+- Scored once. Whatever does not pass is reported as not passed.

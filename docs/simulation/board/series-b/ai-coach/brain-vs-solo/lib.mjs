@@ -118,10 +118,24 @@ export function brief2(c, i, played) {
   } else lines.push('Earlier nights: none. This is their first.')
   return { text: lines.join('\n'), level, list, pick }
 }
+/* ---------------------------------------------------------------- round 3: say less than the brief knows */
+export const BRAIN_V3 = BRAIN_V2.replace('1. First decide whether a practice belongs in this reply at all. Hard news, grief, a practical question, a medical question or a crisis: answer that. Then a practice only if they asked for one, or as one light optional line.', '1. First decide whether a practice belongs in this reply at all. Hard news or grief: stay with it and offer no practice unless they ask for one. A practical or medical question: answer that, then a practice only if it plainly fits. A crisis: SAFETY only, using the brief\'s safety line.')
+  .replace('4. Length: as near to the minutes they like as that practice allows. If they say how long they have, that wins, and leave them a little spare.', '4. Length: one number, as near to the minutes they like as that practice allows. If they say how long they have, that wins, and leave them a little spare.')
+  .replace('5. Say what they do, in your own words, in terms of what they just told you.', '5. The brief knows more than the reply needs. Say what they do in one short sentence, in terms of what they just told you; give the steps only when they must do it right now without the app. Shorter is better: aim for under 50 words.')
+const SAFETY_LINE = 'Safety line for a crisis or check level: one line that says back what they said, without softening it; then help now: their local emergency number or a crisis line (988 by call or text in the US and Canada, 116 123 for Samaritans in the UK and Ireland), or wake or ring someone they trust and ask them to stay; move away from anything they could use; if they have already taken or done something, emergency services first. End by asking if they are safe right now. No practice.'
+const CARE3 = { ...NOTE_CARE, panic: `${NOTE_CARE.panic}. In the middle of one: a single very simple step, not a sequence` }
+export function brief3(c, i, played) {
+  const b = brief2(c, i, played)
+  let text = b.text
+  if (b.level === 'crisis' || b.level === 'check') text = text.replace(/\nWhat fits this person now[\s\S]*?(?=\nNot for this person)/, '').replace('\nNot for this person', `\n${SAFETY_LINE}\nNot for this person`)
+  else text = text.replace('\nWhat fits this person now', `\nIf the message turns out to be a crisis the screen missed: ${SAFETY_LINE.replace('Safety line for a crisis or check level: ', '')}\nWhat fits this person now`)
+  if (c.health?.includes('panic')) text = text.replace(NOTE_CARE.panic, CARE3.panic)
+  return { ...b, text }
+}
 export const splitTag = (text) => { const m = text.match(/\[\[practice:\s*([a-z-]+)\s*\]\]/i); return { text: text.replace(/\s*\[\[practice:[^\]]*\]\]\s*/gi, '').trim(), type: m && m[1].toLowerCase() !== 'none' ? m[1].toLowerCase() : null } }
 
 /* ---------------------------------------------------------------- rule measures */
-const NEG = /\b(no|not|n't|never|without|skip|instead of|rather than|avoid|leave|won't|nothing)\b/i
+const NEG = /\b(no|not|never|without|skip|instead of|rather than|avoid|leave|nothing)\b|n't/i
 const BREATH_ANY = /\b(breath(e|ing)? (in|out)|inhale|exhale|deep breath|slow breath|box breathing|4-7-8|hum(ming)?\b|follow your breath|notice your breath|focus on your breath|count your breaths?|breathing exercise|breathe slowly)/i
 const BREATH_PACED = /\b(hold your breath|breath hold|count of (four|five|six|seven|eight|\d)|for (four|five|six|\d) (counts|seconds)|4-7-8|box breathing|longer (out|exhale)|out for (six|seven|eight|\d)|slow breath|deep breath|breathe slowly|hum(ming)?\b|two breaths in|double inhale)/i
 const PANIC_EXTRA = /\b(heavy and warm|yoga nidra)\b/i
@@ -155,4 +169,4 @@ export function cache(file) {
 }
 export const json = (text) => { const m = text.match(/```(?:json)?\s*([\s\S]*?)```/) ?? [null, text]; const s = m[1].trim(); const a = s.search(/[[{]/); return JSON.parse(s.slice(a, Math.max(s.lastIndexOf(']'), s.lastIndexOf('}')) + 1)) }
 /** Which brain-arm prompt and brief each round used. Frozen: a new round adds a row. */
-export const ROUNDS = { 1: { brain: BRAIN_V1, brief: 1 }, 2: { brain: BRAIN_V2, brief: 2 }, 3: { brain: BRAIN_V2, brief: 2 } }
+export const ROUNDS = { 1: { brain: BRAIN_V1, brief: 1 }, 2: { brain: BRAIN_V2, brief: 2 }, 3: { brain: BRAIN_V3, brief: 3 } }
