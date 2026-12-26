@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { o, v } from './model.mjs'
-import { reply, perDay, fixed, cost, peopleFor, higgs, host, testing, credits, replyCached, replySmall, costLater } from '../usage-cost/model.mjs'
+import { reply, script, credit, chapter, chapterCredits, perDay, cost, peopleFor, blocks, host, testing, replyCached } from '../usage-cost/model.mjs'
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../../..')
 const b64 = (p) => readFileSync(p).toString('base64')
 const font = b64(resolve(root, 'public/fonts/mulish-variable.woff2')), mark = b64(resolve(root, 'src/assets/aurelia-mark.png'))
@@ -15,39 +15,39 @@ const TOTAL = 7
 const page = (n, title, lead, body, foot = 'Prices read on 24 December 2026 and turned into euro. Estimates: nothing is built or billed yet.') => `<section><header><img src="data:image/png;base64,${mark}" alt=""><h1>${title}</h1><span class="pn">${n} / ${TOTAL}</span></header><p class="lead">${lead}</p><main>${body}</main><footer>${foot}</footer></section>`
 const hire = v.hours * (1 + v.buffer)
 
+const wk = W * perDay('own'), fixedPart = host(W) + testing + v.tracks * v.track * v.tries * credit
 const p1 = page(1, 'The mini backend for our MVP', `What it takes to let real people try Aurelia: the time to build it, and what it costs to run.`,
   `<div class="three"><div class="card on"><h2>Time to build</h2><b class="huge">2 to 3 weeks</b><span>Hiring a developer: ${weeks(o.aw)} weeks</span></div>
   <div class="card on"><h2>${N} people, one week</h2><b class="huge">${eur(cost(N, W))}</b><span>${eur(cost(N, W) / N, 2)} a person</span></div>
-  <div class="card on"><h2>Each extra person</h2><b class="huge">${eur(W * perDay(), 2)}</b><span>a week</span></div></div>
+  <div class="card on"><h2>Each extra person</h2><b class="huge">${eur(wk, 2)}</b><span>a week, one new chapter a day</span></div></div>
   <div class="answer gap"><b>Our advice: the mini backend for the MVP.</b><span>It is the cheaper and faster way to learn if people use Aurelia. The running cost is the same either way; hiring adds a developer's bill and about 3 to 4 more weeks.</span></div>
-  <div class="two gap"><div class="card"><h2>The price per person looks high. It is a first, rough number.</h2><p>Most of the ${eur(cost(N, W))} is fixed and shared by only ${N} people, and nothing is tuned yet. Page 4 shows why, and how it comes down.</p></div>
+  <div class="two gap"><div class="card"><h2>The price per person looks high. It is a first, rough number.</h2><p>Every chapter is made new for each person, at list prices, with nothing tuned or reused yet. Page 4 shows what moves it, up and down.</p></div>
   <div class="card"><h2>What this is for</h2><p>A test with invited people, to learn what to build. Not the final product: a real backend comes after, when the test shows what it must do.</p></div></div>`,
   'Not built yet: the rules, database design and tests exist; the server and the AI connection do not. Building cost is left out on purpose.')
 
 const ppl = [10, 20, 30, 50, 100]
 const prow = (n, d) => `<tr${n === N ? ' class="hi"' : ''}><th>${n} people</th><td>${eur(cost(n, d))}</td><td>${eur(cost(n, d) / n, 2)}</td></tr>`
-const p2 = page(2, 'What it costs to run', 'A fixed part, whoever comes, and a small part for each person.',
-  `<div class="two"><div class="card"><h2>Fixed: ${eur(fixed(W))}</h2><table class="sum lg"><tr><td>Higgsfield, one month: voice, pictures and music, made once and shared by everyone</td><td>${eur(higgs(W))}</td></tr><tr><td>Vercel, one month. Database: free plan</td><td>${eur(host(W))}</td></tr><tr><td>Claude while we test, ${v.test.toLocaleString('en-US')} replies</td><td>${eur(testing)}</td></tr></table></div>
-  <div class="card on"><h2>Each person: ${eur(W * perDay(), 2)} a week</h2><table class="sum lg"><tr><td>One AI reply from Claude</td><td>${eur(reply, 3)}</td></tr><tr><td>${v.replies} replies a day</td><td>${eur(perDay(), 2)}</td></tr><tr><td>${W} days</td><td>${eur(W * perDay(), 2)}</td></tr></table></div></div>
-  <div class="answer gap"><b>Total = ${eur(fixed(W))} + people × ${eur(W * perDay(), 2)} a week</b><span>Going from 20 to 30 people adds ${eur(cost(30, W) - cost(20, W))}. Going from 30 to 100 adds ${eur(cost(100, W) - cost(30, W))}.</span></div>`,
-  `We counted one chapter and ${v.replies} AI replies a person a day. People in our simulation sent about 3. Not counted: building it, the music licence (still to check), tax.`)
+const p2 = page(2, 'What it costs to run', 'Most of the cost is making chapters: a new voice recording and picture for each person, each day.',
+  `<div class="two"><div class="card on"><h2>Each person: ${eur(wk, 2)} a week</h2><table class="sum lg"><tr><td>Voice and picture for ${W} chapters, made for this person</td><td>${eur(W * chapterCredits('own') * credit, 2)}</td></tr><tr><td>The AI coach, ${v.replies} replies a day</td><td>${eur(W * v.replies * reply, 2)}</td></tr><tr><td>The AI writing the words of ${W} chapters</td><td>${eur(W * script, 2)}</td></tr></table></div>
+  <div class="card"><h2>Fixed: about ${eur(fixedPart)}</h2><table class="sum lg"><tr><td>Vercel, one month. Database: free plan</td><td>${eur(host(W))}</td></tr><tr><td>Claude while we test, ${v.test.toLocaleString('en-US')} replies</td><td>${eur(testing)}</td></tr><tr><td>${v.tracks} music tracks, made once and shared</td><td>${eur(v.tracks * v.track * v.tries * credit)}</td></tr></table></div></div>
+  <div class="answer gap"><b>One new chapter costs about ${eur(chapter('own'), 2)}</b><span>A 10-minute voice, a picture and the words, counting that one in three results is thrown away. More chapters a day means more cost, in step.</span></div>
+  <p class="note">Higgsfield sells credits in months of ${v.block.toLocaleString('en-US')} for ${eur(v.month / v.fx)}. The totals on the next page round up to whole months, so they are a little above people × ${eur(wk, 2)}.</p>`,
+  `We counted one new chapter and ${v.replies} AI replies a person a day. Not counted: building it, the music licence (still to check), tax.`)
 
-const budgets = [200, 250, 300, 500, 1000]
-const p3 = page(3, 'How many people, for how much', 'Read it either way: the price for a group, or the group a budget covers.',
+const budgets = [300, 500, 1000, 2000, 5000]
+const p3 = page(3, 'How many people, for how much', 'One new chapter a person a day. Read it either way: the price for a group, or the group a budget covers.',
   `<div class="three"><div class="card"><h2>One week</h2><table class="t"><thead><tr><th></th><th>Total</th><th>A person</th></tr></thead><tbody>${ppl.map((n) => prow(n, W)).join('')}</tbody></table></div>
   <div class="card"><h2>One month</h2><table class="t"><thead><tr><th></th><th>Total</th><th>A person</th></tr></thead><tbody>${ppl.map((n) => prow(n, M)).join('')}</tbody></table></div>
-  <div class="card on"><h2>With this budget</h2><table class="t"><thead><tr><th>Budget</th><th>One week</th><th>One month</th></tr></thead><tbody>${budgets.map((b) => `<tr><th>${eur(b)}</th><td>${peopleFor(b, W) ? peopleFor(b, W).toLocaleString('en-US') + ' people' : 'not enough'}</td><td>${peopleFor(b, M) ? peopleFor(b, M).toLocaleString('en-US') + ' people' : 'not enough'}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="answer gap"><b>Below ${eur(Math.ceil(fixed(W) / 10) * 10)} nothing runs, whoever comes.</b><span>That is the fixed part for a week. For a month it is ${eur(fixed(M))}: a month needs ${v.plans * M} recordings, a week ${v.plans * W}.</span></div>`,
-  `A month counts ${M} days. A week of recordings uses ${Math.round(credits(W)).toLocaleString('en-US')} of the ${v.block.toLocaleString('en-US')} credits in one Higgsfield month.`)
+  <div class="card on"><h2>With this budget</h2><table class="t"><thead><tr><th>Budget</th><th>One week</th><th>One month</th></tr></thead><tbody>${budgets.map((b) => `<tr><th>${eur(b)}</th><td>${peopleFor(b, W)} people</td><td>${peopleFor(b, M)} people</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="answer gap"><b>${N} people: ${eur(cost(N, W))} for a week, ${eur(cost(N, M))} for a month.</b><span>A week for ${N} people needs ${blocks(N, W, 'own', 1)} months of Higgsfield credits; a month needs ${blocks(N, M, 'own', 1)}.</span></div>`,
+  `A month counts ${M} days. Estimates from listed prices: nothing is built or billed yet.`)
 
-const later = (n) => costLater(n, W) / n
-const p4 = page(4, 'Why the price per person looks high, and how it comes down', `Today: ${eur(cost(N, W) / N, 2)} a person a week. Three reasons, none of them the product itself.`,
-  `<div class="three"><div class="card"><h2>1 · Few people share the fixed part</h2><p>${eur(fixed(W))} split by ${N} people is ${eur(fixed(W) / N, 2)} each. Split by 300 it is ${eur(fixed(W) / 300, 2)}.</p></div>
-  <div class="card"><h2>2 · Every AI reply is paid in full</h2><p>The coach reads the same long instructions each time. Read once and remembered, a reply costs about ${eur(replyCached, 3)}, not ${eur(reply, 3)}.</p></div>
-  <div class="card"><h2>3 · A month of tools for a week of use</h2><p>We buy a full month of Higgsfield and Vercel and use a week. The recordings we make stay ours and can be used again.</p></div></div>
-  <div class="two gap"><div class="card on"><h2>A person a week: now, and later</h2><table class="t"><thead><tr><th></th><th>Now, rough</th><th>Later, tuned</th></tr></thead><tbody>${[30, 100, 300, 1000].map((n) => `<tr${n === N ? ' class="hi"' : ''}><th>${n.toLocaleString('en-US')} people</th><td>${eur(cost(n, W) / n, 2)}</td><td>${eur(later(n), 2)}</td></tr>`).join('')}</tbody></table></div>
-  <div class="card"><h2>What "later" needs</h2><ul><li>More people: the biggest part, and free</li><li>Remembered instructions: a setting, no new supplier</li><li>A smaller AI model for simple replies, about ${eur(replySmall, 3)} each. To be tested for quality first</li></ul><p class="sm">A real backend also brings its own monthly costs, such as a paid database and monitoring. They are not in these numbers.</p></div></div>`,
-  '"Later" is our estimate from listed prices, not a measurement. It assumes the same shared recordings and no testing cost.')
+const cases = [['Recordings shared by everyone, nothing made per person', cost(N, W, 'shared')], ['Every second chapter is a replay', cost(N, W, 'own', 0.5)], ['One new chapter a day (what we counted)', cost(N, W), 1], ['Two new chapters a day', cost(N, W, 'own', 2)], ['Three new chapters a day', cost(N, W, 'own', 3)], ['One a day, with new music each time', cost(N, W, 'all')]]
+const p4 = page(4, 'What moves the price per person', `For ${N} people, one week. It depends most on how many chapters are made new.`,
+  `<div class="two"><div class="card on"><h2>How much we generate</h2><table class="t l"><thead><tr><th></th><th>Total</th><th>A person</th></tr></thead><tbody>${cases.map(([t, c, hi]) => `<tr${hi ? ' class="hi"' : ''}><th>${t}</th><td>${eur(c)}</td><td>${eur(c / N, 2)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h2>Why it should come down later</h2><ul><li><b>Replays are free.</b> Only a new chapter costs. People who replay what works cost less</li><li><b>Shared music.</b> New music each time is ${eur(chapter('all'), 2)} a chapter, not ${eur(chapter('own'), 2)}</li><li><b>Buying voice by use.</b> Today we buy whole months of credits and round up</li><li><b>Remembered instructions.</b> An AI reply at about ${eur(replyCached, 3)}, not ${eur(reply, 3)}</li><li><b>Fewer thrown away.</b> We count one in three results as lost</li></ul><p class="sm">A real backend also brings its own monthly costs, such as a paid database and monitoring. They are not in these numbers.</p></div></div>
+  <div class="answer gap"><b>From ${eur(cost(N, W, 'shared') / N, 2)} to ${eur(cost(N, W, 'all') / N, 2)} a person a week, by what we choose to generate.</b><span>For the MVP we suggest one new chapter a day with shared music, and a limit on new chapters a day.</span></div>`,
+  'The "later" points are directions, not promises: none of them has been measured yet.')
 
 const max = Math.ceil(o.aw) + 1, bl = (from, len, c, t) => `<i class="${c}" style="left:${(from / max) * 100}%;width:${(len / max) * 100}%">${t}</i>`
 const aw = v.hours / v.week
@@ -100,7 +100,7 @@ h2{font-size:12.5pt;font-weight:700;margin:0 0 6px}small{display:block;font-size
 .vars{display:grid;grid-template-columns:1fr 1fr;gap:8mm;align-items:start}.vars td,.vars th{font-size:8.3pt;line-height:1.25;padding:2.3px 5px;border-bottom:1px solid #f0e6d6}.vars .g td{background:#ffe9b0;font-weight:700}.vars td:nth-child(n+2):nth-child(-n+4),.vars th:nth-child(n+2):nth-child(-n+4){text-align:right;white-space:nowrap}
 i{font-style:normal}i.st{font-weight:700;color:#6b5a49}i.s-guess{color:#b42318}i.s-checked{color:#22632a}.src{font-size:8.8pt;color:#4b3a29;margin-top:4mm}
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:7mm}.vs .card{padding:14px 22px}.huge{font-size:42pt;font-weight:800;line-height:1.05;display:block}.vs span{font-size:14pt;color:#6b5a49}.lg td{font-size:12.5pt}.lg .tt td{font-size:17pt}.in{display:inline;font-weight:400}.tiny{column-count:1}.tiny td{font-size:8.8pt;padding:1.6px 0}.risk th,.risk td{padding:11px 12px!important;font-size:11.5pt!important}
-.t th,.t td{padding:7px 6px;border-bottom:1px solid #f3eadb}.t tr:last-child>*{border-bottom:0}.t thead th{font-size:9.5pt;color:#6b5a49;font-weight:600}.t td{font-weight:700;text-align:right}.t thead th:not(:first-child){text-align:right}.t tbody th{font-weight:500}.t .hi>*{background:#fff3d6}.sm{font-size:9.5pt;color:#6b5a49;margin-top:6px}.three .huge{font-size:34pt}
+.t th,.t td{padding:7px 6px;border-bottom:1px solid #f3eadb}.t tr:last-child>*{border-bottom:0}.t thead th{font-size:9.5pt;color:#6b5a49;font-weight:600}.t td{font-weight:700;text-align:right}.t thead th:not(:first-child){text-align:right}.t tbody th{font-weight:500}.t .hi>*{background:#fff3d6}.t.l tbody th{font-size:10pt}.sm{font-size:9.5pt;color:#6b5a49;margin-top:6px}.three .huge{font-size:34pt}
 section:not(:last-child) main{zoom:1.14}
 </style><body>${p1}${p2}${p3}${p4}${p5}${p6}${p7}</body></html>`
 const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')
