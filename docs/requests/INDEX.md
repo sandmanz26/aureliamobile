@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J514 | 2026-12-26 | [The design-reasons PDF, in detail](J514-design-reasons-in-detail.md) | The product owner | — |
 | J513 | 2026-12-26 | [Design reasons for versions 19, 20 and 21, side by side](J513-design-reasons-v19-v20-v21.md) | The product owner | — |
 | J512 | 2026-12-26 | [AI + brain versus AI solo, measured](J512-ai-plus-brain-versus-ai-solo.md) | The product owner | U393 |
 | J511 | 2026-12-26 | [What the chat can give back](J511-what-the-chat-can-give-back.md) | The product owner | — |

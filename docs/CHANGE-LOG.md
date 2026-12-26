@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-26 — The design-reasons PDF, in detail (J514)
+
+- Documents only, `web_app` and `admin_cms`: `docs/reports/design-reasons-v19-v21/` rebuilt (18 pages). No app code.
+
 ### 2026-12-26 — Design reasons for versions 19 to 21, side by side (J513)
 
 - Documents only, `web_app` and `admin_cms`: `docs/reports/design-reasons-v19-v21/`. No app code.
