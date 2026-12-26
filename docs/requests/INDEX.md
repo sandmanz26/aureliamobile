@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J511 | 2026-12-26 | [What the chat can give back](J511-what-the-chat-can-give-back.md) | The product owner | — |
 | J510 | 2026-12-26 | [Design v21: micro-interactions, and two fixes in v20](J510-design-v21-micro-interactions.md) | The product owner | U392 |
 | J509 | 2026-12-26 | [The price per person, with chapters generated for each person](J509-per-person-cost-with-generated-chapters.md) | The product owner | — |
 | J508 | 2026-12-25 | [The mini-backend PDF for the MVP, running cost merged in](J508-mini-backend-pdf-for-the-mvp.md) | The product owner | — |
