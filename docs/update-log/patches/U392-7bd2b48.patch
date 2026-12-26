@@ -1,0 +1,1701 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 27fab29..b5b1e32 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -596,6 +596,7 @@ community without ranks. Production stays on v4 until asked.
+ **v18 = v15 + a living light, motion, sound and the plan's moments as interactions (U376, J489)**, staging only (`RELEASES.uiV18`; `useV18()`, `src/v18/`): **built on v15, not on v17** (`lineOn` in `src/versions/inherits.ts` takes a base: `useV13()` to `useV15()` are true on 18, `useV16()` and `useV17()` are not; every `[data-ui-version='15']` CSS selector also lists 18). Today (`TodayV18`: the coach moment, one sun to tap, a guided minute of breathing, the plan as a road), Start (`StartV18`), a dusk player whose chapter ends in a check-in on one scale (`PlayerV18`; `?land=feel` opens it there for review), the milestone as a light coming on (`MomentV18`), Journey as a trail (`JourneyV18`), four tabs named Today, Library, Journey, Me, no floating ask. **Sound is made in the browser** (`src/v18/sound.ts`: Web Audio sine waves, no files, one switch `aurelia.v18.sound`, only ever after a tap; its rules are tested). v18's look is `src/v18/v18.css`, loaded only with its lazy screens; an entry animation there must be written `:root[data-ui-version='18'] .x.x`, or v2's scroll reveal (`.u-page :is(section, article, li)`) takes it and leaves the element invisible. The audit, sound rules and roast log are in `docs/design/v18-ux-audit.md`. **A chapter has its own clock (U380, J498):** `src/v18/practice.ts` turns a brain-v4 practice and the chosen minutes into cues that end exactly on time; the recording under it is only a bed on a loop, so never read the audio element for a chapter's length or end. A chapter starts from the tap that opens it (`useBeginChapter`; browsers allow sound only there), counts when it ends whether or not the check-in is answered (`src/v18/store.ts` plays, `journeyProgress`' `unanswered`), and can be carried on. `?speed=30` runs a chapter faster for a review. On v18 everything typed goes through `needsHelp` (`src/v18/safety.ts`, generated rules from brain v4: `node scripts/v18-safety.mjs`) before anything answers; one health question at Start filters practices. v1 to v17 and production have neither.
+ **v19 = v18 + the brain's own plan for each night (U388, J504)**, staging only (`RELEASES.uiV19`; `useV19()`, `src/v19/`): **built on v18** (`LINE` base 18, followed to v15, so `useV18()` is true and `useV16()`/`useV17()` are not; every `[data-ui-version='18']` selector also lists 19). The practice, its length and the reason come from brain v6 through `src/v19/brainPack.json` (**generated**: `brain-v6.mjs --write`, then `node scripts/v19-brain.mjs`; never edit it), read by `src/v19/brain.ts`, whose picks a test holds equal to the brain's. Eight health notes, changeable in Me (`aurelia.v19.health`); which kind each chapter was (`aurelia.v19.kinds`); Journey says where the plan stands, from check-ins. The v18 screens branch on `useV19()`. Audit: `docs/design/v19-ux-audit.md`. The mini backend runs locally with `npm run mb:dev` (in memory, mock AI, never deployed).
+ **v20 = v19 + care between chapters (U391, J506)**, staging only (`RELEASES.uiV20`; `useV20()`, `src/v20/`): **built on v19** (`LINE` base 19, so `useV18()` and `useV19()` are true; every `[data-ui-version='19']` selector also lists 20: `sh scripts/widen-version.sh 19 20` does it for a new version). A reminder as a calendar file asked once after the first chapter and changeable in Me (`aurelia.v20.reminder`); "Something for right now" on Today (three minutes, does not count as a chapter); a word for the feeling after a chapter (`aurelia.v20.words`); "How was the night?" the next morning (`aurelia.v20.nights`); milestones by nights in a week, not in a row (`v20Milestones`); This week on Journey; "practice, not treatment" on the plan. Rules only, no AI. The research, the roast and the weak points: `docs/design/v20-research-and-roast.md`.
++**v21 = v20 + micro-interactions (U392, J510)**, staging only (`RELEASES.uiV21`; `useV21()`, `src/v21/`): **built on v20** (`LINE` base 20; `useV18()` to `useV20()` are true). Nothing new is asked of the person: a chosen answer settles with a tick, the right-now sheet slides up with a handle, the three minutes have a breathing light in a ring, the week on Journey is seven days (`weekDays`), an answered card folds away. All of it is `src/v21/v21.css`, imported by `src/v20/CareV20.tsx`; every rule names version 21 and every animation is off under reduce-motion (both tested). Two fixes also reach v20: the reminder question sits under the ask field, and the after screen has a soft edge where it scrolls. Roast and rules: `docs/design/v21-micro-interactions.md`.
+ **v17 = v16 + a free redesign after a UX audit (U372, J484)**, staging only (`RELEASES.uiV17`; `useV17()`, `src/v17/`): for a signed-in person `/home` is Tonight (`TonightV17`: one sentence, one action in thumb reach, an ask field; before a plan, the first question); three tabs below `lg` (Tonight, Journey, Me), the library one link away, no floating ask. A first cut: the other screens are v16's. The audit and its measured baseline are in `docs/design/v17-ux-audit.md`.
+ **v16 = v15 + what the simulations found (U371, J483)**, staging only (`RELEASES.uiV16`; `useV16()`, `src/v16/`): the first question as a list on Create, Play docked in thumb reach, Skip at the bottom, one health card with taps after chapter 1, 44px tap targets, plainer labels. Each change names its finding in `docs/design/v16-simulation-insights.md`. From v13 on a version inherits through `lineOn()` in `src/versions/inherits.ts`, and every `[data-ui-version='15']` CSS selector also lists 16.
+ **v8 = v7 + a card-based, simple consumer experience (U222), staging only** (`RELEASES.uiV8`; not in `PRODUCTION_VERSIONS`): the "Your journey" story, the recommended-needs swipe deck, short copy on Plan and Data sources, each feature wired to an MVP metric target.
+diff --git a/public/versions/v21/after.webp b/public/versions/v21/after.webp
+new file mode 100644
+index 0000000..d7fcb44
+Binary files /dev/null and b/public/versions/v21/after.webp differ
+diff --git a/public/versions/v21/before-after.webp b/public/versions/v21/before-after.webp
+new file mode 100644
+index 0000000..2855af1
+Binary files /dev/null and b/public/versions/v21/before-after.webp differ
+diff --git a/public/versions/v21/before-journey.webp b/public/versions/v21/before-journey.webp
+new file mode 100644
+index 0000000..6f8fa01
+Binary files /dev/null and b/public/versions/v21/before-journey.webp differ
+diff --git a/public/versions/v21/before-now.webp b/public/versions/v21/before-now.webp
+new file mode 100644
+index 0000000..606f9df
+Binary files /dev/null and b/public/versions/v21/before-now.webp differ
+diff --git a/public/versions/v21/before-sheet.webp b/public/versions/v21/before-sheet.webp
+new file mode 100644
+index 0000000..62b0f7c
+Binary files /dev/null and b/public/versions/v21/before-sheet.webp differ
+diff --git a/public/versions/v21/before-today.webp b/public/versions/v21/before-today.webp
+new file mode 100644
+index 0000000..0f827c6
+Binary files /dev/null and b/public/versions/v21/before-today.webp differ
+diff --git a/public/versions/v21/journey.webp b/public/versions/v21/journey.webp
+new file mode 100644
+index 0000000..5fcfa67
+Binary files /dev/null and b/public/versions/v21/journey.webp differ
+diff --git a/public/versions/v21/now.webp b/public/versions/v21/now.webp
+new file mode 100644
+index 0000000..daf9534
+Binary files /dev/null and b/public/versions/v21/now.webp differ
+diff --git a/public/versions/v21/sheet.webp b/public/versions/v21/sheet.webp
+new file mode 100644
+index 0000000..0f95170
+Binary files /dev/null and b/public/versions/v21/sheet.webp differ
+diff --git a/public/versions/v21/today.webp b/public/versions/v21/today.webp
+new file mode 100644
+index 0000000..4f7bdac
+Binary files /dev/null and b/public/versions/v21/today.webp differ
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index 428407b..0f8e716 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -243,7 +243,7 @@ export function ExplorePage() {
+   const name = v4 ? 'Discover' : 'Explore'
+   const v12 = useV12()
+   const v13 = useV13()
+-  const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20
++  const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20 || ui === 21
+   const identityHints = v13 ? resolveIdentityAkpHints() : null
+ 
+   // U056: the header follows the page down (Eugene: "This header has to
+diff --git a/src/styles/desktop.css b/src/styles/desktop.css
+index 3d70449..846ca57 100644
+--- a/src/styles/desktop.css
++++ b/src/styles/desktop.css
+@@ -8,66 +8,66 @@
+  */
+ @media (min-width: 1024px) {
+   /* ------------------------------------------------------------ the shell */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) {
+     --desk-gutter: clamp(32px, 4vw, 72px);
+     --desk-paper: #fdf9f1;
+     --desk-ink: #331b04;
+     --desk-line: #efe4d3;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) #root .bg-background-default {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) #root .bg-background-default {
+     background-color: var(--desk-paper);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk-sidebar] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk-sidebar] {
+     border-color: var(--desk-line);
+     background-color: #fffdf8;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk-sidebar] nav a {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk-sidebar] nav a {
+     transition: background-color 160ms ease;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk-sidebar] nav a:hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk-sidebar] nav a:hover {
+     background-color: #fbf3e3;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk-sidebar] nav a[aria-current='page'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk-sidebar] nav a[aria-current='page'] {
+     background: linear-gradient(160deg, #fff6dc 0%, #ffe9b0 100%);
+   }
+   /* A pointer deserves an answer before the click, and a keyboard must always see where it is. */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-page :is(a, button):not(:disabled) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-page :is(a, button):not(:disabled) {
+     cursor: pointer;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is(a, button, input, [tabindex]):focus-visible {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is(a, button, input, [tabindex]):focus-visible {
+     outline: 3px solid var(--desk-ink);
+     outline-offset: 3px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is(.v17-night, .v18-dusk) :is(a, button, input, [tabindex]):focus-visible {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is(.v17-night, .v18-dusk) :is(a, button, input, [tabindex]):focus-visible {
+     outline-color: #fff6e6;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-goal], .v18-choice) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-goal], .v18-choice) {
+     transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-goal], .v18-choice:not([aria-pressed='true'])):hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-goal], .v18-choice:not([aria-pressed='true'])):hover {
+     border-color: #f2c76b;
+     background-color: #fffaee;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) button:is(.v17-light, .v18-sun):hover :is(.v17-light-core, .v18-sun-core) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) button:is(.v17-light, .v18-sun):hover :is(.v17-light-core, .v18-sun-core) {
+     filter: brightness(1.05);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight], [data-v18-today], [data-v17-journey], [data-v18-journey], [data-v17-me], [data-desk='me']) a:hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight], [data-v18-today], [data-v17-journey], [data-v18-journey], [data-v17-me], [data-desk='me']) a:hover {
+     color: var(--desk-ink);
+   }
+ 
+   /* One paper for every page, and headers that melt into it instead of standing as a band. */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-desk='journey'], [data-desk='library']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-desk='journey'], [data-desk='library']) {
+     background: var(--desk-paper) !important;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk] > :is([data-v13-discover-glow], [data-v13-brand-glow]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk] > :is([data-v13-discover-glow], [data-v13-brand-glow]) {
+     display: none;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk] .u-sticky-top {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk] .u-sticky-top {
+     background-color: rgba(253, 249, 241, 0.94);
+   }
+ 
+   /* ------------------------------------------------------------ home: words on the left, the light on the right */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight], [data-v18-today]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight], [data-v18-today]) {
+     display: grid;
+     max-width: none;
+     min-height: calc(100dvh - var(--staging-bar, 0px));
+@@ -77,53 +77,53 @@
+     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+     column-gap: clamp(40px, 6vw, 96px);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight], [data-v18-today]) > header {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight], [data-v18-today]) > header {
+     grid-column: 1 / -1;
+     align-self: start;
+   }
+   /* The mark is already at the top of the sidebar. */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight], [data-v18-today]) > header > :first-child {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight], [data-v18-today]) > header > :first-child {
+     visibility: hidden;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) {
+     grid-template-rows: auto 1fr auto auto auto auto auto auto 1fr auto;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > * {
+     grid-column: 1;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > header {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > header {
+     grid-row: 1;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > section[aria-labelledby$='-title'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > section[aria-labelledby$='-title'] {
+     grid-row: 3;
+     min-height: 0;
+     margin: 0;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight], [data-v18-today]) h1,
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-today] #v18-title {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight], [data-v18-today]) h1,
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-today] #v18-title {
+     font-size: clamp(40px, 3.6vw, 52px);
+     line-height: 1.14;
+     text-wrap: balance;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight], [data-v18-today]) h1 + p {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight], [data-v18-today]) h1 + p {
+     max-width: 44ch;
+     font-size: 19px;
+     line-height: 30px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > div:has(> :is(.v17-light, .v18-sun)) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > div:has(> :is(.v17-light, .v18-sun)) {
+     grid-column: 2;
+     grid-row: 2 / 10;
+     align-self: center;
+     padding: 24px 0;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight], [data-v18-today]) form[role='search'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight], [data-v18-today]) form[role='search'] {
+     max-width: 520px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight], [data-v18-today]) :is(.v17-light-lg) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight], [data-v18-today]) :is(.v17-light-lg) {
+     width: 260px;
+     height: 260px;
+   }
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-today='plan'] .v18-sun[data-v18-primary] {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-today='plan'] .v18-sun[data-v18-primary] {
+     --sun: 280px !important;
+   }
+   /* v17: the milestone line, the ask field and the links follow the words. */
+@@ -149,88 +149,88 @@
+   :root[data-ui-version='17'] [data-v17-tonight='plan'] > nav {
+     grid-row: 7;
+   }
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-today='plan'] > [data-v18-question] {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-today='plan'] > [data-v18-question] {
+     max-width: 520px;
+     margin-top: 28px;
+     grid-row: 4;
+   }
+   /* v18: the ask field under the words; the whole road along the bottom, at last wide enough to be seen whole. */
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-today='plan'] > form {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-today='plan'] > form {
+     width: 100%;
+     margin-top: 32px;
+     grid-row: 5;
+   }
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-today='plan'] > [data-v18-road] {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-today='plan'] > [data-v18-road] {
+     margin: 24px 0 0;
+     grid-column: 1 / -1;
+     grid-row: 10;
+   }
+   /* v20: the things for the hours between chapters sit under the ask field, in the words' column, in reading order. */
+-  :root[data-ui-version='20'] [data-v18-today='plan'] > [data-v20-now] {
++  :root:is([data-ui-version='20'], [data-ui-version='21']) [data-v18-today='plan'] > [data-v20-now] {
+     margin: 6px 0 0;
+     padding-inline: 0;
+     justify-self: start;
+     grid-row: 6;
+   }
+-  :root[data-ui-version='20'] [data-v18-today='plan'] > [data-v20-night] {
++  :root:is([data-ui-version='20'], [data-ui-version='21']) [data-v18-today='plan'] > [data-v20-night] {
+     max-width: 520px;
+     margin-top: 16px;
+     grid-row: 7;
+   }
+-  :root[data-ui-version='20'] [data-v18-today='plan'] > [data-v20-slot] {
++  :root:is([data-ui-version='20'], [data-ui-version='21']) [data-v18-today='plan'] > [data-v20-slot] {
+     max-width: 520px;
+     margin-top: 16px;
+     grid-row: 8;
+   }
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-road] > button {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-road] > button {
+     padding-inline: 0;
+   }
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-road] .v18-road {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-road] .v18-road {
+     justify-content: space-between;
+     gap: 2px;
+     padding: 18px 8px 34px;
+     -webkit-mask-image: none;
+     mask-image: none;
+   }
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v18-road-label {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-road-label {
+     font-size: 13px;
+     line-height: 18px;
+   }
+ 
+   /* before a plan: the question on the left, the four answers beside it */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='new'], [data-v18-today='new']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='new'], [data-v18-today='new']) {
+     grid-template-rows: auto 1fr auto auto auto auto auto auto 1fr;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] {
+     display: contents;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > * {
+     grid-column: 1;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > :first-child {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > :first-child {
+     grid-row: 3;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > :nth-child(2) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > :nth-child(2) {
+     grid-row: 4;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > h1 {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > h1 {
+     grid-row: 5;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > h1 + p {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > h1 + p {
+     grid-row: 6;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > ul {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > ul {
+     grid-column: 2;
+     grid-row: 2 / 10;
+     align-self: center;
+     gap: 14px;
+     margin: 0;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-goal], [data-v18-goal]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-goal], [data-v18-goal]) {
+     min-height: 88px;
+     padding-inline: 22px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-tonight='new'], [data-v18-today='new']) > div:has(> form) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-tonight='new'], [data-v18-today='new']) > div:has(> form) {
+     grid-column: 1;
+     grid-row: 7;
+     margin: 0;
+@@ -243,42 +243,42 @@
+   }
+ 
+   /* The drifting glow is a circle as wide as the page; on a wide screen it hung below it and made 660px of empty scroll. */
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v18-sky {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-sky {
+     overflow: clip;
+   }
+ 
+   /* ------------------------------------------------------------ Start: the question, and the answers beside it */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v15-kickstart], [data-v18-start]) > div:not([class*='sky']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v15-kickstart], [data-v18-start]) > div:not([class*='sky']) {
+     width: calc(100% - 64px);
+     max-width: 1000px;
+     min-height: 560px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v15-kickstart], [data-v18-start]) header {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v15-kickstart], [data-v18-start]) header {
+     padding-inline: 32px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v15-kickstart], [data-v18-start]) main {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v15-kickstart], [data-v18-start]) main {
+     display: grid;
+     padding: 16px 48px 40px;
+     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+     grid-template-rows: auto auto auto auto 1fr;
+     column-gap: 56px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v15-kickstart], [data-v18-start]) main > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v15-kickstart], [data-v18-start]) main > * {
+     grid-column: 1;
+     justify-self: start;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v15-kickstart], [data-v18-start]) main > :is(ul, [role='group']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v15-kickstart], [data-v18-start]) main > :is(ul, [role='group']) {
+     width: 100%;
+     margin-top: 52px;
+     grid-column: 2;
+     grid-row: 1 / 6;
+     align-self: start;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v15-kickstart], [data-v18-start]) main > :is([data-v18-not-now], [data-v16-not-now]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v15-kickstart], [data-v18-start]) main > :is([data-v18-not-now], [data-v16-not-now]) {
+     margin: auto 0 0;
+     padding-inline: 0;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v15-kickstart], [data-v18-start]) main > :is([data-v15-kick-plan], [data-v18-kick-plan]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v15-kickstart], [data-v18-start]) main > :is([data-v15-kick-plan], [data-v18-kick-plan]) {
+     display: grid;
+     width: 100%;
+     grid-column: 1 / -1;
+@@ -287,10 +287,10 @@
+     grid-template-rows: auto auto auto auto 1fr;
+     column-gap: 56px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v15-kick-plan], [data-v18-kick-plan]) > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v15-kick-plan], [data-v18-kick-plan]) > * {
+     grid-column: 1;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v15-kick-plan], [data-v18-kick-plan]) > :is(ol, section) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v15-kick-plan], [data-v18-kick-plan]) > :is(ol, section) {
+     grid-column: 2;
+     grid-row: 1 / 6;
+     align-self: center;
+@@ -301,12 +301,12 @@
+     gap: 14px;
+   }
+ 
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-start] main > div:not([role='group'], [data-v18-kick-plan]):has(> button) {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-start] main > div:not([role='group'], [data-v18-kick-plan]):has(> button) {
+     justify-self: stretch;
+   }
+ 
+   /* ------------------------------------------------------------ help: one quiet card, in the middle, never a wide page */
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-help] {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-help] {
+     max-width: 600px;
+     margin: 48px auto;
+     padding: 36px 44px;
+@@ -315,55 +315,55 @@
+   }
+ 
+   /* ------------------------------------------------------------ the players: the whole room, controls in its corners */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-player], [data-v18-player]) header {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-player], [data-v18-player]) header {
+     position: absolute;
+     top: 0;
+     right: 0;
+     left: 0;
+     padding: 20px 28px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-player], [data-v18-player]) > div:first-of-type {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-player], [data-v18-player]) > div:first-of-type {
+     max-width: 720px;
+     padding-top: 64px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-player], [data-v18-player]) header button {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-player], [data-v18-player]) header button {
+     transition: background-color 160ms ease;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-player], [data-v18-player]) header button:hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-player], [data-v18-player]) header button:hover {
+     background-color: rgba(255, 255, 255, 0.2);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-line], [data-v18-line]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-line], [data-v18-line]) {
+     max-width: 26ch;
+     margin-top: 40px;
+     font-size: 34px;
+     line-height: 44px;
+   }
+   /* On a phone the answers sit at the thumb; on a screen this tall they belong with the question. */
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
+     justify-content: center;
+   }
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) > :first-child {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) > :first-child {
+     margin-bottom: 36px;
+     flex: none;
+   }
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-player] :is(.v18-line-bar, [data-v18-after] > :first-child > div:last-child) {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-player] :is(.v18-line-bar, [data-v18-after] > :first-child > div:last-child) {
+     width: 100%;
+     max-width: 520px;
+     margin-inline: auto;
+   }
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-player] [data-v18-line] {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-player] [data-v18-line] {
+     min-height: 132px;
+   }
+   :root[data-ui-version='17'] .v17-light-xl {
+     width: clamp(240px, 32vh, 320px);
+     height: clamp(240px, 32vh, 320px);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-player], [data-v18-player]) :is(section[aria-label='This chapter'], [data-v18-feel] > :not(:first-child), [data-v18-after] > :not(:first-child)) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-player], [data-v18-player]) :is(section[aria-label='This chapter'], [data-v18-feel] > :not(:first-child), [data-v18-after] > :not(:first-child)) {
+     width: 100%;
+     max-width: 520px;
+     margin-inline: auto;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk-keys] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk-keys] {
+     display: block;
+     margin-top: 14px;
+     font-size: 14px;
+@@ -371,33 +371,33 @@
+     text-align: center;
+     color: #cdbfae;
+   }
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v18-feel-stop:hover > span {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-feel-stop:hover > span {
+     border-color: #ffe682;
+   }
+ 
+   /* ------------------------------------------------------------ Journey: how it went, and the path beside it */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='journey'] > header {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='journey'] > header {
+     padding-inline: max(var(--desk-gutter), calc((100% - 1080px) / 2));
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='journey'] > header + div {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='journey'] > header + div {
+     max-width: none;
+     padding-inline: max(var(--desk-gutter), calc((100% - 1080px) / 2));
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-journey], [data-v18-journey]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-journey], [data-v18-journey]) {
+     display: grid;
+     max-width: none;
+     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+     grid-template-rows: auto auto 1fr;
+     column-gap: clamp(40px, 6vw, 88px);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-journey], [data-v18-journey]) > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-journey], [data-v18-journey]) > * {
+     grid-column: 1;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-journey], [data-v18-journey]) h2 {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-journey], [data-v18-journey]) h2 {
+     font-size: 40px;
+     line-height: 48px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-journey], [data-v18-journey]) > section + section {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-journey], [data-v18-journey]) > section + section {
+     margin-top: 0;
+     padding: 28px 32px 32px;
+     border: 1px solid var(--desk-line);
+@@ -407,34 +407,34 @@
+     grid-row: 1 / 4;
+     align-self: start;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-journey], [data-v18-journey]) [data-v14-rows] button {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-journey], [data-v18-journey]) [data-v14-rows] button {
+     min-height: 60px;
+     padding-inline: 12px;
+     border-radius: 12px;
+     transition: background-color 160ms ease;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-journey], [data-v18-journey]) [data-v14-rows] button:hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-journey], [data-v18-journey]) [data-v14-rows] button:hover {
+     background-color: #fbf3e3;
+   }
+ 
+   /* the five milestones, side by side: a path read from left to right */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v15-path-detail] [data-v15-path] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v15-path-detail] [data-v15-path] {
+     padding: 32px;
+     border: 1px solid var(--desk-line);
+     border-radius: 32px;
+     background: rgba(255, 255, 255, 0.72);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v15-path] > ol {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v15-path] > ol {
+     display: grid;
+     margin-top: 32px;
+     grid-template-columns: repeat(5, minmax(0, 1fr));
+     gap: 24px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v15-path] > ol > li {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v15-path] > ol > li {
+     flex-direction: column;
+     padding: 0;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v15-path] > ol > li > span[aria-hidden].absolute {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v15-path] > ol > li > span[aria-hidden].absolute {
+     top: 12px;
+     right: -20px;
+     bottom: auto;
+@@ -442,30 +442,30 @@
+     width: auto;
+     height: 2px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v15-path] > ol > li p {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v15-path] > ol > li p {
+     max-width: 24ch;
+   }
+ 
+   /* ------------------------------------------------------------ Library: a grid, not a strip that runs off the edge */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] > .u-sticky-top {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] > .u-sticky-top {
+     padding-inline: max(var(--desk-gutter), calc((100% - 1160px) / 2));
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] > div:last-child {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] > div:last-child {
+     max-width: none;
+     padding-inline: max(var(--desk-gutter), calc((100% - 1160px) / 2));
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] > div[aria-hidden][style*='height'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] > div[aria-hidden][style*='height'] {
+     height: 4px !important;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] .block.aspect-\[362\/244\] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] .block.aspect-\[362\/244\] {
+     aspect-ratio: auto;
+     height: clamp(300px, 42vh, 400px);
+     border-radius: 24px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] section[data-pg-section^='discover.']:not([data-pg-section='discover.search']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] section[data-pg-section^='discover.']:not([data-pg-section='discover.search']) {
+     margin-top: 56px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] section[data-pg-section^='discover.'] > .overflow-x-auto {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] section[data-pg-section^='discover.'] > .overflow-x-auto {
+     display: grid;
+     margin-inline: 0;
+     padding-inline: 0;
+@@ -473,29 +473,29 @@
+     grid-template-columns: repeat(4, minmax(0, 1fr));
+     gap: 20px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] section[data-pg-section^='discover.'] > .overflow-x-auto > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] section[data-pg-section^='discover.'] > .overflow-x-auto > * {
+     width: 100%;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] section:is([data-pg-section='discover.community'], [data-pg-section='discover.search']) > .overflow-x-auto:not(.u-fade) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] section:is([data-pg-section='discover.community'], [data-pg-section='discover.search']) > .overflow-x-auto:not(.u-fade) {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 8px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] section:is([data-pg-section='discover.community'], [data-pg-section='discover.search']) > .overflow-x-auto:not(.u-fade) > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] section:is([data-pg-section='discover.community'], [data-pg-section='discover.search']) > .overflow-x-auto:not(.u-fade) > * {
+     width: auto;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] section[data-pg-section='discover.creators'] > .overflow-x-auto {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] section[data-pg-section='discover.creators'] > .overflow-x-auto {
+     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+   }
+ 
+   /* Two rows a shelf; "See all" beside the heading holds the rest. */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] section[data-pg-section^='discover.'] > .u-fade.overflow-x-auto > :nth-child(n + 9) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] section[data-pg-section^='discover.'] > .u-fade.overflow-x-auto > :nth-child(n + 9) {
+     display: none;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] section[data-pg-section='discover.journeys'] > .overflow-x-auto {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] section[data-pg-section='discover.journeys'] > .overflow-x-auto {
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='library'] section[data-pg-section='discover.journeys'] > .overflow-x-auto > * {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='library'] section[data-pg-section='discover.journeys'] > .overflow-x-auto > * {
+     height: 300px;
+   }
+ 
+@@ -511,40 +511,40 @@
+   :root[data-ui-version='17'] [data-v17-me] > :is(header, header + section) {
+     grid-column: 1 / -1;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-me], [data-desk='me'] nav) :is(a, button) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-me], [data-desk='me'] nav) :is(a, button) {
+     transition: background-color 160ms ease;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v17-me], [data-desk='me'] nav) :is(a, button):hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v17-me], [data-desk='me'] nav) :is(a, button):hover {
+     background-color: #fbf3e3;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-desk='me'], [data-desk='sessions'] > div) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-desk='me'], [data-desk='sessions'] > div) {
+     max-width: 1080px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='settings'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='settings'] {
+     max-width: 720px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='sessions'] [data-tablet='two-col'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='sessions'] [data-tablet='two-col'] {
+     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='sessions'] .sticky.bottom-0 > button {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='sessions'] .sticky.bottom-0 > button {
+     width: 260px;
+     margin-inline: auto;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk='session'] > div p {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk='session'] > div p {
+     max-width: 54ch;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v13-recreate-bar] > div {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v13-recreate-bar] > div {
+     max-width: 360px;
+   }
+ 
+   /* ------------------------------------------------------------ chat: a line you can read, and the plan beside it */
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-chat-page] :is([class*='lg:max-w-[800px]'], [class*='lg:max-w-[840px]']) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-chat-page] :is([class*='lg:max-w-[800px]'], [class*='lg:max-w-[840px]']) {
+     max-width: 720px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-chat-page] :is(.u-message, [data-chat-thread], main) p {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-chat-page] :is(.u-message, [data-chat-thread], main) p {
+     max-width: 54ch;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk-plan] {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk-plan] {
+     position: fixed;
+     top: calc(var(--staging-bar, 0px) + 84px);
+     right: 28px;
+@@ -556,7 +556,7 @@
+     border-radius: 24px;
+     background: rgba(255, 253, 248, 0.92);
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-desk-plan] button:hover {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-desk-plan] button:hover {
+     background-color: #fbf3e3;
+   }
+ }
+@@ -565,21 +565,21 @@
+ /* v19 (J504): its own two pieces on a wide screen. Where the plan stands sits in the left column, under the person's
+    line (the path keeps the right column); the quiet line after a chapter is centred with the button under it. */
+ @media (min-width: 1024px) {
+-  :root:is([data-ui-version='19'], [data-ui-version='20']) [data-v18-journey] > section[data-v19-standing] {
++  :root:is([data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-journey] > section[data-v19-standing] {
+     margin-top: 28px;
+     grid-column: 1;
+     grid-row: auto;
+   }
+-  :root:is([data-ui-version='19'], [data-ui-version='20']) [data-v18-player] :is([data-v19-not-for-me], [data-v19-rested]) {
++  :root:is([data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-player] :is([data-v19-not-for-me], [data-v19-rested]) {
+     justify-content: center;
+     text-align: center;
+   }
+-  :root:is([data-ui-version='19'], [data-ui-version='20']) [data-v19-health-sheet] [role='dialog'] {
++  :root:is([data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v19-health-sheet] [role='dialog'] {
+     padding: 28px 32px 28px;
+   }
+ }
+ @media (min-width: 1280px) {
+-  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) body:has(> [data-desk-plan]) [data-chat-page] > :not([data-chat-header]) {
++  :root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) body:has(> [data-desk-plan]) [data-chat-page] > :not([data-chat-header]) {
+     margin-right: 316px;
+   }
+ }
+diff --git a/src/styles/desktop.test.ts b/src/styles/desktop.test.ts
+index 573bdd5..229217c 100644
+--- a/src/styles/desktop.test.ts
++++ b/src/styles/desktop.test.ts
+@@ -24,7 +24,7 @@ function rules(source: string): { at: string[]; selector: string }[] {
+ }
+ 
+ const wide = (at: string[]) => at.some((x) => Number(/^@media \(min-width: (\d+)px\)$/.exec(x)?.[1] ?? 0) >= 1024)
+-const named = /^:root(:is\((\[data-ui-version='(1[789]|20)'\](, )?)+\)|\[data-ui-version='(1[789]|20)'\])/
++const named = /^:root(:is\((\[data-ui-version='(1[789]|2[01])'\](, )?)+\)|\[data-ui-version='(1[789]|2[01])'\])/
+ 
+ /** One selector list into its members, without cutting inside `:is(…)`. */
+ function members(selector: string): string[] {
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index 57cd3e1..4e866f0 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -382,7 +382,7 @@
+    above the tab bar; above the floating player when one is out; lifted further
+    by --ask-fab-lift to clear the review-annotations pen, and by --ask-fab-kb
+    to sit on the keyboard while open. Only rendered in v15. */
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab {
+   --ask-fab-base: calc(80px + env(safe-area-inset-bottom));
+   position: fixed;
+   z-index: 45;
+@@ -400,20 +400,20 @@
+   transform-origin: right center;
+   transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s linear 360ms;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'])[data-floating-player] .u-ask-fab {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'])[data-floating-player] .u-ask-fab {
+   --ask-fab-base: calc(164px + env(safe-area-inset-bottom));
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab[data-on] {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab[data-on] {
+   opacity: 1;
+   visibility: visible;
+   transform: none;
+   transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s;
+ }
+ /* Open with the keyboard up: the field rides on top of it. */
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab[data-open][data-kb] {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab[data-open][data-kb] {
+   bottom: calc(var(--ask-fab-kb) + 8px);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab-button {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab-button {
+   position: relative;
+   display: flex;
+   width: 56px;
+@@ -430,31 +430,31 @@
+     0 12px 28px -10px rgba(51, 27, 4, 0.45);
+   transition: transform 360ms var(--ease-out), box-shadow 260ms ease;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab-button:focus-visible {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab-button:focus-visible {
+   outline: 2px solid #331b04;
+   outline-offset: 3px;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab[data-open] .u-ask-fab-button {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab[data-open] .u-ask-fab-button {
+   box-shadow: 0 10px 24px -12px rgba(51, 27, 4, 0.45);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab-icon {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab-icon {
+   position: absolute;
+   transition: opacity 200ms ease, transform 360ms var(--ease-out);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab-x {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab-x {
+   opacity: 0;
+   transform: rotate(-90deg) scale(0.6);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab[data-open] .u-ask-fab-spark {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab[data-open] .u-ask-fab-spark {
+   opacity: 0;
+   transform: rotate(90deg) scale(0.6);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab[data-open] .u-ask-fab-x {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab[data-open] .u-ask-fab-x {
+   opacity: 1;
+   transform: none;
+ }
+ /* The field: the v14 bar's pill, grown out of the button towards the left. */
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab-pill {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab-pill {
+   display: flex;
+   min-width: 0;
+   flex: 1;
+@@ -477,14 +477,14 @@
+   transform-origin: right center;
+   transition: opacity 180ms ease, transform 380ms var(--ease-out), visibility 0s linear 380ms;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab[data-open] .u-ask-fab-pill {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab[data-open] .u-ask-fab-pill {
+   pointer-events: auto;
+   opacity: 1;
+   visibility: visible;
+   transform: none;
+   transition: opacity 220ms ease 40ms, transform 380ms var(--ease-out), visibility 0s;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab-input {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab-input {
+   flex: 1;
+   min-width: 0;
+   height: 100%;
+@@ -496,10 +496,10 @@
+   line-height: 20px;
+   outline: none;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab-input::placeholder {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab-input::placeholder {
+   color: var(--color-text-secondary);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab-action {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab-action {
+   display: flex;
+   width: 40px;
+   height: 40px;
+@@ -511,17 +511,17 @@
+   color: #fff;
+ }
+ @media (min-width: 1024px) {
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab {
+     --ask-fab-base: 24px;
+     left: auto;
+     right: 24px;
+     width: 560px;
+   }
+   /* The floating player sits bottom-right here: the button rises above it. */
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'])[data-floating-player] .u-ask-fab {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'])[data-floating-player] .u-ask-fab {
+     --ask-fab-base: 112px;
+   }
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab-pill {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab-pill {
+     max-width: 480px;
+   }
+ }
+@@ -589,12 +589,12 @@
+   outline-color: #f6efe4;
+ }
+ /* v17 (J486): the same room for Welcome and Start, and the same light, large headings. */
+-:root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v15-kickstart], [data-onboarding]) {
++:root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v15-kickstart], [data-onboarding]) {
+   background:
+     radial-gradient(120% 50% at 50% 0%, rgba(255, 214, 120, 0.22) 0%, rgba(255, 214, 120, 0) 70%),
+     linear-gradient(180deg, #fbf7f0 0%, #f6efe4 100%);
+ }
+-:root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is([data-v15-kickstart], [data-onboarding]) h1 {
++:root:is([data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is([data-v15-kickstart], [data-onboarding]) h1 {
+   font-size: 34px;
+   font-weight: 300;
+   line-height: 41px;
+@@ -709,9 +709,9 @@ button.v17-light:active .v17-light-core {
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab,
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab-pill,
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .u-ask-fab-icon {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab,
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab-pill,
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .u-ask-fab-icon {
+     transform: none !important;
+   }
+ }
+@@ -755,30 +755,30 @@ button.v17-light:active .v17-light-core {
+   }
+   /* S5: tap targets of 44px on a phone (the app map: 66 on Create, 63 on Discover and 26 on Sessions were under it).
+      Chips grow to 44px; small round buttons keep their look and get a 44px hit area. */
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) #root :is(button, a):is(.h-34, .h-35, .h-36),
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) #root button.text-style-label.whitespace-nowrap {
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) #root :is(button, a):is(.h-34, .h-35, .h-36),
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) #root button.text-style-label.whitespace-nowrap {
+     min-height: 44px;
+     min-width: 44px;
+   }
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) #root :is(button, a):is(.size-32, .size-36, .size-40, .h-30, .h-32):not(.absolute, .fixed, .sticky) {
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) #root :is(button, a):is(.size-32, .size-36, .size-40, .h-30, .h-32):not(.absolute, .fixed, .sticky) {
+     position: relative;
+   }
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) #root :is(button, a):is(.size-32, .h-32)::after {
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) #root :is(button, a):is(.size-32, .h-32)::after {
+     content: '';
+     position: absolute;
+     inset: -6px;
+   }
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) #root :is(button, a):is(.h-30)::after {
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) #root :is(button, a):is(.h-30)::after {
+     content: '';
+     position: absolute;
+     inset: -7px;
+   }
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) #root :is(button, a):is(.size-36)::after {
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) #root :is(button, a):is(.size-36)::after {
+     content: '';
+     position: absolute;
+     inset: -4px;
+   }
+-  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) #root :is(button, a):is(.size-40)::after {
++  :root:is([data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) #root :is(button, a):is(.size-40)::after {
+     content: '';
+     position: absolute;
+     inset: -2px;
+diff --git a/src/styles/versions.css b/src/styles/versions.css
+index f609361..b106b61 100644
+--- a/src/styles/versions.css
++++ b/src/styles/versions.css
+@@ -231,7 +231,7 @@
+    Written for v4 and v5 (U053); a later version that keeps the tabs adds its
+    own number here (versions are cumulative, see the top of this file). The
+    chat keeps a way out of its own (ChatHeader, Back to Create). */
+-:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [aria-label='Open menu'] {
++:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [aria-label='Open menu'] {
+   display: none !important;
+ }
+ @media (max-width: 1023.98px) {
+@@ -472,39 +472,39 @@
+ /* Scoped to v8 only: the story and the deck render only when
+    useUiVersion() >= 8, and these rules never reach v1–v7. A later version
+    that keeps them adds its own number here. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-bar-fill {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-bar-fill {
+   transform-origin: left center;
+   animation: v8-bar var(--v8-dwell, 7s) linear forwards;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-paused .v8-bar-fill {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-paused .v8-bar-fill {
+   animation-play-state: paused;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-card-in {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-card-in {
+   animation: v8-card-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-big {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-big {
+   animation: v8-big 640ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-flip {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-flip {
+   perspective: 1200px;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-flip-inner {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-flip-inner {
+   transform-style: preserve-3d;
+   transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-flip[data-flipped='true'] .v8-flip-inner {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+   transform: rotateY(180deg);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-face {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-face {
+   backface-visibility: hidden;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-face-back {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-face-back {
+   transform: rotateY(180deg);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-swipe-card {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-swipe-card {
+   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms ease;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-swipe-card[data-dragging='true'] {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-swipe-card[data-dragging='true'] {
+   transition: none;
+ }
+ /* U229 (J318): the Aurelia story language, replacing U228's Wrapped look
+@@ -516,7 +516,7 @@
+    tokens (gold, amber, espresso, red-300 for rose) and the brand orange
+    #FF881B with the app's #FFE682 → #FF881B gradient. Do / don't: see
+    docs/research/v8-wrapped-roast.md, "Aurelia story style". */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-aur {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-aur {
+   --v8-sky: linear-gradient(180deg, #3C2405, #241503);
+   --v8-leak: radial-gradient(70% 45% at 85% 0%, rgba(255, 230, 130, 0.35), transparent 70%);
+   --v8-motif: 0.22;
+@@ -525,7 +525,7 @@
+   isolation: isolate;
+ }
+ /* The constellation: a tiled SVG of thin gold lines between small nodes. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-aur::after {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-aur::after {
+   content: '';
+   position: absolute;
+   inset: 0;
+@@ -540,59 +540,59 @@
+   mask-image: radial-gradient(55% 32% at 50% 50%, transparent 35%, #000 100%);
+ }
+ /* Time of day, one per story card (ink is set per card in JourneyStoryV8). */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-sky-dawn {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-sky-dawn {
+   --v8-sky: linear-gradient(175deg, #FFFBEB 0%, #FFF3C4 45%, #FDDE8A 100%);
+   --v8-leak: radial-gradient(80% 40% at 80% 100%, rgba(255, 136, 27, 0.35), transparent 70%);
+   --v8-motif: 0.35;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-sky-amber {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-sky-amber {
+   --v8-sky: linear-gradient(175deg, #FEF0C7 0%, #FBC750 55%, #D4890F 100%);
+   --v8-leak: radial-gradient(70% 40% at 10% 0%, rgba(255, 251, 235, 0.7), transparent 70%);
+   --v8-motif: 0.3;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-sky-rose {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-sky-rose {
+   --v8-sky: linear-gradient(175deg, #533405 0%, #A96A0C 35%, #DC8F78 72%, #FECACA 100%);
+   --v8-leak: radial-gradient(70% 40% at 90% 5%, rgba(255, 230, 130, 0.45), transparent 70%);
+   --v8-motif: 0.22;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-sky-night {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-sky-night {
+   --v8-sky: linear-gradient(180deg, #241503 0%, #1A0F02 60%, #3C2405 100%);
+   --v8-leak: radial-gradient(70% 35% at 50% 0%, rgba(242, 183, 5, 0.28), transparent 70%);
+   --v8-motif: 0.28;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-sky-dusk {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-sky-dusk {
+   --v8-sky: linear-gradient(180deg, #241503 0%, #533405 55%, #A96A0C 85%, #FF881B 120%);
+   --v8-leak: radial-gradient(80% 30% at 50% 100%, rgba(252, 165, 165, 0.35), transparent 70%);
+   --v8-motif: 0.22;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-sky-gold {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-sky-gold {
+   /* the closing sunrise: night lifting into gold */
+   --v8-sky: linear-gradient(180deg, #241503 0%, #7D4E09 45%, #F2B705 85%, #FFE682 110%);
+   --v8-leak: radial-gradient(90% 35% at 50% 100%, rgba(255, 251, 235, 0.55), transparent 70%);
+   --v8-motif: 0.3;
+ }
+ /* Light skies draw the constellation darker so it stays visible. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
+   filter: brightness(0.45);
+ }
+ /* The face file declares weights up to 600 only (index.css), so the display
+    weight is asked of the variable axis directly. 850: heavy, never poster. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-num {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-num {
+   font-weight: 800;
+   font-variation-settings: 'wght' 850;
+   letter-spacing: -0.01em;
+   font-variant-numeric: tabular-nums;
+ }
+ /* A soft glow behind the big numbers on the darker skies. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
+   text-shadow: 0 0 48px rgba(255, 210, 66, 0.35);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-soft {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-soft {
+   font-weight: 300;
+   font-variation-settings: 'wght' 300;
+ }
+ /* Small-caps labels in gold. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-caps {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-caps {
+   font-size: 10px;
+   line-height: 14px;
+   font-weight: 700;
+@@ -602,31 +602,31 @@
+   color: #FFD242;
+ }
+ /* The collectible card: espresso, rounded, a fine gold hairline. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-card-body {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-card-body {
+   background:
+     radial-gradient(90% 50% at 50% 28%, rgba(242, 183, 5, 0.16), transparent 70%),
+     linear-gradient(180deg, #3C2405 0%, #241503 70%);
+   box-shadow: inset 0 0 0 1px rgba(255, 210, 66, 0.45), 0 24px 50px rgba(36, 21, 3, 0.45);
+ }
+ /* The top ribbon: gold foil (the app's brand gradient with a sheen). */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-foil {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-foil {
+   background:
+     linear-gradient(105deg, transparent 30%, rgba(255, 251, 235, 0.55) 45%, transparent 60%),
+     linear-gradient(90deg, #FFE682 0%, #F2B705 55%, #FF881B 100%);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-gold-text {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-gold-text {
+   background: linear-gradient(90deg, #FFE682, #FF881B);
+   -webkit-background-clip: text;
+   background-clip: text;
+   color: transparent;
+ }
+ /* The app's CTA: brand gradient, espresso ink. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-cta {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-cta {
+   background: linear-gradient(90deg, #FFE682, #FF881B);
+   color: #241503;
+   box-shadow: 0 12px 30px -10px rgba(255, 136, 27, 0.7);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-pill-quiet {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-pill-quiet {
+   background: rgba(255, 251, 235, 0.92);
+   color: #3C2405;
+   box-shadow: inset 0 0 0 1px rgba(214, 158, 2, 0.6), 0 10px 26px -10px rgba(36, 21, 3, 0.5);
+@@ -646,27 +646,27 @@
+ /* Reduced motion: no auto-advance (the bar shows full), no entrances, and the
+    flip card swaps faces without turning. */
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is(.v8-card-in, .v8-big) {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is(.v8-card-in, .v8-big) {
+     animation: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-bar-fill {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-bar-fill {
+     animation: none;
+     transform: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) :is(.v8-flip-inner, .v8-swipe-card) {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) :is(.v8-flip-inner, .v8-swipe-card) {
+     transition: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-flip[data-flipped='true'] .v8-flip-inner {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+     transform: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-face-back {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-face-back {
+     transform: none;
+     opacity: 0;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-flip[data-flipped='true'] .v8-face-front {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-flip[data-flipped='true'] .v8-face-front {
+     opacity: 0;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-flip[data-flipped='true'] .v8-face-back {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-flip[data-flipped='true'] .v8-face-back {
+     opacity: 1;
+   }
+ }
+@@ -674,19 +674,19 @@
+    Each layer behind the top one casts a soft espresso shadow onto the next,
+    and moves forward with a transition when the top card leaves. Reduced
+    motion keeps the static offset and tilt, with no animation. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-stack-layer {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-stack-layer {
+   transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 320ms ease;
+   transform-origin: 50% 40%;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-stack-layer:not([data-depth='0']) {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-stack-layer:not([data-depth='0']) {
+   box-shadow: 0 -2px 0 rgba(255, 210, 66, 0.18), 0 10px 22px rgba(20, 10, 4, 0.55);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-stack-layer .v8-swipe-card {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-stack-layer .v8-swipe-card {
+   border-radius: 32px;
+   box-shadow: 0 14px 30px rgba(20, 10, 4, 0.6);
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v8-stack-layer {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v8-stack-layer {
+     transition: none;
+   }
+ }
+@@ -1004,10 +1004,10 @@
+ }
+ 
+ /* v15 player (U295): the script line fades in as it changes. */
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v15-transcript {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v15-transcript {
+   animation: v15-line-in 700ms ease-out both;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v15-player-ask {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v15-player-ask {
+   animation: v15-ask-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+ }
+ @keyframes v15-line-in {
+@@ -1019,8 +1019,8 @@
+   to { transform: none; }
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v15-transcript,
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v15-player-ask {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v15-transcript,
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v15-player-ask {
+     animation: none;
+   }
+ }
+@@ -1030,11 +1030,11 @@
+    the home indicator (index.html asks for viewport-fit=cover, so the inset is real); the four tabs sit inside an 8px
+    gutter; the pill is centred on its tab and never wider than 76px, so it cannot hug the screen's edge; every icon has
+    the same 24px box, so the four labels share one baseline. */
+-:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v18-tabbar {
++:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-tabbar {
+   border-top: 1px solid rgba(234, 223, 207, 0.9);
+   background: rgba(255, 251, 245, 0.94);
+ }
+-:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v18-tab-slot {
++:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-tab-slot {
+   position: absolute;
+   top: 0;
+   bottom: 0;
+@@ -1045,7 +1045,7 @@
+   transform: translateX(calc(var(--i, 0) * 100%));
+   transition: transform 420ms cubic-bezier(0.3, 1.25, 0.4, 1);
+ }
+-:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v18-tab-pill {
++:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-tab-pill {
+   width: min(100% - 12px, 76px);
+   height: 48px;
+   margin-top: 8px;
+@@ -1053,7 +1053,7 @@
+   background: linear-gradient(160deg, #fff6dc 0%, #ffe9b0 100%);
+   box-shadow: 0 6px 16px -8px rgba(242, 150, 5, 0.5);
+ }
+-:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v18-tab[aria-current='page'] .v18-tab-icon {
++:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-tab[aria-current='page'] .v18-tab-icon {
+   animation: v18-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+ }
+ @keyframes v18-pop {
+@@ -1061,7 +1061,7 @@
+   100% { transform: none; }
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v18-tab-slot {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-tab-slot {
+     transition: none;
+   }
+ }
+diff --git a/src/v18/TodayV18.tsx b/src/v18/TodayV18.tsx
+index 6871ca5..78b4d2a 100644
+--- a/src/v18/TodayV18.tsx
++++ b/src/v18/TodayV18.tsx
+@@ -245,10 +245,10 @@ export default function TodayV18() {
+           {!breathing && j.progress && (
+             <>
+               {v20 && !risk && <NightV20 flip={flip} checkIns={j.checkIns} />}
+-              {v20 && !risk && j.progress.done >= 1 && <div data-v20-slot="" className="mt-16"><ReminderAskV20 flip={flip} done={j.progress.done} /></div>}
+               {!risk && <RoadV18 shape={flip.shape} milestones={j.milestones} progress={j.progress} onOpen={() => navigate('/wellness', { state: { tab: 'Path' } })} />}
+               <AskV18 placeholder="Ask Aurelia anything" />
+               {v20 && !risk && <NowLinkV20 flip={flip} />}
++              {v20 && !risk && j.progress.done >= 1 && <div data-v20-slot="" className="mt-8"><ReminderAskV20 flip={flip} done={j.progress.done} /></div>}
+             </>
+           )}
+         </>
+diff --git a/src/v18/v18.css b/src/v18/v18.css
+index 568c39f..127846e 100644
+--- a/src/v18/v18.css
++++ b/src/v18/v18.css
+@@ -218,7 +218,7 @@ button.v18-sun:focus-visible {
+ }
+ /* Doubled on purpose: v2's scroll reveal (`.u-page :is(section, article, li)`, versions.css) would otherwise take the
+    animation of a list item or a section and leave it at opacity 0. */
+-:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v18-in.v18-in {
++:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-in.v18-in {
+   opacity: 0;
+   animation: v18-in 560ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+   animation-delay: calc(var(--d, 0) * 1ms);
+@@ -579,7 +579,7 @@ button.v18-sun:focus-visible {
+     animation: none !important;
+   }
+   .v18-words > span,
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v18-in.v18-in {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-in.v18-in {
+     opacity: 1;
+     transform: none;
+     filter: none;
+@@ -604,7 +604,7 @@ button.v18-sun:focus-visible {
+ /* J505: a short phone (an iPhone SE is 667px tall). The check-in and what follows it scroll inside the player if they
+    ever do not fit, so the last button can always be reached. */
+ @media (max-height: 719px) and (max-width: 1023px) {
+-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
++  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
+     min-height: 0;
+     overflow-y: auto;
+   }
+diff --git a/src/v20/CareV20.tsx b/src/v20/CareV20.tsx
+index de96206..1986eb9 100644
+--- a/src/v20/CareV20.tsx
++++ b/src/v20/CareV20.tsx
+@@ -1,5 +1,8 @@
+ import { Bell, Check, ChevronRight, X } from 'lucide-react'
+-import { useEffect, useMemo, useRef, useState } from 'react'
++import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
++import '../v21/v21.css'
++import { useV21 } from '../v21/useV21'
++import { weekDays } from '../v21/week'
+ import { createPortal } from 'react-dom'
+ import { reminderIcs, type CheckIn } from '../lib/journey'
+ import { flipName, type KickFlip } from '../v15/kickstart'
+@@ -50,10 +53,10 @@ export function ReminderAskV20({ flip, done, dark = false }: { flip: KickFlip; d
+   return (
+     <div data-v20-reminder={state.time ?? 'ask'} className={`w-full rounded-24 px-18 py-14 text-left ${dark ? 'bg-white/8' : 'v18-card'}`}>
+       {state.time ? (
+-        <p role="status" className={`flex items-center gap-10 text-[15px] leading-[22px] ${dark ? CREAM : INK}`}><Check size={16} strokeWidth={3} aria-hidden="true" className="shrink-0 text-[#F2B705]" />A reminder at {sayTime(state.time)} is in your calendar file. Open it to add it.</p>
++        <p role="status" className={`v21-settle flex items-center gap-10 text-[15px] leading-[22px] ${dark ? CREAM : INK}`}><Check size={16} strokeWidth={3} aria-hidden="true" className="v21-tick shrink-0 text-[#F2B705]" />A reminder at {sayTime(state.time)} is in your calendar file. Open it to add it.</p>
+       ) : (
+         <>
+-          <p className={`flex items-center gap-8 text-[15px] font-medium leading-[22px] ${dark ? CREAM : INK}`}><Bell size={16} aria-hidden="true" className="shrink-0 text-[#F2B705]" />Want a reminder for the next one?</p>
++          <p className={`flex items-center gap-8 text-[15px] font-medium leading-[22px] ${dark ? CREAM : INK}`}><Bell size={16} aria-hidden="true" className="v21-bell shrink-0 text-[#F2B705]" />Want a reminder for the next one?</p>
+           <div className="mt-10 flex flex-wrap gap-8">
+             {REMINDER_TIMES[flip.id].map((t) => (
+               <button key={t} type="button" data-v20-time={t} onClick={() => (feel('choose'), keepReminder(flip, t, done), setState(readReminder()))} className={`u-press min-h-[44px] rounded-full px-14 text-[15px] font-medium ${dark ? 'bg-white/12 text-[#FFF6E6]' : 'border border-[#EADFCF] bg-white text-[#331B04]'}`}>{sayTime(t)}</button>
+@@ -82,9 +85,9 @@ export function ReminderRowV20({ flip, done }: { flip: KickFlip | null; done: nu
+         <ChevronRight size={18} className={`shrink-0 text-icon-default transition-transform ${open ? 'rotate-90' : ''}`} />
+       </button>
+       {open && (
+-        <div className="flex flex-wrap gap-8 border-b border-border-subtle px-16 py-12">
++        <div data-v21-open="" className="flex flex-wrap gap-8 border-b border-border-subtle px-16 py-12">
+           {REMINDER_TIMES[flip.id].map((t) => (
+-            <button key={t} type="button" data-v20-time={t} aria-pressed={state.time === t} onClick={() => (keepReminder(flip, t, done), setState(readReminder()))} className={`u-press min-h-[44px] rounded-full border px-14 text-[15px] font-medium text-[#331B04] ${state.time === t ? 'border-[#F2B705] bg-[#FFF3D1]' : 'border-[#EADFCF] bg-white'}`}>{sayTime(t)}</button>
++            <button key={t} type="button" data-v20-time={t} aria-pressed={state.time === t} onClick={() => (feel('choose'), keepReminder(flip, t, done), setState(readReminder()))} className={`v21-chip u-press min-h-[44px] rounded-full border px-14 text-[15px] font-medium text-[#331B04] ${state.time === t ? 'border-[#F2B705] bg-[#FFF3D1]' : 'border-[#EADFCF] bg-white'}`}>{sayTime(t)}</button>
+           ))}
+           <button type="button" data-v20-time="none" onClick={() => (writeReminder(null), setState(readReminder()))} className="u-press min-h-[44px] px-10 text-[15px] text-[#6B5A49]">None</button>
+           <p className="w-full text-[13px] leading-[18px] text-[#6B5A49]">A new time gives a new calendar file. Remove the old one in your calendar.</p>
+@@ -102,22 +105,30 @@ export function NowLinkV20({ flip }: { flip: KickFlip }) {
+   const [type, setType] = useState<string | null>(null)
+   const helps = NOW_FOR[flip.id].map((id) => ({ ...NOW.find((n) => n.id === id)!, type: nowPractice(id, health) })).filter((h): h is typeof h & { type: string } => !!h.type)
+   const close = () => { setOpen(false); setType(null) }
++  const sheet = open && !type
++  useEffect(() => {
++    if (!sheet) return
++    const key = (e: KeyboardEvent) => e.key === 'Escape' && (setOpen(false), setType(null))
++    document.addEventListener('keydown', key)
++    return () => document.removeEventListener('keydown', key)
++  }, [sheet])
+   if (!helps.length) return null
+   return (
+     <>
+       <button type="button" data-v20-now="" onClick={() => (feel('tap', 6), setOpen(true))} className={`u-press mx-auto mt-4 flex min-h-[44px] items-center gap-6 px-12 text-[15px] ${SOFT}`}>Something for right now<ChevronRight size={16} aria-hidden="true" /></button>
+       {open && !type && createPortal(
+         <div data-v20-now-sheet="" className="fixed inset-0 z-50 flex items-end justify-center lg:items-center">
+-          <button type="button" aria-label="Close" onClick={close} className="absolute inset-0 bg-[#331B04]/40" />
+-          <div role="dialog" aria-modal="true" aria-labelledby="v20-now-title" className="relative w-full max-w-[520px] rounded-t-[28px] bg-[#FFFBF5] px-20 pb-[max(24px,env(safe-area-inset-bottom))] pt-18 lg:rounded-[28px] lg:pb-24">
++          <button type="button" aria-label="Close" onClick={close} className="v21-veil absolute inset-0 bg-[#331B04]/40" />
++          <div role="dialog" aria-modal="true" aria-labelledby="v20-now-title" className="v21-sheet relative w-full max-w-[520px] rounded-t-[28px] bg-[#FFFBF5] px-20 pb-[max(24px,env(safe-area-inset-bottom))] pt-18 lg:rounded-[28px] lg:pb-24">
++            <span data-v21-handle="" aria-hidden="true" className="mx-auto -mt-2 mb-10 hidden h-4 w-36 rounded-full bg-[#E3D5BF]" />
+             <div className="flex items-start justify-between gap-12">
+               <h2 id="v20-now-title" className="text-[24px] font-light leading-[30px] tracking-[-0.01em] text-[#331B04]">What is it right now?</h2>
+               <button type="button" aria-label="Close" onClick={close} className="u-press -mr-8 -mt-4 flex size-44 shrink-0 items-center justify-center rounded-full text-[#6B5A49]"><X size={20} /></button>
+             </div>
+             <p className="mt-6 text-[15px] leading-[22px] text-[#6B5A49]">{NOW_MINUTES} minutes, line by line. It does not count as a chapter.</p>
+             <ul className="mt-14 flex flex-col gap-8">
+-              {helps.map((h) => (
+-                <li key={h.id}>
++              {helps.map((h, i) => (
++                <li key={h.id} className="v21-rise" style={{ '--d': `${120 + i * 70}ms` } as CSSProperties}>
+                   <button type="button" data-v20-now-go={h.id} onClick={() => (feel('begin', 10), logEvent('feat.use', { f: 'v20.now', s: h.id }), setType(h.type))} className="u-press flex min-h-[56px] w-full items-center justify-between rounded-24 border border-[#EADFCF] bg-white px-18 text-left text-[17px] text-[#331B04]">{h.label}<ChevronRight size={18} aria-hidden="true" className="text-[#A0611A]" /></button>
+                 </li>
+               ))}
+@@ -157,19 +168,32 @@ function NowPlayerV20({ type, onClose }: { type: string; onClose: () => void })
+     play('rest')
+   }, [done, type])
+   const cue = cueAt(cues, Math.min(t, total - 0.01))
++  const v21 = useV21()
++  // No breathing pace for someone whose notes say breathing exercises are not for them: the light stays still.
++  const [still] = useState(() => (readHealth19() ?? []).some((n) => n === 'breathing' || n === 'panic'))
++  const R = 74, C = 2 * Math.PI * R
+   return createPortal(
+     <div data-v20-now-player={done ? 'done' : 'play'} className="fixed inset-0 z-50 flex flex-col bg-[#1E1308] px-24 pb-[max(24px,env(safe-area-inset-bottom))] pt-[calc(var(--staging-bar,0px)+16px)]">
+       <div ref={ref} role="dialog" aria-modal="true" aria-label={practice.name} tabIndex={-1} className="mx-auto flex w-full max-w-[520px] flex-1 flex-col outline-none">
+         <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-44 items-center justify-center rounded-full bg-white/10 text-[#FFF6E6]"><X size={20} /></button>
+         <div className="flex flex-1 flex-col items-center justify-center text-center">
++          {v21 && (
++            <span data-v21-ring={done ? 'done' : still ? 'still' : 'play'} aria-hidden="true" className="relative mb-24 flex size-[164px] items-center justify-center">
++              <svg viewBox="0 0 164 164" className="absolute inset-0 -rotate-90">
++                <circle cx="82" cy="82" r={R} fill="none" stroke="rgba(255,246,230,0.14)" strokeWidth="3" />
++                <circle cx="82" cy="82" r={R} fill="none" stroke="#F2B705" strokeWidth="3" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(1, t / total))} style={{ transition: 'stroke-dashoffset 300ms linear' }} />
++              </svg>
++              <span className="v21-breath block size-[84px] rounded-full" />
++            </span>
++          )}
+           <p className={`text-[14px] leading-[20px] ${DIM}`}>{practice.name}</p>
+-          <p key={done ? 'done' : cue.say} aria-live="polite" className={`mt-16 min-h-[96px] max-w-[22ch] text-[26px] font-light leading-[33px] tracking-[-0.01em] ${CREAM}`}>{done ? 'That is it. Nothing more to do.' : cue.say}</p>
++          <p key={done ? 'done' : cue.say} aria-live="polite" className={`v21-cue mt-16 min-h-[96px] max-w-[22ch] text-[26px] font-light leading-[33px] tracking-[-0.01em] ${CREAM}`}>{done ? 'That is it. Nothing more to do.' : cue.say}</p>
+         </div>
+         {done ? (
+           <button type="button" data-v20-now-done="" onClick={onClose} className="u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">Done</button>
+         ) : (
+           <>
+-            <span className="h-4 w-full overflow-hidden rounded-full bg-white/16" aria-hidden="true"><span className="v18-gold block h-full rounded-full" style={{ width: `${(t / total) * 100}%` }} /></span>
++            {!v21 && <span className="h-4 w-full overflow-hidden rounded-full bg-white/16" aria-hidden="true"><span className="v18-gold block h-full rounded-full" style={{ width: `${(t / total) * 100}%` }} /></span>}
+             <p className={`mt-10 text-center text-[14px] leading-[20px] ${DIM}`}>{leftWords(total - t)}</p>
+           </>
+         )}
+@@ -183,13 +207,14 @@ function NowPlayerV20({ type, onClose }: { type: string; onClose: () => void })
+ /** Six words that fit the answer. One tap, or none: the chapter counts all the same. */
+ export function WordsV20({ mood, at }: { mood: number; at: number }) {
+   const [word, setWord] = useState<string | null>(null)
++  const v21 = useV21()
+   return (
+-    <div data-v20-words={word ?? ''} className="w-full">
++    <div data-v20-words={word ?? ''} data-v21-picked={word ? '' : undefined} className="w-full">
+       <p className={`text-[14px] leading-[20px] ${DIM}`}>{word ? 'Kept. Only you see it.' : 'Is there a word for it? Only if you like.'}</p>
+       <ul className="mt-8 flex flex-wrap justify-center gap-8">
+         {feelingWords(mood).map((w) => (
+           <li key={w}>
+-            <button type="button" data-v20-word={w} aria-pressed={word === w} onClick={() => (feel('tap', 6), addWord(at, w), setWord(w))} className={`u-press min-h-[44px] rounded-full px-14 text-[15px] ${word === w ? 'bg-[#FFF6E6] font-medium text-[#331B04]' : 'bg-white/10 text-[#FFF6E6]'}`}>{w}</button>
++            <button type="button" data-v20-word={w} aria-pressed={word === w} onClick={() => (feel('tap', 6), addWord(at, w), setWord(w))} className={`v21-chip u-press inline-flex min-h-[44px] items-center gap-6 rounded-full px-14 text-[15px] ${word === w ? 'bg-[#FFF6E6] font-medium text-[#331B04]' : 'bg-white/10 text-[#FFF6E6]'}`}>{v21 && word === w && <Check size={14} strokeWidth={3} aria-hidden="true" className="v21-tick" />}{w}</button>
+           </li>
+         ))}
+       </ul>
+@@ -203,10 +228,17 @@ export function NightV20({ flip, checkIns }: { flip: KickFlip; checkIns: CheckIn
+   const [now] = useState(() => Date.now())
+   const [said, setSaid] = useState<number | null>(null)
+   const [ask] = useState(() => askNight({ kick: flip.id, hour: new Date(now).getHours(), now, played: [...checkIns.map((c) => c.at), ...readPlays().map((p) => p.at)], answered: readNights().map((n) => n.day) }))
++  const v21 = useV21()
++  const [gone, setGone] = useState(false)
++  useEffect(() => {
++    if (!v21 || said === null) return
++    const id = window.setTimeout(() => setGone(true), said === 0 ? 900 : 2600)
++    return () => window.clearTimeout(id)
++  }, [v21, said])
+   if (!ask) return null
+   const answer = (n: number) => { addNight(dayIndex(now), n); logEvent('feat.use', { f: 'v20.night', n }); setSaid(n) }
+   return (
+-    <div data-v20-night={said ?? 'ask'} className="v18-card mt-16 rounded-24 px-18 py-14">
++    <div data-v20-night={said ?? 'ask'} data-v21-fold={gone ? '' : undefined} className="v21-fold mt-16"><div className="min-h-0 overflow-hidden"><div className="v18-card rounded-24 px-18 py-14">
+       {said === null ? (
+         <>
+           <p className={`text-[16px] font-medium leading-[22px] ${INK}`}>How was the night?</p>
+@@ -218,15 +250,17 @@ export function NightV20({ flip, checkIns }: { flip: KickFlip; checkIns: CheckIn
+           </div>
+         </>
+       ) : (
+-        <p role="status" className={`text-[15px] leading-[22px] ${SOFT}`}>{said === 1 ? 'A rough one. Thank you for saying. It is in your week.' : said === 0 ? 'Fine. Not asked again today.' : 'Noted. It is in your week.'}</p>
++        <p role="status" className={`v21-settle text-[15px] leading-[22px] ${SOFT}`}>{said === 1 ? 'A rough one. Thank you for saying. It is in your week.' : said === 0 ? 'Fine. Not asked again today.' : 'Noted. It is in your week.'}</p>
+       )}
+-    </div>
++    </div></div></div>
+   )
+ }
+ 
+ /* ------------------------------------------------------------------ C6 · this week */
+ export function WeekV20({ checkIns, example }: { checkIns: CheckIn[]; example: boolean }) {
+   const [w] = useState(() => thisWeek({ now: Date.now(), checkIns, unanswered: readPlays().map((p) => p.at), words: readWords(), nights: readNights(), kinds: readKinds() }))
++  const v21 = useV21()
++  const [days] = useState(() => weekDays(Date.now(), [...checkIns.map((c) => c.at), ...readPlays().map((p) => p.at)]))
+   return (
+     <section data-v20-week="" aria-labelledby="v20-week" className="v18-card v18-in mt-24 rounded-24 px-18 py-16">
+       <p className="flex items-center gap-8 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#A0611A]">
+@@ -234,7 +268,17 @@ export function WeekV20({ checkIns, example }: { checkIns: CheckIn[]; example: b
+         {example && <span className="rounded-full bg-[#F3EADB] px-8 py-1 text-[11px] font-medium tracking-[0.04em] text-[#75644F]">Example</span>}
+       </p>
+       <h3 id="v20-week" className="sr-only">This week</h3>
+-      <ul className="mt-8 flex flex-col gap-6">
++      {v21 && (
++        <ol data-v21-days="" aria-label={`Practised on ${days.filter((d) => d.on).length} of the last seven days`} className="mt-12 flex justify-between">
++          {days.map((d, i) => (
++            <li key={d.day} className="flex flex-col items-center gap-6" aria-hidden="true">
++              <span data-on={d.on || undefined} data-today={d.today || undefined} className="v21-day block size-28 rounded-full" style={{ '--d': `${i * 70}ms` } as CSSProperties} />
++              <span className={`text-[11px] leading-[14px] ${d.today ? 'font-semibold text-[#331B04]' : 'text-[#8A7862]'}`}>{d.letter}</span>
++            </li>
++          ))}
++        </ol>
++      )}
++      <ul className={`${v21 ? 'mt-14' : 'mt-8'} flex flex-col gap-6`}>
+         {w.lines.map((l, i) => (
+           <li key={l} className={`text-[15px] leading-[22px] ${i === 0 ? `font-medium ${INK}` : SOFT}`}>{l}</li>
+         ))}
+diff --git a/src/v21/useV21.ts b/src/v21/useV21.ts
+new file mode 100644
+index 0000000..4f5c1ed
+--- /dev/null
++++ b/src/v21/useV21.ts
+@@ -0,0 +1,8 @@
++import { lineOn } from '../versions/inherits'
++import { useUiVersion } from '../versions/useUiVersion'
++
++/**
++ * Design v21 is on (J510): v20 plus micro-interactions. Nothing new is asked of the person; what is already there
++ * answers a tap, moves for a reason and is easier to read. `useV20()` is true here too.
++ */
++export const useV21 = (): boolean => lineOn(useUiVersion(), 21)
+diff --git a/src/v21/v21.css b/src/v21/v21.css
+new file mode 100644
+index 0000000..9d25c6a
+--- /dev/null
++++ b/src/v21/v21.css
+@@ -0,0 +1,60 @@
++/*
++ * Design v21 (J510): micro-interactions on top of v20. Every rule names version 21, so v1 to v20 are untouched, and
++ * every animation is switched off for people who ask for less motion. The reasons are in docs/design/v21-micro-interactions.md.
++ */
++@keyframes v21-pop { 0% { transform: scale(0.94); } 55% { transform: scale(1.05); } 100% { transform: scale(1); } }
++@keyframes v21-tick { 0% { transform: scale(0) rotate(-20deg); opacity: 0; } 70% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); } }
++@keyframes v21-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-16deg); } 45% { transform: rotate(12deg); } 70% { transform: rotate(-6deg); } }
++@keyframes v21-settle { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
++@keyframes v21-up { from { transform: translateY(100%); } to { transform: none; } }
++@keyframes v21-fade { from { opacity: 0; } to { opacity: 1; } }
++@keyframes v21-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
++@keyframes v21-breath { 0% { transform: scale(0.78); } 40% { transform: scale(1.12); } 100% { transform: scale(0.78); } }
++@keyframes v21-day { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
++@keyframes v21-lift { 0% { transform: translateY(0); } 45% { transform: translateY(-3px); } 100% { transform: translateY(0); } }
++
++/* A chosen answer settles; the others step back. */
++:root[data-ui-version='21'] .v21-chip[aria-pressed='true'] { animation: v21-pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
++:root[data-ui-version='21'] [data-v21-picked] .v21-chip[aria-pressed='false'] { opacity: 0.5; transition: opacity 240ms ease; }
++:root[data-ui-version='21'] .v21-tick { animation: v21-tick 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
++:root[data-ui-version='21'] .v21-settle.v21-settle { animation: v21-settle 280ms ease both; }
++:root[data-ui-version='21'] .v21-bell { transform-origin: 50% 10%; animation: v21-ring 900ms ease 500ms both; }
++
++/* An answered card folds away. */
++:root[data-ui-version='21'] .v21-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 380ms ease, opacity 300ms ease; }
++:root[data-ui-version='21'] .v21-fold { transition: grid-template-rows 380ms ease, opacity 300ms ease, margin 380ms ease; }
++:root[data-ui-version='21'] .v21-fold[data-v21-fold] { grid-template-rows: 0fr; opacity: 0; margin-top: 0 !important; }
++:root[data-ui-version='21'] [data-v21-open] { animation: v21-settle 240ms ease both; }
++
++/* The sheet slides up; its options arrive one by one. */
++:root[data-ui-version='21'] .v21-veil { animation: v21-fade 220ms ease both; }
++:root[data-ui-version='21'] [data-v21-handle] { display: block; }
++:root[data-ui-version='21'] .v21-rise.v21-rise { animation: v21-rise 320ms ease var(--d, 0ms) both; }
++@media (max-width: 1023px) {
++  :root[data-ui-version='21'] .v21-sheet { animation: v21-up 340ms cubic-bezier(0.2, 0.85, 0.25, 1) both; }
++}
++@media (min-width: 1024px) {
++  :root[data-ui-version='21'] .v21-sheet { animation: v21-settle 240ms ease both; }
++  :root[data-ui-version='21'] [data-v21-handle] { display: none; }
++}
++
++/* The three minutes: a light that breathes in for four and out for six, and lines that fade into each other. */
++:root[data-ui-version='21'] .v21-breath { background: radial-gradient(circle at 35% 30%, #FFE682, #F2B705 55%, #FF881B); box-shadow: 0 0 44px rgba(242, 183, 5, 0.45); animation: v21-breath 10s ease-in-out infinite; }
++:root[data-ui-version='21'] :is([data-v21-ring='done'], [data-v21-ring='still']) .v21-breath { animation: none; transform: scale(1); }
++:root[data-ui-version='21'] .v21-cue.v21-cue { animation: v21-settle 600ms ease both; }
++
++/* The week as seven days. */
++:root[data-ui-version='21'] .v21-day { border: 1.5px solid #EADFCF; background: #FFFFFF; }
++:root[data-ui-version='21'] .v21-day[data-on] { border-color: transparent; background: linear-gradient(135deg, #FFE682, #F2B705 55%, #FF881B); animation: v21-day 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--d, 0ms) both; }
++:root[data-ui-version='21'] .v21-day[data-today]:not([data-on]) { border-color: #F2B705; border-style: dashed; }
++
++/* The tab you land on lifts once. */
++:root[data-ui-version='21'] .v18-tab[aria-current='page'] .v18-tab-icon { animation: v21-lift 320ms ease both; }
++
++/* v20 and v21: a soft edge where the after screen can scroll. */
++:root:is([data-ui-version='20'], [data-ui-version='21']) [data-v19-after-scroll] { -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
++
++@media (prefers-reduced-motion: reduce) {
++  :root[data-ui-version='21'] :is(.v21-chip, .v21-tick, .v21-settle, .v21-bell, .v21-veil, .v21-sheet, .v21-rise, .v21-breath, .v21-cue, .v21-day, .v18-tab-icon, [data-v21-open]) { animation: none !important; }
++  :root[data-ui-version='21'] .v21-fold { transition: none; }
++}
+diff --git a/src/v21/week.test.ts b/src/v21/week.test.ts
+new file mode 100644
+index 0000000..a314f6d
+--- /dev/null
++++ b/src/v21/week.test.ts
+@@ -0,0 +1,38 @@
++import { readFileSync } from 'node:fs'
++import { describe, expect, it } from 'vitest'
++import { weekDays } from './week'
++
++const DAY = 86_400_000
++const now = new Date('2026-12-25T21:30:00').getTime()
++
++describe('v21: the week as seven days', () => {
++  it('is seven days, oldest first, today last', () => {
++    const d = weekDays(now, [])
++    expect(d).toHaveLength(7)
++    expect(d.at(-1)!.today).toBe(true)
++    expect(d.filter((x) => x.today)).toHaveLength(1)
++    expect(d.every((x) => !x.on)).toBe(true)
++    expect(d.at(-1)!.letter).toBe('F') // 25 December 2026 is a Friday
++  })
++  it('lights the days that had a chapter, once each, and nothing older than a week', () => {
++    const d = weekDays(now, [now, now - 1000, now - 2 * DAY, now - 9 * DAY])
++    expect(d.map((x) => x.on)).toEqual([false, false, false, false, true, false, true])
++  })
++})
++
++describe('v21: the motion rules', () => {
++  const css = readFileSync('src/v21/v21.css', 'utf8')
++  it('names a version on every rule, so older versions cannot move', () => {
++    const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => /\{/.test(l) && !/^\s*(@|from|to|\d)/.test(l) && !/^@keyframes/.test(l))
++    expect(rules.length).toBeGreaterThan(15)
++    for (const r of rules) expect(r.trim()).toMatch(/^:root(\[data-ui-version='21'\]|:is\(\[data-ui-version='20'\], \[data-ui-version='21'\]\))/)
++  })
++  it('keeps the light still for health notes that rule out a breathing pace', () => {
++    expect(css).toMatch(/\[data-v21-ring='still'\]\) \.v21-breath \{ animation: none/)
++    expect(readFileSync('src/v20/CareV20.tsx', 'utf8')).toMatch(/n === 'breathing' \|\| n === 'panic'/)
++  })
++  it('switches every animation off for people who ask for less motion', () => {
++    const reduce = css.slice(css.indexOf('prefers-reduced-motion'))
++    for (const name of css.match(/\.v21-[a-z]+(?=[^{]*\{[^}]*animation:)/g) ?? []) expect(reduce).toContain(name)
++  })
++})
+diff --git a/src/v21/week.ts b/src/v21/week.ts
+new file mode 100644
+index 0000000..b4d50cd
+--- /dev/null
++++ b/src/v21/week.ts
+@@ -0,0 +1,15 @@
++import { dayIndex } from '../v15/milestones'
++
++const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
++
++export interface WeekDay { day: number; letter: string; on: boolean; today: boolean }
++
++/** The last seven days, oldest first, today last: which of them had a chapter. */
++export function weekDays(now: number, played: number[]): WeekDay[] {
++  const today = dayIndex(now)
++  const on = new Set(played.map(dayIndex))
++  return Array.from({ length: 7 }, (_, i) => {
++    const day = today - 6 + i
++    return { day, letter: LETTERS[new Date(now - (6 - i) * 86_400_000).getDay()], on: on.has(day), today: i === 6 }
++  })
++}
+diff --git a/src/versions/inherits.ts b/src/versions/inherits.ts
+index 6b62e8c..d1f5871 100644
+--- a/src/versions/inherits.ts
++++ b/src/versions/inherits.ts
+@@ -6,7 +6,7 @@ import { RELEASES } from './releases'
+  * A version may name the one it was built on (third value): v18 was built on v15 (J489), so it is v15 plus its own
+  * changes and does not carry v16's or v17's. v19 was built on v18 (J504), so it carries what v18 carries.
+  */
+-const LINE: [number, boolean, number?][] = [[13, RELEASES.uiV13], [14, RELEASES.uiV14], [15, RELEASES.uiV15], [16, RELEASES.uiV16], [17, RELEASES.uiV17], [18, RELEASES.uiV18, 15], [19, RELEASES.uiV19, 18], [20, RELEASES.uiV20, 19]]
++const LINE: [number, boolean, number?][] = [[13, RELEASES.uiV13], [14, RELEASES.uiV14], [15, RELEASES.uiV15], [16, RELEASES.uiV16], [17, RELEASES.uiV17], [18, RELEASES.uiV18, 15], [19, RELEASES.uiV19, 18], [20, RELEASES.uiV20, 19], [21, RELEASES.uiV21, 20]]
+ /** Is `from` the version `id` or one it was built on? A base is followed to its own base: v19 is v18, so v15, and not v16 or v17. */
+ const carries = (id: number, from: number): boolean => {
+   if (from === id) return true
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index a0ff2fe..04279ec 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -102,6 +102,8 @@ export const RELEASES = {
+   uiV19: BUILD.environment !== 'production',
+   /** Design v20 (U391, J506): v19 plus what the evidence and other apps do well: a reminder in one tap, something for right now, a word after the check-in, the night asked about in the morning, a week in view, and three nights in a week instead of in a row. Staging only until asked. */
+   uiV20: BUILD.environment !== 'production',
++  /** Design v21 (U392, J510): v20 plus micro-interactions: answers that respond, a sheet that slides, a breathing ring for the three minutes, the week as seven days. Staging only until asked. */
++  uiV21: BUILD.environment !== 'production',
+   /** The chat's interactions and Admin → Interaksi (U383, J502): practices, pages, messages, reminders and more, by rule, in the chat of design v18. Staging only until asked. */
+   interactions: BUILD.environment !== 'production',
+   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
+diff --git a/src/versions/v10.test.ts b/src/versions/v10.test.ts
+index a5cfbb0..8a566d5 100644
+--- a/src/versions/v10.test.ts
++++ b/src/versions/v10.test.ts
+@@ -12,7 +12,7 @@ const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
+ describe('design version 10', () => {
+   it('is offered on staging after v9 (v11 after it), behind RELEASES.uiV10, and not on production', () => {
+     expect(RELEASES.uiV10).toBe(true)
+-    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 121, 122, 123, 124, 13, 14, 15, 16, 17, 18, 19, 20])
++    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 121, 122, 123, 124, 13, 14, 15, 16, 17, 18, 19, 20, 21])
+     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 10)).toBe(false)
+   })
+ 
+diff --git a/src/versions/v8.test.ts b/src/versions/v8.test.ts
+index 096ce7f..154b5f4 100644
+--- a/src/versions/v8.test.ts
++++ b/src/versions/v8.test.ts
+@@ -34,7 +34,7 @@ describe('design version 8', () => {
+       for (const part of selector.split(/,(?![^(]*\))/)) {
+         if (!/\.v8-/.test(part)) continue
+         // v9 inherits v8 (A93), v10 inherits v9 (U261), v11 inherits v10, v12 inherits v11, v13 branches off v8, and v14 is v13: widened with :is(), never to v1–v7.
+-        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'])")
++        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'])")
+       }
+     }
+   })
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index facdde4..e7b77dc 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -1215,6 +1215,29 @@ export const UI_VERSIONS: UiVersion[] = [
+         },
+       ]
+     : []),
++  // v21 (U392, J510): v20 plus micro-interactions. Staging only (RELEASES.uiV21); not in PRODUCTION_VERSIONS.
++  ...(RELEASES.uiV21
++    ? [
++        {
++          id: 21,
++          name: 'Version 21',
++          summary: 'Version 20, where every tap answers back: a chosen answer settles with a tick, the sheet slides up and can be flicked away, the three minutes breathe with you, and the week is seven days you can see.',
++          previews: [
++            { key: 'v21-now', screen: 'Right now', before: '/versions/v21/before-now.webp', after: '/versions/v21/now.webp', caption: 'Version 20 showed a thin bar. Version 21 gives the three minutes a light that breathes with you, inside a ring that fills.', changes: ['A light that breathes: in for four, out for six', 'A ring shows how far you are', 'Each line fades into the next'] },
++            { key: 'v21-sheet', screen: 'The sheet', before: '/versions/v21/before-sheet.webp', after: '/versions/v21/sheet.webp', caption: 'The sheet slides up from the bottom, with a handle. Tap outside or press Escape and it goes.', changes: ['Slides up, options arrive one by one', 'A handle that says it can be put away', 'Escape closes it'] },
++            { key: 'v21-after', screen: 'After a chapter', before: '/versions/v21/before-after.webp', after: '/versions/v21/after.webp', caption: 'The word you choose settles with a tick; the others step back.', changes: ['A tick on what you chose', 'The other words fade back', 'A soft edge where there is more to scroll'] },
++            { key: 'v21-journey', screen: 'Journey', before: '/versions/v21/before-journey.webp', after: '/versions/v21/journey.webp', caption: 'Version 20 told the week in words. Version 21 also shows it: seven days, the ones you practised lit.', changes: ['Seven days, lit one by one', 'Today is marked', 'The words stay'] },
++            { key: 'v21-today', screen: 'Today', before: '/versions/v21/before-today.webp', after: '/versions/v21/today.webp', caption: 'The reminder question now sits under the ask field, so the field stays in view. Once answered it folds away.', changes: ['Ask field stays in view', 'The bell rings once', 'An answered card folds away by itself'] },
++          ],
++          changes: [
++            { group: 'Taps that answer', items: ['A chosen time, word or night settles with a small tick and a soft tap you can feel on phones that allow it.', 'What you did not choose steps back, so the choice is plain.'] },
++            { group: 'Things that move for a reason', items: ['The right-now sheet slides up and its options arrive one by one.', 'The three minutes have a light that breathes in for four and out for six, inside a ring that fills.', 'A card that has been answered folds away after a moment.'] },
++            { group: 'Easier to read', items: ['The week on Journey is seven days you can see, with the words under it.', 'On Today the ask field stays in view; the reminder question moved under it (also in Version 20).'] },
++            { group: 'Good to know', items: ['If your phone is set to reduce motion, nothing moves; everything still works.', 'Everything else is Version 20.'] },
++          ],
++        },
++      ]
++    : []),
+ ]
+ 
+ const KEY = 'aurelia.ui.version'

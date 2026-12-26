@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-26 — Design v21: micro-interactions (U392, J510)
+
+- `web_app` and `admin_cms`, staging only (`RELEASES.uiV21`); two small fixes also in v20. Not on `web_prod`, not on `mobile_app`.
+
 ### 2026-12-26 — The running cost counts generated chapters (J509)
 
 - Documents only, `web_app` and `admin_cms`: `docs/reports/usage-cost/model.mjs`, `docs/reports/backend-options/` rebuilt. No app code.
