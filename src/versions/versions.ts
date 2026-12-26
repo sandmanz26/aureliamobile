@@ -1215,6 +1215,29 @@ export const UI_VERSIONS: UiVersion[] = [
         },
       ]
     : []),
+  // v21 (U392, J510): v20 plus micro-interactions. Staging only (RELEASES.uiV21); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV21
+    ? [
+        {
+          id: 21,
+          name: 'Version 21',
+          summary: 'Version 20, where every tap answers back: a chosen answer settles with a tick, the sheet slides up and can be flicked away, the three minutes breathe with you, and the week is seven days you can see.',
+          previews: [
+            { key: 'v21-now', screen: 'Right now', before: '/versions/v21/before-now.webp', after: '/versions/v21/now.webp', caption: 'Version 20 showed a thin bar. Version 21 gives the three minutes a light that breathes with you, inside a ring that fills.', changes: ['A light that breathes: in for four, out for six', 'A ring shows how far you are', 'Each line fades into the next'] },
+            { key: 'v21-sheet', screen: 'The sheet', before: '/versions/v21/before-sheet.webp', after: '/versions/v21/sheet.webp', caption: 'The sheet slides up from the bottom, with a handle. Tap outside or press Escape and it goes.', changes: ['Slides up, options arrive one by one', 'A handle that says it can be put away', 'Escape closes it'] },
+            { key: 'v21-after', screen: 'After a chapter', before: '/versions/v21/before-after.webp', after: '/versions/v21/after.webp', caption: 'The word you choose settles with a tick; the others step back.', changes: ['A tick on what you chose', 'The other words fade back', 'A soft edge where there is more to scroll'] },
+            { key: 'v21-journey', screen: 'Journey', before: '/versions/v21/before-journey.webp', after: '/versions/v21/journey.webp', caption: 'Version 20 told the week in words. Version 21 also shows it: seven days, the ones you practised lit.', changes: ['Seven days, lit one by one', 'Today is marked', 'The words stay'] },
+            { key: 'v21-today', screen: 'Today', before: '/versions/v21/before-today.webp', after: '/versions/v21/today.webp', caption: 'The reminder question now sits under the ask field, so the field stays in view. Once answered it folds away.', changes: ['Ask field stays in view', 'The bell rings once', 'An answered card folds away by itself'] },
+          ],
+          changes: [
+            { group: 'Taps that answer', items: ['A chosen time, word or night settles with a small tick and a soft tap you can feel on phones that allow it.', 'What you did not choose steps back, so the choice is plain.'] },
+            { group: 'Things that move for a reason', items: ['The right-now sheet slides up and its options arrive one by one.', 'The three minutes have a light that breathes in for four and out for six, inside a ring that fills.', 'A card that has been answered folds away after a moment.'] },
+            { group: 'Easier to read', items: ['The week on Journey is seven days you can see, with the words under it.', 'On Today the ask field stays in view; the reminder question moved under it (also in Version 20).'] },
+            { group: 'Good to know', items: ['If your phone is set to reduce motion, nothing moves; everything still works.', 'Everything else is Version 20.'] },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'

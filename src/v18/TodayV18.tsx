@@ -245,10 +245,10 @@ export default function TodayV18() {
           {!breathing && j.progress && (
             <>
               {v20 && !risk && <NightV20 flip={flip} checkIns={j.checkIns} />}
-              {v20 && !risk && j.progress.done >= 1 && <div data-v20-slot="" className="mt-16"><ReminderAskV20 flip={flip} done={j.progress.done} /></div>}
               {!risk && <RoadV18 shape={flip.shape} milestones={j.milestones} progress={j.progress} onOpen={() => navigate('/wellness', { state: { tab: 'Path' } })} />}
               <AskV18 placeholder="Ask Aurelia anything" />
               {v20 && !risk && <NowLinkV20 flip={flip} />}
+              {v20 && !risk && j.progress.done >= 1 && <div data-v20-slot="" className="mt-8"><ReminderAskV20 flip={flip} done={j.progress.done} /></div>}
             </>
           )}
         </>

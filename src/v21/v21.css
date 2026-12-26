@@ -1,0 +1,60 @@
+/*
+ * Design v21 (J510): micro-interactions on top of v20. Every rule names version 21, so v1 to v20 are untouched, and
+ * every animation is switched off for people who ask for less motion. The reasons are in docs/design/v21-micro-interactions.md.
+ */
+@keyframes v21-pop { 0% { transform: scale(0.94); } 55% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes v21-tick { 0% { transform: scale(0) rotate(-20deg); opacity: 0; } 70% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes v21-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-16deg); } 45% { transform: rotate(12deg); } 70% { transform: rotate(-6deg); } }
+@keyframes v21-settle { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes v21-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes v21-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v21-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes v21-breath { 0% { transform: scale(0.78); } 40% { transform: scale(1.12); } 100% { transform: scale(0.78); } }
+@keyframes v21-day { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes v21-lift { 0% { transform: translateY(0); } 45% { transform: translateY(-3px); } 100% { transform: translateY(0); } }
+
+/* A chosen answer settles; the others step back. */
+:root[data-ui-version='21'] .v21-chip[aria-pressed='true'] { animation: v21-pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+:root[data-ui-version='21'] [data-v21-picked] .v21-chip[aria-pressed='false'] { opacity: 0.5; transition: opacity 240ms ease; }
+:root[data-ui-version='21'] .v21-tick { animation: v21-tick 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+:root[data-ui-version='21'] .v21-settle.v21-settle { animation: v21-settle 280ms ease both; }
+:root[data-ui-version='21'] .v21-bell { transform-origin: 50% 10%; animation: v21-ring 900ms ease 500ms both; }
+
+/* An answered card folds away. */
+:root[data-ui-version='21'] .v21-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 380ms ease, opacity 300ms ease; }
+:root[data-ui-version='21'] .v21-fold { transition: grid-template-rows 380ms ease, opacity 300ms ease, margin 380ms ease; }
+:root[data-ui-version='21'] .v21-fold[data-v21-fold] { grid-template-rows: 0fr; opacity: 0; margin-top: 0 !important; }
+:root[data-ui-version='21'] [data-v21-open] { animation: v21-settle 240ms ease both; }
+
+/* The sheet slides up; its options arrive one by one. */
+:root[data-ui-version='21'] .v21-veil { animation: v21-fade 220ms ease both; }
+:root[data-ui-version='21'] [data-v21-handle] { display: block; }
+:root[data-ui-version='21'] .v21-rise.v21-rise { animation: v21-rise 320ms ease var(--d, 0ms) both; }
+@media (max-width: 1023px) {
+  :root[data-ui-version='21'] .v21-sheet { animation: v21-up 340ms cubic-bezier(0.2, 0.85, 0.25, 1) both; }
+}
+@media (min-width: 1024px) {
+  :root[data-ui-version='21'] .v21-sheet { animation: v21-settle 240ms ease both; }
+  :root[data-ui-version='21'] [data-v21-handle] { display: none; }
+}
+
+/* The three minutes: a light that breathes in for four and out for six, and lines that fade into each other. */
+:root[data-ui-version='21'] .v21-breath { background: radial-gradient(circle at 35% 30%, #FFE682, #F2B705 55%, #FF881B); box-shadow: 0 0 44px rgba(242, 183, 5, 0.45); animation: v21-breath 10s ease-in-out infinite; }
+:root[data-ui-version='21'] :is([data-v21-ring='done'], [data-v21-ring='still']) .v21-breath { animation: none; transform: scale(1); }
+:root[data-ui-version='21'] .v21-cue.v21-cue { animation: v21-settle 600ms ease both; }
+
+/* The week as seven days. */
+:root[data-ui-version='21'] .v21-day { border: 1.5px solid #EADFCF; background: #FFFFFF; }
+:root[data-ui-version='21'] .v21-day[data-on] { border-color: transparent; background: linear-gradient(135deg, #FFE682, #F2B705 55%, #FF881B); animation: v21-day 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--d, 0ms) both; }
+:root[data-ui-version='21'] .v21-day[data-today]:not([data-on]) { border-color: #F2B705; border-style: dashed; }
+
+/* The tab you land on lifts once. */
+:root[data-ui-version='21'] .v18-tab[aria-current='page'] .v18-tab-icon { animation: v21-lift 320ms ease both; }
+
+/* v20 and v21: a soft edge where the after screen can scroll. */
+:root:is([data-ui-version='20'], [data-ui-version='21']) [data-v19-after-scroll] { -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui-version='21'] :is(.v21-chip, .v21-tick, .v21-settle, .v21-bell, .v21-veil, .v21-sheet, .v21-rise, .v21-breath, .v21-cue, .v21-day, .v18-tab-icon, [data-v21-open]) { animation: none !important; }
+  :root[data-ui-version='21'] .v21-fold { transition: none; }
+}

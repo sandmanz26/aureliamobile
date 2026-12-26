@@ -218,7 +218,7 @@ button.v18-sun:focus-visible {
 }
 /* Doubled on purpose: v2's scroll reveal (`.u-page :is(section, article, li)`, versions.css) would otherwise take the
    animation of a list item or a section and leave it at opacity 0. */
-:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v18-in.v18-in {
+:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-in.v18-in {
   opacity: 0;
   animation: v18-in 560ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
   animation-delay: calc(var(--d, 0) * 1ms);
@@ -579,7 +579,7 @@ button.v18-sun:focus-visible {
     animation: none !important;
   }
   .v18-words > span,
-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) .v18-in.v18-in {
+  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-in.v18-in {
     opacity: 1;
     transform: none;
     filter: none;
@@ -604,7 +604,7 @@ button.v18-sun:focus-visible {
 /* J505: a short phone (an iPhone SE is 667px tall). The check-in and what follows it scroll inside the player if they
    ever do not fit, so the last button can always be reached. */
 @media (max-height: 719px) and (max-width: 1023px) {
-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
+  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
     min-height: 0;
     overflow-y: auto;
   }

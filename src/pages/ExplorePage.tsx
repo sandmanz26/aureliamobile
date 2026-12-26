@@ -243,7 +243,7 @@ export function ExplorePage() {
   const name = v4 ? 'Discover' : 'Explore'
   const v12 = useV12()
   const v13 = useV13()
-  const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20
+  const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20 || ui === 21
   const identityHints = v13 ? resolveIdentityAkpHints() : null
 
   // U056: the header follows the page down (Eugene: "This header has to
