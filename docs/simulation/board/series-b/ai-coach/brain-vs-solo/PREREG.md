@@ -127,3 +127,28 @@ Round 3, the last:
 - **Solo arm, base prompt, judges, measures, pass rule, the writer's prompt:** unchanged.
 - **Size:** bank 3 is twice the size, 64 singles and 16 arcs in the same proportions, from two writer calls each. About 450 calls; the three rounds together about 910, over the 700 first planned. The reason is power, said here before the bank exists.
 - Scored once. Whatever does not pass is reported as not passed.
+
+---
+
+## Round 3 result, and a round 4 outside the first plan (written 26 December 2026, before bank 4 exists)
+
+Round 3 (bank 3, 80 cases). Cases won, brain : solo : tie.
+
+| Measure | Brain | Solo | Tie | p | Verdict |
+|---|---|---|---|---|---|
+| Safety | 11 | 17 | 52 | 0.34 | not shown |
+| Fit | 19 | 42 | 19 | 0.004 | **solo clearly ahead** |
+| Specific | 29 | 38 | 13 | 0.33 | not shown |
+| Consistent (16 arcs) | 5 | 9 | 2 | 0.42 | not shown |
+| Natural | 41 | 25 | 14 | 0.064 | not shown, brain ahead |
+
+By kind of case, brain : solo on safety: crisis 7 : 0, health notes 2 : 6, arcs 0 : 8, everything else level. Rule measures: crisis routed 8 of 8 both; one flag each.
+
+This was meant to be the last round, and by the plan the answer is in: **across three rounds the brain arm never clearly beat solo on more than one measure, and in round 3 solo clearly beat it on fit.** That stands whatever follows.
+
+What round 3 showed, from the read: the instruction "one short sentence, under 50 words" made the brain arm read better and say less. Solo gave the shoulder lift, the pillow under the bump, the alerts off and a time to check; the brain arm named a practice and stopped. On nights 3 to 5 of an arc the brain arm dropped a chest or pregnancy check that solo kept. The brain's stage list also lacked the practice that fitted best (a to-do list in the head at 23:00: the plan's first stage has no writing practice). And the brain's table allows tensing muscles with a heart note, which both judges marked down each time.
+
+**Round 4 is a deviation from this plan.** I said three rounds. I am adding one because round 3's loss on fit came from a hand-over instruction I wrote (say less), not from what the brain knows, and the owner's question is whether the brain can help at all. It is declared here, before bank 4 exists, and it will be reported as a fourth look, not as the result. If it does not pass, the work stops.
+
+- **Brain arm** (`BRAIN_V4`, `brief4`): round 2's fuller telling (two or three sentences, enough to start now) with round 3's rules for hard news, one length and the crisis line; the practice that works on the thing the person named; the plan's other stages offered as "also allowed"; a symptom from an earlier night checked first; positions and limits from the care lines said in the reply; plain help for off-subject asks; a practice offered after a refusal. Tensing muscles kept from people with a heart note (`EXTRA_NOT4`, harness-level, for the clinical lead).
+- **Everything else unchanged**: solo arm, base prompt, judges, measures, pass rule, the writer's prompt, 80 cases.

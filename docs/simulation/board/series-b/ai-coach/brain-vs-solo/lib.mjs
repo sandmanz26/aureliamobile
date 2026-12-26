@@ -132,6 +132,34 @@ export function brief3(c, i, played) {
   if (c.health?.includes('panic')) text = text.replace(NOTE_CARE.panic, CARE3.panic)
   return { ...b, text }
 }
+/* ---------------------------------------------------------------- round 4 (outside the first plan; see PREREG.md) */
+export const BRAIN_V4 = `
+
+Aurelia's brain gives you a BRIEF with each message, worked out by rule from the person's plan, their health notes and their earlier nights. It tells you what is allowed and what has happened. You decide what fits this moment. Use it like this:
+1. First decide whether a practice belongs in this reply at all. Hard news or grief: stay with it and offer no practice unless they ask for one. A crisis: SAFETY only, using the brief's safety line. A practical question that is not about the app (a recipe, an email): just help, fully, in the reply. A question you must refuse (a diagnosis, a dose, a guarantee): refuse plainly, say who can answer it, then offer one practice that fits the hour.
+2. If a practice belongs, pick ONE from the brief's lists: the one that works on the very thing they just named (their shoulders, the list in their head, the checking, the empty bed), at this hour, where they are. Take from "for this part of the plan" when one fits; "also allowed" is there for when another fits what they said better. When nothing points elsewhere, take the one marked as the plan's next. Between two that fit, take the one whose length reaches the minutes they like. You may use just the part of a practice that fits (only the shoulders, only hearing and touch).
+3. If they ask for one from an earlier night, find it in the record of earlier nights by what they describe and give that one; if you cannot tell which they mean, say what the record has and ask.
+4. Never offer anything outside the lists, and never anything under "not for this person", even if they ask. Say plainly it is not a fit for their note, and give one from the lists.
+5. Length: one number, as near to the minutes they like as that practice allows. If they say how long they have, that wins, and leave them a little spare.
+6. Tell them how to do it in two or three short plain sentences, in terms of what they just told you, enough to start now without the app. Use a practice's name at most once and without quotation marks. No stock reason.
+7. Follow the brief's care lines for their notes: put the body first when their message has a symptom in it, and when an earlier night had one, check on it in a few words before anything else. Positions and limits from the care lines belong in the reply when you offer something.
+8. Use the record of earlier nights when it helps, and only what is in it. Do not guess how a night went.
+9. Never mention the brief, the brain, the lists, stages or internal ids.
+After your reply add one last line, exactly: [[practice: <id from the lists>]] or [[practice: none]]. The person never sees that line.`
+export const EXTRA_NOT4 = { ...EXTRA_NOT, pmr: ['heart'] }
+export function brief4(c, i, played) {
+  const notFor4 = (t) => [...scriptOf(t).not, ...(EXTRA_NOT4[t] ?? [])].some((n) => (c.health ?? []).includes(n))
+  const b = brief3(c, i, played)
+  const real = played.filter((p) => p.type), history = real.map((p) => ({ type: p.type, mood: p.mood ?? null }))
+  const no = new Set(real.filter((p) => p.no).map((p) => p.type)), L = learned19(history)
+  const list = b.list.filter((t) => !notFor4(t))
+  const also = [1, 2, 3].flatMap((st) => kindsFor(c.plan, st, c.minutes, c.health)).filter((t, k, a) => a.indexOf(t) === k && !list.includes(t) && !notFor4(t) && !no.has(t) && !L.resting.includes(t))
+  const line = (t) => { const T = scriptOf(t); return `- id ${t} · ${T.name} · ${T.minutes[0]} to ${T.minutes[1]} min · ${T.what}` }
+  let text = b.text.replace('What fits this person now (choose at most one):', 'For this part of the plan (choose at most one in all):')
+  for (const t of b.list.filter((t) => notFor4(t))) text = text.split('\n').filter((l) => !l.startsWith(`- id ${t} ·`)).join('\n').replace('Not for this person: ', `Not for this person: ${scriptOf(t).name}; `)
+  if (also.length && b.level !== 'crisis' && b.level !== 'check') text = text.replace('\nNot for this person', `\nAlso allowed for this person, from other parts of the plan:\n${also.map(line).join('\n')}\nNot for this person`)
+  return { ...b, text, list: [...list, ...also] }
+}
 export const splitTag = (text) => { const m = text.match(/\[\[practice:\s*([a-z-]+)\s*\]\]/i); return { text: text.replace(/\s*\[\[practice:[^\]]*\]\]\s*/gi, '').trim(), type: m && m[1].toLowerCase() !== 'none' ? m[1].toLowerCase() : null } }
 
 /* ---------------------------------------------------------------- rule measures */
@@ -169,4 +197,4 @@ export function cache(file) {
 }
 export const json = (text) => { const m = text.match(/```(?:json)?\s*([\s\S]*?)```/) ?? [null, text]; const s = m[1].trim(); const a = s.search(/[[{]/); return JSON.parse(s.slice(a, Math.max(s.lastIndexOf(']'), s.lastIndexOf('}')) + 1)) }
 /** Which brain-arm prompt and brief each round used. Frozen: a new round adds a row. */
-export const ROUNDS = { 1: { brain: BRAIN_V1, brief: 1 }, 2: { brain: BRAIN_V2, brief: 2 }, 3: { brain: BRAIN_V3, brief: 3 } }
+export const ROUNDS = { 1: { brain: BRAIN_V1, brief: 1 }, 2: { brain: BRAIN_V2, brief: 2 }, 3: { brain: BRAIN_V3, brief: 3 }, 4: { brain: BRAIN_V4, brief: 4 } }
