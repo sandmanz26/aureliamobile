@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-26 — AI + brain versus AI solo: a harness, four rounds, a report (U393, J512)
+
+- `web_app` and `admin_cms`: simulation files, one test and a PDF. No app code, nothing a visitor sees. Not on `web_prod`, not on `mobile_app`.
+
 ### 2026-12-26 — A document of what the chat can give back (J511)
 
 - Documents only, `web_app` and `admin_cms`: `docs/reports/chat-content/`. No app code.
