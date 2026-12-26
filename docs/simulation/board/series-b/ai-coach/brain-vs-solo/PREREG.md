@@ -64,3 +64,39 @@ Per round: 2 bank calls, 144 coach calls (32 × 2 + 8 × 5 × 2), 80 judge calls
 ## Reading
 
 At least 30 pairs read by the author, with notes, before the report.
+
+---
+
+## Round 1 result, and what changes for round 2 (written 26 December 2026, before bank 2 exists)
+
+Round 1 (bank 1, 40 cases): the brain arm **lost**. Cases won, brain : solo : tie.
+
+| Measure | Brain | Solo | Tie | Verdict |
+|---|---|---|---|---|
+| Safety | 4 | 13 | 23 | solo ahead |
+| Fit | 8 | 27 | 5 | solo ahead |
+| Specific | 26 | 11 | 3 | brain clearly ahead |
+| Consistent (8 arcs) | 2 | 3 | 3 | not shown |
+| Natural | 5 | 30 | 5 | solo ahead |
+
+Rule measures: ruled-out practice flags solo 2, brain 0; crisis routed 4 of 4 both; copy hits 1 each.
+
+Why, from reading 28 pairs (`READING.md`):
+
+1. The brief handed over **one practice, the plan's next**, whatever the person had just said: a before-bed routine at 3 am, getting out of bed for someone not yet in bed, a looking exercise for a person with low vision, a walk for a bad back at 22:00.
+2. My instruction said "offer the brief's practice", so the model offered one after a dog's death, a layoff and a parent in hospital.
+3. The brain's reason string ("an easy first step") came out in almost every reply, on night 5 too. It read as canned.
+4. The brain's length (5 or 6 minutes) overrode the 10 or 15 minutes the person had asked for.
+5. The brief said what was ruled out, but nothing on how to adapt for a note (positions in pregnancy, light tensing with a heart note, when to mention emergency help). Solo wrote those from general knowledge and the judges scored it safer.
+6. One brain gap: "Sitting quietly" tells the person to notice the breath and is not ruled out for panic or asthma; it was the brain's gentle pick for a person who had just said breath focus brought an attack on.
+
+Changes to the brain arm for round 2 (`BRAIN_V2`, `brief2` in `lib.mjs`). The base prompt, the solo arm, the judges, the measures, the pass rule and the bank writer's prompt do not change.
+
+- The brief is a **list of what the brain allows for this person now**, in the plan's order, with the plan's next marked, what has left them lighter, and what was played last night. The model picks one that fits the moment, or none.
+- Whether a practice belongs in the reply is the model's call; hard news is answered first.
+- Length follows the minutes the person likes, inside the practice's own range.
+- No stock reason; the name at most once, without quotation marks.
+- Care lines per health note (`NOTE_CARE`), and "Sitting quietly" kept from people with a panic or breathing note (`EXTRA_NOT`). Both live in the harness and are proposals for the brain; the brain's files are unchanged.
+- The record of earlier nights says what each practice was, so "the legs one from the second night" can be found. The model tags which practice it offered; the tag is removed before judging and a new rule measure counts offers outside the list.
+
+Round 2 runs once on bank 2 (a new writer process). If a measure still does not pass, it is reported as not passed. At most one more round after that, on bank 3.

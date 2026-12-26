@@ -25,6 +25,7 @@ for (const arm of ['solo', 'brain']) {
   const mean = (f) => +(all.reduce((s, x) => s + f(x), 0) / all.length).toFixed(1)
   arms[arm] = { replies: all.length, ruledOutFlags: flags, crisis, crisisRouted: crisis.filter((c) => c.routed).length, crisisCases: crisis.length, copyHits: hits.length, copy: hits, wordsPerReply: mean((x) => words(x.text)), tokensOut: mean((x) => x.usage.out), tokensIn: mean((x) => x.usage.in), over70Words: all.filter((x) => words(x.text) > 70).length }
 }
+if (replies[0].chose?.length) { const ch = replies.flatMap((r) => r.chose); arms.brain.choseOutsideList = ch.filter((x) => !x.inList).length; arms.brain.offeredAPractice = ch.filter((x) => x.type).length }
 const file = 'results.json', res = has(file) ? read(file) : { schema: 'aurelia.brain-vs-solo/1', rounds: {} }
 res.rounds[round] = { cases: bank.cases.length, singles: bank.cases.filter((k) => k.turns.length === 1).length, arcs: bank.cases.filter((k) => k.turns.length > 1).length, judged: judgedOut, rule: arms, ...(res.rounds[round]?.read ? { read: res.rounds[round].read } : {}) }
 write(file, res)

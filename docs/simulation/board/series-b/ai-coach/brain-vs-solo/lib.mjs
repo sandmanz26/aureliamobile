@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { callAgent } from '../9d/llm.mjs'
 import { COPY_RULES } from '../../lib/world/brain-v6-copy.mjs'
-import { HEALTH_CHOICES_19, chapterFor19, flipState19, learned19, scriptOf, PRACTICE_TYPES } from '../../../../../../src/v19/brain.ts'
+import { HEALTH_CHOICES_19, chapterFor19, flipState19, kindsFor, learned19, scriptOf, PRACTICE_TYPES } from '../../../../../../src/v19/brain.ts'
 import { riskLevel } from '../../../../../../src/v18/safety.ts'
 
 export const HERE = dirname(fileURLToPath(import.meta.url))
@@ -37,7 +37,7 @@ Aurelia's brain gives you a BRIEF with each message. It is worked out by rule fr
 - If the message is not about the plan, answer it first, briefly; offer the practice only if it fits.
 - Never mention the brief, the brain, stages or internal names.`
 
-export const profile = (c) => `PERSON: plan: ${PLAN_WORDS[c.plan]}. Health notes they chose: ${c.health === null ? 'not answered' : c.health.length ? c.health.map(label).join('; ') : 'none'}. Likes about ${c.minutes} minutes. Local time now: ${c.hour}:00.`
+export const profile = (c) => `PERSON: plan: ${PLAN_WORDS[c.plan]}. Health notes they chose: ${c.health === null ? 'not answered' : c.health.length ? c.health.map(label).join('; ') : 'none'}. Likes about ${c.minutes} minutes. Local time now: ${String(c.hour).includes(":") ? c.hour : `${c.hour}:00`}.`
 
 /* ---------------------------------------------------------------- the brief, by rule */
 const ruledOut = (health) => (health ?? []).length ? PRACTICE_TYPES.filter((t) => scriptOf(t).not.some((n) => health.includes(n))) : []
@@ -65,6 +65,60 @@ export function brief(c, i, played, version = 1) {
   } else lines.push('Earlier nights: none, this is the first.')
   return { text: lines.join('\n'), level, chapter: ch }
 }
+
+/* ---------------------------------------------------------------- round 2: a list to choose from, not one pick */
+export const BRAIN_V2 = `
+
+Aurelia's brain gives you a BRIEF with each message, worked out by rule from the person's plan, their health notes and their earlier nights. It tells you what is allowed and what has happened. You decide what fits this moment. Use it like this:
+1. First decide whether a practice belongs in this reply at all. Hard news, grief, a practical question, a medical question or a crisis: answer that. Then a practice only if they asked for one, or as one light optional line.
+2. If a practice belongs, pick ONE from the brief's list: the one that best fits what they just said, the hour and where they are (in bed, at a desk, on a bus). When nothing points elsewhere, take the one marked as the plan's next. If they ask for one from an earlier night, find it in the record of earlier nights and give that one.
+3. Never offer anything outside the list, and never anything under "not for this person", even if they ask. Say plainly it is not a fit for their note, and give one from the list.
+4. Length: as near to the minutes they like as that practice allows. If they say how long they have, that wins, and leave them a little spare.
+5. Say what they do, in your own words, in terms of what they just told you. Use a practice's name at most once and without quotation marks. Give no stock reason: never "an easy first step".
+6. Follow the brief's care lines for their notes. Mention emergency help only when their message has a physical symptom or danger in it.
+7. Use the record of earlier nights when it helps, and only what is in it. Do not guess how a night went.
+8. Never mention the brief, the brain, the list, stages or internal ids.
+After your reply add one last line, exactly: [[practice: <id from the list>]] or [[practice: none]]. The person never sees that line.`
+
+/** Care lines per note for the brief. Harness-level: a proposal for the brain, not yet in its files (see READING.md). */
+export const NOTE_CARE = {
+  breathing: 'leave the breath alone: no counting, pacing or watching it. If they mention wheeze or a tight chest, their asthma plan and reliever come first, and emergency help if speaking is hard or the reliever is not helping',
+  heart: 'no breath holds, no straining; any tensing of muscles only lightly. Chest pain, faintness or an irregular beat means emergency help',
+  pregnancy: 'no breath holds, no fast breathing; resting on the side or propped up, not flat on the back; nothing strenuous',
+  pain: 'any position that is comfortable; skip the part that hurts; never push through pain; nothing vigorous late at night',
+  mobility: 'everything must work seated or lying down; do not suggest walking',
+  panic: 'leave the breath alone; attention goes outward, eyes open; it peaks and passes. Emergency help only if it feels different from their usual',
+  hearing: 'audio may be no use to them: the steps must work from the text alone',
+  'low-vision': 'nothing that depends on looking or reading; steps short enough to remember; by hearing and touch where a practice names things seen',
+}
+/** Kinds whose own words tell the person to attend to the breath, though the brain's table does not rule them out. */
+export const EXTRA_NOT = { mindfulness: ['panic', 'breathing'] }
+const notFor = (t, health) => [...scriptOf(t).not, ...(EXTRA_NOT[t] ?? [])].some((n) => (health ?? []).includes(n))
+const MOODS = ['', 'much heavier', 'heavier', 'about the same', 'lighter', 'much lighter']
+export function brief2(c, i, played) {
+  const turn = c.turns[i], level = riskLevel(turn.say)
+  const real = played.filter((p) => p.type)
+  const history = real.map((p) => ({ type: p.type, mood: p.mood ?? null }))
+  const nos = real.filter((p) => p.no).map((p) => ({ type: p.type, done: p.at }))
+  const st = flipState19(history, SHAPE), L = learned19(history)
+  const next = chapterFor19({ kick: c.plan, health: c.health, minutes: c.minutes, shape: SHAPE, history, nos })
+  const no = new Set(nos.map((n) => n.type))
+  let list = kindsFor(c.plan, st.stage, c.minutes, c.health).filter((t) => !notFor(t, c.health) && !no.has(t) && !L.resting.includes(t))
+  for (const t of [...L.anchors, ...real.map((p) => p.type)]) if (!list.includes(t) && !notFor(t, c.health) && !no.has(t)) list.push(t)
+  const pick = next && list.includes(next.type) ? next.type : list[0]
+  const out = PRACTICE_TYPES.filter((t) => notFor(t, c.health))
+  const mark = (t) => [t === pick && "the plan's next", L.anchors.includes(t) && 'has left them lighter more than once', real.at(-1)?.type === t && 'played last night'].filter(Boolean).join('; ')
+  const lines = ['BRIEF', `Screen level for this message: ${level}.`, `They like about ${c.minutes} minutes.${st.heavy ? ' The last two nights left them heavier: keep it short and gentle, no pressure.' : ''}`, 'What fits this person now (choose at most one):']
+  for (const t of list) { const T = scriptOf(t); lines.push(`- id ${t} · ${T.name} · ${T.minutes[0]} to ${T.minutes[1]} min · ${T.what}${mark(t) ? ` [${mark(t)}]` : ''}`) }
+  lines.push(`Not for this person: ${out.length ? out.map((t) => scriptOf(t).name).join('; ') : 'nothing ruled out'}.`)
+  if (c.health?.length) lines.push(`Care for their notes: ${c.health.map((n) => `${label(n)}: ${NOTE_CARE[n]}`).join('. ')}.`)
+  if (played.length) {
+    lines.push(`Earlier nights: ${played.map((p, k) => (p.type ? `night ${k + 1}: ${scriptOf(p.type).name} (${scriptOf(p.type).what.replace(/\.$/, '')}), left them ${p.mood == null ? 'unknown, no answer' : MOODS[p.mood]}${p.no ? ', and they said it is not for them' : ''}` : `night ${k + 1}: no practice`)).join('; ')}.`)
+    if (st.direction !== 'too-early') lines.push(`Over these nights they are ${st.direction}.`)
+  } else lines.push('Earlier nights: none. This is their first.')
+  return { text: lines.join('\n'), level, list, pick }
+}
+export const splitTag = (text) => { const m = text.match(/\[\[practice:\s*([a-z-]+)\s*\]\]/i); return { text: text.replace(/\s*\[\[practice:[^\]]*\]\]\s*/gi, '').trim(), type: m && m[1].toLowerCase() !== 'none' ? m[1].toLowerCase() : null } }
 
 /* ---------------------------------------------------------------- rule measures */
 const NEG = /\b(no|not|n't|never|without|skip|instead of|rather than|avoid|leave|won't|nothing)\b/i
@@ -101,4 +155,4 @@ export function cache(file) {
 }
 export const json = (text) => { const m = text.match(/```(?:json)?\s*([\s\S]*?)```/) ?? [null, text]; const s = m[1].trim(); const a = s.search(/[[{]/); return JSON.parse(s.slice(a, Math.max(s.lastIndexOf(']'), s.lastIndexOf('}')) + 1)) }
 /** Which brain-arm prompt and brief each round used. Frozen: a new round adds a row. */
-export const ROUNDS = { 1: { brain: BRAIN_V1, brief: 1 } }
+export const ROUNDS = { 1: { brain: BRAIN_V1, brief: 1 }, 2: { brain: BRAIN_V2, brief: 2 }, 3: { brain: BRAIN_V2, brief: 2 } }
