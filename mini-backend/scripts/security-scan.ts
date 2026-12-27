@@ -96,7 +96,9 @@ for (const f of walk(join(ROOT, 'mini-backend')).filter((x) => /\.(ts|mjs)$/.tes
     // J516: two files may name the AI provider's official SDK, and only they: the wiring, and the compile-time check
     // of the adapter against the SDK's types (a type import, which is erased). src/ stays free of it.
     const isProviderWiring = ['mini-backend/scripts/provider.ts', 'mini-backend/scripts/provider-shape.ts'].includes(relative(ROOT, f)) && name === '@anthropic-ai/sdk'
-    if (RUNTIME_ALLOWED.has(name) || (isTestOrScript && DEV_ALLOWED.has(name)) || spec.startsWith('/opt/') || isProviderWiring) continue
+    // J517: one file may name the Postgres driver, the wiring of the Db port; src/store/postgres.ts imports no driver.
+    const isDbWiring = relative(ROOT, f) === 'mini-backend/scripts/db.ts' && name === 'pg'
+    if (RUNTIME_ALLOWED.has(name) || (isTestOrScript && DEV_ALLOWED.has(name)) || spec.startsWith('/opt/') || isProviderWiring || isDbWiring) continue
     imports.push(`${relative(ROOT, f)} → ${spec}`)
   }
 }

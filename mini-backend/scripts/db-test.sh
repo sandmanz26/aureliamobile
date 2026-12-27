@@ -45,3 +45,18 @@ echo "· security.sql again (idempotent)"
 "${PSQL[@]}" -U aurelia_owner -d aurelia -f "$HERE/db/security.sql" >/dev/null
 echo "· tests/rls.sql"
 "${PSQL[@]}" -U postgres -d aurelia -t -f "$HERE/db/tests/rls.sql" | grep -v '^\s*$' | tail -n 3
+
+# The Postgres store (src/store/postgres.ts) against this same throwaway database: the store contract, what
+# row-level security lets the API see, and one conversation compared with the in-memory store.
+if command -v node >/dev/null 2>&1 && [ -d "$HERE/../node_modules/pg" ]; then
+  # A second, empty database: the row-level-security tests above leave their own rows behind.
+  "${PSQL[@]}" -U postgres -d postgres -c "create database aurelia_store owner aurelia_owner"
+  "${PSQL[@]}" -U aurelia_owner -d aurelia_store -f "$HERE/db/schema.sql" >/dev/null
+  "${PSQL[@]}" -U aurelia_owner -d aurelia_store -f "$HERE/db/security.sql" >/dev/null
+  "${PSQL[@]}" -U postgres -d aurelia_store -c "create role aurelia_api login noinherit nobypassrls in role aurelia_app, aurelia_job, aurelia_admin, aurelia_reviewer"
+  "${PSQL[@]}" -U postgres -d aurelia_store -c "insert into aurelia.consent_texts(kind, version, body, published_at) select k, k || '@2026-12-23', 'test wording', now() from unnest(array['terms','health_data','ai_processing','analytics','research']) k"
+  echo "· the Postgres store"
+  (cd "$HERE/.." && PGHOST="$DIR" PGPORT=54329 PGUSER=aurelia_api PGDATABASE=aurelia_store node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/store-check.ts)
+else
+  echo "· the Postgres store: skipped (node or the pg driver is not installed)"
+fi

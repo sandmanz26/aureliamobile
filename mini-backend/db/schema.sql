@@ -198,6 +198,7 @@ create table conversations (
 
 create table messages (
   id              text primary key check (id ~ '^msg_'),
+  seq             bigint generated always as identity,       -- the order inside a conversation (two rows of one turn share a time)
   user_id         text not null references users(id) on delete cascade,
   conversation_id text not null references conversations(id) on delete cascade,
   role            text not null check (role in ('user','assistant')),
@@ -210,7 +211,7 @@ create table messages (
   delete_after    timestamptz not null,                   -- text redacted at +90 days, row deleted at +180 (retention.ts)
   check (redaction = 'none' or text is null)
 );
-create index messages_conv_idx on messages(conversation_id, created_at);
+create index messages_conv_idx on messages(conversation_id, seq);
 create index messages_retention_idx on messages(delete_after) where text is not null;
 create unique index messages_turn_idx on messages(user_id, client_turn_id) where client_turn_id is not null;
 comment on column messages.text is 'A crisis message is stored as null (withheld_safety) unless the person gave the research consent.';
@@ -222,6 +223,38 @@ create table turn_replays (
   response       jsonb not null,
   expires_at     timestamptz not null,
   primary key (user_id, client_turn_id)
+);
+
+-- ============================================================== coach state
+
+-- What the coach holds about one person between turns (need, plan, chapters, check-ins, health notes,
+-- the pending offer): one document a person, encrypted by the API (src/crypto/envelope.ts) because it
+-- carries the health notes. The plan, chapter and check-in tables stay the record; this is the working copy.
+create table coach_states (
+  user_id    text primary key references users(id) on delete cascade,
+  state_enc  text not null,
+  updated_at timestamptz not null default now()
+);
+
+-- Rate-limit hits for a key (turn:<usr id>), in ms. Small at MVP size; a KV store replaces it later.
+create table rate_hits (
+  key   text not null,
+  at_ms bigint not null
+);
+create index rate_hits_key_idx on rate_hits(key, at_ms);
+
+-- Counters the caps read: money (USD) and tokens, by key. spend_daily stays the per-day report.
+create table counters (
+  key    text primary key,
+  amount numeric(18,6) not null default 0
+);
+
+-- Alerts that fired (budget, tokens, review deadline), for the admin and the alert sender. No user text.
+create table ops_alerts (
+  id     bigint generated always as identity primary key,
+  kind   text not null,
+  detail text not null check (length(detail) <= 300),
+  at     timestamptz not null default now()
 );
 
 -- =================================================================== events
@@ -256,7 +289,7 @@ create table ai_calls (
   cost_usd        numeric(12,6) not null default 0,
   latency_ms      integer not null default 0,
   tool_calls      text[] not null default '{}',
-  outcome         text not null check (outcome in ('ok','fallback_error','fallback_timeout','fallback_refusal','fallback_validation','skipped_budget','skipped_disabled','skipped_breaker','skipped_consent')),
+  outcome         text not null check (outcome in ('ok','fallback_error','fallback_timeout','fallback_refusal','fallback_validation','safety_escalation','skipped_budget','skipped_disabled','skipped_breaker','skipped_consent')),
   validation_issues text[] not null default '{}',
   safety_flags    text[] not null default '{}',
   created_at      timestamptz not null default now(),
@@ -497,6 +530,10 @@ alter table spend_daily        enable row level security;
 alter table budget_alerts      enable row level security;
 alter table export_jobs        enable row level security;
 alter table deletion_requests  enable row level security;
+alter table coach_states       enable row level security;
+alter table rate_hits          enable row level security;
+alter table counters           enable row level security;
+alter table ops_alerts         enable row level security;
 
 -- The policies, roles and grants for every table are in db/security.sql (J475),
 -- which must be applied right after this file. Until it is, RLS is on with no

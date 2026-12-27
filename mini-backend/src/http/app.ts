@@ -26,7 +26,7 @@ import { verifyForDeletion, verifyForExport } from '../privacy/rights.js'
 import type { SlidingWindowLimiter } from '../ratelimit/limiter.js'
 import { screenText } from '../safety/screen.js'
 import { guard, type PipelineContext, type RawRequest } from '../security/pipeline.js'
-import type { MemoryStore } from '../store/memory.js'
+import type { AppStore } from '../store/types.js'
 
 export interface AppDeps {
   nowMs: () => number
@@ -37,8 +37,8 @@ export interface AppDeps {
   cronSecret: string | undefined
   adminGate: { mode: AdminGateMode; allowlist: readonly string[] }
   origins: { allowed: readonly string[]; cors: readonly string[] }
-  /** The coach's store. The local server and the tests use the in-memory one; phase 1 brings the Postgres adapter. */
-  store: MemoryStore
+  /** The coach's store. The local server and the tests use the in-memory one; `store/postgres.ts` is the same contract on Postgres. */
+  store: AppStore
   tables: TableStore
   invites: InviteStore
   sessions: SessionStore
@@ -91,8 +91,8 @@ export function createApp(deps: AppDeps) {
   const mediaWire = (r: Row) => ({ id: r.id, chapterId: r.chapterId, status: r.status, assets: [], costActualUsd: 0, error: r.error ?? null, createdAt: r.createdAt, finishedAt: r.finishedAt ?? null })
   const reviewWire = (r: Row) => ({ id: r.id, kind: r.kind, refId: r.refId, severity: r.severity, status: r.status, summary: r.summary, createdAt: r.createdAt, dueBy: r.dueBy })
   /** A crisis or care event always lands in the review queue, with its deadline (24 h crisis, 72 h care). */
-  function queueReviews() {
-    for (const e of store.safetyEvents) {
+  async function queueReviews() {
+    for (const e of await store.safetyEventsList()) {
       if (tables.rows('reviews').some((r) => r.refId === e.id)) continue
       const at = Date.parse(e.createdAt)
       tables.insert('reviews', { id: deps.newId('review'), kind: 'safety_event', refId: e.id, severity: e.level === 'crisis' ? 'high' : 'medium', status: 'open', summary: `A ${e.level} message in ${e.source.replace('_', ' ')}; patterns: ${e.matched.join(', ') || 'none named'}.`.slice(0, 300), createdAt: e.createdAt, dueBy: iso(at + (e.level === 'crisis' ? 1 : 3) * DAY) })
@@ -141,7 +141,7 @@ export function createApp(deps: AppDeps) {
       case 'POST /v1/me/consents': {
         const rec: ConsentRecord = { kind: body.kind as ConsentKind, textVersion: body.textVersion as string, granted: body.granted as boolean, at: iso(now) }
         // Append-only: the newest row per kind is the answer, the older ones are the history.
-        store.consentRows.set(uid, [...(await store.consents(uid)), rec])
+        await store.addConsent(uid, rec)
         await audit(uid, rec.granted ? 'consent.granted' : 'consent.withdrawn', rec.kind, g.requestId)
         return ok(201, rec)
       }
@@ -195,12 +195,12 @@ export function createApp(deps: AppDeps) {
       case 'POST /v1/chat/turns': {
         const r = await handleCoachTurn(uid, g.body, { store, ai: deps.ai, catalogue: deps.catalogue, limits: deps.limits, aiEnabled: deps.flags.aiEnabled, now: () => new Date(deps.nowMs()), newId: deps.newId, consentVersions: deps.consentVersions })
         if (r.status === 200 && r.body.offer && !one('offers', r.body.offer.offerId)) tables.insert('offers', { ...r.body.offer, id: r.body.offer.offerId, userId: uid, createdAt: iso(now) })
-        queueReviews()
+        await queueReviews()
         return r.status === 200 ? ok(200, r.body) : { status: r.status, headers: { ...g.headers, 'Content-Type': 'application/problem+json', ...(r.headers ?? {}) }, body: r.body }
       }
       case 'GET /v1/chat/conversations/{id}/messages': {
         const limit = (g.query.limit as number | undefined) ?? 50
-        const rows = store.messages.filter((m) => m.userId === uid && m.conversationId === g.params.id).slice(-limit)
+        const rows = await store.recentMessages(uid, g.params.id as string, limit)
         return ok(200, { data: rows.map((m) => ({ id: m.id, role: m.role, text: m.text, createdAt: m.createdAt })), nextCursor: null })
       }
       case 'GET /v1/chapters/offer': {
@@ -244,7 +244,7 @@ export function createApp(deps: AppDeps) {
             await store.saveState(uid, s)
             tables.update('chapters', ch.id, { status: 'checked_in' })
           }
-          if (screen.level !== 'ok') { await store.logSafetyEvent({ id: deps.newId('safetyEvent'), userId: uid, level: screen.level, source: 'checkin_note', matched: screen.matched, text: null, reviewStatus: 'open', createdAt: iso(now) }); queueReviews() }
+          if (screen.level !== 'ok') { await store.logSafetyEvent({ id: deps.newId('safetyEvent'), userId: uid, level: screen.level, source: 'checkin_note', matched: screen.matched, text: null, reviewStatus: 'open', createdAt: iso(now) }); await queueReviews() }
         }
         const paused = lowMoodPause(s)
         return ok(201, { checkInId: id, sleepScore: body.kind === 'morning' ? sleepScore(body.sleep as Parameters<typeof sleepScore>[0]) : null, planState: { lowMoodPause: paused, nextChapterFrom: paused ? null : iso(Date.parse(`${iso(now + DAY).slice(0, 10)}T00:00:00Z`)) }, safety: { level: screen.level, route: screen.level === 'ok' ? null : screen.route, careLine: screen.careLine } })
@@ -264,7 +264,7 @@ export function createApp(deps: AppDeps) {
         return r ? ok(200, mediaWire(r)) : problem('not_found', 'No such media job')
       }
       case 'GET /v1/admin/review-queue': {
-        queueReviews()
+        await queueReviews()
         const rows = tables.rows('reviews').filter((r) => !g.query.status || r.status === g.query.status)
         await audit(uid, 'admin.review_queue_read', 'reviews', g.requestId)
         return ok(200, { data: rows.map(reviewWire), nextCursor: null })
@@ -274,19 +274,18 @@ export function createApp(deps: AppDeps) {
         if (!r) return problem('not_found', 'No such review item')
         const status = body.action === 'escalated' ? 'escalated' : 'resolved'
         tables.update('reviews', r.id, { status, resolvedBy: uid, action: body.action, resolvedAt: iso(now) })
-        const e = store.safetyEvents.find((x) => x.id === r.refId)
-        if (e) e.reviewStatus = status
+        await store.setSafetyReview(r.refId as string, status)
         await audit(uid, `admin.review_${status}`, r.id, g.requestId)
         return ok(200, reviewWire({ ...r, status }))
       }
       case 'GET /v1/admin/safety-events': {
-        const rows = store.safetyEvents.filter((e) => (!g.query.status || e.reviewStatus === g.query.status) && (!g.query.level || e.level === g.query.level))
+        const rows = await store.safetyEventsList({ status: g.query.status as string | undefined, level: g.query.level as string | undefined })
         await audit(uid, 'admin.safety_events_read', 'safety_events', g.requestId)
         return ok(200, { data: rows.map((e) => { const rv = tables.rows('reviews').find((r) => r.refId === e.id); return { id: e.id, userId: e.userId, at: e.createdAt, level: e.level, source: e.source, matched: e.matched, textStored: e.text !== null, reviewStatus: e.reviewStatus, reviewedAt: (rv?.resolvedAt as string) ?? null, escalatedAt: rv?.status === 'escalated' ? ((rv.resolvedAt as string) ?? null) : null } }), nextCursor: null })
       }
       case 'GET /v1/admin/costs': {
         const from = Date.parse((g.query.from as string) ?? iso(now - 30 * DAY)), to = Date.parse((g.query.to as string) ?? iso(now))
-        const calls = store.aiCalls.filter((c) => { const t = Date.parse(c.createdAt); return t >= from && t <= to })
+        const calls = await store.aiCallsBetween(from, to)
         const ai = calls.reduce((s, c) => s + c.costUsd, 0)
         const byTier: Record<string, number> = { small: 0, mid: 0, top: 0 }
         for (const c of calls) byTier[c.tier] += c.costUsd
@@ -306,12 +305,8 @@ export function createApp(deps: AppDeps) {
           for (const d of due) {
             // The coach's own store holds the person's state, messages and consents: they go with the account.
             const id = d.userId as string
-            store.states.delete(id); store.consentRows.delete(id)
-            store.messages = store.messages.filter((m) => m.userId !== id)
             // Cost and safety rows are kept for the books and the review, without the person (SAFETY-PRIVACY.md §2; Legal item 31).
-            for (const x of store.aiCalls) if (x.userId === id) x.userId = ANONYMOUS_USER
-            for (const x of store.safetyEvents) if (x.userId === id) x.userId = ANONYMOUS_USER
-            for (const k of [...store.turns.keys()]) if (k.startsWith(`${id}:`)) store.turns.delete(k)
+            await store.eraseUser(id, ANONYMOUS_USER)
             for (const t of ['users', 'plans', 'chapters', 'offers', 'checkins', 'media_jobs', 'export_jobs']) tables.remove(t, (x) => x.userId === id)
             tables.update('deletion_requests', d.id, { status: 'done', userId: null })
           }
@@ -320,7 +315,7 @@ export function createApp(deps: AppDeps) {
           const spent = await store.spent('global')
           summary = { spentUsd: spent, capUsd: deps.limits.globalCapUsd, state: budgetState(spent, deps.limits.globalCapUsd, deps.limits.alertAt) }
         } else if (g.params.job === 'review-sla') {
-          queueReviews()
+          await queueReviews()
           const late = tables.rows('reviews').filter((r) => (r.status === 'open' || r.status === 'in_review') && Date.parse(r.dueBy as string) < now)
           summary = { open: tables.rows('reviews').filter((r) => r.status === 'open').length, overdue: late.length }
           if (late.length) await store.alert('review_sla', `${late.length} review item(s) past their deadline`)

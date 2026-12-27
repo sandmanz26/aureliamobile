@@ -4,9 +4,9 @@
 import type { ConsentRecord } from '../contracts/account.js'
 import type { ChatTurnResponse } from '../contracts/coach.js'
 import { freshState, type CoachState } from '../brain/tools.js'
-import type { AiCallRow, CoachStore, MessageRow, SafetyEventRow } from './types.js'
+import type { AiCallRow, AppStore, MessageRow, SafetyEventRow } from './types.js'
 
-export class MemoryStore implements CoachStore {
+export class MemoryStore implements AppStore {
   states = new Map<string, CoachState>()
   consentRows = new Map<string, ConsentRecord[]>()
   turns = new Map<string, ChatTurnResponse>()
@@ -58,6 +58,30 @@ export class MemoryStore implements CoachStore {
   }
   async alert(kind: string, detail: string) {
     this.alerts.push({ kind, detail })
+  }
+
+  async addConsent(userId: string, record: ConsentRecord) {
+    this.consentRows.set(userId, [...(this.consentRows.get(userId) ?? []), record])
+  }
+  async safetyEventsList(filter: { status?: string; level?: string } = {}) {
+    return this.safetyEvents.filter((e) => (!filter.status || e.reviewStatus === filter.status) && (!filter.level || e.level === filter.level))
+  }
+  async setSafetyReview(id: string, status: SafetyEventRow['reviewStatus']) {
+    const e = this.safetyEvents.find((x) => x.id === id)
+    if (e) e.reviewStatus = status
+  }
+  async aiCallsBetween(fromMs: number, toMs: number) {
+    return this.aiCalls.filter((c) => { const t = Date.parse(c.createdAt); return t >= fromMs && t <= toMs })
+  }
+  async eraseUser(userId: string, anonymous: string) {
+    this.states.delete(userId)
+    this.consentRows.delete(userId)
+    this.messages = this.messages.filter((m) => m.userId !== userId)
+    for (const x of this.aiCalls) if (x.userId === userId) x.userId = anonymous
+    for (const x of this.safetyEvents) if (x.userId === userId) { x.userId = anonymous; x.text = null }
+    for (const k of [...this.turns.keys()]) if (k.startsWith(`${userId}:`)) this.turns.delete(k)
+    for (const k of [...this.hitRows.keys()]) if (k.endsWith(`:${userId}`)) this.hitRows.delete(k)
+    for (const k of [...this.spend.keys()]) if (k.includes(`user:${userId}:`)) this.spend.delete(k)
   }
 
   /** Test helper: grant every consent a chat turn needs. */

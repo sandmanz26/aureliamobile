@@ -20,7 +20,7 @@ import { createApp, type AppDeps } from './app.js'
 export const LOCAL_ORIGIN = 'http://localhost:5173'
 
 export function localWorld(opts: { catalogue: Catalogue; nowMs?: () => number; ai?: AiClient; limits?: Limits; aiEnabled?: boolean; newId?: (kind: IdKind) => string }) {
-  const deps: AppDeps = {
+  const deps: AppDeps & { store: MemoryStore } = {
     nowMs: opts.nowMs ?? (() => Date.now()),
     newId: opts.newId ?? ((kind) => randomId(ID_PREFIXES[kind], 16)),
     ring: { currentKid: 'local-1', keys: { 'local-1': randomBytes(32) } },

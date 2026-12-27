@@ -76,3 +76,19 @@ export interface CoachStore {
   /** Budget alerts that fired, for the admin and the alert sender. */
   alert(kind: string, detail: string): Promise<void>
 }
+
+/**
+ * What the HTTP app needs on top of the coach's store: the consent a person gives, the staff's read of
+ * safety events and AI calls, and the removal of one person. `memory.ts` and `postgres.ts` both implement it,
+ * and `contract.ts` holds the checks both must pass.
+ */
+export interface AppStore extends CoachStore {
+  addConsent(userId: string, record: ConsentRecord): Promise<void>
+  /** For the clinician reviewer. Oldest first. */
+  safetyEventsList(filter?: { status?: string; level?: string }): Promise<SafetyEventRow[]>
+  setSafetyReview(id: string, status: SafetyEventRow['reviewStatus']): Promise<void>
+  /** For the admin's cost page: calls made between two times (ms), oldest first. */
+  aiCallsBetween(fromMs: number, toMs: number): Promise<AiCallRow[]>
+  /** Removes the person's state, messages, consents and replays; cost and safety rows stay without the person (`anonymous`). */
+  eraseUser(userId: string, anonymous: string): Promise<void>
+}

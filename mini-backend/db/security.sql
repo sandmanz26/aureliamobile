@@ -86,7 +86,7 @@ end $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['devices','sessions','plans','chapters','conversations','turn_replays','media_jobs','export_jobs'] loop
+  foreach t in array array['devices','sessions','plans','chapters','conversations','turn_replays','media_jobs','export_jobs','coach_states'] loop
     execute format('grant select, insert, update on aurelia.%I to aurelia_app', t);
     execute format('create policy app_own on aurelia.%I for all to aurelia_app using (user_id = aurelia.current_user_id()) with check (user_id = aurelia.current_user_id())', t);
   end loop;
@@ -122,6 +122,20 @@ grant insert on aurelia.review_items to aurelia_app;
 create policy app_raise on aurelia.review_items for insert to aurelia_app with check (status = 'open');
 grant insert on aurelia.audit_log to aurelia_app;
 create policy app_audit on aurelia.audit_log for insert to aurelia_app with check (true);
+-- Counters and alerts hold keys and numbers, never text: the API reads and writes them for every person.
+grant select, insert, update, delete on aurelia.rate_hits to aurelia_app;
+create policy app_hits on aurelia.rate_hits for all to aurelia_app using (true) with check (true);
+grant select, insert, update on aurelia.counters to aurelia_app;
+create policy app_counters on aurelia.counters for all to aurelia_app using (true) with check (true);
+grant select, insert, update on aurelia.spend_daily to aurelia_app;
+create policy app_spend on aurelia.spend_daily for all to aurelia_app using (true) with check (true);
+grant insert on aurelia.ops_alerts to aurelia_app;
+create policy app_alert on aurelia.ops_alerts for insert to aurelia_app with check (true);
+grant select on aurelia.ops_alerts to aurelia_admin;
+create policy admin_read on aurelia.ops_alerts for select to aurelia_admin using (true);
+grant delete on aurelia.spend_daily to aurelia_job;
+grant insert on aurelia.ops_alerts to aurelia_job;
+create policy job_alert on aurelia.ops_alerts for insert to aurelia_job with check (true);
 grant select on aurelia.feature_flags to aurelia_app;
 create policy app_flags on aurelia.feature_flags for select to aurelia_app using (true);
 
@@ -131,7 +145,7 @@ declare t text;
 begin
   foreach t in array array['users','devices','sessions','consents','plans','chapters','checkins','conversations','messages','turn_replays',
                            'events','ai_calls','safety_events','media_jobs','media_assets','practice_stats_user','bandit_state',
-                           'export_jobs','deletion_requests','review_items','invite_codes'] loop
+                           'export_jobs','deletion_requests','review_items','invite_codes','coach_states','rate_hits','counters'] loop
     execute format('grant select, update, delete on aurelia.%I to aurelia_job', t);
     execute format('create policy job_all on aurelia.%I for all to aurelia_job using (true) with check (true)', t);
   end loop;
@@ -271,6 +285,10 @@ begin
     delete from aurelia.sessions where user_id = r.user_id;
     delete from aurelia.devices where user_id = r.user_id;
     delete from aurelia.export_jobs where user_id = r.user_id;
+    delete from aurelia.coach_states where user_id = r.user_id;
+    delete from aurelia.rate_hits where key = 'turn:' || r.user_id;
+    delete from aurelia.counters where key like 'user:' || r.user_id || ':%' or key like 'tok:user:' || r.user_id || ':%';
+    delete from aurelia.spend_daily where scope = r.user_id;
     update aurelia.users set status = 'tombstone', tombstoned_at = p_now, auth_subject = null, health_notes_enc = null,
            invite_lookup = 'tombstone', timezone = 'UTC'
      where id = r.user_id;
