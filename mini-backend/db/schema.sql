@@ -67,7 +67,9 @@ create table devices (
 create table sessions (
   id              text primary key,
   user_id         text not null references users(id) on delete cascade,
-  device_id       text not null references devices(id) on delete cascade,
+  device_id       text references devices(id) on delete cascade,   -- null until the app sends a device binding
+  roles           text[] not null default '{user}',
+  amr             text[] not null default '{}',          -- how the person signed in ('invite', …)
   refresh_hash    text not null unique,                 -- HMAC(pepper, refresh secret); rotated on every refresh
   used_hashes     text[] not null default '{}',         -- earlier secrets: presenting one revokes the session (theft)
   audience        text not null default 'user' check (audience in ('user','staff')),
@@ -223,6 +225,15 @@ create table turn_replays (
   response       jsonb not null,
   expires_at     timestamptz not null,
   primary key (user_id, client_turn_id)
+);
+
+-- Access tokens and sessions refused before they run out (sign-out, a stolen refresh secret). Ids only.
+-- A KV store can take this over later; at MVP size a table is enough.
+create table revocations (
+  kind  text not null check (kind in ('token','session')),
+  id    text not null,
+  until timestamptz not null,
+  primary key (kind, id)
 );
 
 -- ============================================================== coach state
@@ -531,6 +542,7 @@ alter table budget_alerts      enable row level security;
 alter table export_jobs        enable row level security;
 alter table deletion_requests  enable row level security;
 alter table coach_states       enable row level security;
+alter table revocations        enable row level security;
 alter table rate_hits          enable row level security;
 alter table counters           enable row level security;
 alter table ops_alerts         enable row level security;

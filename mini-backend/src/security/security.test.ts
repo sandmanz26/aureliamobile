@@ -311,6 +311,6 @@ describe('audit log', () => {
     const store = new MemoryAudit()
     await expect(appendAudit(store, key, { ...entry(1), target: 'the person said they feel awful' })).rejects.toThrow(/id or label/)
     await appendAudit(store, key, entry(1))
-    await expect(store.append({ ...(await store.all())[0], seq: 2 })).rejects.toThrow(/head/)
+    await expect(store.append({ ...(await store.all())[0], seq: 2 })).rejects.toThrow(/not the next link/)
   })
 })

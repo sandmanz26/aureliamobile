@@ -12,9 +12,11 @@ import { brainFollowingClient } from '../src/ai/mockClient.js'
 import { loadCatalogue } from '../src/brain/catalogue.js'
 import { TEST_LIMITS } from '../src/coach/limits.js'
 import { handleCoachTurn, type TurnDeps } from '../src/coach/turn.js'
+import { AUTH_CONTRACT, runAuthContract } from '../src/store/authContract.js'
 import { CONTRACT, runContract } from '../src/store/contract.js'
 import { MemoryStore } from '../src/store/memory.js'
 import { PgStore, type Db } from '../src/store/postgres.js'
+import { PgAudit, PgInvites, PgRevocations, PgSessions } from '../src/store/postgresAuth.js'
 import type { AppStore } from '../src/store/types.js'
 import { REPO_ROOT, fixedClock, idMaker } from '../src/testing/fixtures.js'
 import { pgDb, poolFromEnv } from './db.js'
@@ -52,6 +54,18 @@ async function main() {
   } catch (e) {
     say(false, (e as Error).message)
   }
+
+  /* 1b · sign-in and the audit log */
+  const signer = 'usr_authcheck001'
+  await addUser(signer)
+  try {
+    const passed = await runAuthContract({ invites: new PgInvites(db), sessions: new PgSessions(db), revocations: new PgRevocations(db), audit: new PgAudit(db), userId: signer, nowMs: Date.now() })
+    for (const name of passed) say(true, name)
+  } catch (e) {
+    say(false, (e as Error).message)
+  }
+  say(await refused(() => db.run({ role: 'app' }, (sql) => sql.query('update aurelia.audit_log set action = $1 where seq = 1', ['x']))), 'the API cannot change an audit row')
+  say((await db.run({ role: 'app', userId: 'usr_contractB001' }, (sql) => sql.query('select 1 from aurelia.sessions'))).length === 0, "another person cannot list someone's sessions")
 
   /* 2 · the database's own rules */
   const [c, d] = ['usr_rlscheckC001', 'usr_rlscheckD001']
@@ -132,7 +146,7 @@ async function main() {
   const oks = (memory.replies as { status: number }[]).filter((r) => r.status === 200).length
   say(oks === turns.length + 1 && memory.messages.length >= turns.length * 2 - 1, 'that conversation really ran', `${oks} replies, ${memory.messages.length} messages, ${memory.events.length} safety event(s)`)
 
-  console.log(failed ? `\nPostgres store: ${failed} check(s) FAILED` : `\nPostgres store: all checks passed (${CONTRACT.length} contract, 9 database rules, 7 on the twin conversation)`)
+  console.log(failed ? `\nPostgres store: ${failed} check(s) FAILED` : `\nPostgres store: all checks passed (${CONTRACT.length} store contract, ${AUTH_CONTRACT.length} sign-in and audit contract, 11 database rules, 7 on the twin conversation)`)
 }
 
 main()

@@ -44,6 +44,14 @@ export interface AuditStore {
   all(): Promise<AuditEntry[]>
 }
 
+/** Another request appended first: the entry is not the next link any more. Read the head again and retry. */
+export class AuditConflict extends Error {
+  constructor() {
+    super('Audit append: the entry is not the next link')
+    this.name = 'AuditConflict'
+  }
+}
+
 const SAFE_FIELD = /^[A-Za-z0-9_.:@/-]{1,128}$/
 
 export async function appendAudit(store: AuditStore, key: Buffer, input: AuditInput): Promise<AuditEntry> {
@@ -51,11 +59,18 @@ export async function appendAudit(store: AuditStore, key: Buffer, input: AuditIn
     // Ids and labels only: a sentence (or a person's words) in an audit field is a bug.
     if (!SAFE_FIELD.test(input[f])) throw new Error(`Audit field ${f} must be an id or label`)
   }
-  const head = await store.head()
-  const base = { ...input, seq: (head?.seq ?? 0) + 1, prevHash: head?.hash ?? GENESIS }
-  const entry: AuditEntry = { ...base, hash: entryHash(key, base) }
-  await store.append(entry)
-  return entry
+  // Two requests can read the same head. The store refuses the second one; it then links to the new head.
+  for (let attempt = 1; ; attempt++) {
+    const head = await store.head()
+    const base = { ...input, seq: (head?.seq ?? 0) + 1, prevHash: head?.hash ?? GENESIS }
+    const entry: AuditEntry = { ...base, hash: entryHash(key, base) }
+    try {
+      await store.append(entry)
+      return entry
+    } catch (e) {
+      if (!(e instanceof AuditConflict) || attempt >= 5) throw e
+    }
+  }
 }
 
 export type ChainCheck = { ok: true; length: number; head: string } | { ok: false; brokenAt: number; reason: 'hash' | 'link' | 'sequence' }
@@ -81,7 +96,7 @@ export class MemoryAudit implements AuditStore {
   }
   async append(e: AuditEntry) {
     const head = this.rows.at(-1)
-    if ((head?.hash ?? GENESIS) !== e.prevHash) throw new Error('Audit append: prev_hash is not the head')
+    if ((head?.hash ?? GENESIS) !== e.prevHash) throw new AuditConflict()
     this.rows.push({ ...e })
   }
   async all() {

@@ -136,6 +136,14 @@ create policy admin_read on aurelia.ops_alerts for select to aurelia_admin using
 grant delete on aurelia.spend_daily to aurelia_job;
 grant insert on aurelia.ops_alerts to aurelia_job;
 create policy job_alert on aurelia.ops_alerts for insert to aurelia_job with check (true);
+-- Revocations are checked before anyone is known, on every request: ids and times only.
+grant select, insert, update on aurelia.revocations to aurelia_app;
+create policy app_revocations on aurelia.revocations for all to aurelia_app using (true) with check (true);
+grant select, delete on aurelia.revocations to aurelia_job;
+create policy job_all on aurelia.revocations for all to aurelia_job using (true) with check (true);
+-- Staff create invite codes (hash only; the code itself is shown once and never stored).
+grant insert on aurelia.invite_codes to aurelia_admin;
+create policy admin_create on aurelia.invite_codes for insert to aurelia_admin with check (used = 0 and revoked_at is null);
 grant select on aurelia.feature_flags to aurelia_app;
 create policy app_flags on aurelia.feature_flags for select to aurelia_app using (true);
 
@@ -238,6 +246,20 @@ do $$ begin
   execute format('create policy owner_chain_head on aurelia.audit_log for select to %I using (true)', current_user);
   -- Consent texts are versioned with the schema: the migration owner may add a new version, never edit one.
   execute format('create policy owner_seed on aurelia.consent_texts for insert to %I with check (true)', current_user);
+end $$;
+
+-- ------------------------------------------------ a session, by its id
+-- A refresh arrives with a session id and a secret, before the person is known, so the own-rows policy
+-- cannot find the row. This function returns that one row and nothing else; the secret is still checked
+-- by the API against the stored hash.
+create or replace function aurelia.session_by_id(p_id text) returns setof aurelia.sessions
+language sql stable security definer set search_path = '' as $$
+  select * from aurelia.sessions where id = p_id
+$$;
+revoke all on function aurelia.session_by_id(text) from public;
+grant execute on function aurelia.session_by_id(text) to aurelia_app;
+do $$ begin
+  execute format('create policy owner_session_lookup on aurelia.sessions for select to %I using (true)', current_user);
 end $$;
 
 -- --------------------------------------------------------- retention job
