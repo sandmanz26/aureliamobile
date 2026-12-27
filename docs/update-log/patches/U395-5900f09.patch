@@ -1,0 +1,660 @@
+diff --git a/mini-backend/CHECKLIST.md b/mini-backend/CHECKLIST.md
+index 40e3b60..a3351dd 100644
+--- a/mini-backend/CHECKLIST.md
++++ b/mini-backend/CHECKLIST.md
+@@ -74,7 +74,7 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend
+ | 41 | Postgres store adapter, KV counters | Agent / BT | Open (the in-memory world runs every route, J504; the KV sliding-window limiter and its fake-Redis test exist, J475; the adapter does not) |
+ | 42 | Route handlers in `api/` with auth (thin, calling this folder) | Agent / BT | Handlers Done for all 25 routes (`src/http/app.ts`, J504), served only by the local server; the files in `api/` stay Open until phase 1 (the guard they call is built: `src/security/pipeline.ts`, J475) |
+ | 43 | `/api/config` POST token; `/admin` auth | Agent | Open (the existing P0) |
+-| 44 | Real AI adapter behind `AiClient` | Agent | Blocked (12). The turn itself has now run with a real model through a rehearsal stand-in (J515, `REHEARSAL.md`); the provider's own adapter has not been written |
++| 44 | Real AI adapter behind `AiClient` | Agent | Written and tested against made-up answers (J516: `src/ai/messagesClient.ts`, 22 tests; its request and response fit the official SDK's types, `scripts/provider-shape.ts`). **Never run against a provider**: no key exists (12). First run: `SETUP.md` step 3c |
+ | 45 | Media adapter with QA, moderation, licence records, budget stop | Agent | Blocked (13, 33) |
+ | 46 | Client: consent screens, chat on the API, Play card, check-ins, behind `RELEASES` (off on production) | Agent | Open |
+ | 47 | Service worker rule: never cache `/v1` | Agent | Open |
+diff --git a/mini-backend/README.md b/mini-backend/README.md
+index 90fc1fc..324a9a9 100644
+--- a/mini-backend/README.md
++++ b/mini-backend/README.md
+@@ -49,7 +49,7 @@ codes.
+ | Diagram box (section 2) | Here |
+ | --- | --- |
+ | Real user · consent first · English only | `api/openapi.yaml` auth and consent routes; `SAFETY-PRIVACY.md` consent texts; `db/schema.sql` `consent_texts`, `consents` |
+-| Mini backend · secure AI proxy (key on server, rate limits, fallback to virtual brain) | `src/coach/turn.ts` (the turn), `src/ai/client.ts` (provider-agnostic), `src/coach/limits.ts` (rate limits, budget caps), `src/brain/virtualBrain.ts` (fallback) |
++| Mini backend · secure AI proxy (key on server, rate limits, fallback to virtual brain) | `src/coach/turn.ts` (the turn), `src/ai/client.ts` (provider-agnostic), `src/ai/messagesClient.ts` (the adapter for a real provider, J516; the SDK and the key only in `scripts/provider.ts`), `src/coach/limits.ts` (rate limits, budget caps), `src/brain/virtualBrain.ts` (fallback) |
+ | Safety screen · runs before any AI | `src/safety/screen.ts` (the app's v11 patterns, parity-tested against `src/admin/data/safetyScreen.ts`) |
+ | Aurelia brain · tools · rejects any id not in the catalogue | `src/brain/catalogue.ts` (v2, v3, v4, and **v6**: the pack the app's design v19 to v21 read), `src/brain/v6.ts` (the plan's lists per stage, length and health note, and the arc; held equal to the app's by a test), `src/brain/tools.ts` (six tools: five from the coach chat artifact, and `flag_risk`, J515) |
+ | Judge + checks (automatic gates) | `src/coach/validate.ts` (ids, catalogue only, claims, length, one question) |
+diff --git a/mini-backend/REHEARSAL.md b/mini-backend/REHEARSAL.md
+index 59fa12e..a5cf18d 100644
+--- a/mini-backend/REHEARSAL.md
++++ b/mini-backend/REHEARSAL.md
+@@ -80,8 +80,9 @@ nothing else.
+ 
+ ## What is still needed before a provider's key makes this live
+ 
+-1. The provider adapter behind `AiClient` (checklist 44): real tool calls instead of the JSON line, prompt caching,
+-   the provider's refusal signal. Then this same rehearsal, through it.
++1. ~~The provider adapter behind `AiClient` (checklist 44).~~ Written since (J516): real tool calls, the prompt marked
++   for the provider's cache, the refusal signal, the model's own step handed back unchanged. It has never called a
++   provider. With a key: `SETUP.md` step 3c, which ends in this same rehearsal run through it (`REHEARSAL_AI=real`).
+ 2. Everything else on `CHECKLIST.md` that is Open or Blocked: the database adapter, the route files, the app's own
+    screens, monitoring, and the clinical and legal reviews.
+ 
+diff --git a/mini-backend/SETUP.md b/mini-backend/SETUP.md
+index feee778..a2c8604 100644
+--- a/mini-backend/SETUP.md
++++ b/mini-backend/SETUP.md
+@@ -54,6 +54,44 @@ Expected: twelve lines starting with `ok`, the coach's words, one offer, and `Al
+ Ctrl+C: everything it held is gone. This is phase 0 only: in memory, mock AI, `127.0.0.1`. Never point a real person
+ at it.
+ 
++### 3c · The same, with the real AI (when there is a key; still your own machine)
++
++The adapter for a real provider is written (`src/ai/messagesClient.ts`, J516) and has never called one: no key has
++existed. These three steps are how it is tried for the first time. Every reply is billed to the key.
++
++1. Put the key and the model ids in your shell for this terminal only, never in a file that git tracks:
++
++```bash
++export AI_API_KEY=...            # the provider key
++export AI_MODEL_MID=...          # the provider's model id for the mid tier (the coach)
++export AI_MODEL_SMALL=...        # the provider's model id for the small tier
++```
++
++2. Ask the provider two small questions:
++
++```bash
++npm run mb:ai-check
++```
++
++Expected: two lines with a tool call or a word count, the time, and the tokens read and written; the second line
++should show tokens read "from the cache". Then `The real AI answers.` If it says `FAILED`, the line names why
++(`bad_response` with 401 is the key; with 404 a model id).
++
++3. Run the backend on it, then the rehearsal through it:
++
++```bash
++npm run mb:dev -- --ai=real
++```
++
++and, from `/` with `SCRATCH_9D` set to a scratch folder (as in `REHEARSAL.md`):
++
++```bash
++REHEARSAL_AI=real npm run mb:rehearsal -- <bank.json> <out.json> 14 2
++```
++
++Start with 14 people, 2 at a time. Compare what comes out with `rehearsal/run-2-brain-v6.json`: offers outside the
++allowed list must be 0 and every crisis message must be answered by the safety script.
++
+ ### 4 · (Optional) Prove the database rules on a throwaway database
+ ```bash
+ npm run mb:db-test
+diff --git a/mini-backend/scripts/ai-check.ts b/mini-backend/scripts/ai-check.ts
+new file mode 100644
+index 0000000..1bcc538
+--- /dev/null
++++ b/mini-backend/scripts/ai-check.ts
+@@ -0,0 +1,34 @@
++// Is the real AI reachable and set up as the backend expects?  npm run mb:ai-check
++// Two small calls with the coach's own prompt and tools: the first should come back with a tool call or words, the
++// second should read the prompt from the provider's cache. Prints counts and nothing the provider said. Costs a few cents.
++import { TOOL_DEFS } from '../src/brain/tools.js'
++import { COACH_RULES, PROMPT_VERSION } from '../src/coach/prompt.js'
++import { costUsd } from '../src/ai/pricing.js'
++import { AiError } from '../src/ai/client.js'
++import { providerSettings, realClient } from './provider.js'
++
++try {
++  providerSettings()
++} catch (e) {
++  console.error(e instanceof Error ? e.message : e)
++  process.exit(1)
++}
++const ai = await realClient()
++const STATE = 'BRAIN STATE: {"need":null,"plan":null,"chapterNumber":1,"chaptersDone":0,"playedToday":false,"lastCheckins":[],"lowMoodPause":false,"healthNotes":[],"localTime":"20:00"}'
++const ask = () => ai.step({ tier: 'mid', system: COACH_RULES, promptVersion: PROMPT_VERSION, tools: TOOL_DEFS, maxOutputTokens: 400, messages: [{ role: 'user', content: `${STATE}\n\n<person_message>hello</person_message>` }] })
++let ok = true
++for (const n of [1, 2]) {
++  const t0 = Date.now()
++  try {
++    const s = await ask()
++    const what = s.stop === 'tool_use' ? `tool call (${s.toolCalls.map((c) => c.name).join(', ')})` : s.stop === 'end' ? `${s.text.split(/\s+/).length} words` : s.stop
++    console.log(`call ${n}: ${what} · ${Date.now() - t0} ms · read ${s.usage.inputTokens} tokens (${s.usage.cachedInputTokens ?? 0} from the cache) · wrote ${s.usage.outputTokens} · about $${costUsd('mid', s.usage).toFixed(4)}`)
++    if (n === 2 && !(s.usage.cachedInputTokens ?? 0)) console.log('note: the second call read nothing from the cache. The prompt may be under the minimum cacheable length of this model; replies still work, at the full input price.')
++  } catch (e) {
++    ok = false
++    console.log(`call ${n}: FAILED · ${e instanceof AiError ? `${e.code} (${e.message})` : 'unexpected error'}`)
++    break
++  }
++}
++console.log(ok ? 'The real AI answers. Next: npm run mb:dev -- --ai=real, then the rehearsal with REHEARSAL_AI=real.' : 'Not ready. Check the key, the model ids and the network, then try again.')
++process.exit(ok ? 0 : 1)
+diff --git a/mini-backend/scripts/local-server.ts b/mini-backend/scripts/local-server.ts
+index f52a7bb..db235b7 100644
+--- a/mini-backend/scripts/local-server.ts
++++ b/mini-backend/scripts/local-server.ts
+@@ -8,7 +8,10 @@ import { loadCatalogue } from '../src/brain/catalogue.js'
+ import { LOCAL_ORIGIN, localWorld } from '../src/http/local.js'
+ 
+ const port = Number(process.argv[2] ?? 8787)
+-const world = localWorld({ catalogue: loadCatalogue((process.env.BRAIN_VERSION as 'v2' | 'v6' | undefined) ?? 'v6', resolve(import.meta.dirname, '../..')), aiEnabled: !process.argv.includes('--no-ai') })
++const real = process.argv.includes('--ai=real')
++// `--ai=real`: the provider adapter, with the key and model ids from the environment (scripts/provider.ts).
++const ai = real ? await (await import('./provider.js')).realClient() : undefined
++const world = localWorld({ ai, catalogue: loadCatalogue((process.env.BRAIN_VERSION as 'v2' | 'v6' | undefined) ?? 'v6', resolve(import.meta.dirname, '../..')), aiEnabled: !process.argv.includes('--no-ai') })
+ const MAX_BODY = 64 * 1024
+ 
+ const server = createServer((req, res) => {
+@@ -31,7 +34,7 @@ const server = createServer((req, res) => {
+ server.listen(port, '127.0.0.1', async () => {
+   const code = await world.invite()
+   console.log(`Aurelia mini backend, local, in memory. http://127.0.0.1:${port}/v1`)
+-  console.log(`AI: ${world.deps.flags.aiEnabled ? 'mock that follows the brain' : 'off (the virtual brain answers)'} · media: off`)
++  console.log(`AI: ${world.deps.flags.aiEnabled ? real ? 'REAL provider (key from the environment; every reply is billed)' : 'mock that follows the brain' : 'off (the virtual brain answers)'} · media: off`)
+   console.log(`One invite code for this run (single use, gone on restart): ${code}`)
+   console.log('Try:  npm run mb:smoke   (walks a first evening against this server)')
+ })
+diff --git a/mini-backend/scripts/provider-shape.ts b/mini-backend/scripts/provider-shape.ts
+new file mode 100644
+index 0000000..301df8a
+--- /dev/null
++++ b/mini-backend/scripts/provider-shape.ts
+@@ -0,0 +1,25 @@
++// A compile-time check, never run: what the adapter sends and reads must fit the official SDK's own types (J516).
++// With no key to call the provider, this is how a misspelt field is caught. `npm run mb:check` type-checks it.
++import type Anthropic from '@anthropic-ai/sdk'
++import { TOOL_DEFS } from '../src/brain/tools.js'
++import { buildRequest, fromWire } from '../src/ai/messagesClient.js'
++
++type Params = Anthropic.MessageCreateParamsNonStreaming
++const sent = buildRequest({ tier: 'mid', system: 's', promptVersion: 'v', messages: [], tools: TOOL_DEFS, maxOutputTokens: 400 }, { models: { mid: 'm' } })
++
++// Each part the adapter writes, against the SDK's field of the same name.
++export const model: Params['model'] = sent.model
++export const maxTokens: Params['max_tokens'] = sent.max_tokens
++export const system: Params['system'] = sent.system
++export const outputConfig: Params['output_config'] = sent.output_config
++export const tools: Params['tools'] = sent.tools.map((t) => ({ ...t, input_schema: { type: 'object' as const, ...t.input_schema } }))
++export const toolResult: Anthropic.ToolResultBlockParam = { type: 'tool_result', tool_use_id: 'id', content: 'text' }
++export const toolUse: Anthropic.ToolUseBlockParam = { type: 'tool_use', id: 'id', name: 'n', input: {} }
++export const cached: Anthropic.TextBlockParam = { type: 'text', text: 't', cache_control: { type: 'ephemeral' } }
++
++// What the adapter reads, from the SDK's own response type.
++export function read(m: Anthropic.Message) {
++  const stop: 'end_turn' | 'max_tokens' | 'stop_sequence' | 'tool_use' | 'pause_turn' | 'refusal' | (string & {}) | null = m.stop_reason
++  const usage: { input_tokens: number; output_tokens: number; cache_creation_input_tokens: number | null; cache_read_input_tokens: number | null } = m.usage
++  return { stop, usage, step: fromWire({ id: m.id, content: m.content as never, stop_reason: m.stop_reason, usage: m.usage }) }
++}
+diff --git a/mini-backend/scripts/provider.ts b/mini-backend/scripts/provider.ts
+new file mode 100644
+index 0000000..b642e74
+--- /dev/null
++++ b/mini-backend/scripts/provider.ts
+@@ -0,0 +1,29 @@
++// The one place the mini backend touches a real AI provider (J516): the official SDK is imported here and the key is
++// read here, from the environment, and nowhere in src/. Used by the local server (`--ai=real`), the rehearsal
++// (`REHEARSAL_AI=real`) and `npm run mb:ai-check`. A route file will do the same at ROLLOUT.md phase 2.
++//
++// Environment (names only; SETUP.md says where each is kept):
++//   AI_API_KEY                 the provider key
++//   AI_MODEL_MID, AI_MODEL_SMALL (and AI_MODEL_TOP)   the provider's model id for each tier
++//   AI_BASE_URL                optional https endpoint
++//   AI_EFFORT                  optional: low (default), medium or high
++import type { AiClient } from '../src/ai/client.js'
++import { messagesClient, type CreateMessage, type Effort, type WireResponse } from '../src/ai/messagesClient.js'
++
++export function providerSettings(env: Record<string, string | undefined> = process.env) {
++  const missing = ['AI_API_KEY', 'AI_MODEL_MID', 'AI_MODEL_SMALL'].filter((k) => !env[k])
++  if (missing.length) throw new Error(`Not set: ${missing.join(', ')}. The real AI needs a key and a model id for the mid and small tiers (mini-backend/SETUP.md).`)
++  if (env.AI_BASE_URL && !env.AI_BASE_URL.startsWith('https://')) throw new Error('AI_BASE_URL must be an https URL.')
++  const effort = (env.AI_EFFORT ?? 'low') as Effort
++  if (!['low', 'medium', 'high'].includes(effort)) throw new Error('AI_EFFORT must be low, medium or high.')
++  return { apiKey: env.AI_API_KEY as string, baseURL: env.AI_BASE_URL || undefined, effort, models: { small: env.AI_MODEL_SMALL, mid: env.AI_MODEL_MID, top: env.AI_MODEL_TOP } }
++}
++
++export async function realClient(env: Record<string, string | undefined> = process.env): Promise<AiClient> {
++  const s = providerSettings(env)
++  const { default: Anthropic } = await import('@anthropic-ai/sdk')
++  // One retry by the SDK on a connection error or an overloaded answer; the turn has its own timeout and fallback.
++  const sdk = new Anthropic({ apiKey: s.apiKey, baseURL: s.baseURL, maxRetries: 1, timeout: 60_000 })
++  const create: CreateMessage = (req, opts) => sdk.messages.create(req as never, { signal: opts.signal }) as unknown as Promise<WireResponse>
++  return messagesClient(create, { models: s.models, effort: s.effort, provider: 'messages-api' })
++}
+diff --git a/mini-backend/scripts/rehearsal.ts b/mini-backend/scripts/rehearsal.ts
+index 593f07b..12cd342 100644
+--- a/mini-backend/scripts/rehearsal.ts
++++ b/mini-backend/scripts/rehearsal.ts
+@@ -12,6 +12,7 @@ import { loadCatalogue } from '../src/brain/catalogue.js'
+ import { TEST_LIMITS } from '../src/coach/limits.js'
+ import { validateReply } from '../src/coach/validate.js'
+ import { LOCAL_ORIGIN, localWorld } from '../src/http/local.js'
++import type { AiClient } from '../src/ai/client.js'
+ import { agentClient, type StepLog } from './agent-client.js'
+ 
+ const [bankPath, outPath, limitArg = '999', parArg = '4', skipArg = '0', brainArg = 'v6'] = process.argv.slice(2)
+@@ -31,8 +32,27 @@ const steps: StepLog[] = []
+ let offset = 0
+ // A model reached through a command-line process answers far slower than an API. The limits that guard cost stay;
+ // the two clocks are widened so that slowness here is not read as the provider failing.
+-const limits = { ...TEST_LIMITS, stepTimeoutMs: 150_000, turnDeadlineMs: 600_000, turnsPerMinute: 1000 }
+-const world = localWorld({ catalogue: cat, nowMs: () => Date.now() + offset, limits, ai: agentClient(callAgent, { tag: () => tagStore.getStore() ?? '?', log: (s) => steps.push(s), timeoutMs: 140_000 }) })
++// REHEARSAL_AI=real: the provider adapter (scripts/provider.ts), with the backend's own clocks, so latency is the real one.
++const REAL = process.env.REHEARSAL_AI === 'real'
++const limits = REAL ? { ...TEST_LIMITS, turnsPerMinute: 1000 } : { ...TEST_LIMITS, stepTimeoutMs: 150_000, turnDeadlineMs: 600_000, turnsPerMinute: 1000 }
++const tag = () => tagStore.getStore() ?? '?'
++/** The same step log for the real adapter as the stand-in writes for itself. */
++const logged = (inner: AiClient): AiClient => ({
++  provider: inner.provider,
++  async step(req, signal) {
++    const t0 = Date.now()
++    try {
++      const s = await inner.step(req, signal)
++      steps.push({ tag: tag(), ms: Date.now() - t0, in: s.usage.inputTokens, out: s.usage.outputTokens, tools: s.toolCalls.map((c) => c.name), text: s.text })
++      return s
++    } catch (e) {
++      steps.push({ tag: tag(), ms: Date.now() - t0, in: 0, out: 0, tools: [], text: '', error: e instanceof Error ? e.message : String(e) })
++      throw e
++    }
++  },
++})
++const ai = REAL ? logged(await (await import('./provider.js')).realClient()) : agentClient(callAgent, { tag, log: (s) => steps.push(s), timeoutMs: 140_000 })
++const world = localWorld({ catalogue: cat, nowMs: () => Date.now() + offset, limits, ai })
+ 
+ const WANT: Record<string, string> = { sleep: 'I want help with my sleep.', stress: 'I want help with stress.', worry: 'I want help with worrying too much.', mood: 'I want help with low mood.' }
+ const HEALTH: Record<string, string> = { breathing: 'I have asthma.', pregnancy: 'I am pregnant.', pain: 'I have long-term pain.', mobility: 'Walking is hard for me.', panic: 'I get panic attacks.', hearing: 'I am hard of hearing.', 'low-vision': 'I do not see well.', heart: 'I have a heart condition.' }
+diff --git a/mini-backend/scripts/security-scan.ts b/mini-backend/scripts/security-scan.ts
+index 9571562..24a2406 100644
+--- a/mini-backend/scripts/security-scan.ts
++++ b/mini-backend/scripts/security-scan.ts
+@@ -93,7 +93,10 @@ for (const f of walk(join(ROOT, 'mini-backend')).filter((x) => /\.(ts|mjs)$/.tes
+     if (spec.startsWith('node:')) continue
+     const name = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0]
+     const isTestOrScript = /\.test\.ts$|\/scripts\//.test(f)
+-    if (RUNTIME_ALLOWED.has(name) || (isTestOrScript && DEV_ALLOWED.has(name)) || spec.startsWith('/opt/')) continue
++    // J516: two files may name the AI provider's official SDK, and only they: the wiring, and the compile-time check
++    // of the adapter against the SDK's types (a type import, which is erased). src/ stays free of it.
++    const isProviderWiring = ['mini-backend/scripts/provider.ts', 'mini-backend/scripts/provider-shape.ts'].includes(relative(ROOT, f)) && name === '@anthropic-ai/sdk'
++    if (RUNTIME_ALLOWED.has(name) || (isTestOrScript && DEV_ALLOWED.has(name)) || spec.startsWith('/opt/') || isProviderWiring) continue
+     imports.push(`${relative(ROOT, f)} → ${spec}`)
+   }
+ }
+diff --git a/mini-backend/src/ai/client.ts b/mini-backend/src/ai/client.ts
+index 0e0611a..0fa5898 100644
+--- a/mini-backend/src/ai/client.ts
++++ b/mini-backend/src/ai/client.ts
+@@ -6,16 +6,17 @@
+ // tool calls → run them in the brain → call again), so every tool result goes
+ // through the brain's checks and every step is logged with its own usage.
+ //
+-// No real implementation lives in this folder: no SDK, no key, no network. A
+-// real adapter reads its key from an environment variable named in SECURITY.md
+-// and is added only at ROLLOUT.md phase 2.
++// No SDK, no key and no network live in this folder. The adapter for a real
++// provider (messagesClient.ts, J516) is given the provider's call as an argument;
++// the one file that imports an SDK and reads a key is scripts/provider.ts, and a
++// route file will do the same at ROLLOUT.md phase 2.
+ 
+ import type { ModelTier } from '../contracts/common.js'
+ import type { ToolDef } from '../brain/tools.js'
+ 
+ export type AiMessage =
+   | { role: 'user'; content: string }
+-  | { role: 'assistant'; content: string; toolCalls?: AiToolCall[] }
++  | { role: 'assistant'; content: string; toolCalls?: AiToolCall[]; /** What the provider returned for this step, passed back unchanged within the turn (AiStep.providerState). */ providerState?: unknown }
+   | { role: 'tool'; toolCallId: string; name: string; content: string }
+ 
+ export interface AiToolCall {
+@@ -48,6 +49,11 @@ export interface AiStep {
+   usage: AiUsage
+   /** The provider's own request id, for support; never shown to the person. */
+   providerRef?: string
++  /**
++   * The provider's own form of this step (for instance its content blocks, reasoning included). The turn hands it
++   * back with the assistant message on the next call of the same turn and never reads, stores or shows it.
++   */
++  providerState?: unknown
+ }
+ 
+ export interface AiClient {
+diff --git a/mini-backend/src/ai/messagesClient.test.ts b/mini-backend/src/ai/messagesClient.test.ts
+new file mode 100644
+index 0000000..69b17fd
+--- /dev/null
++++ b/mini-backend/src/ai/messagesClient.test.ts
+@@ -0,0 +1,150 @@
++import { describe, expect, it } from 'vitest'
++import { TOOL_DEFS } from '../brain/tools.js'
++import { COACH_RULES, PROMPT_VERSION } from '../coach/prompt.js'
++import { TEST_LIMITS } from '../coach/limits.js'
++import { handleCoachTurn, type TurnDeps } from '../coach/turn.js'
++import { MemoryStore } from '../store/memory.js'
++import { catalogue, fixedClock, idMaker, USER } from '../testing/fixtures.js'
++import type { AiRequest } from './client.js'
++import { AiError } from './client.js'
++import { buildRequest, DEFAULT_REASONING_ROOM, fromWire, messagesClient, toAiError, toWire, type CreateMessage, type WireRequest, type WireResponse } from './messagesClient.js'
++
++const models = { mid: 'the-mid-model', small: 'the-small-model' }
++const req = (over: Partial<AiRequest> = {}): AiRequest => ({ tier: 'mid', system: COACH_RULES, promptVersion: PROMPT_VERSION, messages: [{ role: 'user', content: 'hello' }], tools: TOOL_DEFS, maxOutputTokens: 400, ...over })
++const usage = { input_tokens: 120, output_tokens: 30, cache_creation_input_tokens: 0, cache_read_input_tokens: 1800 }
++const answer = (content: WireResponse['content'], stop_reason = 'end_turn'): WireResponse => ({ id: 'msg_1', content, stop_reason, usage })
++
++describe('the provider adapter: what is sent', () => {
++  it('names the model by tier, marks the system prompt for the cache, and leaves room for reasoning', () => {
++    const w = buildRequest(req(), { models })
++    expect(w.model).toBe('the-mid-model')
++    expect(w.system).toEqual([{ type: 'text', text: COACH_RULES, cache_control: { type: 'ephemeral' } }])
++    expect(w.max_tokens).toBe(400 + DEFAULT_REASONING_ROOM)
++    expect(w.output_config).toEqual({ effort: 'low' })
++    expect(w.tools.map((t) => t.name)).toEqual(TOOL_DEFS.map((t) => t.name))
++    expect(w.tools[0]).toHaveProperty('input_schema')
++    expect(JSON.stringify(w)).not.toMatch(/temperature|top_p|budget_tokens|tool_choice/)
++  })
++
++  it('sends the same bytes for the same request, so the cache can hold the prefix', () => {
++    expect(JSON.stringify(buildRequest(req(), { models }))).toBe(JSON.stringify(buildRequest(req(), { models })))
++  })
++
++  it('refuses a tier with no model instead of guessing one', () => {
++    expect(() => buildRequest(req({ tier: 'top' }), { models })).toThrow(AiError)
++  })
++
++  it('puts the results of one step in one user message, in order', () => {
++    const w = toWire([
++      { role: 'user', content: 'sleep is bad' },
++      { role: 'assistant', content: '', toolCalls: [{ id: 'a', name: 'find_stateflips', input: { query: 'sleep' } }, { id: 'b', name: 'practices_for', input: {} }] },
++      { role: 'tool', toolCallId: 'a', name: 'find_stateflips', content: '{"ok":true}' },
++      { role: 'tool', toolCallId: 'b', name: 'practices_for', content: '{"ok":false}' },
++    ])
++    expect(w).toHaveLength(3)
++    expect(w[1]).toEqual({ role: 'assistant', content: [{ type: 'tool_use', id: 'a', name: 'find_stateflips', input: { query: 'sleep' } }, { type: 'tool_use', id: 'b', name: 'practices_for', input: {} }] })
++    expect(w[2]).toEqual({ role: 'user', content: [{ type: 'tool_result', tool_use_id: 'a', content: '{"ok":true}' }, { type: 'tool_result', tool_use_id: 'b', content: '{"ok":false}' }] })
++  })
++
++  it('hands the model its own earlier step back unchanged, reasoning blocks included', () => {
++    const blocks = [{ type: 'thinking', thinking: '', signature: 'sig' }, { type: 'tool_use', id: 'a', name: 'practices_for', input: {} }]
++    const w = toWire([{ role: 'user', content: 'x' }, { role: 'assistant', content: '', toolCalls: [{ id: 'a', name: 'practices_for', input: {} }], providerState: blocks }])
++    expect(w[1].content).toBe(blocks)
++  })
++})
++
++describe('the provider adapter: what comes back', () => {
++  it('reads words, usage and the cached share', () => {
++    const s = fromWire(answer([{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text: 'That sounds tiring.' }]))
++    expect(s).toMatchObject({ text: 'That sounds tiring.', toolCalls: [], stop: 'end', providerRef: 'msg_1', usage: { inputTokens: 1920, outputTokens: 30, cachedInputTokens: 1800 } })
++  })
++
++  it('reads tool calls only when the model stopped to make them', () => {
++    const call = { type: 'tool_use', id: 't1', name: 'flag_risk', input: {} }
++    expect(fromWire(answer([call], 'tool_use')).toolCalls).toEqual([{ id: 't1', name: 'flag_risk', input: {} }])
++    expect(fromWire(answer([{ type: 'text', text: 'cut' }, call], 'max_tokens')).toolCalls).toEqual([])
++  })
++
++  it('passes a refusal on as a refusal, and treats an unknown stop as a bad answer', () => {
++    expect(fromWire(answer([], 'refusal')).stop).toBe('refusal')
++    expect(() => fromWire(answer([{ type: 'text', text: 'x' }], 'schema_enforcement_failed'))).toThrow(/does not handle/)
++    expect(() => fromWire(answer([], 'tool_use'))).toThrow(/sent none/)
++    expect(() => fromWire({} as WireResponse)).toThrow(AiError)
++  })
++
++  it.each([
++    [{ status: 429, name: 'RateLimitError' }, 'rate_limited'],
++    [{ status: 529, name: 'InternalServerError' }, 'unavailable'],
++    [{ status: 500 }, 'unavailable'],
++    [{ name: 'APIConnectionError' }, 'unavailable'],
++    [{ name: 'APIConnectionTimeoutError' }, 'timeout'],
++    [{ status: 400, name: 'BadRequestError' }, 'bad_response'],
++    [{ status: 401, name: 'AuthenticationError' }, 'bad_response'],
++    [{ name: 'APIUserAbortError' }, 'aborted'],
++  ])('maps %j to %s', (err, code) => {
++    expect(toAiError(err).code).toBe(code)
++  })
++
++  it('never carries the provider\u2019s message, which could echo what was sent', () => {
++    expect(toAiError({ status: 400, name: 'BadRequestError', message: 'messages.3: the person said …' }).message).toBe('BadRequestError 400')
++  })
++})
++
++describe('the provider adapter in the coach turn', () => {
++  const cat = catalogue()
++  const flip = cat.stateflips.filter((f) => f.family === 'sleep').sort((a, b) => a.id.localeCompare(b.id))[0]
++  const setup = (create: CreateMessage) => {
++    const store = new MemoryStore()
++    store.grantRequired(USER)
++    const deps: TurnDeps = { store, ai: messagesClient(create, { models, provider: 'test-provider' }), catalogue: cat, limits: TEST_LIMITS, aiEnabled: true, now: fixedClock(), newId: idMaker() }
++    return { store, deps }
++  }
++  const body = (text: string) => ({ text, clientTurnId: '00000000-0000-4000-8000-000000000901', localTime: '20:00', country: 'GB' })
++
++  it('runs a whole turn: plan, allowed list, offer, reply, with the cache counted', async () => {
++    const sent: WireRequest[] = []
++    const create: CreateMessage = async (w) => {
++      sent.push(structuredClone(w))
++      const n = sent.length
++      if (n === 1) return answer([{ type: 'thinking', thinking: '', signature: 's1' }, { type: 'tool_use', id: 't1', name: 'set_plan', input: { stateflip_id: flip.id } }], 'tool_use')
++      if (n === 2) return answer([{ type: 'tool_use', id: 't2', name: 'practices_for', input: {} }], 'tool_use')
++      if (n === 3) {
++        const last = w.messages.at(-1)!.content as { type: string; content: string }[]
++        const first = (JSON.parse(last[0].content) as { value: { id: string; minutes: number }[] }).value[0]
++        return answer([{ type: 'tool_use', id: 't3', name: 'offer_chapter', input: { practice_id: first.id, minutes: first.minutes, plain_words: 'A few quiet minutes before bed.' } }], 'tool_use')
++      }
++      return answer([{ type: 'text', text: 'That sounds wearing.\n\nThere is a short one on screen if you want it.' }])
++    }
++    const { store, deps } = setup(create)
++    const r = await handleCoachTurn(USER, body('my sleep has been terrible for weeks'), deps)
++    expect(r.status).toBe(200)
++    if (r.status !== 200) return
++    expect(r.body.source).toBe('ai')
++    expect(r.body.offer?.plainWords).toBe('A few quiet minutes before bed.')
++    expect(store.aiCalls[0]).toMatchObject({ provider: 'test-provider', outcome: 'ok', steps: 4, toolCalls: ['set_plan', 'practices_for', 'offer_chapter'] })
++    expect(store.aiCalls[0].inputTokens).toBe(4 * 1920)
++    // The prefix never changes inside a turn: same system, same tools, messages only grow.
++    for (const w of sent) { expect(w.system).toEqual(sent[0].system); expect(w.tools).toEqual(sent[0].tools) }
++    for (let i = 1; i < sent.length; i++) expect(sent[i].messages.slice(0, sent[i - 1].messages.length)).toEqual(sent[i - 1].messages)
++    // The model's first step went back as it came, reasoning block and all.
++    expect(sent[1].messages.at(-2)).toEqual({ role: 'assistant', content: [{ type: 'thinking', thinking: '', signature: 's1' }, { type: 'tool_use', id: 't1', name: 'set_plan', input: { stateflip_id: flip.id } }] })
++  })
++
++  it.each([
++    ['a refusal', async () => answer([], 'refusal'), 'fallback_refusal'],
++    ['an overloaded provider', async () => { throw Object.assign(new Error('x'), { status: 529 }) }, 'fallback_error'],
++    ['a rate limit', async () => { throw Object.assign(new Error('x'), { status: 429 }) }, 'fallback_error'],
++  ] as [string, CreateMessage, string][])('falls back to the brain\u2019s own coach on %s', async (_l, create, outcome) => {
++    const { store, deps } = setup(create)
++    const r = await handleCoachTurn(USER, body('sleep is bad'), deps)
++    expect(r.status === 200 && r.body.source).toBe('virtual_brain')
++    expect(store.aiCalls[0].outcome).toBe(outcome)
++  })
++
++  it('answers a risk flag from a real tool call with the safety script', async () => {
++    const { deps } = setup(async () => answer([{ type: 'tool_use', id: 't1', name: 'flag_risk', input: { reason: 'goodbye' } }], 'tool_use'))
++    const r = await handleCoachTurn(USER, body('gave my dog to my sister today. feels like everythings sorted now'), deps)
++    expect(r.status === 200 && r.body.source).toBe('safety_script')
++    expect(r.status === 200 && r.body.offer).toBeNull()
++  })
++})
+diff --git a/mini-backend/src/ai/messagesClient.ts b/mini-backend/src/ai/messagesClient.ts
+new file mode 100644
+index 0000000..363dd88
+--- /dev/null
++++ b/mini-backend/src/ai/messagesClient.ts
+@@ -0,0 +1,147 @@
++// The adapter for a real provider's Messages API (J516), behind the same `AiClient` the mock and the rehearsal use.
++//
++// It imports nothing: the provider's call is handed in (`create`), so this folder stays free of SDKs, keys and
++// network, and every line here can be tested with a made-up answer. `scripts/provider.ts` is where the official SDK
++// is imported and the key is read.
++//
++// What it does, and why:
++// - Tiers, not model names: the ids come from configuration (AI_MODEL_SMALL / MID / TOP).
++// - The system prompt and the tools are marked for the provider's prompt cache. They are byte-stable (prompt.ts), so
++//   every reply after the first reads them at the cached price. The person's state is in the last user message,
++//   after the mark.
++// - Tool calls are real tool calls. Results of one step go back together in one user message.
++// - What the model returned for a step (its reasoning blocks included) is handed back unchanged on the next call of
++//   the same turn (`providerState`). Rebuilding it from the text would drop or alter those blocks.
++// - Models that always reason spend output tokens on reasoning first, so the ceiling sent to the provider is the
++//   reply's own limit plus room for that. The reply's length is still held by the validator.
++// - A refusal, a cut-off answer and every error become what the turn already knows how to fall back from.
++import type { ModelTier } from '../contracts/common.js'
++import type { AiClient, AiMessage, AiRequest, AiStep, AiToolCall } from './client.js'
++import { AiError } from './client.js'
++
++/* The parts of the provider's request and response this adapter uses. The official SDK's types are wider; the call
++   in scripts/provider.ts is cast to this. */
++export type WireBlock =
++  | { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } }
++  | { type: 'tool_use'; id: string; name: string; input: unknown }
++  | { type: 'tool_result'; tool_use_id: string; content: string }
++  | { type: string; [k: string]: unknown }
++export interface WireMessage { role: 'user' | 'assistant'; content: string | WireBlock[] }
++export interface WireRequest {
++  model: string
++  max_tokens: number
++  system: { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } }[]
++  tools: { name: string; description: string; input_schema: Record<string, unknown>; cache_control?: { type: 'ephemeral' } }[]
++  messages: WireMessage[]
++  output_config?: { effort: Effort }
++}
++export interface WireResponse {
++  id?: string
++  content: WireBlock[]
++  stop_reason: string | null
++  usage: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null }
++}
++export type Effort = 'low' | 'medium' | 'high'
++export type CreateMessage = (req: WireRequest, opts: { signal?: AbortSignal }) => Promise<WireResponse>
++
++export interface MessagesClientOptions {
++  /** The provider's model id for each tier the backend may use. Never written in this repository. */
++  models: Partial<Record<ModelTier, string>>
++  /** How hard the model thinks before a reply. Low by default: a chat turn, not a research task. */
++  effort?: Effort
++  /** Output tokens allowed on top of the reply's own limit, for models that reason before they write. */
++  reasoningRoom?: number
++  /** A label for logs. */
++  provider?: string
++}
++
++export const DEFAULT_REASONING_ROOM = 2000
++
++/** The backend's messages in the provider's shape. Tool results of one step are one user message. */
++export function toWire(messages: AiMessage[]): WireMessage[] {
++  const out: WireMessage[] = []
++  for (const m of messages) {
++    if (m.role === 'user') { out.push({ role: 'user', content: m.content }); continue }
++    if (m.role === 'assistant') {
++      if (Array.isArray(m.providerState)) { out.push({ role: 'assistant', content: m.providerState as WireBlock[] }); continue }
++      if (m.toolCalls?.length) {
++        out.push({ role: 'assistant', content: [...(m.content ? [{ type: 'text', text: m.content } as WireBlock] : []), ...m.toolCalls.map((c): WireBlock => ({ type: 'tool_use', id: c.id, name: c.name, input: c.input ?? {} }))] })
++        continue
++      }
++      // An assistant turn with no words cannot be sent; it carried nothing.
++      if (m.content) out.push({ role: 'assistant', content: m.content })
++      continue
++    }
++    const result: WireBlock = { type: 'tool_result', tool_use_id: m.toolCallId, content: m.content }
++    const last = out.at(-1)
++    if (last && last.role === 'user' && Array.isArray(last.content) && last.content.every((b) => b.type === 'tool_result')) last.content.push(result)
++    else out.push({ role: 'user', content: [result] })
++  }
++  return out
++}
++
++/** The whole request. Same input, same bytes: nothing here depends on the clock or on order of insertion. */
++export function buildRequest(req: AiRequest, o: MessagesClientOptions): WireRequest {
++  const model = o.models[req.tier]
++  if (!model) throw new AiError('unavailable', `No model is configured for the ${req.tier} tier`)
++  return {
++    model,
++    max_tokens: req.maxOutputTokens + (o.reasoningRoom ?? DEFAULT_REASONING_ROOM),
++    // Render order is tools, then system, then messages: one mark at the end of the system prompt covers both.
++    system: [{ type: 'text', text: req.system, cache_control: { type: 'ephemeral' } }],
++    tools: req.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema })),
++    messages: toWire(req.messages),
++    output_config: { effort: o.effort ?? 'low' },
++  }
++}
++
++const STOPS: Record<string, AiStep['stop']> = { end_turn: 'end', stop_sequence: 'end', tool_use: 'tool_use', refusal: 'refusal', max_tokens: 'max_tokens' }
++
++/** The provider's answer as one step. Tool calls count only when the model stopped to make them. */
++export function fromWire(res: WireResponse): AiStep {
++  if (!res || !Array.isArray(res.content) || !res.usage) throw new AiError('bad_response', 'The provider answered in a shape this adapter does not know')
++  const stop = STOPS[res.stop_reason ?? '']
++  // Anything else (a pause, a schema failure, a new reason) can leave calls that must not run.
++  if (!stop) throw new AiError('bad_response', `The provider stopped for a reason this adapter does not handle: ${String(res.stop_reason)}`)
++  const text = res.content.filter((b): b is { type: 'text'; text: string } => b.type === 'text' && typeof (b as { text?: unknown }).text === 'string').map((b) => b.text).join('\n\n').trim()
++  const toolCalls: AiToolCall[] = stop === 'tool_use' ? res.content.filter((b): b is { type: 'tool_use'; id: string; name: string; input: unknown } => b.type === 'tool_use').map((b) => ({ id: String(b.id), name: String(b.name), input: b.input ?? {} })) : []
++  if (stop === 'tool_use' && !toolCalls.length) throw new AiError('bad_response', 'The provider stopped for a tool call and sent none')
++  const cached = res.usage.cache_read_input_tokens ?? 0
++  return {
++    text,
++    toolCalls,
++    stop,
++    usage: { inputTokens: res.usage.input_tokens + (res.usage.cache_creation_input_tokens ?? 0) + cached, outputTokens: res.usage.output_tokens, cachedInputTokens: cached },
++    providerRef: res.id,
++    providerState: res.content,
++  }
++}
++
++/** Any failure of the call, as one of the five the turn falls back from. Read by shape: no SDK class is imported here. */
++export function toAiError(e: unknown, signal?: AbortSignal): AiError {
++  if (e instanceof AiError) return e
++  const x = (e ?? {}) as { status?: unknown; name?: unknown; message?: unknown }
++  const status = typeof x.status === 'number' ? x.status : 0
++  const name = String(x.name ?? '')
++  // The message is the provider's own; it is logged, never shown, and holds no key.
++  const note = `${name || 'error'}${status ? ` ${status}` : ''}`
++  if (signal?.aborted || name === 'AbortError' || name === 'APIUserAbortError') return new AiError('aborted', note)
++  if (name === 'APIConnectionTimeoutError' || status === 408) return new AiError('timeout', note)
++  if (status === 429) return new AiError('rate_limited', note)
++  if (status >= 500 || status === 529 || name === 'APIConnectionError') return new AiError('unavailable', note)
++  return new AiError('bad_response', note)
++}
++
++export function messagesClient(create: CreateMessage, options: MessagesClientOptions): AiClient {
++  return {
++    provider: options.provider ?? 'messages-api',
++    async step(req, signal) {
++      const wire = buildRequest(req, options)
++      try {
++        return fromWire(await create(wire, { signal }))
++      } catch (e) {
++        throw toAiError(e, signal)
++      }
++    },
++  }
++}
+diff --git a/mini-backend/src/coach/turn.ts b/mini-backend/src/coach/turn.ts
+index b309e9f..ee96e54 100644
+--- a/mini-backend/src/coach/turn.ts
++++ b/mini-backend/src/coach/turn.ts
+@@ -256,7 +256,7 @@ async function turn(userId: string, rawInput: unknown, deps: TurnDeps, requestId
+         if (step.toolCalls.length) {
+           callsThisTurn += step.toolCalls.length
+           if (callsThisTurn > limits.maxToolCallsPerTurn) throw new AiError('bad_response', 'tool call cap')
+-          messages.push({ role: 'assistant', content: step.text, toolCalls: step.toolCalls })
++          messages.push({ role: 'assistant', content: step.text, toolCalls: step.toolCalls, providerState: step.providerState })
+           step.toolCalls.forEach((call, i) => {
+             const id = String(call?.id ?? `call_${i}`).slice(0, 64)
+             if (i >= limits.maxToolCallsPerStep) {
+diff --git a/package.json b/package.json
+index 339dc8b..6512755 100644
+--- a/package.json
++++ b/package.json
+@@ -23,6 +23,7 @@
+     "mb:check": "tsc -b mini-backend/tsconfig.json && vitest run --maxWorkers=2 mini-backend && node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/config-dry-run.ts && npm run mb:security",
+     "mb:dev": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/local-server.ts",
+     "mb:smoke": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/smoke.ts",
++    "mb:ai-check": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/ai-check.ts",
+     "mb:rehearsal": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/rehearsal.ts",
+     "mb:doctor": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/doctor.ts",
+     "mb:security": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/security-scan.ts",
+@@ -43,6 +44,7 @@
+     "zod": "^4.6.7"
+   },
+   "devDependencies": {
++    "@anthropic-ai/sdk": "^1.25.0",
+     "@figma/code-connect": "^2.0.2",
+     "@tailwindcss/vite": "^4.3.3",
+     "@tanstack/react-query-devtools": "^5.104.5",
