@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J517 | 2026-12-27 | [The coach’s store on Postgres](J517-the-coach-store-on-postgres.md) | The product owner | U396 |
 | J516 | 2026-12-27 | [The adapter for a real AI provider](J516-the-adapter-for-a-real-ai-provider.md) | The product owner | U395 |
 | J515 | 2026-12-26 | [The mini backend rehearsed with a real model](J515-backend-rehearsal-with-a-real-model.md) | The product owner | U394 |
 | J514 | 2026-12-26 | [The design-reasons PDF, in detail](J514-design-reasons-in-detail.md) | The product owner | — |
