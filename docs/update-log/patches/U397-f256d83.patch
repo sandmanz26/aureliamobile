@@ -1,0 +1,497 @@
+diff --git a/mini-backend/CHECKLIST.md b/mini-backend/CHECKLIST.md
+index 08108c3..bee4fb4 100644
+--- a/mini-backend/CHECKLIST.md
++++ b/mini-backend/CHECKLIST.md
+@@ -71,7 +71,7 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend
+ | 38c | A dress rehearsal with a real model in the AI's place (`npm run mb:rehearsal`, `REHEARSAL.md`) | Agent | Done locally (J515): through an isolated agent process, not the provider's API |
+ | 39 | Learning job: stats, Thompson sampling on the allowed list, versions | Agent | Done (stage 1–2 logic; not wired) |
+ | 40 | Retention and deletion planners | Agent | Done (executor not built) |
+-| 41 | Postgres store adapter, KV counters | Agent / BT | Coach store Done and proven on a throwaway Postgres (J517: `src/store/postgres.ts` behind the `Db` port, driver only in `scripts/db.ts`; `npm run mb:db-test` runs the store contract, nine database rules and one conversation compared with the in-memory store). Still in memory: the app tables (users, plans, chapters, check-ins, offers, reviews, media and export jobs, deletion requests), invites, sessions, the audit log and the outer rate limiter. Never run against a hosted database. |
++| 41 | Postgres store adapter, KV counters | Agent / BT | Coach store Done and proven on a throwaway Postgres (J517: `src/store/postgres.ts` behind the `Db` port, driver only in `scripts/db.ts`; `npm run mb:db-test` runs the store contract, nine database rules and one conversation compared with the in-memory store). Sign-in and the audit log too (J518: `src/store/postgresAuth.ts`: invites, refresh sessions, revocations, the audit chain; `authContract.ts`). Still in memory: the app tables (users, plans, chapters, check-ins, offers, reviews, media and export jobs, deletion requests) and the outer rate limiter. Never run against a hosted database. |
+ | 42 | Route handlers in `api/` with auth (thin, calling this folder) | Agent / BT | Handlers Done for all 25 routes (`src/http/app.ts`, J504), served only by the local server; the files in `api/` stay Open until phase 1 (the guard they call is built: `src/security/pipeline.ts`, J475) |
+ | 43 | `/api/config` POST token; `/admin` auth | Agent | Open (the existing P0) |
+ | 44 | Real AI adapter behind `AiClient` | Agent | Written and tested against made-up answers (J516: `src/ai/messagesClient.ts`, 22 tests; its request and response fit the official SDK's types, `scripts/provider-shape.ts`). **Never run against a provider**: no key exists (12). First run: `SETUP.md` step 3c |
+diff --git a/mini-backend/db/schema.sql b/mini-backend/db/schema.sql
+index b51b168..5da437b 100644
+--- a/mini-backend/db/schema.sql
++++ b/mini-backend/db/schema.sql
+@@ -67,7 +67,9 @@ create table devices (
+ create table sessions (
+   id              text primary key,
+   user_id         text not null references users(id) on delete cascade,
+-  device_id       text not null references devices(id) on delete cascade,
++  device_id       text references devices(id) on delete cascade,   -- null until the app sends a device binding
++  roles           text[] not null default '{user}',
++  amr             text[] not null default '{}',          -- how the person signed in ('invite', …)
+   refresh_hash    text not null unique,                 -- HMAC(pepper, refresh secret); rotated on every refresh
+   used_hashes     text[] not null default '{}',         -- earlier secrets: presenting one revokes the session (theft)
+   audience        text not null default 'user' check (audience in ('user','staff')),
+@@ -225,6 +227,15 @@ create table turn_replays (
+   primary key (user_id, client_turn_id)
+ );
+ 
++-- Access tokens and sessions refused before they run out (sign-out, a stolen refresh secret). Ids only.
++-- A KV store can take this over later; at MVP size a table is enough.
++create table revocations (
++  kind  text not null check (kind in ('token','session')),
++  id    text not null,
++  until timestamptz not null,
++  primary key (kind, id)
++);
++
+ -- ============================================================== coach state
+ 
+ -- What the coach holds about one person between turns (need, plan, chapters, check-ins, health notes,
+@@ -531,6 +542,7 @@ alter table budget_alerts      enable row level security;
+ alter table export_jobs        enable row level security;
+ alter table deletion_requests  enable row level security;
+ alter table coach_states       enable row level security;
++alter table revocations        enable row level security;
+ alter table rate_hits          enable row level security;
+ alter table counters           enable row level security;
+ alter table ops_alerts         enable row level security;
+diff --git a/mini-backend/db/security.sql b/mini-backend/db/security.sql
+index b977aba..0ceb319 100644
+--- a/mini-backend/db/security.sql
++++ b/mini-backend/db/security.sql
+@@ -136,6 +136,14 @@ create policy admin_read on aurelia.ops_alerts for select to aurelia_admin using
+ grant delete on aurelia.spend_daily to aurelia_job;
+ grant insert on aurelia.ops_alerts to aurelia_job;
+ create policy job_alert on aurelia.ops_alerts for insert to aurelia_job with check (true);
++-- Revocations are checked before anyone is known, on every request: ids and times only.
++grant select, insert, update on aurelia.revocations to aurelia_app;
++create policy app_revocations on aurelia.revocations for all to aurelia_app using (true) with check (true);
++grant select, delete on aurelia.revocations to aurelia_job;
++create policy job_all on aurelia.revocations for all to aurelia_job using (true) with check (true);
++-- Staff create invite codes (hash only; the code itself is shown once and never stored).
++grant insert on aurelia.invite_codes to aurelia_admin;
++create policy admin_create on aurelia.invite_codes for insert to aurelia_admin with check (used = 0 and revoked_at is null);
+ grant select on aurelia.feature_flags to aurelia_app;
+ create policy app_flags on aurelia.feature_flags for select to aurelia_app using (true);
+ 
+@@ -240,6 +248,20 @@ do $$ begin
+   execute format('create policy owner_seed on aurelia.consent_texts for insert to %I with check (true)', current_user);
+ end $$;
+ 
++-- ------------------------------------------------ a session, by its id
++-- A refresh arrives with a session id and a secret, before the person is known, so the own-rows policy
++-- cannot find the row. This function returns that one row and nothing else; the secret is still checked
++-- by the API against the stored hash.
++create or replace function aurelia.session_by_id(p_id text) returns setof aurelia.sessions
++language sql stable security definer set search_path = '' as $$
++  select * from aurelia.sessions where id = p_id
++$$;
++revoke all on function aurelia.session_by_id(text) from public;
++grant execute on function aurelia.session_by_id(text) to aurelia_app;
++do $$ begin
++  execute format('create policy owner_session_lookup on aurelia.sessions for select to %I using (true)', current_user);
++end $$;
++
+ -- --------------------------------------------------------- retention job
+ -- The SQL twin of src/jobs/retention.ts + retentionExecutor.ts, run by aurelia_job nightly.
+ -- Periods are the same constants (RETENTION_DAYS), pending legal review.
+diff --git a/mini-backend/scripts/store-check.ts b/mini-backend/scripts/store-check.ts
+index b4755bd..90a9e69 100644
+--- a/mini-backend/scripts/store-check.ts
++++ b/mini-backend/scripts/store-check.ts
+@@ -12,9 +12,11 @@ import { brainFollowingClient } from '../src/ai/mockClient.js'
+ import { loadCatalogue } from '../src/brain/catalogue.js'
+ import { TEST_LIMITS } from '../src/coach/limits.js'
+ import { handleCoachTurn, type TurnDeps } from '../src/coach/turn.js'
++import { AUTH_CONTRACT, runAuthContract } from '../src/store/authContract.js'
+ import { CONTRACT, runContract } from '../src/store/contract.js'
+ import { MemoryStore } from '../src/store/memory.js'
+ import { PgStore, type Db } from '../src/store/postgres.js'
++import { PgAudit, PgInvites, PgRevocations, PgSessions } from '../src/store/postgresAuth.js'
+ import type { AppStore } from '../src/store/types.js'
+ import { REPO_ROOT, fixedClock, idMaker } from '../src/testing/fixtures.js'
+ import { pgDb, poolFromEnv } from './db.js'
+@@ -53,6 +55,18 @@ async function main() {
+     say(false, (e as Error).message)
+   }
+ 
++  /* 1b · sign-in and the audit log */
++  const signer = 'usr_authcheck001'
++  await addUser(signer)
++  try {
++    const passed = await runAuthContract({ invites: new PgInvites(db), sessions: new PgSessions(db), revocations: new PgRevocations(db), audit: new PgAudit(db), userId: signer, nowMs: Date.now() })
++    for (const name of passed) say(true, name)
++  } catch (e) {
++    say(false, (e as Error).message)
++  }
++  say(await refused(() => db.run({ role: 'app' }, (sql) => sql.query('update aurelia.audit_log set action = $1 where seq = 1', ['x']))), 'the API cannot change an audit row')
++  say((await db.run({ role: 'app', userId: 'usr_contractB001' }, (sql) => sql.query('select 1 from aurelia.sessions'))).length === 0, "another person cannot list someone's sessions")
++
+   /* 2 · the database's own rules */
+   const [c, d] = ['usr_rlscheckC001', 'usr_rlscheckD001']
+   await addUser(c)
+@@ -132,7 +146,7 @@ async function main() {
+   const oks = (memory.replies as { status: number }[]).filter((r) => r.status === 200).length
+   say(oks === turns.length + 1 && memory.messages.length >= turns.length * 2 - 1, 'that conversation really ran', `${oks} replies, ${memory.messages.length} messages, ${memory.events.length} safety event(s)`)
+ 
+-  console.log(failed ? `\nPostgres store: ${failed} check(s) FAILED` : `\nPostgres store: all checks passed (${CONTRACT.length} contract, 9 database rules, 7 on the twin conversation)`)
++  console.log(failed ? `\nPostgres store: ${failed} check(s) FAILED` : `\nPostgres store: all checks passed (${CONTRACT.length} store contract, ${AUTH_CONTRACT.length} sign-in and audit contract, 11 database rules, 7 on the twin conversation)`)
+ }
+ 
+ main()
+diff --git a/mini-backend/src/audit/auditLog.ts b/mini-backend/src/audit/auditLog.ts
+index 3e99f30..730e796 100644
+--- a/mini-backend/src/audit/auditLog.ts
++++ b/mini-backend/src/audit/auditLog.ts
+@@ -44,6 +44,14 @@ export interface AuditStore {
+   all(): Promise<AuditEntry[]>
+ }
+ 
++/** Another request appended first: the entry is not the next link any more. Read the head again and retry. */
++export class AuditConflict extends Error {
++  constructor() {
++    super('Audit append: the entry is not the next link')
++    this.name = 'AuditConflict'
++  }
++}
++
+ const SAFE_FIELD = /^[A-Za-z0-9_.:@/-]{1,128}$/
+ 
+ export async function appendAudit(store: AuditStore, key: Buffer, input: AuditInput): Promise<AuditEntry> {
+@@ -51,11 +59,18 @@ export async function appendAudit(store: AuditStore, key: Buffer, input: AuditIn
+     // Ids and labels only: a sentence (or a person's words) in an audit field is a bug.
+     if (!SAFE_FIELD.test(input[f])) throw new Error(`Audit field ${f} must be an id or label`)
+   }
+-  const head = await store.head()
+-  const base = { ...input, seq: (head?.seq ?? 0) + 1, prevHash: head?.hash ?? GENESIS }
+-  const entry: AuditEntry = { ...base, hash: entryHash(key, base) }
+-  await store.append(entry)
+-  return entry
++  // Two requests can read the same head. The store refuses the second one; it then links to the new head.
++  for (let attempt = 1; ; attempt++) {
++    const head = await store.head()
++    const base = { ...input, seq: (head?.seq ?? 0) + 1, prevHash: head?.hash ?? GENESIS }
++    const entry: AuditEntry = { ...base, hash: entryHash(key, base) }
++    try {
++      await store.append(entry)
++      return entry
++    } catch (e) {
++      if (!(e instanceof AuditConflict) || attempt >= 5) throw e
++    }
++  }
+ }
+ 
+ export type ChainCheck = { ok: true; length: number; head: string } | { ok: false; brokenAt: number; reason: 'hash' | 'link' | 'sequence' }
+@@ -81,7 +96,7 @@ export class MemoryAudit implements AuditStore {
+   }
+   async append(e: AuditEntry) {
+     const head = this.rows.at(-1)
+-    if ((head?.hash ?? GENESIS) !== e.prevHash) throw new Error('Audit append: prev_hash is not the head')
++    if ((head?.hash ?? GENESIS) !== e.prevHash) throw new AuditConflict()
+     this.rows.push({ ...e })
+   }
+   async all() {
+diff --git a/mini-backend/src/security/security.test.ts b/mini-backend/src/security/security.test.ts
+index fb3739f..1113ce7 100644
+--- a/mini-backend/src/security/security.test.ts
++++ b/mini-backend/src/security/security.test.ts
+@@ -311,6 +311,6 @@ describe('audit log', () => {
+     const store = new MemoryAudit()
+     await expect(appendAudit(store, key, { ...entry(1), target: 'the person said they feel awful' })).rejects.toThrow(/id or label/)
+     await appendAudit(store, key, entry(1))
+-    await expect(store.append({ ...(await store.all())[0], seq: 2 })).rejects.toThrow(/head/)
++    await expect(store.append({ ...(await store.all())[0], seq: 2 })).rejects.toThrow(/not the next link/)
+   })
+ })
+diff --git a/mini-backend/src/store/authContract.test.ts b/mini-backend/src/store/authContract.test.ts
+new file mode 100644
+index 0000000..e6f900a
+--- /dev/null
++++ b/mini-backend/src/store/authContract.test.ts
+@@ -0,0 +1,12 @@
++import { describe, expect, it } from 'vitest'
++import { MemoryAudit } from '../audit/auditLog.js'
++import { MemoryInvites } from '../auth/invite.js'
++import { MemoryRevocations, MemorySessions } from '../auth/tokens.js'
++import { AUTH_CONTRACT, runAuthContract } from './authContract.js'
++
++describe('the sign-in and audit contract', () => {
++  it('the in-memory stores pass every check (the Postgres ones run the same list in npm run mb:db-test)', async () => {
++    const passed = await runAuthContract({ invites: new MemoryInvites(), sessions: new MemorySessions(), revocations: new MemoryRevocations(), audit: new MemoryAudit(), userId: 'usr_contractA001', nowMs: Date.parse('2026-12-27T20:00:00Z') })
++    expect(passed).toHaveLength(AUTH_CONTRACT.length)
++  })
++})
+diff --git a/mini-backend/src/store/authContract.ts b/mini-backend/src/store/authContract.ts
+new file mode 100644
+index 0000000..fc9ce51
+--- /dev/null
++++ b/mini-backend/src/store/authContract.ts
+@@ -0,0 +1,117 @@
++// The checks the sign-in and audit stores must pass, in memory (authContract.test.ts) and on Postgres
++// (scripts/store-check.ts). They drive the real functions (redeem, refresh, sign out, append), not the
++// stores alone, so what is proven is the behaviour a person meets.
++
++import assert from 'node:assert/strict'
++import { randomBytes } from 'node:crypto'
++import { AuditConflict, appendAudit, verifyChain, type AuditStore } from '../audit/auditLog.js'
++import { SCRYPT_TEST, createInvite, redeemInvite, type InviteStore } from '../auth/invite.js'
++import { createSession, rotateRefresh, signOut, type AccessClaims, type RevocationStore, type SessionStore } from '../auth/tokens.js'
++import { MemoryWindowStore, SlidingWindowLimiter } from '../ratelimit/limiter.js'
++
++export interface AuthWorld {
++  invites: InviteStore
++  sessions: SessionStore
++  revocations: RevocationStore
++  audit: AuditStore
++  /** A person who already exists (sessions belong to someone). */
++  userId: string
++  nowMs: number
++}
++
++const DAY = 86_400_000
++const key = (n: number) => `d-${String(n).padStart(4, '0')}-${randomBytes(24).toString('base64url')}`
++
++export const AUTH_CONTRACT: { name: string; run: (w: AuthWorld) => Promise<void> }[] = [
++  {
++    name: 'invite: the right code works as many times as it allows and no more; a wrong code never does',
++    async run({ invites, nowMs }) {
++      const pepper = randomBytes(32)
++      const deps = () => ({ store: invites, limiter: new SlidingWindowLimiter(new MemoryWindowStore()), pepper, nowMs })
++      const { code, record } = await createInvite(pepper, { cohort: 'contract-1', maxUses: 2, params: SCRYPT_TEST }, nowMs)
++      await invites.put(record)
++      assert.deepEqual(await invites.get(record.lookup), record)
++      const wrong = code.slice(0, 7) + (code[7] === 'A' ? 'B' : 'A')
++      assert.equal((await redeemInvite({ code: wrong, deviceKey: key(1), ip: '10.0.0.1' }, deps())).ok, false)
++      const first = await redeemInvite({ code, deviceKey: key(2), ip: '10.0.0.2' }, deps())
++      assert.equal(first.ok && first.cohort, 'contract-1')
++      assert.equal((await redeemInvite({ code, deviceKey: key(3), ip: '10.0.0.3' }, deps())).ok, true)
++      assert.equal((await redeemInvite({ code, deviceKey: key(4), ip: '10.0.0.4' }, deps())).ok, false)
++      assert.equal(await invites.consume(record.lookup, nowMs), false)
++    },
++  },
++  {
++    name: 'invite: an expired code is refused',
++    async run({ invites, nowMs }) {
++      const pepper = randomBytes(32)
++      const { record } = await createInvite(pepper, { cohort: 'contract-1', params: SCRYPT_TEST }, nowMs - 30 * DAY)
++      await invites.put(record)
++      assert.ok(record.expiresAtMs < nowMs)
++      assert.equal(await invites.consume(record.lookup, nowMs), false)
++    },
++  },
++  {
++    name: 'session: a refresh gives a new secret; the old secret used again closes the session (theft)',
++    async run({ sessions, revocations, userId, nowMs }) {
++      const pepper = randomBytes(32)
++      const made = await createSession(sessions, pepper, { userId, aud: 'user', roles: ['user'], amr: ['invite'], sessionId: 'dev_contract0001' }, nowMs)
++      assert.deepEqual(await sessions.get('dev_contract0001'), made.session)
++      assert.equal(await sessions.get('dev_contract9999'), null)
++      const second = await rotateRefresh(sessions, pepper, made.refreshToken, nowMs + 60_000, revocations)
++      assert.equal(second.ok, true)
++      if (!second.ok) return
++      assert.notEqual(second.refreshToken, made.refreshToken)
++      assert.equal((await sessions.get('dev_contract0001'))?.usedHashes.length, 1)
++      const replayed = await rotateRefresh(sessions, pepper, made.refreshToken, nowMs + 120_000, revocations)
++      assert.equal(replayed.ok, false)
++      const closed = await sessions.get('dev_contract0001')
++      assert.equal(closed?.revokeReason, 'reuse_detected')
++      assert.equal((await rotateRefresh(sessions, pepper, second.refreshToken, nowMs + 180_000, revocations)).ok, false)
++    },
++  },
++  {
++    name: 'session: signing out closes it and refuses its tokens until they would have run out',
++    async run({ sessions, revocations, userId, nowMs }) {
++      const pepper = randomBytes(32)
++      const made = await createSession(sessions, pepper, { userId, aud: 'user', roles: ['user'], amr: ['invite'], sessionId: 'dev_contract0002' }, nowMs)
++      const claims: AccessClaims = { sub: userId, aud: 'user', roles: ['user'], amr: ['invite'], sid: 'dev_contract0002', jti: 'jti_contract0002', iat: Math.floor(nowMs / 1000), exp: Math.floor(nowMs / 1000) + 900 }
++      assert.equal(await revocations.isSessionRevoked('dev_contract0002', nowMs), false)
++      await signOut(sessions, revocations, claims, nowMs)
++      assert.equal((await sessions.get('dev_contract0002'))?.revokeReason, 'sign_out')
++      assert.equal(await revocations.isSessionRevoked('dev_contract0002', nowMs + 1000), true)
++      assert.equal(await revocations.isTokenRevoked('jti_contract0002', nowMs + 1000), true)
++      assert.equal(await revocations.isTokenRevoked('jti_contract0002', nowMs + 365 * DAY), false)
++      assert.equal(await revocations.isTokenRevoked('jti_other', nowMs), false)
++      assert.equal((await rotateRefresh(sessions, pepper, made.refreshToken, nowMs + 2000, revocations)).ok, false)
++    },
++  },
++  {
++    name: 'audit: entries chain, the chain verifies, a row that is not the next link is refused, two writers at once both land',
++    async run({ audit, nowMs }) {
++      const k = randomBytes(32)
++      const at = new Date(nowMs).toISOString().replace(/\.\d{3}Z$/, 'Z')
++      const entry = (action: string) => ({ at, actorRole: 'staff', actorId: 'staff_contract', action, target: 'usr_contract0001', result: 'ok' as const, requestId: 'req_contract0001' })
++      const first = await appendAudit(audit, k, entry('admin.one'))
++      await appendAudit(audit, k, entry('admin.two'))
++      await assert.rejects(() => audit.append({ ...first, action: 'admin.forged' }), AuditConflict)
++      await Promise.all([appendAudit(audit, k, entry('admin.three')), appendAudit(audit, k, entry('admin.four'))])
++      const all = await audit.all()
++      assert.equal(all.length, 4)
++      assert.deepEqual(verifyChain(all, k), { ok: true, length: 4, head: all[3].hash })
++      assert.equal((await audit.head())?.seq, 4)
++    },
++  },
++]
++
++export async function runAuthContract(w: AuthWorld): Promise<string[]> {
++  const passed: string[] = []
++  for (const c of AUTH_CONTRACT) {
++    try {
++      await c.run(w)
++    } catch (e) {
++      throw new Error(`auth contract failed at "${c.name}": ${e instanceof Error ? e.message : String(e)}`)
++    }
++    passed.push(c.name)
++  }
++  return passed
++}
+diff --git a/mini-backend/src/store/postgresAuth.ts b/mini-backend/src/store/postgresAuth.ts
+new file mode 100644
+index 0000000..4308966
+--- /dev/null
++++ b/mini-backend/src/store/postgresAuth.ts
+@@ -0,0 +1,150 @@
++// Sign-in and the audit log on Postgres: invite codes, refresh sessions, revocations and the hash-chained
++// audit log. Same `Db` port as postgres.ts (no driver here), same interfaces as the in-memory classes in
++// auth/invite.ts, auth/tokens.ts and audit/auditLog.ts; authContract.ts holds the checks both must pass.
++//
++// Who does what in the database:
++// - an invite is created by staff (admin role) and read and used by the API before anyone is signed in;
++// - a session is written as the person it belongs to, and found by its id through `aurelia.session_by_id`
++//   (a refresh arrives before the person is known);
++// - the audit log is insert-only for the API; the database itself refuses a row that is not the next link.
++
++import { AuditConflict, type AuditEntry, type AuditStore } from '../audit/auditLog.js'
++import type { InviteRecord, InviteStore } from '../auth/invite.js'
++import { SESSION_ABSOLUTE_S, type RevocationStore, type SessionRecord, type SessionStore } from '../auth/tokens.js'
++import type { Db } from './postgres.js'
++
++type Row = Record<string, unknown>
++const ms = (v: unknown) => new Date(v as string | Date).getTime()
++const isoOf = (v: unknown) => new Date(v as string | Date).toISOString().replace('.000Z', 'Z')
++
++export class PgInvites implements InviteStore {
++  private db: Db
++  constructor(db: Db) {
++    this.db = db
++  }
++
++  /** Only a code that can still be used is visible to the API: an expired or revoked one reads as absent. */
++  async get(lookup: string): Promise<InviteRecord | null> {
++    const rows = await this.db.run({ role: 'app' }, (sql) => sql.query('select * from aurelia.invite_codes where lookup = $1', [lookup]))
++    if (!rows.length) return null
++    const r = rows[0]
++    return {
++      lookup: r.lookup as string, salt: r.salt as string, hash: r.code_hash as string, params: r.hash_params as InviteRecord['params'], cohort: r.cohort as string,
++      maxUses: Number(r.max_uses), used: Number(r.used), expiresAtMs: ms(r.expires_at), revokedAtMs: r.revoked_at === null ? null : ms(r.revoked_at), createdAtMs: ms(r.created_at),
++    }
++  }
++
++  async put(rec: InviteRecord) {
++    await this.db.run({ role: 'admin' }, (sql) =>
++      sql.query(
++        `insert into aurelia.invite_codes (lookup, salt, code_hash, hash_params, cohort, max_uses, used, expires_at, created_at)
++         values ($1, $2, $3, $4::jsonb, $5, $6, 0, $7, $8)`,
++        [rec.lookup, rec.salt, rec.hash, JSON.stringify(rec.params), rec.cohort, rec.maxUses, new Date(rec.expiresAtMs), new Date(rec.createdAtMs)],
++      ),
++    )
++  }
++
++  /** One statement, so two people redeeming the last use at the same moment cannot both succeed. */
++  async consume(lookup: string, nowMs: number) {
++    const rows = await this.db.run({ role: 'app' }, (sql) =>
++      sql.query('update aurelia.invite_codes set used = used + 1 where lookup = $1 and revoked_at is null and expires_at > $2 and used < max_uses returning used', [lookup, new Date(nowMs)]),
++    )
++    return rows.length === 1
++  }
++}
++
++const sessionOf = (r: Row): SessionRecord => ({
++  id: r.id as string, userId: r.user_id as string, aud: r.audience as SessionRecord['aud'], roles: r.roles as string[], amr: r.amr as string[],
++  currentHash: r.refresh_hash as string, usedHashes: r.used_hashes as string[], createdAtMs: ms(r.created_at), lastUsedAtMs: ms(r.last_used_at),
++  revokedAtMs: r.revoked_at === null ? null : ms(r.revoked_at), revokeReason: (r.revoke_reason as string | null) ?? null,
++})
++
++/** Participants' sessions. Staff sign in through the organisation's own sign-in, not through this table. */
++export class PgSessions implements SessionStore {
++  private db: Db
++  constructor(db: Db) {
++    this.db = db
++  }
++
++  async get(id: string): Promise<SessionRecord | null> {
++    const rows = await this.db.run({ role: 'app' }, (sql) => sql.query('select * from aurelia.session_by_id($1)', [id]))
++    return rows.length ? sessionOf(rows[0]) : null
++  }
++
++  async put(s: SessionRecord) {
++    await this.db.run({ role: 'app', userId: s.userId }, (sql) =>
++      sql.query(
++        `insert into aurelia.sessions (id, user_id, roles, amr, refresh_hash, used_hashes, audience, last_used_at, expires_at, revoked_at, revoke_reason, created_at)
++         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
++         on conflict (id) do update set refresh_hash = excluded.refresh_hash, used_hashes = excluded.used_hashes, last_used_at = excluded.last_used_at,
++           revoked_at = excluded.revoked_at, revoke_reason = excluded.revoke_reason`,
++        [s.id, s.userId, s.roles, s.amr, s.currentHash, s.usedHashes, s.aud, new Date(s.lastUsedAtMs), new Date(s.createdAtMs + SESSION_ABSOLUTE_S[s.aud] * 1000),
++          s.revokedAtMs === null ? null : new Date(s.revokedAtMs), s.revokeReason, new Date(s.createdAtMs)],
++      ),
++    )
++  }
++}
++
++export class PgRevocations implements RevocationStore {
++  private db: Db
++  constructor(db: Db) {
++    this.db = db
++  }
++  private async set(kind: 'token' | 'session', id: string, untilMs: number) {
++    await this.db.run({ role: 'app' }, (sql) =>
++      sql.query('insert into aurelia.revocations (kind, id, until) values ($1, $2, $3) on conflict (kind, id) do update set until = greatest(aurelia.revocations.until, excluded.until)', [kind, id, new Date(untilMs)]),
++    )
++  }
++  private async has(kind: 'token' | 'session', id: string, nowMs: number) {
++    const rows = await this.db.run({ role: 'app' }, (sql) => sql.query('select 1 from aurelia.revocations where kind = $1 and id = $2 and until > $3', [kind, id, new Date(nowMs)]))
++    return rows.length > 0
++  }
++  revokeToken(jti: string, untilMs: number) {
++    return this.set('token', jti, untilMs)
++  }
++  isTokenRevoked(jti: string, nowMs: number) {
++    return this.has('token', jti, nowMs)
++  }
++  revokeSession(sid: string, untilMs: number) {
++    return this.set('session', sid, untilMs)
++  }
++  isSessionRevoked(sid: string, nowMs: number) {
++    return this.has('session', sid, nowMs)
++  }
++}
++
++const auditOf = (r: Row): AuditEntry => ({
++  seq: Number(r.seq), at: isoOf(r.at), actorRole: r.actor_role as string, actorId: r.actor_id as string, action: r.action as string, target: r.target as string,
++  result: r.result as AuditEntry['result'], requestId: r.request_id as string, prevHash: r.prev_hash as string, hash: r.hash as string,
++})
++
++export class PgAudit implements AuditStore {
++  private db: Db
++  constructor(db: Db) {
++    this.db = db
++  }
++  async head() {
++    const rows = await this.db.run({ role: 'admin' }, (sql) => sql.query('select * from aurelia.audit_log order by seq desc limit 1'))
++    return rows.length ? auditOf(rows[0]) : null
++  }
++  /** The database checks the link itself; when another request wrote first, the caller reads the head again and retries. */
++  async append(e: AuditEntry) {
++    try {
++      await this.db.run({ role: 'app' }, (sql) =>
++        sql.query(
++          `insert into aurelia.audit_log (seq, actor_role, actor_id, action, target, result, request_id, at, prev_hash, hash)
++           values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
++          [e.seq, e.actorRole, e.actorId, e.action, e.target, e.result, e.requestId, e.at, e.prevHash, e.hash],
++        ),
++      )
++    } catch (err) {
++      const text = err instanceof Error ? err.message : String(err)
++      if (/audit_log: (seq|prev_hash)|duplicate key/.test(text)) throw new AuditConflict()
++      throw err
++    }
++  }
++  async all() {
++    const rows = await this.db.run({ role: 'admin' }, (sql) => sql.query('select * from aurelia.audit_log order by seq'))
++    return rows.map(auditOf)
++  }
++}

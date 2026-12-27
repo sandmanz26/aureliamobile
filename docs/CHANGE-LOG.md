@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-27 — Sign-in and the audit log on Postgres (U397, J518)
+
+- `web_app` and `admin_cms`: `mini-backend/` only. Never deployed, never imported by the app, never run against a hosted database. Nothing on `web_prod` or `mobile_app`.
+
 ### 2026-12-27 — The coach’s store on Postgres (U396, J517)
 
 - `web_app` and `admin_cms`: `mini-backend/` (store, schema, scripts) and one dev dependency. Never deployed, never imported by the app, never run against a hosted database. Nothing on `web_prod` or `mobile_app`.
