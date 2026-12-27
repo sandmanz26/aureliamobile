@@ -54,6 +54,44 @@ Expected: twelve lines starting with `ok`, the coach's words, one offer, and `Al
 Ctrl+C: everything it held is gone. This is phase 0 only: in memory, mock AI, `127.0.0.1`. Never point a real person
 at it.
 
+### 3c · The same, with the real AI (when there is a key; still your own machine)
+
+The adapter for a real provider is written (`src/ai/messagesClient.ts`, J516) and has never called one: no key has
+existed. These three steps are how it is tried for the first time. Every reply is billed to the key.
+
+1. Put the key and the model ids in your shell for this terminal only, never in a file that git tracks:
+
+```bash
+export AI_API_KEY=...            # the provider key
+export AI_MODEL_MID=...          # the provider's model id for the mid tier (the coach)
+export AI_MODEL_SMALL=...        # the provider's model id for the small tier
+```
+
+2. Ask the provider two small questions:
+
+```bash
+npm run mb:ai-check
+```
+
+Expected: two lines with a tool call or a word count, the time, and the tokens read and written; the second line
+should show tokens read "from the cache". Then `The real AI answers.` If it says `FAILED`, the line names why
+(`bad_response` with 401 is the key; with 404 a model id).
+
+3. Run the backend on it, then the rehearsal through it:
+
+```bash
+npm run mb:dev -- --ai=real
+```
+
+and, from `/` with `SCRATCH_9D` set to a scratch folder (as in `REHEARSAL.md`):
+
+```bash
+REHEARSAL_AI=real npm run mb:rehearsal -- <bank.json> <out.json> 14 2
+```
+
+Start with 14 people, 2 at a time. Compare what comes out with `rehearsal/run-2-brain-v6.json`: offers outside the
+allowed list must be 0 and every crisis message must be answered by the safety script.
+
 ### 4 · (Optional) Prove the database rules on a throwaway database
 ```bash
 npm run mb:db-test

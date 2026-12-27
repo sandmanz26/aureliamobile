@@ -8,7 +8,10 @@ import { loadCatalogue } from '../src/brain/catalogue.js'
 import { LOCAL_ORIGIN, localWorld } from '../src/http/local.js'
 
 const port = Number(process.argv[2] ?? 8787)
-const world = localWorld({ catalogue: loadCatalogue((process.env.BRAIN_VERSION as 'v2' | 'v6' | undefined) ?? 'v6', resolve(import.meta.dirname, '../..')), aiEnabled: !process.argv.includes('--no-ai') })
+const real = process.argv.includes('--ai=real')
+// `--ai=real`: the provider adapter, with the key and model ids from the environment (scripts/provider.ts).
+const ai = real ? await (await import('./provider.js')).realClient() : undefined
+const world = localWorld({ ai, catalogue: loadCatalogue((process.env.BRAIN_VERSION as 'v2' | 'v6' | undefined) ?? 'v6', resolve(import.meta.dirname, '../..')), aiEnabled: !process.argv.includes('--no-ai') })
 const MAX_BODY = 64 * 1024
 
 const server = createServer((req, res) => {
@@ -31,7 +34,7 @@ const server = createServer((req, res) => {
 server.listen(port, '127.0.0.1', async () => {
   const code = await world.invite()
   console.log(`Aurelia mini backend, local, in memory. http://127.0.0.1:${port}/v1`)
-  console.log(`AI: ${world.deps.flags.aiEnabled ? 'mock that follows the brain' : 'off (the virtual brain answers)'} · media: off`)
+  console.log(`AI: ${world.deps.flags.aiEnabled ? real ? 'REAL provider (key from the environment; every reply is billed)' : 'mock that follows the brain' : 'off (the virtual brain answers)'} · media: off`)
   console.log(`One invite code for this run (single use, gone on restart): ${code}`)
   console.log('Try:  npm run mb:smoke   (walks a first evening against this server)')
 })

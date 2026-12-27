@@ -74,7 +74,7 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend 
 | 41 | Postgres store adapter, KV counters | Agent / BT | Open (the in-memory world runs every route, J504; the KV sliding-window limiter and its fake-Redis test exist, J475; the adapter does not) |
 | 42 | Route handlers in `api/` with auth (thin, calling this folder) | Agent / BT | Handlers Done for all 25 routes (`src/http/app.ts`, J504), served only by the local server; the files in `api/` stay Open until phase 1 (the guard they call is built: `src/security/pipeline.ts`, J475) |
 | 43 | `/api/config` POST token; `/admin` auth | Agent | Open (the existing P0) |
-| 44 | Real AI adapter behind `AiClient` | Agent | Blocked (12). The turn itself has now run with a real model through a rehearsal stand-in (J515, `REHEARSAL.md`); the provider's own adapter has not been written |
+| 44 | Real AI adapter behind `AiClient` | Agent | Written and tested against made-up answers (J516: `src/ai/messagesClient.ts`, 22 tests; its request and response fit the official SDK's types, `scripts/provider-shape.ts`). **Never run against a provider**: no key exists (12). First run: `SETUP.md` step 3c |
 | 45 | Media adapter with QA, moderation, licence records, budget stop | Agent | Blocked (13, 33) |
 | 46 | Client: consent screens, chat on the API, Play card, check-ins, behind `RELEASES` (off on production) | Agent | Open |
 | 47 | Service worker rule: never cache `/v1` | Agent | Open |

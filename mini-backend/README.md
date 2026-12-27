@@ -49,7 +49,7 @@ codes.
 | Diagram box (section 2) | Here |
 | --- | --- |
 | Real user · consent first · English only | `api/openapi.yaml` auth and consent routes; `SAFETY-PRIVACY.md` consent texts; `db/schema.sql` `consent_texts`, `consents` |
-| Mini backend · secure AI proxy (key on server, rate limits, fallback to virtual brain) | `src/coach/turn.ts` (the turn), `src/ai/client.ts` (provider-agnostic), `src/coach/limits.ts` (rate limits, budget caps), `src/brain/virtualBrain.ts` (fallback) |
+| Mini backend · secure AI proxy (key on server, rate limits, fallback to virtual brain) | `src/coach/turn.ts` (the turn), `src/ai/client.ts` (provider-agnostic), `src/ai/messagesClient.ts` (the adapter for a real provider, J516; the SDK and the key only in `scripts/provider.ts`), `src/coach/limits.ts` (rate limits, budget caps), `src/brain/virtualBrain.ts` (fallback) |
 | Safety screen · runs before any AI | `src/safety/screen.ts` (the app's v11 patterns, parity-tested against `src/admin/data/safetyScreen.ts`) |
 | Aurelia brain · tools · rejects any id not in the catalogue | `src/brain/catalogue.ts` (v2, v3, v4, and **v6**: the pack the app's design v19 to v21 read), `src/brain/v6.ts` (the plan's lists per stage, length and health note, and the arc; held equal to the app's by a test), `src/brain/tools.ts` (six tools: five from the coach chat artifact, and `flag_risk`, J515) |
 | Judge + checks (automatic gates) | `src/coach/validate.ts` (ids, catalogue only, claims, length, one question) |

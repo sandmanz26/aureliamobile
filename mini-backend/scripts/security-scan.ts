@@ -93,7 +93,10 @@ for (const f of walk(join(ROOT, 'mini-backend')).filter((x) => /\.(ts|mjs)$/.tes
     if (spec.startsWith('node:')) continue
     const name = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0]
     const isTestOrScript = /\.test\.ts$|\/scripts\//.test(f)
-    if (RUNTIME_ALLOWED.has(name) || (isTestOrScript && DEV_ALLOWED.has(name)) || spec.startsWith('/opt/')) continue
+    // J516: two files may name the AI provider's official SDK, and only they: the wiring, and the compile-time check
+    // of the adapter against the SDK's types (a type import, which is erased). src/ stays free of it.
+    const isProviderWiring = ['mini-backend/scripts/provider.ts', 'mini-backend/scripts/provider-shape.ts'].includes(relative(ROOT, f)) && name === '@anthropic-ai/sdk'
+    if (RUNTIME_ALLOWED.has(name) || (isTestOrScript && DEV_ALLOWED.has(name)) || spec.startsWith('/opt/') || isProviderWiring) continue
     imports.push(`${relative(ROOT, f)} → ${spec}`)
   }
 }

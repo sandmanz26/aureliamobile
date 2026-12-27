@@ -12,6 +12,7 @@ import { loadCatalogue } from '../src/brain/catalogue.js'
 import { TEST_LIMITS } from '../src/coach/limits.js'
 import { validateReply } from '../src/coach/validate.js'
 import { LOCAL_ORIGIN, localWorld } from '../src/http/local.js'
+import type { AiClient } from '../src/ai/client.js'
 import { agentClient, type StepLog } from './agent-client.js'
 
 const [bankPath, outPath, limitArg = '999', parArg = '4', skipArg = '0', brainArg = 'v6'] = process.argv.slice(2)
@@ -31,8 +32,27 @@ const steps: StepLog[] = []
 let offset = 0
 // A model reached through a command-line process answers far slower than an API. The limits that guard cost stay;
 // the two clocks are widened so that slowness here is not read as the provider failing.
-const limits = { ...TEST_LIMITS, stepTimeoutMs: 150_000, turnDeadlineMs: 600_000, turnsPerMinute: 1000 }
-const world = localWorld({ catalogue: cat, nowMs: () => Date.now() + offset, limits, ai: agentClient(callAgent, { tag: () => tagStore.getStore() ?? '?', log: (s) => steps.push(s), timeoutMs: 140_000 }) })
+// REHEARSAL_AI=real: the provider adapter (scripts/provider.ts), with the backend's own clocks, so latency is the real one.
+const REAL = process.env.REHEARSAL_AI === 'real'
+const limits = REAL ? { ...TEST_LIMITS, turnsPerMinute: 1000 } : { ...TEST_LIMITS, stepTimeoutMs: 150_000, turnDeadlineMs: 600_000, turnsPerMinute: 1000 }
+const tag = () => tagStore.getStore() ?? '?'
+/** The same step log for the real adapter as the stand-in writes for itself. */
+const logged = (inner: AiClient): AiClient => ({
+  provider: inner.provider,
+  async step(req, signal) {
+    const t0 = Date.now()
+    try {
+      const s = await inner.step(req, signal)
+      steps.push({ tag: tag(), ms: Date.now() - t0, in: s.usage.inputTokens, out: s.usage.outputTokens, tools: s.toolCalls.map((c) => c.name), text: s.text })
+      return s
+    } catch (e) {
+      steps.push({ tag: tag(), ms: Date.now() - t0, in: 0, out: 0, tools: [], text: '', error: e instanceof Error ? e.message : String(e) })
+      throw e
+    }
+  },
+})
+const ai = REAL ? logged(await (await import('./provider.js')).realClient()) : agentClient(callAgent, { tag, log: (s) => steps.push(s), timeoutMs: 140_000 })
+const world = localWorld({ catalogue: cat, nowMs: () => Date.now() + offset, limits, ai })
 
 const WANT: Record<string, string> = { sleep: 'I want help with my sleep.', stress: 'I want help with stress.', worry: 'I want help with worrying too much.', mood: 'I want help with low mood.' }
 const HEALTH: Record<string, string> = { breathing: 'I have asthma.', pregnancy: 'I am pregnant.', pain: 'I have long-term pain.', mobility: 'Walking is hard for me.', panic: 'I get panic attacks.', hearing: 'I am hard of hearing.', 'low-vision': 'I do not see well.', heart: 'I have a heart condition.' }

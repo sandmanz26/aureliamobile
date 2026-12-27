@@ -256,7 +256,7 @@ async function turn(userId: string, rawInput: unknown, deps: TurnDeps, requestId
         if (step.toolCalls.length) {
           callsThisTurn += step.toolCalls.length
           if (callsThisTurn > limits.maxToolCallsPerTurn) throw new AiError('bad_response', 'tool call cap')
-          messages.push({ role: 'assistant', content: step.text, toolCalls: step.toolCalls })
+          messages.push({ role: 'assistant', content: step.text, toolCalls: step.toolCalls, providerState: step.providerState })
           step.toolCalls.forEach((call, i) => {
             const id = String(call?.id ?? `call_${i}`).slice(0, 64)
             if (i >= limits.maxToolCallsPerStep) {

@@ -6,16 +6,17 @@
 // tool calls → run them in the brain → call again), so every tool result goes
 // through the brain's checks and every step is logged with its own usage.
 //
-// No real implementation lives in this folder: no SDK, no key, no network. A
-// real adapter reads its key from an environment variable named in SECURITY.md
-// and is added only at ROLLOUT.md phase 2.
+// No SDK, no key and no network live in this folder. The adapter for a real
+// provider (messagesClient.ts, J516) is given the provider's call as an argument;
+// the one file that imports an SDK and reads a key is scripts/provider.ts, and a
+// route file will do the same at ROLLOUT.md phase 2.
 
 import type { ModelTier } from '../contracts/common.js'
 import type { ToolDef } from '../brain/tools.js'
 
 export type AiMessage =
   | { role: 'user'; content: string }
-  | { role: 'assistant'; content: string; toolCalls?: AiToolCall[] }
+  | { role: 'assistant'; content: string; toolCalls?: AiToolCall[]; /** What the provider returned for this step, passed back unchanged within the turn (AiStep.providerState). */ providerState?: unknown }
   | { role: 'tool'; toolCallId: string; name: string; content: string }
 
 export interface AiToolCall {
@@ -48,6 +49,11 @@ export interface AiStep {
   usage: AiUsage
   /** The provider's own request id, for support; never shown to the person. */
   providerRef?: string
+  /**
+   * The provider's own form of this step (for instance its content blocks, reasoning included). The turn hands it
+   * back with the assistant message on the next call of the same turn and never reads, stores or shows it.
+   */
+  providerState?: unknown
 }
 
 export interface AiClient {

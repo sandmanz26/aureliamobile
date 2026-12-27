@@ -80,8 +80,9 @@ nothing else.
 
 ## What is still needed before a provider's key makes this live
 
-1. The provider adapter behind `AiClient` (checklist 44): real tool calls instead of the JSON line, prompt caching,
-   the provider's refusal signal. Then this same rehearsal, through it.
+1. ~~The provider adapter behind `AiClient` (checklist 44).~~ Written since (J516): real tool calls, the prompt marked
+   for the provider's cache, the refusal signal, the model's own step handed back unchanged. It has never called a
+   provider. With a key: `SETUP.md` step 3c, which ends in this same rehearsal run through it (`REHEARSAL_AI=real`).
 2. Everything else on `CHECKLIST.md` that is Open or Blocked: the database adapter, the route files, the app's own
    screens, monitoring, and the clinical and legal reviews.
 

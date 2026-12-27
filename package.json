@@ -23,6 +23,7 @@
     "mb:check": "tsc -b mini-backend/tsconfig.json && vitest run --maxWorkers=2 mini-backend && node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/config-dry-run.ts && npm run mb:security",
     "mb:dev": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/local-server.ts",
     "mb:smoke": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/smoke.ts",
+    "mb:ai-check": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/ai-check.ts",
     "mb:rehearsal": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/rehearsal.ts",
     "mb:doctor": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/doctor.ts",
     "mb:security": "node --import ./mini-backend/scripts/register.mjs mini-backend/scripts/security-scan.ts",
@@ -43,6 +44,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@figma/code-connect": "^2.0.2",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-query-devtools": "^5.104.5",
