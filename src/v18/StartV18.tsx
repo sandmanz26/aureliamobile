@@ -29,8 +29,8 @@ const WHY: Record<string, string> = {
   mood: 'You chose a low mood. Each evening is one short practice, small enough for a heavy day.',
 }
 const ICONS: Record<string, LucideIcon> = { sleep: Moon, stress: Wind, worry: HeartPulse, mood: Sun }
-const INK = 'text-[#331B04]'
-const SOFT = 'text-[#6B5A49]'
+const INK = 'text-dusk-ink'
+const SOFT = 'text-dusk-muted'
 /** Long enough to see what you chose light up, short enough not to wait. */
 const CHOSEN_MS = 420
 
@@ -92,12 +92,12 @@ export default function StartV18() {
       <PageMeta title="Start your first plan" />
       <div className="flex w-full flex-1 flex-col lg:max-w-[520px] lg:flex-none lg:rounded-32 lg:bg-white/70 lg:shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]">
         <header className="flex h-64 shrink-0 items-center gap-12 px-20">
-          <button type="button" aria-label={index > 0 ? 'Back' : 'Close'} onClick={() => (index > 0 ? go(ORDER[index - 1], true) : navigate('/home'))} className="v18-card u-press flex size-44 shrink-0 items-center justify-center rounded-full text-[#331B04]">
+          <button type="button" aria-label={index > 0 ? 'Back' : 'Close'} onClick={() => (index > 0 ? go(ORDER[index - 1], true) : navigate('/home'))} className="v18-card u-press flex size-44 shrink-0 items-center justify-center rounded-full text-dusk-ink">
             <ArrowLeft size={18} />
           </button>
           <div className="flex flex-1 items-center gap-6" role="progressbar" aria-label="Steps" aria-valuemin={1} aria-valuemax={4} aria-valuenow={index + 1}>
             {ORDER.map((s, i) => (
-              <span key={s} className="h-4 flex-1 overflow-hidden rounded-full bg-[#331B04]/10">
+              <span key={s} className="h-4 flex-1 overflow-hidden rounded-full bg-dusk-ink/10">
                 <span className="v18-gold block h-full rounded-full transition-transform duration-500 ease-out" style={{ transform: `scaleX(${i <= index ? 1 : 0})`, transformOrigin: 'left' }} />
               </span>
             ))}
@@ -130,7 +130,7 @@ export default function StartV18() {
                         }}
                         className="v18-card v18-choice flex min-h-[72px] w-full items-center gap-14 rounded-24 px-16 text-left"
                       >
-                        <span className="v18-choice-icon flex size-44 shrink-0 items-center justify-center rounded-full bg-[#FFF3D6] text-[#8A4B08]" aria-hidden="true">{on ? <Check size={20} strokeWidth={2.4} className="text-[#331B04]" /> : <Icon size={21} strokeWidth={1.6} />}</span>
+                        <span className="v18-choice-icon flex size-44 shrink-0 items-center justify-center rounded-full bg-[#FFF3D6] text-[#8A4B08]" aria-hidden="true">{on ? <Check size={20} strokeWidth={2.4} className="text-dusk-ink" /> : <Icon size={21} strokeWidth={1.6} />}</span>
                         <span className="min-w-0 flex-1">
                           <span className={`block text-[17px] font-medium leading-[24px] ${INK}`}>{k.choice}</span>
                           <span className={`block text-[14px] leading-[20px] ${SOFT}`}>Towards {k.good}</span>
@@ -285,7 +285,7 @@ function PlanV18({ flip, minutes, health, v19, v20, onBegin, onOther }: { health
 
       <section aria-label="Five lights on the way" className="v18-in v18-card mt-12 rounded-24 px-16 pb-14 pt-12" style={{ '--d': 720 } as React.CSSProperties}>
         <ol className="relative flex items-center justify-between">
-          <span aria-hidden="true" className="absolute inset-x-16 top-1/2 h-2 -translate-y-1/2 rounded-full bg-[#EADFCF]" />
+          <span aria-hidden="true" className="absolute inset-x-16 top-1/2 h-2 -translate-y-1/2 rounded-full bg-dusk-line" />
           <span aria-hidden="true" className="v18-gold absolute left-16 top-1/2 h-2 -translate-y-1/2 rounded-full transition-[width] duration-500 ease-out" style={{ width: `calc((100% - 32px) * ${Math.max(0, lit - 1) / (path.length - 1)})` }} />
           {path.map((m, i) => (
             <li key={m.id} className="relative">
@@ -304,7 +304,7 @@ function PlanV18({ flip, minutes, health, v19, v20, onBegin, onOther }: { health
 
       <div className="mt-auto pt-16">
         <button type="button" data-v18-begin="" onClick={onBegin} className="v18-primary flex h-60 w-full items-center justify-center gap-12 rounded-full text-[17px] font-semibold">
-          <span className="v18-gold flex size-36 items-center justify-center rounded-full text-[#331B04]"><Play size={14} fill="currentColor" strokeWidth={0} aria-hidden="true" /></span>
+          <span className="v18-gold flex size-36 items-center justify-center rounded-full text-dusk-ink"><Play size={14} fill="currentColor" strokeWidth={0} aria-hidden="true" /></span>
           Begin chapter 1
         </button>
         <button type="button" onClick={onOther} className={`u-press mx-auto mt-4 flex min-h-[44px] items-center px-16 text-[15px] ${SOFT}`}>Choose another</button>

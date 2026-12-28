@@ -5,6 +5,9 @@ import type { CoachKind } from './coach'
 import { logEvent } from './store'
 import { useCoachAction } from './useCoachAction'
 import { useJourneyV15 } from './useJourneyV15'
+import { NextV22 } from '../v22/NextV22'
+import { nextWords } from '../v22/next'
+import { useV22 } from '../v22/useV22'
 
 /** Two things a person might say back, per moment. */
 const REPLIES: Record<CoachKind, string[]> = {
@@ -25,11 +28,13 @@ export default function CoachOpenerV15({ onReply }: { onReply: (text: string) =>
   const j = useJourneyV15()
   const act = useCoachAction(j)
   const c = j.coach
+  const v22 = useV22()
   useEffect(() => {
     logEvent('coach.shown', { c: c.kind, at: 'chat' })
   }, [c.kind])
   // In the chat a stall is already a conversation: its action is the replies.
-  const action = c.action.to === 'chat' || c.action.to === 'path' ? null : c.action
+  // v22: the path is one tap away from the chat too, as the one filled button among the replies.
+  const action = c.action.to === 'chat' || (c.action.to === 'path' && !v22) ? null : c.action
   return (
     <div data-v15-chat-opener={c.kind} className="u-message mt-16 flex flex-col gap-10">
       <div className="flex items-start gap-10">
@@ -38,7 +43,14 @@ export default function CoachOpenerV15({ onReply }: { onReply: (text: string) =>
           <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#A0611A]">{c.eyebrow}</p>
           <p className="mt-4 text-[16px] font-medium leading-[22px] text-text-primary">{c.title}</p>
           <p className="mt-4 text-[15px] leading-[22px] text-[#6B5A49]">{c.line}</p>
-          {action && (
+          {action && v22 && (
+            <div className="mt-12">
+              <NextV22 at="chat" kind={action.to === 'play' ? 'play' : action.to === 'help' ? 'help' : 'go'} onPress={() => { logEvent('coach.tap', { c: c.kind, at: 'chat' }); act(c) }}>
+                {nextWords({ risk: false, half: false, play: action.to === 'play', n: j.flip ? Math.min((j.progress?.done ?? 0) + 1, j.flip.shape.chapters) : 1, label: action.label })}
+              </NextV22>
+            </div>
+          )}
+          {action && !v22 && (
             <button
               type="button"
               onClick={() => {

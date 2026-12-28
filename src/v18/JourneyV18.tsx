@@ -18,6 +18,11 @@ import { StandingV19 } from '../v19/StandingV19'
 import { useV19 } from '../v19/useV19'
 import { WeekV20 } from '../v20/CareV20'
 import { useV20 } from '../v20/useV20'
+import { NextV22 } from '../v22/NextV22'
+import { nextWords } from '../v22/next'
+import { useV22 } from '../v22/useV22'
+import { useCoachAction } from '../v15/useCoachAction'
+import { riskToday } from './store'
 import './v18.css'
 
 /**
@@ -26,8 +31,8 @@ import './v18.css'
  * v15 showed the same milestones as a checklist one tap away; a list reads as tasks, a trail reads as somewhere you
  * are going.
  */
-const INK = 'text-[#331B04]'
-const SOFT = 'text-[#6B5A49]'
+const INK = 'text-dusk-ink'
+const SOFT = 'text-dusk-muted'
 const W = 320
 const STEP = 86
 const XS = [0.24, 0.72, 0.3, 0.76, 0.5]
@@ -45,6 +50,11 @@ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { wo
   const navigate = useNavigate()
   const v19 = useV19()
   const v20 = useV20()
+  const v22 = useV22()
+  const act = useCoachAction(j)
+  // v22: the next thing to do is on Journey too, unless the coach's next step is this very page (nothing is owed today).
+  const risk = riskToday()
+  const nextUp = v22 && (risk || j.coach.action.to !== 'path')
   const home = useMemo(
     () => progressHomeV15({ flip: j.flip, minutes: j.record?.minutes ?? null, checkIns: j.checkIns, milestones: j.milestones, progress: j.progress, coach: j.coach }),
     [j],
@@ -75,6 +85,13 @@ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { wo
         {j.flip && (
           <div className="v18-in mt-16" style={{ '--d': 400 } as React.CSSProperties}>
             <LineV14 curve={home.curve} rough={false} example={!!j.record?.example && (own || one)} caption={caption} start={one} label={own ? `Your check-ins, chapter 1 to chapter ${j.progress?.done ?? 0}` : one ? 'Chapter 1 done, the rest of the plan ahead' : 'Your line begins after your first chapter'} />
+          </div>
+        )}
+        {nextUp && (
+          <div className="v18-in mt-16">
+            <NextV22 at="journey" kind={risk ? 'help' : j.coach.action.to === 'play' ? 'play' : 'go'} onPress={() => (risk ? navigate('/help-now') : act(j.coach))}>
+              {nextWords({ risk, half: false, play: j.coach.action.to === 'play', n: j.flip ? Math.min((j.progress?.done ?? 0) + 1, j.flip.shape.chapters) : 1, label: j.coach.action.label })}
+            </NextV22>
           </div>
         )}
       </section>

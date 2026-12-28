@@ -20,8 +20,8 @@ import { addMoment, addNight, addWord, readNights, readReminder, readWords, writ
  * Design v20 (J506): the six things v20 adds to v19's screens, as small parts those screens place. Why each exists is
  * in docs/design/v20-research-and-roast.md. `dark` = on the player's dusk; otherwise on the light pages.
  */
-const INK = 'text-[#331B04]'
-const SOFT = 'text-[#6B5A49]'
+const INK = 'text-dusk-ink'
+const SOFT = 'text-dusk-muted'
 const CREAM = 'text-[#FFF6E6]'
 const DIM = 'text-[#D9C7A8]'
 
@@ -59,7 +59,7 @@ export function ReminderAskV20({ flip, done, dark = false }: { flip: KickFlip; d
           <p className={`flex items-center gap-8 text-[15px] font-medium leading-[22px] ${dark ? CREAM : INK}`}><Bell size={16} aria-hidden="true" className="v21-bell shrink-0 text-[#F2B705]" />Want a reminder for the next one?</p>
           <div className="mt-10 flex flex-wrap gap-8">
             {REMINDER_TIMES[flip.id].map((t) => (
-              <button key={t} type="button" data-v20-time={t} onClick={() => (feel('choose'), keepReminder(flip, t, done), setState(readReminder()))} className={`u-press min-h-[44px] rounded-full px-14 text-[15px] font-medium ${dark ? 'bg-white/12 text-[#FFF6E6]' : 'border border-[#EADFCF] bg-white text-[#331B04]'}`}>{sayTime(t)}</button>
+              <button key={t} type="button" data-v20-time={t} onClick={() => (feel('choose'), keepReminder(flip, t, done), setState(readReminder()))} className={`u-press min-h-[44px] rounded-full px-14 text-[15px] font-medium ${dark ? 'bg-white/12 text-[#FFF6E6]' : 'border border-dusk-line bg-white text-dusk-ink'}`}>{sayTime(t)}</button>
             ))}
             <button type="button" data-v20-time="none" onClick={() => (writeReminder(null), setState(readReminder()))} className={`u-press min-h-[44px] px-10 text-[15px] ${dark ? DIM : SOFT}`}>No thanks</button>
           </div>
@@ -87,10 +87,10 @@ export function ReminderRowV20({ flip, done }: { flip: KickFlip | null; done: nu
       {open && (
         <div data-v21-open="" className="flex flex-wrap gap-8 border-b border-border-subtle px-16 py-12">
           {REMINDER_TIMES[flip.id].map((t) => (
-            <button key={t} type="button" data-v20-time={t} aria-pressed={state.time === t} onClick={() => (feel('choose'), keepReminder(flip, t, done), setState(readReminder()))} className={`v21-chip u-press min-h-[44px] rounded-full border px-14 text-[15px] font-medium text-[#331B04] ${state.time === t ? 'border-[#F2B705] bg-[#FFF3D1]' : 'border-[#EADFCF] bg-white'}`}>{sayTime(t)}</button>
+            <button key={t} type="button" data-v20-time={t} aria-pressed={state.time === t} onClick={() => (feel('choose'), keepReminder(flip, t, done), setState(readReminder()))} className={`v21-chip u-press min-h-[44px] rounded-full border px-14 text-[15px] font-medium text-dusk-ink ${state.time === t ? 'border-[#F2B705] bg-[#FFF3D1]' : 'border-dusk-line bg-white'}`}>{sayTime(t)}</button>
           ))}
-          <button type="button" data-v20-time="none" onClick={() => (writeReminder(null), setState(readReminder()))} className="u-press min-h-[44px] px-10 text-[15px] text-[#6B5A49]">None</button>
-          <p className="w-full text-[13px] leading-[18px] text-[#6B5A49]">A new time gives a new calendar file. Remove the old one in your calendar.</p>
+          <button type="button" data-v20-time="none" onClick={() => (writeReminder(null), setState(readReminder()))} className="u-press min-h-[44px] px-10 text-[15px] text-dusk-muted">None</button>
+          <p className="w-full text-[13px] leading-[18px] text-dusk-muted">A new time gives a new calendar file. Remove the old one in your calendar.</p>
         </div>
       )}
     </>
@@ -118,18 +118,18 @@ export function NowLinkV20({ flip }: { flip: KickFlip }) {
       <button type="button" data-v20-now="" onClick={() => (feel('tap', 6), setOpen(true))} className={`u-press mx-auto mt-4 flex min-h-[44px] items-center gap-6 px-12 text-[15px] ${SOFT}`}>Something for right now<ChevronRight size={16} aria-hidden="true" /></button>
       {open && !type && createPortal(
         <div data-v20-now-sheet="" className="fixed inset-0 z-50 flex items-end justify-center lg:items-center">
-          <button type="button" aria-label="Close" onClick={close} className="v21-veil absolute inset-0 bg-[#331B04]/40" />
+          <button type="button" aria-label="Close" onClick={close} className="v21-veil absolute inset-0 bg-dusk-ink/40" />
           <div role="dialog" aria-modal="true" aria-labelledby="v20-now-title" className="v21-sheet relative w-full max-w-[520px] rounded-t-[28px] bg-[#FFFBF5] px-20 pb-[max(24px,env(safe-area-inset-bottom))] pt-18 lg:rounded-[28px] lg:pb-24">
             <span data-v21-handle="" aria-hidden="true" className="mx-auto -mt-2 mb-10 hidden h-4 w-36 rounded-full bg-[#E3D5BF]" />
             <div className="flex items-start justify-between gap-12">
-              <h2 id="v20-now-title" className="text-[24px] font-light leading-[30px] tracking-[-0.01em] text-[#331B04]">What is it right now?</h2>
-              <button type="button" aria-label="Close" onClick={close} className="u-press -mr-8 -mt-4 flex size-44 shrink-0 items-center justify-center rounded-full text-[#6B5A49]"><X size={20} /></button>
+              <h2 id="v20-now-title" className="text-[24px] font-light leading-[30px] tracking-[-0.01em] text-dusk-ink">What is it right now?</h2>
+              <button type="button" aria-label="Close" onClick={close} className="u-press -mr-8 -mt-4 flex size-44 shrink-0 items-center justify-center rounded-full text-dusk-muted"><X size={20} /></button>
             </div>
-            <p className="mt-6 text-[15px] leading-[22px] text-[#6B5A49]">{NOW_MINUTES} minutes, line by line. It does not count as a chapter.</p>
+            <p className="mt-6 text-[15px] leading-[22px] text-dusk-muted">{NOW_MINUTES} minutes, line by line. It does not count as a chapter.</p>
             <ul className="mt-14 flex flex-col gap-8">
               {helps.map((h, i) => (
                 <li key={h.id} className="v21-rise" style={{ '--d': `${120 + i * 70}ms` } as CSSProperties}>
-                  <button type="button" data-v20-now-go={h.id} onClick={() => (feel('begin', 10), logEvent('feat.use', { f: 'v20.now', s: h.id }), setType(h.type))} className="u-press flex min-h-[56px] w-full items-center justify-between rounded-24 border border-[#EADFCF] bg-white px-18 text-left text-[17px] text-[#331B04]">{h.label}<ChevronRight size={18} aria-hidden="true" className="text-[#A0611A]" /></button>
+                  <button type="button" data-v20-now-go={h.id} onClick={() => (feel('begin', 10), logEvent('feat.use', { f: 'v20.now', s: h.id }), setType(h.type))} className="u-press flex min-h-[56px] w-full items-center justify-between rounded-24 border border-dusk-line bg-white px-18 text-left text-[17px] text-dusk-ink">{h.label}<ChevronRight size={18} aria-hidden="true" className="text-[#A0611A]" /></button>
                 </li>
               ))}
             </ul>
@@ -190,7 +190,7 @@ function NowPlayerV20({ type, onClose }: { type: string; onClose: () => void }) 
           <p key={done ? 'done' : cue.say} aria-live="polite" className={`v21-cue mt-16 min-h-[96px] max-w-[22ch] text-[26px] font-light leading-[33px] tracking-[-0.01em] ${CREAM}`}>{done ? 'That is it. Nothing more to do.' : cue.say}</p>
         </div>
         {done ? (
-          <button type="button" data-v20-now-done="" onClick={onClose} className="u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">Done</button>
+          <button type="button" data-v20-now-done="" onClick={onClose} className="u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-dusk-ink">Done</button>
         ) : (
           <>
             {!v21 && <span className="h-4 w-full overflow-hidden rounded-full bg-white/16" aria-hidden="true"><span className="v18-gold block h-full rounded-full" style={{ width: `${(t / total) * 100}%` }} /></span>}
@@ -214,7 +214,7 @@ export function WordsV20({ mood, at }: { mood: number; at: number }) {
       <ul className="mt-8 flex flex-wrap justify-center gap-8">
         {feelingWords(mood).map((w) => (
           <li key={w}>
-            <button type="button" data-v20-word={w} aria-pressed={word === w} onClick={() => (feel('tap', 6), addWord(at, w), setWord(w))} className={`v21-chip u-press inline-flex min-h-[44px] items-center gap-6 rounded-full px-14 text-[15px] ${word === w ? 'bg-[#FFF6E6] font-medium text-[#331B04]' : 'bg-white/10 text-[#FFF6E6]'}`}>{v21 && word === w && <Check size={14} strokeWidth={3} aria-hidden="true" className="v21-tick" />}{w}</button>
+            <button type="button" data-v20-word={w} aria-pressed={word === w} onClick={() => (feel('tap', 6), addWord(at, w), setWord(w))} className={`v21-chip u-press inline-flex min-h-[44px] items-center gap-6 rounded-full px-14 text-[15px] ${word === w ? 'bg-[#FFF6E6] font-medium text-dusk-ink' : 'bg-white/10 text-[#FFF6E6]'}`}>{v21 && word === w && <Check size={14} strokeWidth={3} aria-hidden="true" className="v21-tick" />}{w}</button>
           </li>
         ))}
       </ul>
@@ -244,7 +244,7 @@ export function NightV20({ flip, checkIns }: { flip: KickFlip; checkIns: CheckIn
           <p className={`text-[16px] font-medium leading-[22px] ${INK}`}>How was the night?</p>
           <div className="mt-10 flex flex-wrap gap-8">
             {NIGHT_WORDS.map((w, i) => (
-              <button key={w} type="button" data-v20-night-is={i + 1} onClick={() => (feel('tap', 6), answer(i + 1))} className="u-press min-h-[44px] rounded-full border border-[#EADFCF] bg-white px-16 text-[15px] font-medium text-[#331B04]">{w}</button>
+              <button key={w} type="button" data-v20-night-is={i + 1} onClick={() => (feel('tap', 6), answer(i + 1))} className="u-press min-h-[44px] rounded-full border border-dusk-line bg-white px-16 text-[15px] font-medium text-dusk-ink">{w}</button>
             ))}
             <button type="button" onClick={() => answer(0)} className={`u-press min-h-[44px] px-10 text-[15px] ${SOFT}`}>Skip</button>
           </div>
@@ -273,7 +273,7 @@ export function WeekV20({ checkIns, example }: { checkIns: CheckIn[]; example: b
           {days.map((d, i) => (
             <li key={d.day} className="flex flex-col items-center gap-6" aria-hidden="true">
               <span data-on={d.on || undefined} data-today={d.today || undefined} className="v21-day block size-28 rounded-full" style={{ '--d': `${i * 70}ms` } as CSSProperties} />
-              <span className={`text-[11px] leading-[14px] ${d.today ? 'font-semibold text-[#331B04]' : 'text-[#8A7862]'}`}>{d.letter}</span>
+              <span className={`text-[11px] leading-[14px] ${d.today ? 'font-semibold text-dusk-ink' : 'text-[#8A7862]'}`}>{d.letter}</span>
             </li>
           ))}
         </ol>

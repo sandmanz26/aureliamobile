@@ -37,19 +37,19 @@ export function MomentV18({ milestone, total, progress, checkIns, example, onClo
         </span>
         <ol aria-label={`Milestone ${milestone.n} of ${total}`} className="v18-in mt-20 flex gap-8" style={{ '--d': 700 } as React.CSSProperties}>
           {Array.from({ length: total }, (_, i) => (
-            <li key={i} className={`h-6 rounded-full ${i < milestone.n ? 'v18-gold w-24' : 'w-10 bg-[#EADFCF]'}`} />
+            <li key={i} className={`h-6 rounded-full ${i < milestone.n ? 'v18-gold w-24' : 'w-10 bg-dusk-line'}`} />
           ))}
         </ol>
-        <Words as="h2" id="v18-moment-title" text={milestone.name} className="mt-14 block text-[34px] font-light leading-[41px] tracking-[-0.02em] text-[#331B04]" />
-        <p className="v18-in mt-10 max-w-[30ch] text-[17px] leading-[26px] text-[#6B5A49]" style={{ '--d': 900 } as React.CSSProperties}>{milestone.changed}</p>
+        <Words as="h2" id="v18-moment-title" text={milestone.name} className="mt-14 block text-[34px] font-light leading-[41px] tracking-[-0.02em] text-dusk-ink" />
+        <p className="v18-in mt-10 max-w-[30ch] text-[17px] leading-[26px] text-dusk-muted" style={{ '--d': 900 } as React.CSSProperties}>{milestone.changed}</p>
 
         <div className="v18-in v18-card mt-20 w-full rounded-24 px-18 py-14 text-left" style={{ '--d': 1100 } as React.CSSProperties}>
           <p className="flex items-center gap-8 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#A0611A]">What we noticed {example && <ExampleChip />}</p>
-          <p data-v18-moment-insight="" className="mt-4 text-[16px] leading-[24px] text-[#331B04]">{inTheirWords(milestoneInsight(milestone.id, checkIns, false))}</p>
+          <p data-v18-moment-insight="" className="mt-4 text-[16px] leading-[24px] text-dusk-ink">{inTheirWords(milestoneInsight(milestone.id, checkIns, false))}</p>
         </div>
         {next && (
-          <p className="v18-in mt-14 text-[15px] leading-[22px] text-[#6B5A49]" style={{ '--d': 1250 } as React.CSSProperties}>
-            Next light: <span className="font-medium text-[#331B04]">{next.milestone.streak ? next.remaining : next.milestone.name}</span>{next.milestone.streak ? '.' : `, ${next.remaining}.`}
+          <p className="v18-in mt-14 text-[15px] leading-[22px] text-dusk-muted" style={{ '--d': 1250 } as React.CSSProperties}>
+            Next light: <span className="font-medium text-dusk-ink">{next.milestone.streak ? next.remaining : next.milestone.name}</span>{next.milestone.streak ? '.' : `, ${next.remaining}.`}
           </p>
         )}
         <button ref={button} type="button" onClick={onClose} className="v18-primary v18-in mt-auto flex h-56 w-full shrink-0 items-center justify-center rounded-full text-[17px] font-semibold" style={{ '--d': 1400 } as React.CSSProperties}>

@@ -18,6 +18,9 @@ import { adoptSample, byId19, tonight19 } from '../v19/tonight'
 import { useV19 } from '../v19/useV19'
 import { NightV20, NowLinkV20, ReminderAskV20 } from '../v20/CareV20'
 import { useV20 } from '../v20/useV20'
+import { NextV22 } from '../v22/NextV22'
+import { nextWords } from '../v22/next'
+import { useV22 } from '../v22/useV22'
 import { answerPlay, dropQuestion, openQuestion, readHealth, readOpen, riskToday } from './store'
 import { BREATHS, FEEL_WORDS, afterBreath, breathWord, greeting, sunMood, timeOfDay } from './today'
 import { useBeginChapter } from './useChapter'
@@ -30,8 +33,8 @@ import { useBeginChapter } from './useChapter'
  * it rests when tonight is done), it can lead one slow minute of breathing before a chapter, and the plan is one
  * line you can run a finger along.
  */
-const INK = 'text-[#331B04]'
-const SOFT = 'text-[#6B5A49]'
+const INK = 'text-dusk-ink'
+const SOFT = 'text-dusk-muted'
 const ICONS: Record<string, LucideIcon> = { sleep: Moon, stress: Wind, worry: HeartPulse, mood: Sun }
 
 /** The one switch for sound and touch. It says what it is, and turning it on lets you hear what you turned on. */
@@ -47,7 +50,7 @@ export function SoundSwitchV18({ dark = false }: { dark?: boolean }) {
         setSound(!on)
         if (!on) play('choose')
       }}
-      className={`u-press flex size-44 shrink-0 items-center justify-center rounded-full ${dark ? 'bg-white/10 text-[#FFF6E6]' : 'v18-card text-[#6B5A49]'}`}
+      className={`u-press flex size-44 shrink-0 items-center justify-center rounded-full ${dark ? 'bg-white/10 text-[#FFF6E6]' : 'v18-card text-dusk-muted'}`}
     >
       {on ? <Volume2 size={19} aria-hidden="true" /> : <VolumeX size={19} aria-hidden="true" />}
     </button>
@@ -125,6 +128,7 @@ export default function TodayV18() {
   // v19: the brain picks the chapter (kind, length and why) from what this person has played and answered.
   const v19 = useV19()
   const v20 = useV20()
+  const v22 = useV22()
   if (v19 && flip) adoptSample(flip, j.checkIns, !!j.record?.example, j.record?.minutes ?? 10)
   const pick = v19 && flip ? tonight19(flip, j.checkIns, n - 1, j.record?.minutes ?? 10) : null
   const minutes = pick ? pick.chapter.minutes : gentle ? LIGHT_MINUTES : (j.record?.minutes ?? 10)
@@ -197,7 +201,7 @@ export default function TodayV18() {
 
           <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
             <SunV18
-              size={breathing ? 208 : 184}
+              size={breathing ? 208 : v22 ? 156 : 184}
               mood={risk ? 'soft' : sunMood(j.coach.kind)}
               breath={breath.phase}
               orbit={!risk && j.coach.kind === 'streak' ? (j.progress?.currentStreak ?? 0) : 0}
@@ -211,14 +215,18 @@ export default function TodayV18() {
               <>
                 <ol aria-label={`${breath.done} of ${BREATHS} breaths`} className="mt-20 flex gap-8">
                   {Array.from({ length: BREATHS }, (_, i) => (
-                    <li key={i} className={`size-8 rounded-full transition-colors duration-700 ${i < breath.done ? 'bg-[#F2B705]' : 'bg-[#EADFCF]'}`} />
+                    <li key={i} className={`size-8 rounded-full transition-colors duration-700 ${i < breath.done ? 'bg-[#F2B705]' : 'bg-dusk-line'}`} />
                   ))}
                 </ol>
                 <button type="button" data-v18-breathe-stop="" onClick={() => breath.stop()} className={`u-press mt-12 min-h-[48px] rounded-full px-24 text-[16px] font-medium ${INK}`}>That is enough</button>
               </>
             ) : (
               <>
-                <p className={`mt-16 text-[20px] font-medium leading-[26px] ${INK}`}>{label}</p>
+                {v22 ? (
+                  <div className="mt-16"><NextV22 at="today" kind={risk ? 'help' : playTonight ? 'play' : 'go'} onPress={go}>{nextWords({ risk, half: !!half, play: playTonight, n, label })}</NextV22></div>
+                ) : (
+                  <p className={`mt-16 text-[20px] font-medium leading-[26px] ${INK}`}>{label}</p>
+                )}
                 <p data-v18-tonight="" className={`mt-2 text-[14px] leading-[20px] ${SOFT}`}>{playTonight && practice ? `${practice.name} · ${half ? leftWords(half.minutes * 60 - half.t).toLowerCase() : `${minutes} min`}` : risk ? 'A real person, now' : flipName(flip)}</p>
                 {pick && playTonight && !half && <p data-v19-why={pick.chapter.kind} className={`whitespace-nowrap text-[13px] leading-[18px] ${SOFT}`}>{pick.why}</p>}
                 <div className={`${pick ? 'mt-8' : 'mt-12'} flex items-center justify-center gap-8`}>

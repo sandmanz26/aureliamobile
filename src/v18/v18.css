@@ -88,7 +88,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  color: #331b04;
+  color: var(--color-dusk-ink);
   background: radial-gradient(circle at 34% 30%, #fff6cf 0%, #ffe682 26%, #f2b705 64%, #ff881b 100%);
   box-shadow:
     0 14px 36px rgba(242, 150, 5, 0.38),
@@ -128,7 +128,7 @@ button.v18-sun:active .v18-sun-core {
   animation-play-state: paused;
 }
 button.v18-sun:focus-visible {
-  outline: 3px solid #331b04;
+  outline: 3px solid var(--color-dusk-ink);
   outline-offset: 6px;
 }
 .v18-ripple {
@@ -218,7 +218,7 @@ button.v18-sun:focus-visible {
 }
 /* Doubled on purpose: v2's scroll reveal (`.u-page :is(section, article, li)`, versions.css) would otherwise take the
    animation of a list item or a section and leave it at opacity 0. */
-:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-in.v18-in {
+:root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22']) .v18-in.v18-in {
   opacity: 0;
   animation: v18-in 560ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
   animation-delay: calc(var(--d, 0) * 1ms);
@@ -275,7 +275,7 @@ button.v18-sun:focus-visible {
   transform: scale(1.08);
 }
 .v18-primary {
-  background: #331b04;
+  background: var(--color-dusk-ink);
   color: #fff;
   box-shadow: 0 14px 28px -14px rgba(51, 27, 4, 0.6);
   transition: transform 160ms var(--ease-out, ease-out), box-shadow 200ms ease;
@@ -322,7 +322,7 @@ button.v18-sun:focus-visible {
   width: 8px;
   height: 8px;
   border-radius: 9999px;
-  background: #eadfcf;
+  background: var(--color-dusk-line);
 }
 .v18-dot[data-s='done'] {
   background: #f2b705;
@@ -342,9 +342,9 @@ button.v18-sun:focus-visible {
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  border: 2px solid #eadfcf;
+  border: 2px solid var(--color-dusk-line);
   background: #fffdf8;
-  color: #331b04;
+  color: var(--color-dusk-ink);
   font-size: 12px;
   font-weight: 700;
 }
@@ -374,7 +374,7 @@ button.v18-sun:focus-visible {
 /* ------------------------------------------------------------------ the trail on Journey: five lights on one line */
 .v18-trail-line {
   fill: none;
-  stroke: #eadfcf;
+  stroke: var(--color-dusk-line);
   stroke-width: 3;
   stroke-linecap: round;
 }
@@ -407,9 +407,9 @@ button.v18-sun:focus-visible {
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  border: 2px solid #eadfcf;
+  border: 2px solid var(--color-dusk-line);
   background: #fffdf8;
-  color: #331b04;
+  color: var(--color-dusk-ink);
   font-size: 13px;
   font-weight: 700;
   transition: transform 300ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 300ms ease;
@@ -427,7 +427,7 @@ button.v18-sun:focus-visible {
   transform: scale(1.22);
 }
 .v18-light:focus-visible {
-  outline: 3px solid #331b04;
+  outline: 3px solid var(--color-dusk-ink);
   outline-offset: 2px;
 }
 
@@ -579,7 +579,7 @@ button.v18-sun:focus-visible {
     animation: none !important;
   }
   .v18-words > span,
-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) .v18-in.v18-in {
+  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22']) .v18-in.v18-in {
     opacity: 1;
     transform: none;
     filter: none;
@@ -604,7 +604,7 @@ button.v18-sun:focus-visible {
 /* J505: a short phone (an iPhone SE is 667px tall). The check-in and what follows it scroll inside the player if they
    ever do not fit, so the last button can always be reached. */
 @media (max-height: 719px) and (max-width: 1023px) {
-  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
+  :root:is([data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22']) [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
     min-height: 0;
     overflow-y: auto;
   }

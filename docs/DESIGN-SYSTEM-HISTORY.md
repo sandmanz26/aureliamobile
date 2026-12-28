@@ -25,9 +25,9 @@ Audited against the live file on **2026-09-17**.
 | | Count |
 | --- | --- |
 | Variables in Figma | **251** across 5 collections |
-| Variables in the repo snapshot | **251** |
+| Variables in the repo snapshot | **255** since 2026-12-28 (the four `dusk` colours, added in the repository first) |
 | Value mismatches | **0** |
-| Variables missing from either side | **0** |
+| Variables missing from either side | **4** missing from Figma: `dusk/ink`, `dusk/muted`, `dusk/line`, `dusk/sand` (to be added there) |
 | Reaching CSS as a custom property | 231 |
 | Reachable through `--spacing: 1px` | 20 (`p-16`, `gap-24`, …) |
 | `Aurelia/*` text styles | **16**, all Mulish, all binding family + weight + size + leading |
@@ -45,6 +45,28 @@ The collections:
 ---
 
 ## Log
+
+### 2026-12-28 — Four dusk colours become tokens, in the repository first (U398, J521)
+
+Decided by the product owner (asked: use the nearest existing tokens, or add new ones; answer: add new ones).
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `dusk/ink` → `--color-dusk-ink` | `#331B04` | text and filled buttons of designs 18 to 22 |
+| `dusk/muted` → `--color-dusk-muted` | `#6B5A49` | secondary text |
+| `dusk/line` → `--color-dusk-line` | `#EADFCF` | hairlines, unlit dots |
+| `dusk/sand` → `--color-dusk-sand` | `#E7DEC9` | borders on cream |
+
+- Added to `design-tokens/figma-export.json` under **Aurelia Brand** and generated into `tokens.css`. 87 hand-typed
+  uses in `src/v18` to `src/v21` now read the token. The values are the same, so no screen changed.
+- **Figma does not have these four variables yet.** Until they are added there (collection Aurelia Brand, group
+  `dusk`), the snapshot holds 255 colours and names where Figma holds 251, and the next export from Figma would drop
+  them. Whoever re-exports must add them in Figma first.
+- `#331B04` is the second dark brown noted under "Open — no variable exists" (`text/primary` is `#3C2405`). This
+  gives it a name; it does not settle whether the app should have two dark browns. Older screens (designs 1 to 17)
+  still type it by hand in about 30 files.
+- Found by the blind comparison of design 8 with designs 15, 18 and 21 (`docs/reports/ui-battle/`): 42% of the
+  colours in designs 18 and 21 were not from the system. Text sizes and spacing off the scale are not changed yet.
 
 ### 2026-09-17 — Notifications (`16659:42262`) bound at the source
 

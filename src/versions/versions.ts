@@ -1238,6 +1238,26 @@ export const UI_VERSIONS: UiVersion[] = [
         },
       ]
     : []),
+  // v22 (U398, J521): v21 plus what the blind comparison with design 8 showed. Staging only (RELEASES.uiV22); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV22
+    ? [
+        {
+          id: 22,
+          name: 'Version 22',
+          summary: 'Version 21, with the next thing to do written on a button: on Today, on Journey and in the chat. Its four own colours are now part of the design system.',
+          previews: [
+            { key: 'v22-today', screen: 'Today', before: '/versions/v22/before-today.webp', after: '/versions/v22/today.webp', caption: 'Version 21 showed a light with an arrow and a word under it. Version 22 puts the words on a button: Play chapter 4.', changes: ['A button that names the chapter', 'The light still works as before'] },
+            { key: 'v22-journey', screen: 'Journey', before: '/versions/v22/before-journey.webp', after: '/versions/v22/journey.webp', caption: 'Journey had nothing to press at the top. Version 22 offers tonight’s chapter there, when one is waiting.', changes: ['The next chapter can be started from Journey', 'Nothing is shown when nothing is owed today'] },
+            { key: 'v22-chat', screen: 'Chat', before: '/versions/v22/before-chat.webp', after: '/versions/v22/chat.webp', caption: 'Seven answers looked the same. Version 22 gives the coach’s own next step one filled button; the answers stay as they were.', changes: ['One filled button for the next step', 'It is 52px tall, easy to tap'] },
+          ],
+          changes: [
+            { group: 'The next thing to do', items: ['On Today the button says what it does: Play chapter 4, Carry on with chapter 4, or the coach’s own words.', 'Journey offers tonight’s chapter at the top when one is waiting, and nothing when nothing is owed.', 'In the chat the coach’s next step is the one filled button.', 'On a day when something you typed read as risk, the button is Talk to someone now, everywhere.'] },
+            { group: 'Under the surface', items: ['The four colours of this look (the dark brown, the soft brown and two creams) are now named colours of the design system, used by Versions 18 to 22. Nothing looks different because of it.'] },
+            { group: 'Good to know', items: ['Text sizes and spacing that are off the design system’s scale are not changed yet.', 'Everything else is Version 21.'] },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'

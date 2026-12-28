@@ -162,13 +162,13 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
           <button type="button" aria-label="Close" onClick={home} className={quiet}><X size={20} /></button>
           <span className="flex-1" />
           {stage === 'play' && canRead() && (
-            <button type="button" data-v18-read={read ? 'on' : 'off'} aria-pressed={read} aria-label={read ? 'Stop reading the words aloud' : 'Read the words aloud'} onClick={() => setRead((r) => !r)} className={`${quiet} ${read ? '!bg-[#FFE682] !text-[#331B04]' : ''}`}><BookOpenText size={19} /></button>
+            <button type="button" data-v18-read={read ? 'on' : 'off'} aria-pressed={read} aria-label={read ? 'Stop reading the words aloud' : 'Read the words aloud'} onClick={() => setRead((r) => !r)} className={`${quiet} ${read ? '!bg-[#FFE682] !text-dusk-ink' : ''}`}><BookOpenText size={19} /></button>
           )}
           {stage === 'play' && (
             <div className="relative">
               <button type="button" aria-label="More" aria-expanded={moreOpen} onClick={() => setMoreOpen((x) => !x)} className={quiet}><MoreHorizontal size={20} /></button>
               {moreOpen && (
-                <div role="menu" className="v18-in absolute right-0 top-52 z-10 flex w-[220px] flex-col overflow-hidden rounded-16 bg-[#FFFDF8] py-4 text-[16px] text-[#331B04] shadow-lg">
+                <div role="menu" className="v18-in absolute right-0 top-52 z-10 flex w-[220px] flex-col overflow-hidden rounded-16 bg-[#FFFDF8] py-4 text-[16px] text-dusk-ink shadow-lg">
                   <button type="button" role="menuitem" onClick={() => (setMoreOpen(false), setAskOpen(true))} className="flex min-h-[48px] items-center gap-10 px-16 text-left"><Sparkles size={17} aria-hidden="true" className="text-[#C98A00]" />Ask Aurelia</button>
                   <button type="button" role="menuitem" onClick={() => navigate('/help-now')} className="min-h-[48px] px-16 text-left">Need someone now?</button>
                 </div>
@@ -200,7 +200,7 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
               <div className="mt-12 flex min-h-[104px] flex-col items-center justify-end gap-4">
                 {!playing && started && (
                   <>
-                    <button type="button" data-v18-carry-on="" onClick={toggle} className="v18-in u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">Carry on</button>
+                    <button type="button" data-v18-carry-on="" onClick={toggle} className="v18-in u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-dusk-ink">Carry on</button>
                     <button type="button" data-v18-finish="" onClick={land} className={`u-press min-h-[44px] px-16 text-[15px] ${CREAM}`}>End here</button>
                   </>
                 )}
@@ -254,7 +254,7 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
               <button type="button" data-v19-not-for-me="" onClick={() => (addNo(practice.id, set.done + 1), setNotForMe(true))} className={`u-press mx-auto mb-4 inline-flex min-h-[44px] items-center px-16 text-[14px] ${DIM}`}>This one is not for me</button>
             ))}
             </div>
-            <button type="button" data-v18-rest="" onClick={home} className="u-press h-56 w-full shrink-0 rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">{restLabel(hour)}</button>
+            <button type="button" data-v18-rest="" onClick={home} className="u-press h-56 w-full shrink-0 rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-dusk-ink">{restLabel(hour)}</button>
           </div>
         )}
       </div>
@@ -338,7 +338,7 @@ function RecordingV18() {
           <div className="relative">
             <button type="button" aria-label="More" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} className={quiet}><MoreHorizontal size={20} /></button>
             {moreOpen && (
-              <div role="menu" className="v18-in absolute right-0 top-52 z-10 flex w-[200px] flex-col overflow-hidden rounded-16 bg-[#FFFDF8] py-4 text-[16px] text-[#331B04] shadow-lg">
+              <div role="menu" className="v18-in absolute right-0 top-52 z-10 flex w-[200px] flex-col overflow-hidden rounded-16 bg-[#FFFDF8] py-4 text-[16px] text-dusk-ink shadow-lg">
                 <button type="button" role="menuitem" onClick={() => navigate(`/session/${session.slug}`)} className="min-h-[48px] px-16 text-left">Session details</button>
                 <button type="button" role="menuitem" onClick={() => (setMoreOpen(false), setAskOpen(true))} className="min-h-[48px] px-16 text-left">Ask Aurelia</button>
                 <button type="button" role="menuitem" onClick={() => (setMoreOpen(false), setShareOpen(true))} className="min-h-[48px] px-16 text-left">Share</button>
@@ -357,7 +357,7 @@ function RecordingV18() {
         <div className="mt-12 flex min-h-[104px] flex-col items-center justify-end gap-4">
           {ended && (
             <>
-              <button type="button" data-v18-back="" onClick={home} className="v18-in u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">Done</button>
+              <button type="button" data-v18-back="" onClick={home} className="v18-in u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-dusk-ink">Done</button>
               <button type="button" onClick={again} className={`u-press min-h-[44px] px-16 text-[15px] ${CREAM}`}>Play again</button>
             </>
           )}
@@ -423,7 +423,7 @@ function FeelV18({ mood, onMood, onSave, onSkip }: { mood: number; onMood: (m: n
         <span>{FEEL_WORDS[0]}</span>
         <span>{FEEL_WORDS[4]}</span>
       </div>
-      <button type="button" data-v18-save="" disabled={!mood} onClick={onSave} className="u-press mt-20 h-56 w-full shrink-0 rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04] transition-opacity disabled:opacity-40">Save how it felt</button>
+      <button type="button" data-v18-save="" disabled={!mood} onClick={onSave} className="u-press mt-20 h-56 w-full shrink-0 rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-dusk-ink transition-opacity disabled:opacity-40">Save how it felt</button>
       <button type="button" onClick={onSkip} className={`u-press mx-auto min-h-[44px] px-16 text-[14px] ${DIM}`}>Rather not say</button>
     </div>
   )

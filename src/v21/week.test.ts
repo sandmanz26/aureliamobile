@@ -25,7 +25,7 @@ describe('v21: the motion rules', () => {
   it('names a version on every rule, so older versions cannot move', () => {
     const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => /\{/.test(l) && !/^\s*(@|from|to|\d)/.test(l) && !/^@keyframes/.test(l))
     expect(rules.length).toBeGreaterThan(15)
-    for (const r of rules) expect(r.trim()).toMatch(/^:root(\[data-ui-version='21'\]|:is\(\[data-ui-version='20'\], \[data-ui-version='21'\]\))/)
+    for (const r of rules) expect(r.trim()).toMatch(/^:root:is\((\[data-ui-version='20'\], )?\[data-ui-version='21'\], \[data-ui-version='22'\]\)/)
   })
   it('keeps the light still for health notes that rule out a breathing pace', () => {
     expect(css).toMatch(/\[data-v21-ring='still'\]\) \.v21-breath \{ animation: none/)

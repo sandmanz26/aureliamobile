@@ -23,8 +23,8 @@ export function RoadV18({ shape, milestones, progress, onOpen, quiet = false }: 
     <section data-v18-road="" aria-label="Your plan" className="-mx-20 mb-8 lg:-mx-40">
       {!quiet && (
         <button type="button" onClick={onOpen} className="u-press flex min-h-[44px] w-full items-center justify-between gap-12 px-20 text-left lg:px-40">
-          <span className="text-[14px] leading-[20px] text-[#6B5A49]">
-            {next ? <>Next light: <span className="font-medium text-[#331B04]">{next.remaining}</span></> : 'You reached the end of the plan.'}
+          <span className="text-[14px] leading-[20px] text-dusk-muted">
+            {next ? <>Next light: <span className="font-medium text-dusk-ink">{next.remaining}</span></> : 'You reached the end of the plan.'}
           </span>
           <span className="shrink-0 text-[14px] font-medium text-[#8A4B08]">Your path</span>
         </button>
@@ -34,7 +34,7 @@ export function RoadV18({ shape, milestones, progress, onOpen, quiet = false }: 
           s.kind === 'chapter' ? (
             <li key={`c${s.n}`} data-now={s.state === 'now' ? '' : undefined} aria-label={`Chapter ${s.n}${s.state === 'done' ? ', done' : s.state === 'now' ? `, ${(s.label ?? 'next').toLowerCase()}` : ''}`}>
               <span className="v18-dot" data-s={s.state} />
-              {s.label && <span className="v18-road-label font-medium !text-[#331B04]">{s.label}</span>}
+              {s.label && <span className="v18-road-label font-medium !text-dusk-ink">{s.label}</span>}
             </li>
           ) : (
             <li key={`m${s.n}`} className="mx-4" aria-label={`Milestone ${s.n}: ${s.label}${s.state === 'done' ? ', reached' : ''}`}>

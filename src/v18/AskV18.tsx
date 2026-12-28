@@ -26,8 +26,8 @@ export function AskV18({ placeholder }: { placeholder: string }) {
   }
   return (
     <form role="search" aria-label="Ask Aurelia" onSubmit={send} className="v18-field v18-card flex h-56 items-center gap-8 rounded-full pl-20 pr-6">
-      <input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={placeholder} enterKeyHint="send" className={`min-w-0 flex-1 bg-transparent text-[17px] leading-[26px] outline-none placeholder:text-[#75644F] text-[#331B04]`} />
-      <button type="submit" aria-label="Send" disabled={!text.trim()} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full bg-[#331B04] text-white disabled:bg-[#F1E8DA] disabled:text-[#8C7B69]">
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={placeholder} enterKeyHint="send" className={`min-w-0 flex-1 bg-transparent text-[17px] leading-[26px] outline-none placeholder:text-[#75644F] text-dusk-ink`} />
+      <button type="submit" aria-label="Send" disabled={!text.trim()} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full bg-dusk-ink text-white disabled:bg-[#F1E8DA] disabled:text-[#8C7B69]">
         <ArrowUp size={18} aria-hidden="true" />
       </button>
     </form>

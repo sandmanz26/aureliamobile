@@ -6,9 +6,10 @@ describe('design system tokens', () => {
   const t = parseExport(raw)
 
   it('counts the same variables the design-system history records', () => {
-    expect(t.total).toBe(251)
+    // 255 since J521: the four dusk colours are in the snapshot and not in Figma yet (docs/DESIGN-SYSTEM-HISTORY.md).
+    expect(t.total).toBe(255)
     expect(Object.fromEntries(t.collections.map((c) => [c.name, c.count]))).toEqual({
-      'Aurelia Brand': 68,
+      'Aurelia Brand': 72,
       'Aurelia Primitives': 68,
       'Aurelia Semantic': 33,
       'Aurelia Numbers': 50,

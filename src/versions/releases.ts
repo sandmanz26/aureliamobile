@@ -104,6 +104,8 @@ export const RELEASES = {
   uiV20: BUILD.environment !== 'production',
   /** Design v21 (U392, J510): v20 plus micro-interactions: answers that respond, a sheet that slides, a breathing ring for the three minutes, the week as seven days. Staging only until asked. */
   uiV21: BUILD.environment !== 'production',
+  /** Design v22 (U398, J521): v21 plus what the blind comparison with design 8 showed: the next thing to do is a button with words on Today, Journey and in the chat, and the look's four colours are design-system tokens. Staging only until asked. */
+  uiV22: BUILD.environment !== 'production',
   /** The chat's interactions and Admin → Interaksi (U383, J502): practices, pages, messages, reminders and more, by rule, in the chat of design v18. Staging only until asked. */
   interactions: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
