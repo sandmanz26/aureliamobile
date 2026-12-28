@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J519 | 2026-12-28 | [UI battle: design 8 against 15, 18 and 21](J519-ui-battle-design-8-against-15-18-21.md) | The business owner, through the product owner | — |
 | J518 | 2026-12-27 | [Sign-in and the audit log on Postgres](J518-sign-in-and-the-audit-log-on-postgres.md) | The product owner | U397 |
 | J517 | 2026-12-27 | [The coach’s store on Postgres](J517-the-coach-store-on-postgres.md) | The product owner | U396 |
 | J516 | 2026-12-27 | [The adapter for a real AI provider](J516-the-adapter-for-a-real-ai-provider.md) | The product owner | U395 |

@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-28 — UI battle: design 8 against 15, 18 and 21 (J519)
+
+- `web_app` and `admin_cms`: `docs/reports/ui-battle/` only (a report and its scripts). No app code. Nothing on `web_prod` or `mobile_app`.
+
 ### 2026-12-27 — Sign-in and the audit log on Postgres (U397, J518)
 
 - `web_app` and `admin_cms`: `mini-backend/` only. Never deployed, never imported by the app, never run against a hosted database. Nothing on `web_prod` or `mobile_app`.
