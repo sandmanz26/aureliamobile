@@ -29,7 +29,7 @@ export const JUDGES = {
   access: 'You are an accessibility reviewer. You judge text size, contrast between text and its ground, the size and spacing of things to tap, and whether the reading order is clear.',
 }
 
-const TASK = `Two screens of the same wellness app are in your working folder: A.png and B.png. They show the same part of the app in two different designs. Read both pictures with the Read tool, then compare them.
+export const TASK = `Two screens of the same wellness app are in your working folder: A.png and B.png. They show the same part of the app in two different designs. Read both pictures with the Read tool, then compare them.
 
 Judge these six things, each on its own:
 - next_action: is it clear what the one next thing to do is?

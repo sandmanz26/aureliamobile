@@ -41,9 +41,10 @@ const measure = (S) => {
   const bump = (o, k) => { o[k] = (o[k] || 0) + 1 }
   const vh = innerHeight
   for (const el of document.body.querySelectorAll('*')) {
-    if (el.closest('[data-staging-bar]') || el.closest('svg') && el.tagName !== 'svg') continue
+    if (el.closest('svg') && el.tagName !== 'svg') continue
     const r = el.getBoundingClientRect()
-    if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.top > vh) continue
+    // The staging bar is the top 28 px (the attribute of that name sits on the root, so it cannot be used to find it).
+    if (r.width < 1 || r.height < 1 || r.bottom <= 28 || r.top > vh) continue
     const cs = getComputedStyle(el)
     if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue
     const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
