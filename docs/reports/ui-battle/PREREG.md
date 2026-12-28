@@ -85,3 +85,13 @@ first sight. It does not say which design helps a tired person sleep, or which o
 
 No direction is predicted. Design 8 may win on consistency (one component set); the later designs may win on calm and
 clear next action (one thing a screen). Both are guesses and are reported as right or wrong.
+
+## Amendment before any judging (28 Dec)
+
+The judge processes described above could not be started in this environment. Written before the first judgement:
+
+- The four judges are run as separate agents instead. Each judge role is **two agents**: one sees the 15 first-order
+  line-ups, the other the 15 swapped ones, so no agent ever sees the same pair in both orders.
+- An agent therefore judges 15 line-ups in one session, not one line-up per process. It is told to judge each on its
+  own. This is weaker than a clean context per line-up: a judge may carry a taste from one line-up to the next.
+- Pairs, blindness, criteria, counting and the win rule are unchanged.
