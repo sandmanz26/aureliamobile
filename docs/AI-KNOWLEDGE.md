@@ -1,7 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J519** · updated 25 Dec 2026
+**Covers up to J520** · updated 25 Dec 2026
 
+- **J520 (how to report, product owner, 28 Dec):** be more detailed, and when unsure ask one confirming question instead of assuming. A report that compares must say what each side was made for and lead with the reading, or a measured gap reads as “the rest is wrong”. A new look that needs colours or sizes outside the design system: stop and propose tokens (and log them in `docs/DESIGN-SYSTEM-HISTORY.md`); do not type values into a version’s CSS. A UX audit does not check token use: check it separately (`docs/reports/ui-battle/capture.mjs` measures it).
 - **J519 (UI battle):** `docs/reports/ui-battle/` holds a repeatable blind comparison of designs: `capture.mjs` (captures + the design-system measurement), `pairs.mjs` (blind folders, judge briefs, `add`), `score.mjs`, `build-pdf.mjs`. Starting `claude -p` judge processes from a background fork is refused by the safety check; run judges with the Agent tool instead (two agents per role, one per order, so no agent sees a pair twice) and write that into the pre-registration before judging. Designs 18 to 21 use hand-typed browns and creams (`#EADFCF`, `#331B04`, `#6B5A49`) and text sizes off the scale: that is the mechanical part of any “polish at scale”; taste is not.
 - **J518 / U397 (sign-in and audit on Postgres):** `mini-backend/src/store/postgresAuth.ts`; checks in `authContract.ts` (they call `redeemInvite`, `rotateRefresh`, `signOut`, `appendAudit`, not the stores alone). A session is read through `aurelia.session_by_id` (security definer; the owner has a select policy for it) because a refresh has no person yet. The API sees only usable invites (the policy hides expired and revoked ones). `appendAudit` retries on `AuditConflict`. Trap: `String.replace` turns `$` in the replacement into `# Aurelia — what an AI working here should know
 
