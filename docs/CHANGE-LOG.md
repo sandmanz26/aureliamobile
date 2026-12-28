@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-28 — Design v22 (U398, J521)
+
+- `web_app` and `admin_cms`: design v22 behind `RELEASES.uiV22` (staging only), and four new colour tokens used by designs 18 to 22 with unchanged values. Not on `web_prod`. `mobile_app` is not affected; the Flutter client has no design 18 to 22.
+
 ### 2026-12-28 — The UI battle report made clear (J520)
 
 - `web_app` and `admin_cms`: `docs/reports/ui-battle/build-pdf.mjs` and the PDF. No app code. Nothing on `web_prod` or `mobile_app`.
