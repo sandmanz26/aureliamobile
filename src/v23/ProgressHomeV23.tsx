@@ -10,6 +10,9 @@ import { SESSIONS, findSession, isPublished } from '../lib/sessions'
 import { readSources } from '../lib/sourceSync'
 import { impactFor } from '../v15/impact'
 import { ImpactCardV23 } from './ImpactV23'
+import { useV24 } from '../v24/useV24'
+import { NextChapterV24 } from '../v24/NextChapterV24'
+import { HelpRowV24, NightV24, WeekV24 } from '../v24/CareV24'
 import { progressV23, rowsV23, type ProgressV23, type RowV23 } from './progress'
 
 /**
@@ -20,6 +23,7 @@ import { progressV23, rowsV23, type ProgressV23, type RowV23 } from './progress'
  */
 export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['view'] | 'Others') => void }) {
   const navigate = useNavigate()
+  const v24 = useV24()
   const journey = useMemo(() => readJourney(), [])
   const story = useMemo(() => storyData(journey?.checkIns ?? []), [journey])
   const p = useMemo(() => progressV23(journey, story), [journey, story])
@@ -33,10 +37,11 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
     <div data-v23-progress={p.first ? 'new' : 'plan'} className="mx-auto mt-24 w-full max-w-[560px]">
       <section aria-labelledby="v23-you">
         <h2 id="v23-you" className="text-style-label text-text-secondary">You</h2>
-        <p data-v23-sentence="" className="text-style-headline mt-8 text-balance text-text-primary">{p.sentence}</p>
+        <p data-v23-sentence="" className="text-style-headline mt-8 text-balance text-text-primary">{v24 && journey && p.first ? 'Your path starts here.' : p.sentence}</p>
         <LineV23 p={p} />
       </section>
-      <button
+      {v24 && journey && <NightV24 journey={journey} />}
+      {v24 && journey ? <NextChapterV24 journey={journey} at="progress" /> : <button
         type="button"
         data-v23-next=""
         aria-label={`${p.title}${p.minutes ? `, ${p.minutes}` : ''}. ${p.why}`}
@@ -54,7 +59,8 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
           </span>
           {p.minutes && <span className="text-style-label-regular text-gold-100">{p.minutes}</span>}
         </span>
-      </button>
+      </button>}
+      {v24 && journey && <WeekV24 journey={journey} />}
       <ul data-v23-rows="" className="mt-16">
         {rowsV23(story.chaptersDone, p.first, sources).map((r, i) => (
           <li key={r.view} className={i ? 'border-t border-border-subtle' : ''}>
@@ -72,6 +78,7 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
           <ImpactCardV23 impact={impact} onOpen={() => onOpen('Others')} onPublish={() => navigate('/sessions')} />
         </div>
       </section>
+      {v24 && <div className="mt-24"><HelpRowV24 at="progress" /></div>}
     </div>
   )
 }

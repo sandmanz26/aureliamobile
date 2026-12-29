@@ -35,6 +35,9 @@ import { useV12 } from '../v12/useV12'
 import { useV15 } from '../v15/useV15'
 import { useV23 } from '../v23/useV23'
 import { PlayerV23 } from '../v23/PlayerV23'
+import { useV24 } from '../v24/useV24'
+import { ChapterV24 } from '../v24/ChapterV24'
+import { readJourney as readOwnJourney } from '../lib/journey'
 import { PlayerV15 } from '../v15/PlayerV15'
 import { PlayerV17 } from '../v17/PlayerV17'
 
@@ -233,9 +236,14 @@ export function PlayerPage() {
   const v17 = useV17()
   // v23 (J522): design 8 with the player from the business owner's markup, in the design system's text styles.
   const v23 = useV23()
+  // v24 (J523): the person's own chapter is a real practice with its own clock; every other session keeps v23's player.
+  const v24 = useV24()
+  const own = useParams().slug
   // v18 (J489): dusk, and the chapter lands in the player: the check-in, then what it did.
   if (useV18()) return <Suspense fallback={null}><PlayerV18 /></Suspense>
   if (v17) return <PlayerV17 />
+  const mine = v24 ? readOwnJourney() : null
+  if (mine && mine.slug === own) return <ChapterV24 journey={mine} />
   if (v23) return <PlayerV23 />
   return v15 ? <PlayerV15 /> : <ClassicPlayer />
 }

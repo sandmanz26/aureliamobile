@@ -1,0 +1,54 @@
+import type { Journey } from '../lib/journey'
+import { kickFlip, type KickFlip, type KickId } from '../v15/kickstart'
+import { LIGHT_MINUTES, type Practice } from '../v18/practice'
+import { readOpen, riskToday } from '../v18/store'
+import { byId19, tonight19 } from '../v19/tonight'
+import { minutesKey } from '../v19/brain'
+
+/**
+ * Design v24: tonight's chapter as a real practice, with no guided journey underneath. The goal is the one the person
+ * gave on Welcome (`lib/journey.ts`); it is read as one of the brain's four plans. Design 8 has six goals and the brain
+ * four plans, so two goals share a plan (an assumption, to be checked with the clinical lead):
+ * calm → less stress, regulate, clarity and focus → worry less (regulate as design 15 maps it), energy → lift a low mood.
+ */
+export const KICK_OF: Record<string, KickId> = { sleep: 'sleep', calm: 'stress', regulate: 'worry', clarity: 'worry', focus: 'worry', energy: 'mood' }
+export const flipOf = (goal: string | null | undefined): KickFlip => kickFlip(KICK_OF[goal ?? ''] ?? 'sleep') ?? kickFlip('sleep')!
+
+export interface NextV24 {
+  /** `risk`: something typed today read as risk, so no chapter is offered. */
+  state: 'risk' | 'carry' | 'play'
+  n: number
+  practice: Practice | null
+  minutes: number
+  /** One short line: why this one. Empty when there is nothing true to say. */
+  why: string
+  /** A shorter one can be offered (not when it is already the short one, or half played). */
+  shorter: boolean
+  /** Seconds already played of a chapter left half-way. */
+  at: number
+}
+
+/** What the next-chapter card says and does, from what this browser keeps. `length` is the minutes chosen on Welcome. */
+export function nextV24(journey: Journey, length: number, now = Date.now()): NextV24 {
+  const flip = flipOf(journey.goal)
+  const n = Math.min(journey.checkIns.length + 1, flip.shape.chapters)
+  if (riskToday(now)) return { state: 'risk', n, practice: null, minutes: 0, why: '', shorter: false, at: 0 }
+  const half = readOpen(journey.slug, n, now)
+  if (half) return { state: 'carry', n, practice: byId19(half.practice), minutes: half.minutes, why: '', shorter: false, at: half.t }
+  const pick = tonight19(flip, journey.checkIns, n - 1, minutesKey(length))
+  const minutes = pick?.chapter.minutes ?? minutesKey(length)
+  return { state: 'play', n, practice: pick?.practice ?? null, minutes, why: pick?.why ?? '', shorter: minutes > LIGHT_MINUTES, at: 0 }
+}
+
+/** The chapter the player is asked for: the half-played one, a shorter one (`?min=3`), or tonight's. */
+export function chapterV24(journey: Journey, length: number, asked: number | null): { n: number; practice: Practice; minutes: number } | null {
+  const flip = flipOf(journey.goal)
+  const n = Math.min(journey.checkIns.length + 1, flip.shape.chapters)
+  const half = readOpen(journey.slug, n)
+  const left = half ? byId19(half.practice) : null
+  if (half && left) return { n, practice: left, minutes: half.minutes }
+  const pick = tonight19(flip, journey.checkIns, n - 1, asked ?? minutesKey(length))
+  return pick ? { n, practice: pick.practice, minutes: asked ?? pick.chapter.minutes } : null
+}
+
+export const leftV24 = (seconds: number) => (seconds < 60 ? 'Less than a minute left' : `${Math.ceil(seconds / 60)} min left`)

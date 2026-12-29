@@ -1282,6 +1282,30 @@ export const UI_VERSIONS: UiVersion[] = [
         },
       ]
     : []),
+  // v24 (U400, J523): v23 plus what the simulations and evaluations found, drawn in design 8's style.
+  // Standing rule (the product owner, 29 Dec 2026): the UI style and design system of v23 and v24 stay with design 8.
+  // Staging only (RELEASES.uiV24); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV24
+    ? [
+        {
+          id: 24,
+          name: 'Version 24',
+          summary: 'Version 23, in the same style, with what testing found: help comes first when your words sound heavy, your chapter is a real practice that ends on time, and it is chosen around your health notes.',
+          previews: [
+            { key: 'v24-progress', screen: 'Progress', before: '/versions/v24/before-progress.webp', after: '/versions/v24/progress.webp', caption: 'The next chapter names its practice, says why this one, and plays in one tap. A shorter one sits under it.', changes: ['Play chapter N, on a button', 'Shorter · 3 min', 'This week, in words', 'Need someone now?'] },
+            { key: 'v24-chapter', screen: 'Your chapter', before: '/versions/v24/before-chapter.webp', after: '/versions/v24/chapter.webp', caption: 'Your own chapter is a guided practice with its own clock. It ends by itself and then asks how you feel.', changes: ['One line at a time', 'The time left', 'Stop and carry on later'] },
+            { key: 'v24-after', screen: 'After a chapter', before: '/versions/v24/before-after.webp', after: '/versions/v24/after.webp', caption: 'After the check-in: a word for the feeling if you like, and once, anything to work around.', changes: ['A word, only if you like', 'Health notes by tapping'] },
+            { key: 'v24-me', screen: 'Me', before: '/versions/v24/before-me.webp', after: '/versions/v24/me.webp', caption: 'Health notes can be changed here, and help is one tap away.', changes: ['Health notes', 'Need someone now?'] },
+          ],
+          changes: [
+            { group: 'Safety first', items: ['Whatever you type on Create, in the ask button or in the chat is read first. If it sounds like you are at risk, help comes before anything else, and no chapter is offered that day.', 'Need someone now? is one tap away on Create, Progress and Me.', 'Health notes, by tapping: they only change which practices you are offered.'] },
+            { group: 'Your chapter', items: ['A real practice, chosen for your goal and your health notes, with one line of why.', 'It ends by itself at the minutes shown, then asks how you feel.', 'A shorter one is always one tap away. One left half-way can be carried on.'] },
+            { group: 'Between chapters', items: ['A word for the feeling after a chapter, only if you like.', 'How was the night? the morning after, on the sleep plan.', 'This week, in words, from your own answers.'] },
+            { group: 'Good to know', items: ['The look is Version 8’s: the same colours, text sizes, cards and buttons.', 'Everything else is Version 23.'] },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'

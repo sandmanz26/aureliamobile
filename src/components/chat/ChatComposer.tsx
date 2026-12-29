@@ -1,6 +1,7 @@
 import { ArrowUp, Plus, Reply, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Message } from '../../chat/thread'
+import { useV24 } from '../../v24/useV24'
 
 interface ChatComposerProps {
   onSend: (text: string) => void
@@ -23,6 +24,7 @@ interface ChatComposerProps {
 // #e4e4e4 hairline. Plus / field / voice orb / send. 75px since U056: 8px
 // more above and below, on request, so the box reads as the place to type.
 export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true, replyingTo, onCancelReply, initialValue, askedAs }: ChatComposerProps) {
+  const big = useV24()
   const [value, setValue] = useState(() => initialValue ?? '')
   const input = useRef<HTMLInputElement>(null)
 
@@ -78,7 +80,7 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
         type="button"
         aria-label="Add to this session"
         onClick={onAdd}
-        className="-m-12 flex shrink-0 items-center justify-center p-12 text-icon-strong"
+        className={`-m-12 flex shrink-0 items-center justify-center text-icon-strong ${big ? 'p-14' : 'p-12'}`}
       >
         <Plus size={16} />
       </button>
@@ -89,7 +91,7 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
         onChange={(event) => setValue(event.target.value)}
         placeholder={replyingTo ? 'Say what to change about this' : (askedAs ?? 'Type here')}
         disabled={disabled}
-        className="text-style-body min-w-0 flex-1 bg-transparent font-light text-text-primary outline-none placeholder:text-text-secondary"
+        className={`text-style-body min-w-0 flex-1 bg-transparent font-light text-text-primary outline-none placeholder:text-text-secondary ${big ? 'h-44' : ''}`}
       />
 
       <div className="flex shrink-0 items-center gap-7">
@@ -98,7 +100,7 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
           aria-label="Voice input"
           onClick={onVoice}
           disabled={!canVoice}
-          className="u-press relative flex size-35 items-center justify-center rounded-full border-[1.5px] border-icon-strong disabled:cursor-not-allowed disabled:opacity-40"
+          className={`u-press relative flex ${big ? 'size-44' : 'size-35'} items-center justify-center rounded-full border-[1.5px] border-icon-strong disabled:cursor-not-allowed disabled:opacity-40`}
         >
           <span className="absolute size-[21px] rounded-full bg-brand-default" />
           <span className="absolute size-[18px] rounded-full bg-primary-200" />
@@ -113,7 +115,7 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
           type="submit"
           aria-label="Send"
           disabled={disabled}
-          className="u-press flex size-35 items-center justify-center rounded-full bg-icon-strong text-icon-inverse disabled:opacity-40"
+          className={`u-press flex ${big ? 'size-44' : 'size-35'} items-center justify-center rounded-full bg-icon-strong text-icon-inverse disabled:opacity-40`}
         >
           <ArrowUp size={19} />
         </button>

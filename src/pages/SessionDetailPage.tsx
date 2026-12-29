@@ -2,6 +2,7 @@ import { ArrowLeft, ChevronRight, Play, Share2, Shuffle } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
+import { useV24 } from '../v24/useV24'
 import { useV13 } from '../v13/useV13'
 import { SessionCountsV13, SessionDateTagV13 } from '../v13/SessionFactsV13'
 
@@ -89,6 +90,7 @@ export function SessionDetailPage() {
   const v10 = useV10()
   const v12 = useV12()
   const v13 = useV13()
+  const v24 = useV24()
 
   // An unknown slug is a bad link, not an error state worth a screen.
   if (!session) return <Navigate to="/home" replace />
@@ -197,7 +199,7 @@ export function SessionDetailPage() {
         {v13 ? (
           <SessionCountsV13 session={session} />
         ) : (
-          <div className="mt-16 grid grid-cols-2 gap-12">
+          <div data-sample-counts="" className={`mt-16 grid-cols-2 gap-12 ${v24 ? 'hidden' : 'grid'}`}>
             <div className="rounded-16 border border-border-subtle p-14 text-center">
               <p className="text-style-title-large-regular tabular-nums text-text-primary">{session.plays}</p>
               <p className="text-style-label-regular mt-2 text-text-secondary">Played</p>

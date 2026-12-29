@@ -35,6 +35,10 @@ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
 import { useV23 } from '../v23/useV23'
+import { useV24 } from '../v24/useV24'
+import { NextChapterV24 } from '../v24/NextChapterV24'
+import { HelpRowV24 } from '../v24/CareV24'
+import { useHelpFirst } from '../v18/useHelpFirst'
 import { useV16 } from '../v16/useV16'
 import { useV17 } from '../v17/useV17'
 import { useV18 } from '../v18/useV18'
@@ -203,6 +207,8 @@ function HomePageBefore17() {
   const v13 = useV13()
   const v15 = useV15()
   const v23 = useV23()
+  const v24 = useV24()
+  const helpFirst = useHelpFirst()
   const v16 = useV16()
   // v4 (U050): once there is a first session, Home is about the next chapter
   // of it rather than about selling the app to someone already inside it.
@@ -276,6 +282,8 @@ function HomePageBefore17() {
     const typed = ask.trim()
     const sentence = feelingSentence(feelings)
     const text = !sentence || typed === sentence ? typed : typed === '' || ask === autoAsk ? sentence : `${sentence} ${typed}`
+    // v24 (J523): what was typed is read for risk before anything else happens; help comes first, with no sign-in asked.
+    if (helpFirst(text)) return
     if (v13) {
       gate(
         buildChatStateUrl({
@@ -301,7 +309,8 @@ function HomePageBefore17() {
   // version: v1 keeps them as a pair under the Ask field; v2 (staging) puts
   // Quick Start right under the Ask field and Live Sessions above Recreate
   // from Community.
-  const liveSection = (
+  // v24 (J523): the live sessions and their attendee counts are sample data; v24 shows nothing invented as a fact.
+  const liveSection = v24 ? null : (
     isEnabled('home.liveSessions') && (
     <section className="mt-40 lg:mt-0">
       <h2 className="text-style-body text-text-primary">Ongoing Live Sessions</h2>
@@ -500,10 +509,11 @@ function HomePageBefore17() {
             {v16 && <PlayDockV16 />}
           </Suspense>
         ) : (
-          member && journey && !v12 && <NextChapterCard journey={journey} />
+          member && journey && !v12 && (v24 ? <NextChapterV24 journey={journey} at="create" /> : <NextChapterCard journey={journey} />)
         )}
         {/* v14 (U290): Try the journey, or Aurelia's message while the prototype runs. v15 has its own start (JourneyCreateV15). */}
         {!v15 && <ProtoEntryV14 where="create" className="pt-16" />}
+        {v24 && <div className="pt-16"><HelpRowV24 at="create" /></div>}
         {/* Hero */}
         <section data-pg-section="create.hero" className="relative pt-24 text-center">
           {/* Figma "Ellipse 6" — a 252 circle of #FFE682 at 60%, under a 224
@@ -584,21 +594,21 @@ function HomePageBefore17() {
                 onFocus={() => setAskFocused(true)}
                 onBlur={() => setAskFocused(false)}
                 aria-label="Ask Aurelia"
-                className="text-style-body-light h-24 w-full bg-transparent text-left text-text-primary outline-none placeholder:text-text-secondary"
+                className={`text-style-body-light ${v24 ? 'h-44' : 'h-24'} w-full bg-transparent text-left text-text-primary outline-none placeholder:text-text-secondary`}
               />
               <div className="mt-12 flex items-center justify-end gap-10">
                 <button
                   type="button"
                   aria-label="Voice input"
                   onClick={() => gate('/chat', { startVoice: true })}
-                  className="u-press flex size-36 items-center justify-center rounded-12 bg-background-elevated text-icon-default"
+                  className={`u-press flex ${v24 ? 'size-44' : 'size-36'} items-center justify-center rounded-12 bg-background-elevated text-icon-default`}
                 >
                   <Mic size={17} />
                 </button>
                 <button
                   type="submit"
                   aria-label="Send"
-                  className="u-press flex size-40 items-center justify-center rounded-12 bg-icon-default text-icon-inverse"
+                  className={`u-press flex ${v24 ? 'size-44' : 'size-40'} items-center justify-center rounded-12 bg-icon-default text-icon-inverse`}
                 >
                   <ArrowUp size={18} />
                 </button>
@@ -632,7 +642,7 @@ function HomePageBefore17() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggleFeeling(id)}
-                    className={`u-press flex h-36 shrink-0 items-center gap-6 whitespace-nowrap rounded-full border px-12 text-[13px] leading-none transition-colors ${
+                    className={`u-press flex ${v24 ? 'h-44' : 'h-36'} shrink-0 items-center gap-6 whitespace-nowrap rounded-full border px-12 text-[13px] leading-none transition-colors ${
                       on
                         ? 'border-[#EFA63C] bg-[#FFF4E0] text-text-strong'
                         : 'border-border-subtle bg-surface-default text-text-primary'
@@ -1052,6 +1062,7 @@ function HomePageBefore17() {
 function RecentConversations({ numbered = false }: { numbered?: boolean }) {
   const recent = recentSessions()
   const { track, playing } = useAudioPlayer()
+  const v24 = useV24()
   return (
     // Below lg only: the desktop sidebar already lists the same three.
     <section className="mt-40 lg:hidden" aria-label="Recent conversations">
@@ -1061,7 +1072,7 @@ function RecentConversations({ numbered = false }: { numbered?: boolean }) {
           const isNowPlaying = numbered && track?.slug === session.slug && playing
           return (
             <li key={session.slug}>
-              <Link to={`/chat/${session.slug}`} className="u-press flex items-center gap-12">
+              <Link to={`/chat/${session.slug}`} className={`u-press flex items-center gap-12 ${v24 ? 'min-h-[44px]' : ''}`}>
                 {numbered && (
                   <span
                     data-track-number={index + 1}

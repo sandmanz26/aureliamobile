@@ -1,6 +1,6 @@
 # Design v24: the feedback inventory and the build plan
 
-*Phase 1 of 2 (plan only, no app code). 29 December 2026. For J522 (number to be confirmed by the lead).*
+*Phase 1 of 2 (plan only, no app code). 29 December 2026. For J523 (number to be confirmed by the lead).*
 
 **What v24 is.** Version 23 plus the feedback the simulations and evaluations produced, **in Version 8's style**.
 Version 23 is Version 8 plus the requests that came with screenshots (the For you stack, the Discover film, the calm
@@ -220,3 +220,29 @@ Not measurable here, and said so: whether real people start, stay or feel better
    only the new v24 parts to the scale. Recommended: confirm this reading.
 7. **Clinical items stay out** until the clinical safety lead has seen them (what is said about a doctor, the size of
    a dip, the wording of the help card per country). The help card uses the wording already in the app.
+
+## 6. What phase 2 built (J523 / U400, 29 December 2026)
+
+The product owner's answers to section 5: a real chapter is in (the goal is the one from Welcome, no new screen); care
+between chapters is in, with its origin recorded (competitor research and the product audit, not a simulation);
+invented counts and claims are removed in v24 only; design 8's own text sizes are left, only new parts are held to
+the scale. The lead: keep the floating ask; clinical items stay out.
+
+| # | Package | Built | Left out, and why |
+| --- | --- | --- | --- |
+| W0 | Scaffolding | yes | |
+| W1 | Help first | yes: the chat, the Create field (signed out too) and the floating ask; `HelpV24`; no chapter that day | |
+| W2 | Help in reach | Create, Progress, Me | the chat's menu: the chat composer area was not redrawn |
+| W3 | Health notes | yes: one card after chapter 1, a row in Me | |
+| W4 | A real chapter | yes: the brain's pick with its reason, one tap plays, ends on time, Shorter, Carry on | the chat's own Begin still opens v23's player for other sessions |
+| W5 | 44px targets | Create (field, voice, send, feeling chips, recent rows) and the chat composer | Skip at the bottom of onboarding (W9 not built) |
+| W6 | Reach and order on Create | no | whole package: the next chapter already leads Create with its own Play; the dock, the ask button's hide rules and the order were not done |
+| W10 | Care between chapters | a word after the check-in, the night question, this week | something for right now (needs a second way into the chapter player); the reminder is design 8's own, in its check-in |
+| W8 | Nothing invented | play and recreate counts on session cards and Session details, Played and Recreated on Me, live sessions on Create and Discover | claims inside design 8's own check-in text, the sample rows of Recent, the Example figures under Others (labelled) |
+| W7 | Plain words | no | whole package |
+| W9 | One onboarding | no | whole package |
+| W11 | Tab bar at phone sizes | checked at 375 and 402 in the walk, nothing changed | 320 and 393 with a phone's user agent not run |
+| W12 | The standard, held by tests | yes (`src/v24/v24.test.ts`) | a contrast check |
+
+Sound: no cue tones. A chapter's sound is the session's own recording as a bed, started by the tap that opens it,
+which is all design 8 has.

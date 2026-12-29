@@ -8,6 +8,7 @@ import { DiscoverHeroV13 } from '../v13/DiscoverHeroV13'
 import { DiscoverSearchBarV13 } from '../v13/DiscoverSearchBarV13'
 import { resolveIdentityAkpHints } from '../v13/identityAkp'
 import { useV13 } from '../v13/useV13'
+import { useV24 } from '../v24/useV24'
 import { useV23 } from '../v23/useV23'
 import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
 import { Link } from 'react-router-dom'
@@ -247,6 +248,7 @@ export function ExplorePage() {
   const v13 = useV13()
   // v23 (J522): design 8 with the film in the hero card (the poster shows both eyes).
   const v23 = useV23()
+  const v24 = useV24()
   const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20 || ui === 21 || ui === 22
   const identityHints = v13 ? resolveIdentityAkpHints() : null
 
@@ -472,7 +474,7 @@ export function ExplorePage() {
           </section>
         )}
 
-        {isEnabled('sessions.liveSessions') && !v9 && (
+        {isEnabled('sessions.liveSessions') && !v9 && !v24 && (
           <section data-pg-section="discover.live" className="mt-32" data-v13-live-sessions={v13 ? '' : undefined}>
             <div className="flex items-center justify-between gap-12">
               <SectionHeader title="Ongoing Live Sessions" />

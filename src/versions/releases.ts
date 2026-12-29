@@ -108,6 +108,8 @@ export const RELEASES = {
   uiV22: BUILD.environment !== 'production',
   /** Design v23 (U399, J522): design 8 again, in its own style and design system, plus the changes that were asked for by screenshot: the film on Discover, a calm Progress with You and Others, the player from the business owner's markup, a floating ask, Sessions and Data sources in Me. Staging only until asked. */
   uiV23: BUILD.environment !== 'production',
+  /** Design v24 (U400, J523): v23 plus what the simulations and evaluations found, in design 8's style: help first when typed words read as risk, help in reach, health notes, a chapter that is a real practice and ends on time, larger tap targets, care between chapters, nothing invented on screen. Staging only until asked. */
+  uiV24: BUILD.environment !== 'production',
   /** The chat's interactions and Admin → Interaksi (U383, J502): practices, pages, messages, reminders and more, by rule, in the chat of design v18. Staging only until asked. */
   interactions: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */

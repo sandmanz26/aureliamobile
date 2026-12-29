@@ -8,6 +8,7 @@ import type { SessionRecord } from '../../lib/sessions'
 import { CoverImage } from './CoverImage'
 import { PhotoCircle } from './PhotoCircle'
 import { useUiVersion } from '../../versions/useUiVersion'
+import { useV24 } from '../../v24/useV24'
 
 /**
  * The tall session card used on the See All grid and the challenge shelf.
@@ -41,6 +42,8 @@ export function SessionGridCard({
 }) {
   const recreate = useRecreateTarget(session)
   const v5 = useUiVersion() >= 5
+  // v24 (J523): play and recreate counts are invented sample figures; nothing invented is shown as a fact.
+  const v24 = useV24()
   const { track, playing, playTrack } = useAudioPlayer()
   const isPreviewPlaying = Boolean(inlinePreview && track?.slug === session.slug && playing)
 
@@ -183,7 +186,7 @@ export function SessionGridCard({
               </div>
             )}
 
-            <div className="text-style-caption-light flex shrink-0 items-center gap-8">
+            <div data-sample-counts="" className={`text-style-caption-light shrink-0 items-center gap-8 ${v24 ? 'hidden' : 'flex'}`}>
               <span className="inline-flex items-center gap-3">
                 <Play size={11} /> {session.plays}
               </span>

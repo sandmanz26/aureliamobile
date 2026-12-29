@@ -15,6 +15,8 @@ import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
 import { useV23 } from '../v23/useV23'
+import { useV24 } from '../v24/useV24'
+import { HealthRowV24, HelpRowV24 } from '../v24/CareV24'
 import { sourcesHintV23 } from '../v23/progress'
 import { readSources } from '../lib/sourceSync'
 import { onboardingAnswers } from '../lib/onboarding'
@@ -95,6 +97,7 @@ export function ProfilePage() {
   const v15Me = useV15() && me
   // v23 (J522): design 8's Me with Sessions (not Library) and Data sources right under it.
   const v23Me = useV23() && me
+  const v24Me = useV24() && me
   const v17 = useV17()
   // v19 (U388): the health notes can be changed, in Me.
   const v19 = useV19()
@@ -118,13 +121,14 @@ export function ProfilePage() {
   // The signed-in profile keeps its designed figures and shelf. Anyone else's
   // is assembled from what they have actually published — showing Adam's work
   // under a stranger's name is worse than showing them three sessions.
-  const shownStats = own
+  // v24 (J523): the play and recreate figures are sample data; on v24 nothing invented is shown as a fact.
+  const shownStats = (v24Me ? (rows: { label: string; value: string }[]) => rows.filter((r) => /^Posts?$/.test(r.label)) : (rows: { label: string; value: string }[]) => rows)(own
     ? stats
     : [
         { label: person.sessions.length === 1 ? 'Post' : 'Posts', value: String(person.sessions.length) },
         { label: 'Played', value: person.sessions[0]?.plays ?? '—' },
         { label: 'Recreated', value: person.sessions[0]?.recreated ?? '—' },
-      ]
+      ])
   // Both branches read the catalogue now. The signed-in profile used to draw a
   // hardcoded shelf of four, three of whose titles matched no session — which
   // is why neither control on a card could go anywhere.
@@ -286,6 +290,12 @@ export function ProfilePage() {
           {isEnabled('help') && <MeRow to="/help" icon={<MessageQuestionIcon size={24} />} label="Help" />}
           {v10 && <MeRow to="/help-now" icon={<LifeBuoy size={22} strokeWidth={1.5} />} label="Get help now" />}
         </nav>
+        {v24Me && (
+          <div data-v24-me="" className="mt-16 flex flex-col gap-12">
+            <div className="rounded-[20px] border border-border-subtle bg-surface-default px-16"><HealthRowV24 /></div>
+            <HelpRowV24 at="me" />
+          </div>
+        )}
         {/* Which site and build — it sat at the foot of the drawer, which v4
             has no longer below lg. Not a link, same as everywhere (BuildBadge). */}
         <div className="mt-24 flex justify-center lg:hidden">

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { useV18 } from './v18/useV18'
+import { useV24 } from './v24/useV24'
 import { RELEASES } from './versions/releases'
 import { DailyCheckInGate } from './components/daily/DailyCheckInGate'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
@@ -151,6 +152,7 @@ const V10BeforeAfterPage = lazy(() => import('./admin/pages/V10BeforeAfterPage')
 const V13BeforeAfterPage = lazy(() => import('./admin/pages/V13BeforeAfterPage').then((m) => ({ default: m.V13BeforeAfterPage })))
 const V13BeforeAfterPrintPage = lazy(() => import('./admin/pages/V13BeforeAfterPrintPage').then((m) => ({ default: m.V13BeforeAfterPrintPage })))
 const HelpNowPageV10 = lazy(() => import('./v10/HelpNowPageV10'))
+const HelpV24 = lazy(() => import('./v24/HelpV24'))
 const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
 const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
 const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
@@ -984,7 +986,8 @@ export default function App() {
 /** Old /guide and /designsystem links land on the same place in /wiki, query and section kept. */
 /** `/start`: v18 has its own; every other version from v15 on keeps v15's. */
 function HelpSwitch() {
-  return useV18() ? <HelpV18 /> : <HelpNowPageV10 />
+  const v24 = useV24()
+  return useV18() ? <HelpV18 /> : v24 ? <HelpV24 /> : <HelpNowPageV10 />
 }
 function StartSwitch() {
   return useV18() ? <StartV18 /> : <KickstartV15 />

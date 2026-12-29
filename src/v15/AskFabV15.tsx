@@ -2,6 +2,7 @@ import { ArrowUp, Mic, Sparkles, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useHelpFirst } from '../v18/useHelpFirst'
 import { recordEvent } from '../demo/insights/tracker'
 import { ASK_DOCK_OVERLAYS, askDockFor, askDockUrl } from '../v14/askDock'
 import { askFabUrl, askFabVisible, keyboardInset, liftClear } from './askFab'
@@ -27,6 +28,7 @@ const ANNOTATION_PEN = '[aria-label="Review annotations"], [aria-label="Cancel a
 export function AskFabV15() {
   const { pathname, state } = useLocation()
   const navigate = useNavigate()
+  const helpFirst = useHelpFirst()
   const ctx = askDockFor(pathname)
   const fromChat = !!(state as { returnToChat?: string } | null)?.returnToChat
   const [open, setOpen] = useState(false)
@@ -143,6 +145,7 @@ export function AskFabV15() {
 
   function send(e?: React.FormEvent) {
     e?.preventDefault()
+    if (helpFirst(text)) return
     recordEvent(fmtEvent('feat.use', { f: 'ask.fab.send', m: ctx!.from }))
     navigate(askFabUrl(ctx!, text))
   }
