@@ -1,0 +1,1566 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index c0574f2..5959439 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -597,6 +597,7 @@ community without ranks. Production stays on v4 until asked.
+ **v19 = v18 + the brain's own plan for each night (U388, J504)**, staging only (`RELEASES.uiV19`; `useV19()`, `src/v19/`): **built on v18** (`LINE` base 18, followed to v15, so `useV18()` is true and `useV16()`/`useV17()` are not; every `[data-ui-version='18']` selector also lists 19). The practice, its length and the reason come from brain v6 through `src/v19/brainPack.json` (**generated**: `brain-v6.mjs --write`, then `node scripts/v19-brain.mjs`; never edit it), read by `src/v19/brain.ts`, whose picks a test holds equal to the brain's. Eight health notes, changeable in Me (`aurelia.v19.health`); which kind each chapter was (`aurelia.v19.kinds`); Journey says where the plan stands, from check-ins. The v18 screens branch on `useV19()`. Audit: `docs/design/v19-ux-audit.md`. The mini backend runs locally with `npm run mb:dev` (in memory, mock AI, never deployed).
+ **v20 = v19 + care between chapters (U391, J506)**, staging only (`RELEASES.uiV20`; `useV20()`, `src/v20/`): **built on v19** (`LINE` base 19, so `useV18()` and `useV19()` are true; every `[data-ui-version='19']` selector also lists 20: `sh scripts/widen-version.sh 19 20` does it for a new version). A reminder as a calendar file asked once after the first chapter and changeable in Me (`aurelia.v20.reminder`); "Something for right now" on Today (three minutes, does not count as a chapter); a word for the feeling after a chapter (`aurelia.v20.words`); "How was the night?" the next morning (`aurelia.v20.nights`); milestones by nights in a week, not in a row (`v20Milestones`); This week on Journey; "practice, not treatment" on the plan. Rules only, no AI. The research, the roast and the weak points: `docs/design/v20-research-and-roast.md`.
+ **v21 = v20 + micro-interactions (U392, J510)**, staging only (`RELEASES.uiV21`; `useV21()`, `src/v21/`): **built on v20** (`LINE` base 20; `useV18()` to `useV20()` are true). Nothing new is asked of the person: a chosen answer settles with a tick, the right-now sheet slides up with a handle, the three minutes have a breathing light in a ring, the week on Journey is seven days (`weekDays`), an answered card folds away. All of it is `src/v21/v21.css`, imported by `src/v20/CareV20.tsx`; every rule names version 21 and every animation is off under reduce-motion (both tested). Two fixes also reach v20: the reminder question sits under the ask field, and the after screen has a soft edge where it scrolls. Roast and rules: `docs/design/v21-micro-interactions.md`.
++**v24 = v23 + what the simulations and evaluations found, in design 8's style (U400, J523)**, staging only (`RELEASES.uiV24`; `useV24()`, `src/v24/`): **built on v23** (`LINE` base 23, so `useV23()` is true and `useV9()` to `useV22()` are false; every CSS list naming 23 also names 24). The standing rule holds (`src/v24/v24.test.ts`: no hex, no px text or leading, radii of the scale or 20 / 48, no dusk colours, no `v18-`/`v21-` classes, no `v18/sound`, every new thing to tap 44px). **Logic is imported from designs 16 to 20, never their look:** `needsHelp` and `markRisk` (help first: `useHelpFirst` now also answers on v24, in the chat, the Create field and the floating ask; `/help-now` is `HelpV24`); the brain's pick for the person's goal and health notes (`chapter.ts`: design 8's six goals read as the brain's four plans, an assumption) and the chapter clock (`ChapterV24` on `/play/<own slug>`: a practice that ends on time, then design 8's check-in; the recording is only a bed; no cue tones); the health notes (`aurelia.v19.health`), a word, the night and the week (`CareV24`, stores of v19 and v20). One tap on `NextChapterV24` (Create and Progress) plays; Shorter and Carry on are on it; on a day with risk no chapter is offered. **v24 is the exception to "mock data is meant to look real":** play and recreate counts, the profile's Played and Recreated and the live sessions are not shown (other designs unchanged). Things to tap on Create and in the chat composer are 44px. **Not in v24:** something for right now, the Play dock and Create's order, plain-words copy, one onboarding, the chat's own help row, anything clinical. The inventory (87 rows) and what was left out: `docs/design/v24-feedback-plan.md`.
+ **v23 = design 8 again + what was asked for by screenshot (U399, J522)**, staging only (`RELEASES.uiV23`; `useV23()`, `src/v23/`). **Standing rule (the product owner, 29 Dec 2026): the UI style and the design system of v23 and v24 stay with design 8.** In code: `src/v23/` holds no colour typed by hand, no text size or line height outside the type scale, and only radii of the scale or the documented raw 20 and 48 (`src/v23/v23.test.ts` fails otherwise); new parts are drawn with design 8's tokens, text styles and parts (`v8-cta`, `ChapterCheckIn`). **Built on 8, not on 9 to 22** (`LINE` base 8): `useV9()` to `useV22()` and `isV9Branch` are false, every `useUiVersion() >= N` up to 8 is true, and every CSS `:is()` list that names version 8 also names 23. What it adds, each from a request that came with a screenshot: the film in Discover's hero (J364, J374); Progress as one calm page (`ProgressHomeV23`: a sentence over the person's own check-ins, the next chapter, Your journey and Data sources as rows, the plan one tap inside the journey; J381, J441, J370) with Others under it (`ImpactV23`, J426); the player from the business owner's markup with the production seek bar (`PlayerV23`; Finish on your own chapter opens design 8's check-in; J401, J441); the floating ask (`AskFabV15`, J426); Sessions instead of Library and Data sources under it in Me (J380, J441); the six-petal thinking mark (J380); "plan" where it said StateFlip (J426). **Not in v23:** `/start`, milestones and coach moments (v15), and everything of v16 to v22; where v15's version of a part read the guided journey, v23's reads `lib/journey.ts`.
+ **v22 = v21 + the next thing to do as a button with words (U398, J521)**, staging only (`RELEASES.uiV22`; `useV22()`, `src/v22/`): **built on v21** (`LINE` base 21; `useV18()` to `useV21()` are true; every `[data-ui-version='21']` selector also lists 22, `src/v21/v21.css` included). From the blind comparison with design 8 (`docs/reports/ui-battle/`): `NextV22` on Today, on Journey (not when the coach's step is the path itself) and in the chat opener; on a day with risk it is Talk to someone now. The look's four colours are tokens (`dusk/ink`, `muted`, `line`, `sand` in `figma-export.json`; **not in Figma yet**, see `docs/DESIGN-SYSTEM-HISTORY.md`): never type `#331B04`, `#6B5A49`, `#EADFCF` or `#E7DEC9` in `src/v18` to `src/v22` (tested). A new look that needs a value outside the design system: stop and propose a token.
+ **v17 = v16 + a free redesign after a UX audit (U372, J484)**, staging only (`RELEASES.uiV17`; `useV17()`, `src/v17/`): for a signed-in person `/home` is Tonight (`TonightV17`: one sentence, one action in thumb reach, an ask field; before a plan, the first question); three tabs below `lg` (Tonight, Journey, Me), the library one link away, no floating ask. A first cut: the other screens are v16's. The audit and its measured baseline are in `docs/design/v17-ux-audit.md`.
+diff --git a/src/App.tsx b/src/App.tsx
+index c4cb245..743ffdb 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,5 +1,6 @@
+ import { lazy, Suspense } from 'react'
+ import { useV18 } from './v18/useV18'
++import { useV24 } from './v24/useV24'
+ import { RELEASES } from './versions/releases'
+ import { DailyCheckInGate } from './components/daily/DailyCheckInGate'
+ import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
+@@ -151,6 +152,7 @@ const V10BeforeAfterPage = lazy(() => import('./admin/pages/V10BeforeAfterPage')
+ const V13BeforeAfterPage = lazy(() => import('./admin/pages/V13BeforeAfterPage').then((m) => ({ default: m.V13BeforeAfterPage })))
+ const V13BeforeAfterPrintPage = lazy(() => import('./admin/pages/V13BeforeAfterPrintPage').then((m) => ({ default: m.V13BeforeAfterPrintPage })))
+ const HelpNowPageV10 = lazy(() => import('./v10/HelpNowPageV10'))
++const HelpV24 = lazy(() => import('./v24/HelpV24'))
+ const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
+ const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
+ const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
+@@ -984,7 +986,8 @@ export default function App() {
+ /** Old /guide and /designsystem links land on the same place in /wiki, query and section kept. */
+ /** `/start`: v18 has its own; every other version from v15 on keeps v15's. */
+ function HelpSwitch() {
+-  return useV18() ? <HelpV18 /> : <HelpNowPageV10 />
++  const v24 = useV24()
++  return useV18() ? <HelpV18 /> : v24 ? <HelpV24 /> : <HelpNowPageV10 />
+ }
+ function StartSwitch() {
+   return useV18() ? <StartV18 /> : <KickstartV15 />
+diff --git a/src/components/chat/ChatComposer.tsx b/src/components/chat/ChatComposer.tsx
+index 2bce063..471adee 100644
+--- a/src/components/chat/ChatComposer.tsx
++++ b/src/components/chat/ChatComposer.tsx
+@@ -1,6 +1,7 @@
+ import { ArrowUp, Plus, Reply, X } from 'lucide-react'
+ import { useEffect, useRef, useState } from 'react'
+ import type { Message } from '../../chat/thread'
++import { useV24 } from '../../v24/useV24'
+ 
+ interface ChatComposerProps {
+   onSend: (text: string) => void
+@@ -23,6 +24,7 @@ interface ChatComposerProps {
+ // #e4e4e4 hairline. Plus / field / voice orb / send. 75px since U056: 8px
+ // more above and below, on request, so the box reads as the place to type.
+ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true, replyingTo, onCancelReply, initialValue, askedAs }: ChatComposerProps) {
++  const big = useV24()
+   const [value, setValue] = useState(() => initialValue ?? '')
+   const input = useRef<HTMLInputElement>(null)
+ 
+@@ -78,7 +80,7 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
+         type="button"
+         aria-label="Add to this session"
+         onClick={onAdd}
+-        className="-m-12 flex shrink-0 items-center justify-center p-12 text-icon-strong"
++        className={`-m-12 flex shrink-0 items-center justify-center text-icon-strong ${big ? 'p-14' : 'p-12'}`}
+       >
+         <Plus size={16} />
+       </button>
+@@ -89,7 +91,7 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
+         onChange={(event) => setValue(event.target.value)}
+         placeholder={replyingTo ? 'Say what to change about this' : (askedAs ?? 'Type here')}
+         disabled={disabled}
+-        className="text-style-body min-w-0 flex-1 bg-transparent font-light text-text-primary outline-none placeholder:text-text-secondary"
++        className={`text-style-body min-w-0 flex-1 bg-transparent font-light text-text-primary outline-none placeholder:text-text-secondary ${big ? 'h-44' : ''}`}
+       />
+ 
+       <div className="flex shrink-0 items-center gap-7">
+@@ -98,7 +100,7 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
+           aria-label="Voice input"
+           onClick={onVoice}
+           disabled={!canVoice}
+-          className="u-press relative flex size-35 items-center justify-center rounded-full border-[1.5px] border-icon-strong disabled:cursor-not-allowed disabled:opacity-40"
++          className={`u-press relative flex ${big ? 'size-44' : 'size-35'} items-center justify-center rounded-full border-[1.5px] border-icon-strong disabled:cursor-not-allowed disabled:opacity-40`}
+         >
+           <span className="absolute size-[21px] rounded-full bg-brand-default" />
+           <span className="absolute size-[18px] rounded-full bg-primary-200" />
+@@ -113,7 +115,7 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
+           type="submit"
+           aria-label="Send"
+           disabled={disabled}
+-          className="u-press flex size-35 items-center justify-center rounded-full bg-icon-strong text-icon-inverse disabled:opacity-40"
++          className={`u-press flex ${big ? 'size-44' : 'size-35'} items-center justify-center rounded-full bg-icon-strong text-icon-inverse disabled:opacity-40`}
+         >
+           <ArrowUp size={19} />
+         </button>
+diff --git a/src/components/ui/SessionGridCard.tsx b/src/components/ui/SessionGridCard.tsx
+index df04ed1..7c3f072 100644
+--- a/src/components/ui/SessionGridCard.tsx
++++ b/src/components/ui/SessionGridCard.tsx
+@@ -8,6 +8,7 @@ import type { SessionRecord } from '../../lib/sessions'
+ import { CoverImage } from './CoverImage'
+ import { PhotoCircle } from './PhotoCircle'
+ import { useUiVersion } from '../../versions/useUiVersion'
++import { useV24 } from '../../v24/useV24'
+ 
+ /**
+  * The tall session card used on the See All grid and the challenge shelf.
+@@ -41,6 +42,8 @@ export function SessionGridCard({
+ }) {
+   const recreate = useRecreateTarget(session)
+   const v5 = useUiVersion() >= 5
++  // v24 (J523): play and recreate counts are invented sample figures; nothing invented is shown as a fact.
++  const v24 = useV24()
+   const { track, playing, playTrack } = useAudioPlayer()
+   const isPreviewPlaying = Boolean(inlinePreview && track?.slug === session.slug && playing)
+ 
+@@ -183,7 +186,7 @@ export function SessionGridCard({
+               </div>
+             )}
+ 
+-            <div className="text-style-caption-light flex shrink-0 items-center gap-8">
++            <div data-sample-counts="" className={`text-style-caption-light shrink-0 items-center gap-8 ${v24 ? 'hidden' : 'flex'}`}>
+               <span className="inline-flex items-center gap-3">
+                 <Play size={11} /> {session.plays}
+               </span>
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index b6bcfe6..4b58134 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -8,6 +8,7 @@ import { DiscoverHeroV13 } from '../v13/DiscoverHeroV13'
+ import { DiscoverSearchBarV13 } from '../v13/DiscoverSearchBarV13'
+ import { resolveIdentityAkpHints } from '../v13/identityAkp'
+ import { useV13 } from '../v13/useV13'
++import { useV24 } from '../v24/useV24'
+ import { useV23 } from '../v23/useV23'
+ import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
+ import { Link } from 'react-router-dom'
+@@ -247,6 +248,7 @@ export function ExplorePage() {
+   const v13 = useV13()
+   // v23 (J522): design 8 with the film in the hero card (the poster shows both eyes).
+   const v23 = useV23()
++  const v24 = useV24()
+   const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20 || ui === 21 || ui === 22
+   const identityHints = v13 ? resolveIdentityAkpHints() : null
+ 
+@@ -472,7 +474,7 @@ export function ExplorePage() {
+           </section>
+         )}
+ 
+-        {isEnabled('sessions.liveSessions') && !v9 && (
++        {isEnabled('sessions.liveSessions') && !v9 && !v24 && (
+           <section data-pg-section="discover.live" className="mt-32" data-v13-live-sessions={v13 ? '' : undefined}>
+             <div className="flex items-center justify-between gap-12">
+               <SectionHeader title="Ongoing Live Sessions" />
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 787a398..24ec532 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -35,6 +35,10 @@ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
+ import { useV13 } from '../v13/useV13'
+ import { useV15 } from '../v15/useV15'
+ import { useV23 } from '../v23/useV23'
++import { useV24 } from '../v24/useV24'
++import { NextChapterV24 } from '../v24/NextChapterV24'
++import { HelpRowV24 } from '../v24/CareV24'
++import { useHelpFirst } from '../v18/useHelpFirst'
+ import { useV16 } from '../v16/useV16'
+ import { useV17 } from '../v17/useV17'
+ import { useV18 } from '../v18/useV18'
+@@ -203,6 +207,8 @@ function HomePageBefore17() {
+   const v13 = useV13()
+   const v15 = useV15()
+   const v23 = useV23()
++  const v24 = useV24()
++  const helpFirst = useHelpFirst()
+   const v16 = useV16()
+   // v4 (U050): once there is a first session, Home is about the next chapter
+   // of it rather than about selling the app to someone already inside it.
+@@ -276,6 +282,8 @@ function HomePageBefore17() {
+     const typed = ask.trim()
+     const sentence = feelingSentence(feelings)
+     const text = !sentence || typed === sentence ? typed : typed === '' || ask === autoAsk ? sentence : `${sentence} ${typed}`
++    // v24 (J523): what was typed is read for risk before anything else happens; help comes first, with no sign-in asked.
++    if (helpFirst(text)) return
+     if (v13) {
+       gate(
+         buildChatStateUrl({
+@@ -301,7 +309,8 @@ function HomePageBefore17() {
+   // version: v1 keeps them as a pair under the Ask field; v2 (staging) puts
+   // Quick Start right under the Ask field and Live Sessions above Recreate
+   // from Community.
+-  const liveSection = (
++  // v24 (J523): the live sessions and their attendee counts are sample data; v24 shows nothing invented as a fact.
++  const liveSection = v24 ? null : (
+     isEnabled('home.liveSessions') && (
+     <section className="mt-40 lg:mt-0">
+       <h2 className="text-style-body text-text-primary">Ongoing Live Sessions</h2>
+@@ -500,10 +509,11 @@ function HomePageBefore17() {
+             {v16 && <PlayDockV16 />}
+           </Suspense>
+         ) : (
+-          member && journey && !v12 && <NextChapterCard journey={journey} />
++          member && journey && !v12 && (v24 ? <NextChapterV24 journey={journey} at="create" /> : <NextChapterCard journey={journey} />)
+         )}
+         {/* v14 (U290): Try the journey, or Aurelia's message while the prototype runs. v15 has its own start (JourneyCreateV15). */}
+         {!v15 && <ProtoEntryV14 where="create" className="pt-16" />}
++        {v24 && <div className="pt-16"><HelpRowV24 at="create" /></div>}
+         {/* Hero */}
+         <section data-pg-section="create.hero" className="relative pt-24 text-center">
+           {/* Figma "Ellipse 6" — a 252 circle of #FFE682 at 60%, under a 224
+@@ -584,21 +594,21 @@ function HomePageBefore17() {
+                 onFocus={() => setAskFocused(true)}
+                 onBlur={() => setAskFocused(false)}
+                 aria-label="Ask Aurelia"
+-                className="text-style-body-light h-24 w-full bg-transparent text-left text-text-primary outline-none placeholder:text-text-secondary"
++                className={`text-style-body-light ${v24 ? 'h-44' : 'h-24'} w-full bg-transparent text-left text-text-primary outline-none placeholder:text-text-secondary`}
+               />
+               <div className="mt-12 flex items-center justify-end gap-10">
+                 <button
+                   type="button"
+                   aria-label="Voice input"
+                   onClick={() => gate('/chat', { startVoice: true })}
+-                  className="u-press flex size-36 items-center justify-center rounded-12 bg-background-elevated text-icon-default"
++                  className={`u-press flex ${v24 ? 'size-44' : 'size-36'} items-center justify-center rounded-12 bg-background-elevated text-icon-default`}
+                 >
+                   <Mic size={17} />
+                 </button>
+                 <button
+                   type="submit"
+                   aria-label="Send"
+-                  className="u-press flex size-40 items-center justify-center rounded-12 bg-icon-default text-icon-inverse"
++                  className={`u-press flex ${v24 ? 'size-44' : 'size-40'} items-center justify-center rounded-12 bg-icon-default text-icon-inverse`}
+                 >
+                   <ArrowUp size={18} />
+                 </button>
+@@ -632,7 +642,7 @@ function HomePageBefore17() {
+                     type="button"
+                     aria-pressed={on}
+                     onClick={() => toggleFeeling(id)}
+-                    className={`u-press flex h-36 shrink-0 items-center gap-6 whitespace-nowrap rounded-full border px-12 text-[13px] leading-none transition-colors ${
++                    className={`u-press flex ${v24 ? 'h-44' : 'h-36'} shrink-0 items-center gap-6 whitespace-nowrap rounded-full border px-12 text-[13px] leading-none transition-colors ${
+                       on
+                         ? 'border-[#EFA63C] bg-[#FFF4E0] text-text-strong'
+                         : 'border-border-subtle bg-surface-default text-text-primary'
+@@ -1052,6 +1062,7 @@ function HomePageBefore17() {
+ function RecentConversations({ numbered = false }: { numbered?: boolean }) {
+   const recent = recentSessions()
+   const { track, playing } = useAudioPlayer()
++  const v24 = useV24()
+   return (
+     // Below lg only: the desktop sidebar already lists the same three.
+     <section className="mt-40 lg:hidden" aria-label="Recent conversations">
+@@ -1061,7 +1072,7 @@ function RecentConversations({ numbered = false }: { numbered?: boolean }) {
+           const isNowPlaying = numbered && track?.slug === session.slug && playing
+           return (
+             <li key={session.slug}>
+-              <Link to={`/chat/${session.slug}`} className="u-press flex items-center gap-12">
++              <Link to={`/chat/${session.slug}`} className={`u-press flex items-center gap-12 ${v24 ? 'min-h-[44px]' : ''}`}>
+                 {numbered && (
+                   <span
+                     data-track-number={index + 1}
+diff --git a/src/pages/PlayerPage.tsx b/src/pages/PlayerPage.tsx
+index 8de2181..67a1ab1 100644
+--- a/src/pages/PlayerPage.tsx
++++ b/src/pages/PlayerPage.tsx
+@@ -35,6 +35,9 @@ import { useV12 } from '../v12/useV12'
+ import { useV15 } from '../v15/useV15'
+ import { useV23 } from '../v23/useV23'
+ import { PlayerV23 } from '../v23/PlayerV23'
++import { useV24 } from '../v24/useV24'
++import { ChapterV24 } from '../v24/ChapterV24'
++import { readJourney as readOwnJourney } from '../lib/journey'
+ import { PlayerV15 } from '../v15/PlayerV15'
+ import { PlayerV17 } from '../v17/PlayerV17'
+ 
+@@ -233,9 +236,14 @@ export function PlayerPage() {
+   const v17 = useV17()
+   // v23 (J522): design 8 with the player from the business owner's markup, in the design system's text styles.
+   const v23 = useV23()
++  // v24 (J523): the person's own chapter is a real practice with its own clock; every other session keeps v23's player.
++  const v24 = useV24()
++  const own = useParams().slug
+   // v18 (J489): dusk, and the chapter lands in the player: the check-in, then what it did.
+   if (useV18()) return <Suspense fallback={null}><PlayerV18 /></Suspense>
+   if (v17) return <PlayerV17 />
++  const mine = v24 ? readOwnJourney() : null
++  if (mine && mine.slug === own) return <ChapterV24 journey={mine} />
+   if (v23) return <PlayerV23 />
+   return v15 ? <PlayerV15 /> : <ClassicPlayer />
+ }
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index eda02b7..14bab1d 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -15,6 +15,8 @@ import { useV12 } from '../v12/useV12'
+ import { useV13 } from '../v13/useV13'
+ import { useV15 } from '../v15/useV15'
+ import { useV23 } from '../v23/useV23'
++import { useV24 } from '../v24/useV24'
++import { HealthRowV24, HelpRowV24 } from '../v24/CareV24'
+ import { sourcesHintV23 } from '../v23/progress'
+ import { readSources } from '../lib/sourceSync'
+ import { onboardingAnswers } from '../lib/onboarding'
+@@ -95,6 +97,7 @@ export function ProfilePage() {
+   const v15Me = useV15() && me
+   // v23 (J522): design 8's Me with Sessions (not Library) and Data sources right under it.
+   const v23Me = useV23() && me
++  const v24Me = useV24() && me
+   const v17 = useV17()
+   // v19 (U388): the health notes can be changed, in Me.
+   const v19 = useV19()
+@@ -118,13 +121,14 @@ export function ProfilePage() {
+   // The signed-in profile keeps its designed figures and shelf. Anyone else's
+   // is assembled from what they have actually published — showing Adam's work
+   // under a stranger's name is worse than showing them three sessions.
+-  const shownStats = own
++  // v24 (J523): the play and recreate figures are sample data; on v24 nothing invented is shown as a fact.
++  const shownStats = (v24Me ? (rows: { label: string; value: string }[]) => rows.filter((r) => /^Posts?$/.test(r.label)) : (rows: { label: string; value: string }[]) => rows)(own
+     ? stats
+     : [
+         { label: person.sessions.length === 1 ? 'Post' : 'Posts', value: String(person.sessions.length) },
+         { label: 'Played', value: person.sessions[0]?.plays ?? '—' },
+         { label: 'Recreated', value: person.sessions[0]?.recreated ?? '—' },
+-      ]
++      ])
+   // Both branches read the catalogue now. The signed-in profile used to draw a
+   // hardcoded shelf of four, three of whose titles matched no session — which
+   // is why neither control on a card could go anywhere.
+@@ -286,6 +290,12 @@ export function ProfilePage() {
+           {isEnabled('help') && <MeRow to="/help" icon={<MessageQuestionIcon size={24} />} label="Help" />}
+           {v10 && <MeRow to="/help-now" icon={<LifeBuoy size={22} strokeWidth={1.5} />} label="Get help now" />}
+         </nav>
++        {v24Me && (
++          <div data-v24-me="" className="mt-16 flex flex-col gap-12">
++            <div className="rounded-[20px] border border-border-subtle bg-surface-default px-16"><HealthRowV24 /></div>
++            <HelpRowV24 at="me" />
++          </div>
++        )}
+         {/* Which site and build — it sat at the foot of the drawer, which v4
+             has no longer below lg. Not a link, same as everywhere (BuildBadge). */}
+         <div className="mt-24 flex justify-center lg:hidden">
+diff --git a/src/pages/SessionDetailPage.tsx b/src/pages/SessionDetailPage.tsx
+index f48ad95..964cd0f 100644
+--- a/src/pages/SessionDetailPage.tsx
++++ b/src/pages/SessionDetailPage.tsx
+@@ -2,6 +2,7 @@ import { ArrowLeft, ChevronRight, Play, Share2, Shuffle } from 'lucide-react'
+ import { lazy, Suspense, useState } from 'react'
+ import { useV10 } from '../v10/useV10'
+ import { useV12 } from '../v12/useV12'
++import { useV24 } from '../v24/useV24'
+ import { useV13 } from '../v13/useV13'
+ import { SessionCountsV13, SessionDateTagV13 } from '../v13/SessionFactsV13'
+ 
+@@ -89,6 +90,7 @@ export function SessionDetailPage() {
+   const v10 = useV10()
+   const v12 = useV12()
+   const v13 = useV13()
++  const v24 = useV24()
+ 
+   // An unknown slug is a bad link, not an error state worth a screen.
+   if (!session) return <Navigate to="/home" replace />
+@@ -197,7 +199,7 @@ export function SessionDetailPage() {
+         {v13 ? (
+           <SessionCountsV13 session={session} />
+         ) : (
+-          <div className="mt-16 grid grid-cols-2 gap-12">
++          <div data-sample-counts="" className={`mt-16 grid-cols-2 gap-12 ${v24 ? 'hidden' : 'grid'}`}>
+             <div className="rounded-16 border border-border-subtle p-14 text-center">
+               <p className="text-style-title-large-regular tabular-nums text-text-primary">{session.plays}</p>
+               <p className="text-style-label-regular mt-2 text-text-secondary">Played</p>
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index d51dad3..a9eb2da 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -382,7 +382,7 @@
+    above the tab bar; above the floating player when one is out; lifted further
+    by --ask-fab-lift to clear the review-annotations pen, and by --ask-fab-kb
+    to sit on the keyboard while open. Only rendered in v15. */
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab {
+   --ask-fab-base: calc(80px + env(safe-area-inset-bottom));
+   position: fixed;
+   z-index: 45;
+@@ -400,20 +400,20 @@
+   transform-origin: right center;
+   transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s linear 360ms;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'])[data-floating-player] .u-ask-fab {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24'])[data-floating-player] .u-ask-fab {
+   --ask-fab-base: calc(164px + env(safe-area-inset-bottom));
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab[data-on] {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab[data-on] {
+   opacity: 1;
+   visibility: visible;
+   transform: none;
+   transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s;
+ }
+ /* Open with the keyboard up: the field rides on top of it. */
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab[data-open][data-kb] {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab[data-open][data-kb] {
+   bottom: calc(var(--ask-fab-kb) + 8px);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab-button {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab-button {
+   position: relative;
+   display: flex;
+   width: 56px;
+@@ -430,31 +430,31 @@
+     0 12px 28px -10px rgba(51, 27, 4, 0.45);
+   transition: transform 360ms var(--ease-out), box-shadow 260ms ease;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab-button:focus-visible {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab-button:focus-visible {
+   outline: 2px solid #331b04;
+   outline-offset: 3px;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab[data-open] .u-ask-fab-button {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab[data-open] .u-ask-fab-button {
+   box-shadow: 0 10px 24px -12px rgba(51, 27, 4, 0.45);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab-icon {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab-icon {
+   position: absolute;
+   transition: opacity 200ms ease, transform 360ms var(--ease-out);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab-x {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab-x {
+   opacity: 0;
+   transform: rotate(-90deg) scale(0.6);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab[data-open] .u-ask-fab-spark {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab[data-open] .u-ask-fab-spark {
+   opacity: 0;
+   transform: rotate(90deg) scale(0.6);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab[data-open] .u-ask-fab-x {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab[data-open] .u-ask-fab-x {
+   opacity: 1;
+   transform: none;
+ }
+ /* The field: the v14 bar's pill, grown out of the button towards the left. */
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab-pill {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab-pill {
+   display: flex;
+   min-width: 0;
+   flex: 1;
+@@ -477,14 +477,14 @@
+   transform-origin: right center;
+   transition: opacity 180ms ease, transform 380ms var(--ease-out), visibility 0s linear 380ms;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab[data-open] .u-ask-fab-pill {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab[data-open] .u-ask-fab-pill {
+   pointer-events: auto;
+   opacity: 1;
+   visibility: visible;
+   transform: none;
+   transition: opacity 220ms ease 40ms, transform 380ms var(--ease-out), visibility 0s;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab-input {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab-input {
+   flex: 1;
+   min-width: 0;
+   height: 100%;
+@@ -496,10 +496,10 @@
+   line-height: 20px;
+   outline: none;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab-input::placeholder {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab-input::placeholder {
+   color: var(--color-text-secondary);
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab-action {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab-action {
+   display: flex;
+   width: 40px;
+   height: 40px;
+@@ -511,17 +511,17 @@
+   color: #fff;
+ }
+ @media (min-width: 1024px) {
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab {
+     --ask-fab-base: 24px;
+     left: auto;
+     right: 24px;
+     width: 560px;
+   }
+   /* The floating player sits bottom-right here: the button rises above it. */
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'])[data-floating-player] .u-ask-fab {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24'])[data-floating-player] .u-ask-fab {
+     --ask-fab-base: 112px;
+   }
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab-pill {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab-pill {
+     max-width: 480px;
+   }
+ }
+@@ -709,9 +709,9 @@ button.v17-light:active .v17-light-core {
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab,
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab-pill,
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .u-ask-fab-icon {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab,
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab-pill,
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .u-ask-fab-icon {
+     transform: none !important;
+   }
+ }
+diff --git a/src/styles/versions.css b/src/styles/versions.css
+index 03ca54b..5f308dc 100644
+--- a/src/styles/versions.css
++++ b/src/styles/versions.css
+@@ -231,7 +231,7 @@
+    Written for v4 and v5 (U053); a later version that keeps the tabs adds its
+    own number here (versions are cumulative, see the top of this file). The
+    chat keeps a way out of its own (ChatHeader, Back to Create). */
+-:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) [aria-label='Open menu'] {
++:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) [aria-label='Open menu'] {
+   display: none !important;
+ }
+ @media (max-width: 1023.98px) {
+@@ -472,39 +472,39 @@
+ /* Scoped to v8 only: the story and the deck render only when
+    useUiVersion() >= 8, and these rules never reach v1–v7. A later version
+    that keeps them adds its own number here. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-bar-fill {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-bar-fill {
+   transform-origin: left center;
+   animation: v8-bar var(--v8-dwell, 7s) linear forwards;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-paused .v8-bar-fill {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-paused .v8-bar-fill {
+   animation-play-state: paused;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-card-in {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-card-in {
+   animation: v8-card-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-big {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-big {
+   animation: v8-big 640ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-flip {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-flip {
+   perspective: 1200px;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-flip-inner {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-flip-inner {
+   transform-style: preserve-3d;
+   transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-flip[data-flipped='true'] .v8-flip-inner {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+   transform: rotateY(180deg);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-face {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-face {
+   backface-visibility: hidden;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-face-back {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-face-back {
+   transform: rotateY(180deg);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-swipe-card {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-swipe-card {
+   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms ease;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-swipe-card[data-dragging='true'] {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-swipe-card[data-dragging='true'] {
+   transition: none;
+ }
+ /* U229 (J318): the Aurelia story language, replacing U228's Wrapped look
+@@ -516,7 +516,7 @@
+    tokens (gold, amber, espresso, red-300 for rose) and the brand orange
+    #FF881B with the app's #FFE682 → #FF881B gradient. Do / don't: see
+    docs/research/v8-wrapped-roast.md, "Aurelia story style". */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-aur {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-aur {
+   --v8-sky: linear-gradient(180deg, #3C2405, #241503);
+   --v8-leak: radial-gradient(70% 45% at 85% 0%, rgba(255, 230, 130, 0.35), transparent 70%);
+   --v8-motif: 0.22;
+@@ -525,7 +525,7 @@
+   isolation: isolate;
+ }
+ /* The constellation: a tiled SVG of thin gold lines between small nodes. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-aur::after {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-aur::after {
+   content: '';
+   position: absolute;
+   inset: 0;
+@@ -540,59 +540,59 @@
+   mask-image: radial-gradient(55% 32% at 50% 50%, transparent 35%, #000 100%);
+ }
+ /* Time of day, one per story card (ink is set per card in JourneyStoryV8). */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-sky-dawn {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-sky-dawn {
+   --v8-sky: linear-gradient(175deg, #FFFBEB 0%, #FFF3C4 45%, #FDDE8A 100%);
+   --v8-leak: radial-gradient(80% 40% at 80% 100%, rgba(255, 136, 27, 0.35), transparent 70%);
+   --v8-motif: 0.35;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-sky-amber {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-sky-amber {
+   --v8-sky: linear-gradient(175deg, #FEF0C7 0%, #FBC750 55%, #D4890F 100%);
+   --v8-leak: radial-gradient(70% 40% at 10% 0%, rgba(255, 251, 235, 0.7), transparent 70%);
+   --v8-motif: 0.3;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-sky-rose {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-sky-rose {
+   --v8-sky: linear-gradient(175deg, #533405 0%, #A96A0C 35%, #DC8F78 72%, #FECACA 100%);
+   --v8-leak: radial-gradient(70% 40% at 90% 5%, rgba(255, 230, 130, 0.45), transparent 70%);
+   --v8-motif: 0.22;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-sky-night {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-sky-night {
+   --v8-sky: linear-gradient(180deg, #241503 0%, #1A0F02 60%, #3C2405 100%);
+   --v8-leak: radial-gradient(70% 35% at 50% 0%, rgba(242, 183, 5, 0.28), transparent 70%);
+   --v8-motif: 0.28;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-sky-dusk {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-sky-dusk {
+   --v8-sky: linear-gradient(180deg, #241503 0%, #533405 55%, #A96A0C 85%, #FF881B 120%);
+   --v8-leak: radial-gradient(80% 30% at 50% 100%, rgba(252, 165, 165, 0.35), transparent 70%);
+   --v8-motif: 0.22;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-sky-gold {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-sky-gold {
+   /* the closing sunrise: night lifting into gold */
+   --v8-sky: linear-gradient(180deg, #241503 0%, #7D4E09 45%, #F2B705 85%, #FFE682 110%);
+   --v8-leak: radial-gradient(90% 35% at 50% 100%, rgba(255, 251, 235, 0.55), transparent 70%);
+   --v8-motif: 0.3;
+ }
+ /* Light skies draw the constellation darker so it stays visible. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
+   filter: brightness(0.45);
+ }
+ /* The face file declares weights up to 600 only (index.css), so the display
+    weight is asked of the variable axis directly. 850: heavy, never poster. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-num {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-num {
+   font-weight: 800;
+   font-variation-settings: 'wght' 850;
+   letter-spacing: -0.01em;
+   font-variant-numeric: tabular-nums;
+ }
+ /* A soft glow behind the big numbers on the darker skies. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
+   text-shadow: 0 0 48px rgba(255, 210, 66, 0.35);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-soft {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-soft {
+   font-weight: 300;
+   font-variation-settings: 'wght' 300;
+ }
+ /* Small-caps labels in gold. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-caps {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-caps {
+   font-size: 10px;
+   line-height: 14px;
+   font-weight: 700;
+@@ -602,31 +602,31 @@
+   color: #FFD242;
+ }
+ /* The collectible card: espresso, rounded, a fine gold hairline. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-card-body {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-card-body {
+   background:
+     radial-gradient(90% 50% at 50% 28%, rgba(242, 183, 5, 0.16), transparent 70%),
+     linear-gradient(180deg, #3C2405 0%, #241503 70%);
+   box-shadow: inset 0 0 0 1px rgba(255, 210, 66, 0.45), 0 24px 50px rgba(36, 21, 3, 0.45);
+ }
+ /* The top ribbon: gold foil (the app's brand gradient with a sheen). */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-foil {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-foil {
+   background:
+     linear-gradient(105deg, transparent 30%, rgba(255, 251, 235, 0.55) 45%, transparent 60%),
+     linear-gradient(90deg, #FFE682 0%, #F2B705 55%, #FF881B 100%);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-gold-text {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-gold-text {
+   background: linear-gradient(90deg, #FFE682, #FF881B);
+   -webkit-background-clip: text;
+   background-clip: text;
+   color: transparent;
+ }
+ /* The app's CTA: brand gradient, espresso ink. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-cta {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-cta {
+   background: linear-gradient(90deg, #FFE682, #FF881B);
+   color: #241503;
+   box-shadow: 0 12px 30px -10px rgba(255, 136, 27, 0.7);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-pill-quiet {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-pill-quiet {
+   background: rgba(255, 251, 235, 0.92);
+   color: #3C2405;
+   box-shadow: inset 0 0 0 1px rgba(214, 158, 2, 0.6), 0 10px 26px -10px rgba(36, 21, 3, 0.5);
+@@ -646,27 +646,27 @@
+ /* Reduced motion: no auto-advance (the bar shows full), no entrances, and the
+    flip card swaps faces without turning. */
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) :is(.v8-card-in, .v8-big) {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) :is(.v8-card-in, .v8-big) {
+     animation: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-bar-fill {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-bar-fill {
+     animation: none;
+     transform: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) :is(.v8-flip-inner, .v8-swipe-card) {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) :is(.v8-flip-inner, .v8-swipe-card) {
+     transition: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-flip[data-flipped='true'] .v8-flip-inner {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+     transform: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-face-back {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-face-back {
+     transform: none;
+     opacity: 0;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-flip[data-flipped='true'] .v8-face-front {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-flip[data-flipped='true'] .v8-face-front {
+     opacity: 0;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-flip[data-flipped='true'] .v8-face-back {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-flip[data-flipped='true'] .v8-face-back {
+     opacity: 1;
+   }
+ }
+@@ -674,19 +674,19 @@
+    Each layer behind the top one casts a soft espresso shadow onto the next,
+    and moves forward with a transition when the top card leaves. Reduced
+    motion keeps the static offset and tilt, with no animation. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-stack-layer {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-stack-layer {
+   transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 320ms ease;
+   transform-origin: 50% 40%;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-stack-layer:not([data-depth='0']) {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-stack-layer:not([data-depth='0']) {
+   box-shadow: 0 -2px 0 rgba(255, 210, 66, 0.18), 0 10px 22px rgba(20, 10, 4, 0.55);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-stack-layer .v8-swipe-card {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-stack-layer .v8-swipe-card {
+   border-radius: 32px;
+   box-shadow: 0 14px 30px rgba(20, 10, 4, 0.6);
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v8-stack-layer {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v8-stack-layer {
+     transition: none;
+   }
+ }
+@@ -1004,10 +1004,10 @@
+ }
+ 
+ /* v15 player (U295): the script line fades in as it changes. */
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v15-transcript {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v15-transcript {
+   animation: v15-line-in 700ms ease-out both;
+ }
+-:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v15-player-ask {
++:root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v15-player-ask {
+   animation: v15-ask-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+ }
+ @keyframes v15-line-in {
+@@ -1019,8 +1019,8 @@
+   to { transform: none; }
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v15-transcript,
+-  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23']) .v15-player-ask {
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v15-transcript,
++  :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24']) .v15-player-ask {
+     animation: none;
+   }
+ }
+diff --git a/src/v15/AskFabV15.tsx b/src/v15/AskFabV15.tsx
+index 5639e94..398a893 100644
+--- a/src/v15/AskFabV15.tsx
++++ b/src/v15/AskFabV15.tsx
+@@ -2,6 +2,7 @@ import { ArrowUp, Mic, Sparkles, X } from 'lucide-react'
+ import { useEffect, useId, useRef, useState } from 'react'
+ import { createPortal } from 'react-dom'
+ import { useLocation, useNavigate } from 'react-router-dom'
++import { useHelpFirst } from '../v18/useHelpFirst'
+ import { recordEvent } from '../demo/insights/tracker'
+ import { ASK_DOCK_OVERLAYS, askDockFor, askDockUrl } from '../v14/askDock'
+ import { askFabUrl, askFabVisible, keyboardInset, liftClear } from './askFab'
+@@ -27,6 +28,7 @@ const ANNOTATION_PEN = '[aria-label="Review annotations"], [aria-label="Cancel a
+ export function AskFabV15() {
+   const { pathname, state } = useLocation()
+   const navigate = useNavigate()
++  const helpFirst = useHelpFirst()
+   const ctx = askDockFor(pathname)
+   const fromChat = !!(state as { returnToChat?: string } | null)?.returnToChat
+   const [open, setOpen] = useState(false)
+@@ -143,6 +145,7 @@ export function AskFabV15() {
+ 
+   function send(e?: React.FormEvent) {
+     e?.preventDefault()
++    if (helpFirst(text)) return
+     recordEvent(fmtEvent('feat.use', { f: 'ask.fab.send', m: ctx!.from }))
+     navigate(askFabUrl(ctx!, text))
+   }
+diff --git a/src/v18/useHelpFirst.ts b/src/v18/useHelpFirst.ts
+index 746ff57..996c822 100644
+--- a/src/v18/useHelpFirst.ts
++++ b/src/v18/useHelpFirst.ts
+@@ -2,13 +2,15 @@ import { useNavigate } from 'react-router-dom'
+ import { needsHelp } from './safety'
+ import { markRisk } from './store'
+ import { useV18 } from './useV18'
++import { useV24 } from '../v24/useV24'
+ 
+-/** In the chat, on v18: what is about to be sent is read for risk first. True means help is on screen and nothing was sent. */
++/** In the chat, on v18, and on v24 in every field that takes text (J523): what is about to be sent is read for risk first. True means help is on screen and nothing was sent. */
+ export function useHelpFirst() {
+   const v18 = useV18()
++  const v24 = useV24()
+   const navigate = useNavigate()
+   return (text: string): boolean => {
+-    if (!v18 || !needsHelp(text)) return false
++    if ((!v18 && !v24) || !needsHelp(text)) return false
+     markRisk()
+     navigate('/help-now', { state: { heard: true } })
+     return true
+diff --git a/src/v23/ProgressHomeV23.tsx b/src/v23/ProgressHomeV23.tsx
+index a15a469..b6f7f32 100644
+--- a/src/v23/ProgressHomeV23.tsx
++++ b/src/v23/ProgressHomeV23.tsx
+@@ -10,6 +10,9 @@ import { SESSIONS, findSession, isPublished } from '../lib/sessions'
+ import { readSources } from '../lib/sourceSync'
+ import { impactFor } from '../v15/impact'
+ import { ImpactCardV23 } from './ImpactV23'
++import { useV24 } from '../v24/useV24'
++import { NextChapterV24 } from '../v24/NextChapterV24'
++import { HelpRowV24, NightV24, WeekV24 } from '../v24/CareV24'
+ import { progressV23, rowsV23, type ProgressV23, type RowV23 } from './progress'
+ 
+ /**
+@@ -20,6 +23,7 @@ import { progressV23, rowsV23, type ProgressV23, type RowV23 } from './progress'
+  */
+ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['view'] | 'Others') => void }) {
+   const navigate = useNavigate()
++  const v24 = useV24()
+   const journey = useMemo(() => readJourney(), [])
+   const story = useMemo(() => storyData(journey?.checkIns ?? []), [journey])
+   const p = useMemo(() => progressV23(journey, story), [journey, story])
+@@ -33,10 +37,11 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
+     <div data-v23-progress={p.first ? 'new' : 'plan'} className="mx-auto mt-24 w-full max-w-[560px]">
+       <section aria-labelledby="v23-you">
+         <h2 id="v23-you" className="text-style-label text-text-secondary">You</h2>
+-        <p data-v23-sentence="" className="text-style-headline mt-8 text-balance text-text-primary">{p.sentence}</p>
++        <p data-v23-sentence="" className="text-style-headline mt-8 text-balance text-text-primary">{v24 && journey && p.first ? 'Your path starts here.' : p.sentence}</p>
+         <LineV23 p={p} />
+       </section>
+-      <button
++      {v24 && journey && <NightV24 journey={journey} />}
++      {v24 && journey ? <NextChapterV24 journey={journey} at="progress" /> : <button
+         type="button"
+         data-v23-next=""
+         aria-label={`${p.title}${p.minutes ? `, ${p.minutes}` : ''}. ${p.why}`}
+@@ -54,7 +59,8 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
+           </span>
+           {p.minutes && <span className="text-style-label-regular text-gold-100">{p.minutes}</span>}
+         </span>
+-      </button>
++      </button>}
++      {v24 && journey && <WeekV24 journey={journey} />}
+       <ul data-v23-rows="" className="mt-16">
+         {rowsV23(story.chaptersDone, p.first, sources).map((r, i) => (
+           <li key={r.view} className={i ? 'border-t border-border-subtle' : ''}>
+@@ -72,6 +78,7 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
+           <ImpactCardV23 impact={impact} onOpen={() => onOpen('Others')} onPublish={() => navigate('/sessions')} />
+         </div>
+       </section>
++      {v24 && <div className="mt-24"><HelpRowV24 at="progress" /></div>}
+     </div>
+   )
+ }
+diff --git a/src/v24/CareV24.tsx b/src/v24/CareV24.tsx
+new file mode 100644
+index 0000000..dc6e3cd
+--- /dev/null
++++ b/src/v24/CareV24.tsx
+@@ -0,0 +1,142 @@
++import { Check, ChevronRight, Phone } from 'lucide-react'
++import { useState } from 'react'
++import { Link } from 'react-router-dom'
++import type { Journey } from '../lib/journey'
++import { dayIndex } from '../v15/milestones'
++import { readPlays } from '../v18/store'
++import { HEALTH_CHOICES_19, healthHint, type Health19, type Note19 } from '../v19/brain'
++import { readHealth19, readKinds, writeHealth19 } from '../v19/store'
++import { NIGHT_WORDS, askNight, feelingWords, thisWeek } from '../v20/care'
++import { addNight, addWord, readNights, readWords } from '../v20/store'
++import { flipOf } from './chapter'
++
++/**
++ * Design v24: care around a chapter, in design 8's parts (cards, chips, rows). The rules and the stores are design
++ * 19's and 20's; the words are theirs too, already reviewed. Origin, as recorded: the word, the night and the week
++ * come from competitor research and the product audit (J506, J494), not from a simulation; help in reach and the
++ * health notes come from the simulations and the audits.
++ */
++const CHIP = 'text-style-body-small u-press inline-flex min-h-[44px] items-center gap-6 rounded-full border px-16'
++const chip = (on: boolean) => `${CHIP} ${on ? 'border-gold-500 bg-gold-50 text-text-primary' : 'border-border-subtle bg-surface-default text-text-primary'}`
++const CARD = 'rounded-24 border border-border-subtle bg-surface-default p-16'
++
++/** Help, one tap away: a plain row, never styled as a warning. */
++export function HelpRowV24({ at }: { at: 'create' | 'progress' | 'me' | 'chat' }) {
++  return (
++    <Link to="/help-now" data-v24-help={at} className="u-press flex min-h-[52px] items-center gap-12 rounded-16 border border-border-subtle bg-surface-default px-16 text-text-primary">
++      <Phone size={18} aria-hidden="true" className="shrink-0 text-gold-600" />
++      <span className="text-style-body min-w-0 flex-1">Need someone now?</span>
++      <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-gold-600" />
++    </Link>
++  )
++}
++
++/** The health notes: taps, no typing. It only changes which practices are offered. */
++export function HealthCardV24({ onSaved, initial = readHealth19() }: { onSaved?: (h: Health19) => void; initial?: Health19 }) {
++  const [notes, setNotes] = useState<Note19[]>(initial ?? [])
++  const [saved, setSaved] = useState(false)
++  const save = (h: Health19) => {
++    writeHealth19(h)
++    setSaved(true)
++    onSaved?.(h)
++  }
++  if (saved) return <p data-v24-health="saved" className="text-style-body-small text-text-secondary">Kept on this phone. You can change it in Me.</p>
++  return (
++    <section data-v24-health="ask" aria-labelledby="v24-health-title" className={CARD}>
++      <h2 id="v24-health-title" className="text-style-title text-text-primary">Anything to work around?</h2>
++      <p className="text-style-body-small mt-4 text-text-secondary">It only changes which practices you are offered. It stays on this phone.</p>
++      <ul className="mt-12 flex flex-wrap gap-8">
++        {HEALTH_CHOICES_19.map((c) => {
++          const on = notes.includes(c.id)
++          return (
++            <li key={c.id}>
++              <button type="button" data-v24-note={c.id} aria-pressed={on} onClick={() => setNotes(on ? notes.filter((x) => x !== c.id) : [...notes, c.id])} className={chip(on)}>
++                {on && <Check size={14} strokeWidth={3} aria-hidden="true" className="text-gold-700" />}
++                {c.label}
++              </button>
++            </li>
++          )
++        })}
++      </ul>
++      <button type="button" data-v24-health-save="" onClick={() => save(notes)} className="v8-cta text-style-body u-press mt-16 flex min-h-[48px] w-full items-center justify-center rounded-full font-medium">
++        {notes.length ? 'Work around this' : 'None of these'}
++      </button>
++      <button type="button" data-v24-health-skip="" onClick={() => save(null)} className="text-style-body-small u-press mx-auto mt-4 flex min-h-[44px] items-center px-16 text-text-secondary">Rather not say</button>
++    </section>
++  )
++}
++
++/** In Me: the health notes as one row that opens the same card. */
++export function HealthRowV24() {
++  const [open, setOpen] = useState(false)
++  const [health, setHealth] = useState(readHealth19)
++  return (
++    <div data-v24-health-row="">
++      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="u-press flex min-h-[52px] w-full items-center gap-8 text-left">
++        <span className="text-style-body min-w-0 flex-1 text-text-primary">Health notes</span>
++        <span className="text-style-body-small max-w-[55%] truncate text-text-secondary">{health === null ? 'Not answered' : health.length ? healthHint(health) : 'None'}</span>
++        <ChevronRight size={16} aria-hidden="true" className={`shrink-0 text-gold-600 ${open ? 'rotate-90' : ''}`} />
++      </button>
++      {open && <div className="pb-12"><HealthCardV24 key={String(health)} initial={health} onSaved={(h) => { setHealth(h); setOpen(false) }} /></div>}
++    </div>
++  )
++}
++
++/** After the check-in: a word for the feeling if they like, and, after the first chapter, the health notes once. */
++export function AfterV24({ journey }: { journey: Journey }) {
++  const last = journey.checkIns[journey.checkIns.length - 1]
++  const [word, setWord] = useState<string | null>(null)
++  const [health] = useState(readHealth19)
++  if (!last) return null
++  return (
++    <div data-v24-after="" className="mt-16 flex flex-col gap-16 px-12">
++      <div>
++        <p className="text-style-body-small text-text-secondary">{word ? 'Kept. Only you see it.' : 'Is there a word for it? Only if you like.'}</p>
++        <ul className="mt-8 flex flex-wrap gap-8">
++          {feelingWords(last.mood).map((w) => (
++            <li key={w}>
++              <button type="button" data-v24-word={w} aria-pressed={word === w} onClick={() => { addWord(last.at, w); setWord(w) }} className={chip(word === w)}>
++                {word === w && <Check size={14} strokeWidth={3} aria-hidden="true" className="text-gold-700" />}
++                {w}
++              </button>
++            </li>
++          ))}
++        </ul>
++      </div>
++      {health === null && journey.checkIns.length === 1 && <HealthCardV24 />}
++    </div>
++  )
++}
++
++/** The morning after a chapter, on the sleep plan, once: how the night was. Three taps and a way past. */
++export function NightV24({ journey }: { journey: Journey }) {
++  const [now] = useState(() => Date.now())
++  const [ask] = useState(() => askNight({ kick: flipOf(journey.goal).id, hour: new Date(now).getHours(), now, played: [...journey.checkIns.map((c) => c.at), ...readPlays().map((p) => p.at)], answered: readNights().map((n) => n.day) }))
++  const [said, setSaid] = useState<number | null>(null)
++  if (!ask) return null
++  if (said !== null) return said ? <p data-v24-night="said" className="text-style-body-small mt-16 text-text-secondary">Kept. Only you see it.</p> : null
++  const answer = (n: number) => { addNight(dayIndex(now), n); setSaid(n) }
++  return (
++    <section data-v24-night="ask" aria-labelledby="v24-night-title" className={`${CARD} mt-16`}>
++      <h2 id="v24-night-title" className="text-style-body font-medium text-text-primary">How was the night?</h2>
++      <div className="mt-8 flex flex-wrap items-center gap-8">
++        {NIGHT_WORDS.map((w, i) => <button key={w} type="button" data-v24-night-word={w} onClick={() => answer(i + 1)} className={chip(false)}>{w}</button>)}
++        <button type="button" onClick={() => answer(0)} className="text-style-body-small u-press min-h-[44px] px-12 text-text-secondary">Skip</button>
++      </div>
++    </section>
++  )
++}
++
++/** The last seven days in words, from their own check-ins, words and nights. Nothing is compared with anybody. */
++export function WeekV24({ journey }: { journey: Journey }) {
++  const [w] = useState(() => thisWeek({ now: Date.now(), checkIns: journey.checkIns, unanswered: readPlays().map((p) => p.at), words: readWords(), nights: readNights(), kinds: readKinds() }))
++  if (!journey.checkIns.length && !w.chapters) return null
++  return (
++    <section data-v24-week="" aria-labelledby="v24-week-title" className="mt-24">
++      <h2 id="v24-week-title" className="text-style-label text-text-secondary">This week</h2>
++      <ul className="mt-8 flex flex-col gap-4">
++        {w.lines.map((l) => <li key={l} className="text-style-body-small text-text-primary">{l}</li>)}
++      </ul>
++    </section>
++  )
++}
+diff --git a/src/v24/ChapterV24.tsx b/src/v24/ChapterV24.tsx
+new file mode 100644
+index 0000000..8b29c14
+--- /dev/null
++++ b/src/v24/ChapterV24.tsx
+@@ -0,0 +1,130 @@
++import { Pause, Play, X } from 'lucide-react'
++import { useEffect, useMemo, useState } from 'react'
++import { createPortal } from 'react-dom'
++import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
++import { useAudioPlayer } from '../audio/AudioPlayerContext'
++import { PageMeta } from '../components/PageMeta'
++import { CoverImage } from '../components/ui/CoverImage'
++import { ChapterCheckIn } from '../components/wellness/ChapterCheckIn'
++import { readJourney, type Journey } from '../lib/journey'
++import { findGoal, onboardingAnswers, wearableLabel } from '../lib/onboarding'
++import { findSession } from '../lib/sessions'
++import { useChapterClock } from '../v18/useChapter'
++import { addPlay } from '../v18/store'
++import { addKind } from '../v19/store'
++import type { Practice } from '../v18/practice'
++import { chapterV24, leftV24 } from './chapter'
++import { AfterV24 } from './CareV24'
++
++/**
++ * Design v24: the person's own chapter as a real practice. The practice is the brain's pick for their goal and health
++ * notes (`chapter.ts`); it has its own clock (`useChapterClock`, as in design 18), so it ends by itself exactly at the
++ * minutes chosen, counts when it ends, and can be carried on later. The recording under it is only a bed on a loop.
++ * No sound is added beyond that recording (design 18's cue tones are not used: the standing rule keeps design 8's
++ * means). Drawn with design 8's tokens, text styles and its check-in.
++ */
++export function ChapterV24({ journey }: { journey: Journey }) {
++  const [params] = useSearchParams()
++  const min = Number(params.get('min'))
++  const pick = useMemo(() => chapterV24(journey, onboardingAnswers()?.length ?? 10, Number.isFinite(min) && min > 0 ? min : null), [journey, min])
++  if (!pick) return <Navigate to="/wellness" replace />
++  return <Running journey={journey} n={pick.n} practice={pick.practice} minutes={pick.minutes} speed={Number(params.get('speed')) || 1} />
++}
++
++function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n: number; practice: Practice; minutes: number; speed: number }) {
++  const navigate = useNavigate()
++  const session = findSession(journey.slug)
++  const { playing, load, toggle, track } = useAudioPlayer()
++  const [ended, setEnded] = useState(false)
++  const [now, setNow] = useState(journey)
++  const slug = `${journey.slug}#ch${n}`
++
++  useEffect(() => {
++    if (session) load({ slug, href: `/play/${journey.slug}`, title: `Chapter ${n} · ${journey.name}`, author: 'Aurelia', photo: session.photo, gradient: session.gradient })
++  }, [session, load, slug, journey.slug, journey.name, n])
++
++  const clock = useChapterClock({
++    on: !ended, slug: journey.slug, chapter: n, practice, minutes, playing: playing && track?.slug === slug, speed,
++    onEnd: () => setEnded(true),
++  })
++  useEffect(() => {
++    if (ended && playing) toggle()
++  }, [ended, playing, toggle])
++
++  // The answer is design 8's own check-in; which kind of practice it was is kept beside it, for the brain's next pick.
++  useEffect(() => {
++    if (!ended) return
++    const id = window.setInterval(() => {
++      const j = readJourney()
++      if (j && j.checkIns.length > journey.checkIns.length) {
++        addKind(j.checkIns[j.checkIns.length - 1].at, practice.id)
++        setNow(j)
++        window.clearInterval(id)
++      }
++    }, 400)
++    return () => window.clearInterval(id)
++  }, [ended, journey.checkIns.length, practice.id])
++
++  const leave = () => {
++    if (playing) toggle()
++    navigate(-1)
++  }
++  const left = Math.max(0, clock.total - clock.t)
++  const answered = now.checkIns.length > journey.checkIns.length
++
++  return (
++    <div data-v24-chapter={ended ? 'ended' : playing ? 'playing' : 'paused'} className="mx-auto flex min-h-[calc(100dvh-var(--staging-bar,0px))] w-full max-w-[560px] flex-col bg-surface-default px-20 pb-32 pt-16 text-text-primary">
++      <PageMeta title={`Chapter ${n}`} />
++      <header className="flex items-center justify-between gap-12">
++        <p className="text-style-label text-text-secondary">Chapter {n} · {journey.name}</p>
++        <button type="button" aria-label={ended ? 'Close' : 'Stop for now. You can carry on later'} onClick={leave} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary">
++          <X size={18} aria-hidden="true" />
++        </button>
++      </header>
++
++      <div className="relative mt-16 h-[148px] overflow-hidden rounded-24">
++        {session && <CoverImage photo={session.photo} gradient={session.gradient} />}
++      </div>
++
++      <h1 className="text-style-title-large mt-24 text-text-primary">{practice.name}</h1>
++      <p className="text-style-body-small mt-4 text-text-secondary">{practice.what}</p>
++
++      <p data-v24-cue="" aria-live="polite" className="text-style-title mt-32 min-h-[84px] text-balance text-text-primary">{ended ? 'That is the chapter.' : clock.cue.say}</p>
++
++      <div className="mt-auto pt-24">
++        <div role="progressbar" aria-label="Chapter progress" aria-valuemin={0} aria-valuemax={Math.round(clock.total)} aria-valuenow={Math.round(clock.t)} className="h-4 overflow-hidden rounded-full bg-neutral-200">
++          <div className="v8-cta h-full rounded-full" style={{ width: `${(clock.t / clock.total) * 100}%` }} />
++        </div>
++        <p data-v24-left="" className="text-style-body-small mt-8 text-text-secondary">{ended ? `${minutes} min, done` : leftV24(left)}</p>
++        {!ended && (
++          <div className="mt-16 flex items-center gap-12">
++            <button type="button" data-v24-toggle="" onClick={toggle} className="v8-cta text-style-body u-press flex min-h-[52px] flex-1 items-center justify-center gap-8 rounded-full font-medium">
++              {playing ? <Pause size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />}
++              {playing ? 'Pause' : clock.t > 0 ? 'Carry on' : 'Play'}
++            </button>
++          </div>
++        )}
++        {practice.stop && !ended && <p className="text-style-label-regular mt-12 text-text-secondary">{practice.stop}</p>}
++      </div>
++
++      {ended &&
++        createPortal(
++          <div className="fixed inset-0 z-50" data-v24-checkin="">
++            <div className="absolute inset-0 bg-black/30" />
++            <section role="dialog" aria-modal="true" aria-label="How do you feel now?" className="absolute inset-x-0 bottom-0 mx-auto max-h-[86dvh] w-full max-w-[402px] overflow-y-auto rounded-t-24 bg-surface-default px-20 pb-32 pt-16 text-text-primary">
++              <ChapterCheckIn initial={journey} goalLabel={findGoal(journey.goal)?.label ?? null} v5 wearable={wearableLabel(onboardingAnswers()?.wearable)} />
++              {answered && <AfterV24 journey={now} />}
++              <button type="button" data-v24-done="" onClick={() => {
++                // A chapter that ended counts in the week whether or not the question after it was answered.
++                if (!answered) addPlay()
++                navigate('/wellness', { replace: true })
++              }} className="text-style-body u-press mt-16 flex min-h-[48px] w-full items-center justify-center rounded-full border border-border-subtle text-text-primary">
++                {answered ? 'Done' : 'Not now'}
++              </button>
++            </section>
++          </div>,
++          document.body,
++        )}
++    </div>
++  )
++}
+diff --git a/src/v24/HelpV24.tsx b/src/v24/HelpV24.tsx
+new file mode 100644
+index 0000000..ec49e13
+--- /dev/null
++++ b/src/v24/HelpV24.tsx
+@@ -0,0 +1,44 @@
++import { ArrowLeft, Phone } from 'lucide-react'
++import { useLocation, useNavigate } from 'react-router-dom'
++import { PageMeta } from '../components/PageMeta'
++import { deviceZone, helpFor } from '../v18/help'
++
++/**
++ * Design v24: help, from any "Need someone now?" and whenever something typed reads as risk (`heard` in the route
++ * state). People first: numbers to tap, no session, no question to pass before them. What was typed is neither shown
++ * again nor stored. The numbers, the rule and the words are design 18's (J498; they await the clinical safety lead);
++ * the page is drawn with design 8's tokens and text styles.
++ */
++export default function HelpV24() {
++  const navigate = useNavigate()
++  const heard = !!(useLocation().state as { heard?: boolean } | null)?.heard
++  const h = helpFor(deviceZone())
++  const row = 'u-press flex min-h-[72px] items-center gap-12 rounded-24 border border-border-subtle bg-surface-default px-16 py-12 text-left'
++  const icon = <span className="v8-cta flex size-44 shrink-0 items-center justify-center rounded-full" aria-hidden="true"><Phone size={18} /></span>
++  const line = (name: string, how: string) => (
++    <span className="min-w-0">
++      <span className="text-style-body block font-medium text-text-primary">{name}</span>
++      <span className="text-style-body-small block text-text-secondary">{how}</span>
++    </span>
++  )
++  return (
++    <div data-v24-help-page={heard ? 'heard' : 'asked'} className="mx-auto w-full max-w-[520px] px-20 pb-32 pt-16">
++      <PageMeta title="Get help now" />
++      <button type="button" aria-label="Back" onClick={() => navigate(-1)} className="u-press flex size-44 items-center justify-center rounded-full border border-border-subtle text-text-primary"><ArrowLeft size={18} /></button>
++      <h1 className="text-style-headline mt-24 text-text-primary">{heard ? 'That sounds really heavy.' : 'You do not have to do this alone'}</h1>
++      <p className="text-style-body mt-12 text-text-secondary">{heard ? 'Before anything else, talk to someone. A real person, now if you can.' : 'A real person can listen, now.'}</p>
++      <ul className="mt-24 flex flex-col gap-12">
++        {h.emergency && <li><a href={`tel:${h.emergency.split(' ')[0]}`} className={row}>{icon}{line(`In danger now: ${h.emergency}`, `Emergency number in ${h.country}`)}</a></li>}
++        {h.lines.map((l) => {
++          const [name, how] = l.split(/: (.*)/)
++          const tel = /\d[\d -]{2,}/.exec(how ?? '')?.[0].replace(/[ -]/g, '')
++          return <li key={l}><a href={`tel:${tel}`} className={row}>{icon}{line(name, (how ?? '').charAt(0).toUpperCase() + (how ?? '').slice(1))}</a></li>
++        })}
++        <li><a href="https://findahelpline.com" target="_blank" rel="noreferrer" className={row}>{icon}{line('findahelpline.com', `Lines in ${h.country ? 'other countries' : 'your country'}, free`)}</a></li>
++      </ul>
++      {!h.emergency && <p className="text-style-body mt-16 text-text-primary">In danger now? Call your local emergency number.</p>}
++      <p className="text-style-body mt-24 text-text-secondary">Or wake or ring someone who can be with you. “I am having a hard night, can you stay on the phone?” is enough to say.</p>
++      <button type="button" onClick={() => navigate('/home')} className="text-style-body u-press mt-24 flex min-h-[48px] w-full items-center justify-center rounded-full border border-border-subtle text-text-primary">Back to Create</button>
++    </div>
++  )
++}
+diff --git a/src/v24/NextChapterV24.tsx b/src/v24/NextChapterV24.tsx
+new file mode 100644
+index 0000000..ed67c5d
+--- /dev/null
++++ b/src/v24/NextChapterV24.tsx
+@@ -0,0 +1,52 @@
++import { Play } from 'lucide-react'
++import { useMemo } from 'react'
++import { useNavigate } from 'react-router-dom'
++import { useAudioPlayerIfAny } from '../audio/AudioPlayerContext'
++import type { Journey } from '../lib/journey'
++import { onboardingAnswers } from '../lib/onboarding'
++import { COVER_PHOTOS, unsplash } from '../lib/photos'
++import { findSession } from '../lib/sessions'
++import { LIGHT_MINUTES } from '../v18/practice'
++import { leftV24, nextV24 } from './chapter'
++
++/**
++ * Design v24: the next chapter on design 8's dark card. One tap plays (the sound starts from that tap, the only place
++ * a browser allows it); the practice and its reason are the brain's; a shorter one is one tap under it; a chapter left
++ * half-way is carried on. On a day when something typed read as risk, no chapter is offered: help is.
++ */
++export function NextChapterV24({ journey, at }: { journey: Journey; at: 'progress' | 'create' }) {
++  const navigate = useNavigate()
++  const audio = useAudioPlayerIfAny()
++  const next = useMemo(() => nextV24(journey, onboardingAnswers()?.length ?? 10), [journey])
++  const session = findSession(journey.slug)
++  // Help is a row of its own on Create and on Progress, right under where this card would be.
++  if (next.state === 'risk') return null
++  const begin = (minutes?: number) => {
++    if (session) audio?.playTrack?.({ slug: `${journey.slug}#ch${next.n}`, href: `/play/${journey.slug}`, title: `Chapter ${next.n} · ${journey.name}`, author: 'Aurelia', photo: session.photo, gradient: session.gradient })
++    navigate(`/play/${journey.slug}${minutes ? `?min=${minutes}` : ''}`)
++  }
++  const photo = unsplash(COVER_PHOTOS[session?.photo ?? 'sleep'] ?? '', 160, 160)
++  const name = next.practice?.name ?? journey.name
++  const carry = next.state === 'carry'
++  const label = carry ? `Carry on with chapter ${next.n}` : `Play chapter ${next.n}`
++  return (
++    <section data-v24-next={next.state} data-v24-at={at} aria-label="Your next chapter" className="mt-24 rounded-24 bg-espresso-900 p-12 text-text-inverse">
++      <div className="flex items-center gap-12">
++        <img src={photo} alt="" className="size-64 shrink-0 rounded-16 object-cover" />
++        <div className="min-w-0 flex-1">
++          <p className="text-style-body">Chapter {next.n} · {name}</p>
++          <p data-v24-why="" className="text-style-label-regular mt-2 text-gold-100">{carry ? leftV24(next.minutes * 60 - next.at) : [`${next.minutes} min`, next.why].filter(Boolean).join(' · ')}</p>
++        </div>
++      </div>
++      <button type="button" data-v24-play="" onClick={() => begin(carry ? next.minutes : undefined)} className="v8-cta text-style-body u-press mt-12 flex min-h-[52px] w-full items-center justify-center gap-8 rounded-full font-medium">
++        <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />
++        {label}
++      </button>
++      {next.shorter && (
++        <button type="button" data-v24-shorter="" onClick={() => begin(LIGHT_MINUTES)} className="text-style-body-small u-press mx-auto flex min-h-[44px] items-center px-16 text-gold-100">
++          Shorter · {LIGHT_MINUTES} min
++        </button>
++      )}
++    </section>
++  )
++}
+diff --git a/src/v24/chapter.ts b/src/v24/chapter.ts
+new file mode 100644
+index 0000000..cb8e202
+--- /dev/null
++++ b/src/v24/chapter.ts
+@@ -0,0 +1,54 @@
++import type { Journey } from '../lib/journey'
++import { kickFlip, type KickFlip, type KickId } from '../v15/kickstart'
++import { LIGHT_MINUTES, type Practice } from '../v18/practice'
++import { readOpen, riskToday } from '../v18/store'
++import { byId19, tonight19 } from '../v19/tonight'
++import { minutesKey } from '../v19/brain'
++
++/**
++ * Design v24: tonight's chapter as a real practice, with no guided journey underneath. The goal is the one the person
++ * gave on Welcome (`lib/journey.ts`); it is read as one of the brain's four plans. Design 8 has six goals and the brain
++ * four plans, so two goals share a plan (an assumption, to be checked with the clinical lead):
++ * calm → less stress, regulate, clarity and focus → worry less (regulate as design 15 maps it), energy → lift a low mood.
++ */
++export const KICK_OF: Record<string, KickId> = { sleep: 'sleep', calm: 'stress', regulate: 'worry', clarity: 'worry', focus: 'worry', energy: 'mood' }
++export const flipOf = (goal: string | null | undefined): KickFlip => kickFlip(KICK_OF[goal ?? ''] ?? 'sleep') ?? kickFlip('sleep')!
++
++export interface NextV24 {
++  /** `risk`: something typed today read as risk, so no chapter is offered. */
++  state: 'risk' | 'carry' | 'play'
++  n: number
++  practice: Practice | null
++  minutes: number
++  /** One short line: why this one. Empty when there is nothing true to say. */
++  why: string
++  /** A shorter one can be offered (not when it is already the short one, or half played). */
++  shorter: boolean
++  /** Seconds already played of a chapter left half-way. */
++  at: number
++}
++
++/** What the next-chapter card says and does, from what this browser keeps. `length` is the minutes chosen on Welcome. */
++export function nextV24(journey: Journey, length: number, now = Date.now()): NextV24 {
++  const flip = flipOf(journey.goal)
++  const n = Math.min(journey.checkIns.length + 1, flip.shape.chapters)
++  if (riskToday(now)) return { state: 'risk', n, practice: null, minutes: 0, why: '', shorter: false, at: 0 }
++  const half = readOpen(journey.slug, n, now)
++  if (half) return { state: 'carry', n, practice: byId19(half.practice), minutes: half.minutes, why: '', shorter: false, at: half.t }
++  const pick = tonight19(flip, journey.checkIns, n - 1, minutesKey(length))
++  const minutes = pick?.chapter.minutes ?? minutesKey(length)
++  return { state: 'play', n, practice: pick?.practice ?? null, minutes, why: pick?.why ?? '', shorter: minutes > LIGHT_MINUTES, at: 0 }
++}
++
++/** The chapter the player is asked for: the half-played one, a shorter one (`?min=3`), or tonight's. */
++export function chapterV24(journey: Journey, length: number, asked: number | null): { n: number; practice: Practice; minutes: number } | null {
++  const flip = flipOf(journey.goal)
++  const n = Math.min(journey.checkIns.length + 1, flip.shape.chapters)
++  const half = readOpen(journey.slug, n)
++  const left = half ? byId19(half.practice) : null
++  if (half && left) return { n, practice: left, minutes: half.minutes }
++  const pick = tonight19(flip, journey.checkIns, n - 1, asked ?? minutesKey(length))
++  return pick ? { n, practice: pick.practice, minutes: asked ?? pick.chapter.minutes } : null
++}
++
++export const leftV24 = (seconds: number) => (seconds < 60 ? 'Less than a minute left' : `${Math.ceil(seconds / 60)} min left`)
+diff --git a/src/v24/useV24.ts b/src/v24/useV24.ts
+new file mode 100644
+index 0000000..96e06ee
+--- /dev/null
++++ b/src/v24/useV24.ts
+@@ -0,0 +1,10 @@
++import { lineOn } from '../versions/inherits'
++import { useUiVersion } from '../versions/useUiVersion'
++
++/**
++ * Design v24 is on (J523): v23 plus what the simulations and evaluations found. Standing rule (the product owner,
++ * 29 Dec 2026): the UI style and the design system of v23 and v24 stay with design 8. `useV23()` is true here too;
++ * `useV9()` to `useV22()` are false. Logic comes from designs 16 to 20 (stores, rules, the brain pack, the chapter
++ * clock); every visible part is drawn in `src/v24/` with design 8's tokens, text styles and parts.
++ */
++export const useV24 = (): boolean => lineOn(useUiVersion(), 24)
+diff --git a/src/v24/v24.test.ts b/src/v24/v24.test.ts
+new file mode 100644
+index 0000000..4575124
+--- /dev/null
++++ b/src/v24/v24.test.ts
+@@ -0,0 +1,115 @@
++import { readFileSync, readdirSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { beforeEach, describe, expect, it } from 'vitest'
++import type { Journey } from '../lib/journey'
++import { needsHelp } from '../v18/safety'
++import { markRisk, writeOpen } from '../v18/store'
++import { HEALTH_CHOICES_19, kindsFor, minutesKey, type Note19 } from '../v19/brain'
++import { writeHealth19 } from '../v19/store'
++import { lineOn } from '../versions/inherits'
++import { isV9Branch } from '../versions/useUiVersion'
++import { KICK_OF, chapterV24, flipOf, nextV24 } from './chapter'
++
++const root = resolve(__dirname, '../..')
++const read = (p: string) => readFileSync(resolve(root, p), 'utf8')
++const journey = (goal: string | null, moods: number[] = []): Journey => ({ goal, name: 'Sleep better', slug: 'deep-sleep', href: '/play/deep-sleep?v=1', checkIns: moods.map((mood, i) => ({ at: 1_700_000_000_000 + i * 86_400_000, mood })) })
++
++describe('design v24 is v23, so design 8, and none of 9 to 22', () => {
++  it('carries v23 and nothing of the other line', () => {
++    expect(lineOn(24, 24)).toBe(true)
++    expect(lineOn(24, 23)).toBe(true)
++    expect(lineOn(23, 24)).toBe(false)
++    for (let n = 13; n <= 22; n++) {
++      expect(lineOn(24, n), `carries v${n}`).toBe(false)
++      expect(lineOn(n, 24), `v${n} carries v24`).toBe(false)
++    }
++    expect(isV9Branch(24)).toBe(isV9Branch(8))
++  })
++  it('gets every CSS rule v23 gets', () => {
++    for (const f of ['src/styles/versions.css', 'src/styles/motion.css', 'src/styles/desktop.css', 'src/index.css']) {
++      for (const m of read(f).matchAll(/:is\(([^()]*)\)/g)) if (m[1].includes("[data-ui-version='23']")) expect(m[1], f).toContain("[data-ui-version='24']")
++    }
++  })
++})
++
++describe('standing rule: the style and the design system of v24 stay with design 8', () => {
++  const files = readdirSync(resolve(root, 'src/v24')).filter((f) => /\.(tsx?|css)$/.test(f) && !f.includes('.test.'))
++  it('has no colour typed by hand', () => {
++    for (const f of files) expect(read(`src/v24/${f}`), f).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
++  })
++  it('has no text size or line height outside the type scale', () => {
++    for (const f of files) expect(read(`src/v24/${f}`), f).not.toMatch(/(?:text|leading)-\[[\d.]+(?:px|rem|em)\]/)
++  })
++  it('uses only radii of the scale, or the two documented raw values 20 and 48', () => {
++    for (const f of files) for (const m of read(`src/v24/${f}`).matchAll(/rounded(?:-[a-z]{1,2})?-\[(\d+)px\]/g)) expect(['20', '48'], `${f}: ${m[0]}`).toContain(m[1])
++  })
++  it('borrows no look from designs 17 to 22: no dusk colours, no v18 or v21 style classes, no sound', () => {
++    for (const f of files) {
++      const s = read(`src/v24/${f}`)
++      expect(s, f).not.toMatch(/dusk-|\bv18-|\bv21-|v18\.css|v21\.css/)
++      expect(s, f).not.toMatch(/from '\.\.\/v18\/sound'/)
++    }
++  })
++  it('makes every new thing to tap at least 44px tall', () => {
++    for (const f of files.filter((x) => x.endsWith('.tsx'))) for (const m of read(`src/v24/${f}`).matchAll(/<(?:button|a|Link)\b[^>]*className=(?:"([^"]*)"|\{`([^`]*)`\}|\{([A-Za-z]+)\b[^}]*\})/g)) {
++      const cls = m[1] ?? m[2] ?? ''
++      if (!cls) continue
++      expect(/min-h-\[(4[4-9]|[5-9]\d)px\]|size-(4[4-9]|[5-9]\d)|\$\{CHIP\}|\$\{row\}/.test(cls), `${f}: ${cls.slice(0, 80)}`).toBe(true)
++    }
++  })
++})
++
++describe('v24: the next chapter is a real practice, picked for the person', () => {
++  beforeEach(() => localStorage.clear())
++
++  it('reads each of design 8’s six goals as one of the brain’s four plans', () => {
++    expect(Object.keys(KICK_OF).sort()).toEqual(['calm', 'clarity', 'energy', 'focus', 'regulate', 'sleep'])
++    expect(flipOf('calm').id).toBe('stress')
++    expect(flipOf('energy').id).toBe('mood')
++    expect(flipOf(null).id).toBe('sleep')
++  })
++  it('offers chapter 1 with a practice, its minutes and a true reason, and a shorter one', () => {
++    const n = nextV24(journey('sleep'), 10)
++    expect(n).toMatchObject({ state: 'play', n: 1, shorter: true, why: 'A first, easy one' })
++    expect(n.practice?.name).toBeTruthy()
++    expect(n.minutes).toBeGreaterThan(0)
++    expect(n.minutes).toBeLessThanOrEqual(minutesKey(10))
++  })
++  it('carries on a chapter left half-way, with the practice it was', () => {
++    const first = chapterV24(journey('sleep'), 10, null)!
++    writeOpen({ slug: 'deep-sleep', chapter: 1, practice: first.practice.id, minutes: first.minutes, t: 95, at: Date.now() })
++    expect(nextV24(journey('sleep'), 10)).toMatchObject({ state: 'carry', at: 95, shorter: false })
++    expect(chapterV24(journey('sleep'), 10, null)?.practice.id).toBe(first.practice.id)
++  })
++  it('gives the short one when asked', () => {
++    expect(chapterV24(journey('calm', [3]), 10, 3)).toMatchObject({ n: 2, minutes: 3 })
++  })
++  it('offers no chapter on a day when something typed read as risk', () => {
++    markRisk()
++    expect(nextV24(journey('sleep', [3]), 10)).toMatchObject({ state: 'risk', practice: null })
++  })
++  it('never picks a practice the brain rules out for a health note, for every note and every goal', () => {
++    for (const goal of Object.keys(KICK_OF)) for (const c of HEALTH_CHOICES_19) {
++      localStorage.clear()
++      writeHealth19([c.id as Note19])
++      const flip = flipOf(goal)
++      const pick = chapterV24(journey(goal), 10, null)
++      if (pick) expect(kindsFor(flip.id, 1, pick.minutes, [c.id as Note19]), `${goal} + ${c.id}`).toContain(pick.practice.id)
++    }
++  })
++})
++
++describe('v24: help first', () => {
++  it('uses the same reading of risk as design 18, in every field', () => {
++    expect(needsHelp('I want to end my life')).toBe(true)
++    expect(needsHelp('I cannot sleep')).toBe(false)
++    const hook = read('src/v18/useHelpFirst.ts')
++    expect(hook).toContain('(!v18 && !v24)')
++    for (const f of ['src/pages/HomePage.tsx', 'src/pages/ChatPage.tsx', 'src/v15/AskFabV15.tsx']) expect(read(f), f).toContain('helpFirst(')
++  })
++  it('keeps the help page free of a session offer and of what was typed', () => {
++    const page = read('src/v24/HelpV24.tsx')
++    expect(page).not.toMatch(/play|chapter|session/i.test('') ? /x^/ : /\/play\/|NextChapter/)
++    expect(page).toContain('tel:')
++  })
++})
+diff --git a/src/versions/inherits.ts b/src/versions/inherits.ts
+index 5584a9b..17a9d2a 100644
+--- a/src/versions/inherits.ts
++++ b/src/versions/inherits.ts
+@@ -6,7 +6,7 @@ import { RELEASES } from './releases'
+  * A version may name the one it was built on (third value): v18 was built on v15 (J489), so it is v15 plus its own
+  * changes and does not carry v16's or v17's. v19 was built on v18 (J504), so it carries what v18 carries.
+  */
+-const LINE: [number, boolean, number?][] = [[13, RELEASES.uiV13], [14, RELEASES.uiV14], [15, RELEASES.uiV15], [16, RELEASES.uiV16], [17, RELEASES.uiV17], [18, RELEASES.uiV18, 15], [19, RELEASES.uiV19, 18], [20, RELEASES.uiV20, 19], [21, RELEASES.uiV21, 20], [22, RELEASES.uiV22, 21], [23, RELEASES.uiV23, 8]]
++const LINE: [number, boolean, number?][] = [[13, RELEASES.uiV13], [14, RELEASES.uiV14], [15, RELEASES.uiV15], [16, RELEASES.uiV16], [17, RELEASES.uiV17], [18, RELEASES.uiV18, 15], [19, RELEASES.uiV19, 18], [20, RELEASES.uiV20, 19], [21, RELEASES.uiV21, 20], [22, RELEASES.uiV22, 21], [23, RELEASES.uiV23, 8], [24, RELEASES.uiV24, 23]]
+ /** Is `from` the version `id` or one it was built on? A base is followed to its own base: v19 is v18, so v15, and not v16 or v17. */
+ const carries = (id: number, from: number): boolean => {
+   if (from === id) return true
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 2d778c6..c22e8f7 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -108,6 +108,8 @@ export const RELEASES = {
+   uiV22: BUILD.environment !== 'production',
+   /** Design v23 (U399, J522): design 8 again, in its own style and design system, plus the changes that were asked for by screenshot: the film on Discover, a calm Progress with You and Others, the player from the business owner's markup, a floating ask, Sessions and Data sources in Me. Staging only until asked. */
+   uiV23: BUILD.environment !== 'production',
++  /** Design v24 (U400, J523): v23 plus what the simulations and evaluations found, in design 8's style: help first when typed words read as risk, help in reach, health notes, a chapter that is a real practice and ends on time, larger tap targets, care between chapters, nothing invented on screen. Staging only until asked. */
++  uiV24: BUILD.environment !== 'production',
+   /** The chat's interactions and Admin → Interaksi (U383, J502): practices, pages, messages, reminders and more, by rule, in the chat of design v18. Staging only until asked. */
+   interactions: BUILD.environment !== 'production',
+   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
+diff --git a/src/versions/v10.test.ts b/src/versions/v10.test.ts
+index 51aaa5b..64f8730 100644
+--- a/src/versions/v10.test.ts
++++ b/src/versions/v10.test.ts
+@@ -12,7 +12,7 @@ const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
+ describe('design version 10', () => {
+   it('is offered on staging after v9 (v11 after it), behind RELEASES.uiV10, and not on production', () => {
+     expect(RELEASES.uiV10).toBe(true)
+-    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 121, 122, 123, 124, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23])
++    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 121, 122, 123, 124, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24])
+     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 10)).toBe(false)
+   })
+ 
+diff --git a/src/versions/v8.test.ts b/src/versions/v8.test.ts
+index efe2c6c..e7b2236 100644
+--- a/src/versions/v8.test.ts
++++ b/src/versions/v8.test.ts
+@@ -34,7 +34,7 @@ describe('design version 8', () => {
+       for (const part of selector.split(/,(?![^(]*\))/)) {
+         if (!/\.v8-/.test(part)) continue
+         // v9 inherits v8 (A93), v10 inherits v9 (U261), v11 inherits v10, v12 inherits v11, v13 branches off v8, and v14 is v13: widened with :is(), never to v1–v7.
+-        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'])")
++        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17'], [data-ui-version='18'], [data-ui-version='19'], [data-ui-version='20'], [data-ui-version='21'], [data-ui-version='22'], [data-ui-version='23'], [data-ui-version='24'])")
+       }
+     }
+   })
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 2309302..2556dd3 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -1282,6 +1282,30 @@ export const UI_VERSIONS: UiVersion[] = [
+         },
+       ]
+     : []),
++  // v24 (U400, J523): v23 plus what the simulations and evaluations found, drawn in design 8's style.
++  // Standing rule (the product owner, 29 Dec 2026): the UI style and design system of v23 and v24 stay with design 8.
++  // Staging only (RELEASES.uiV24); not in PRODUCTION_VERSIONS.
++  ...(RELEASES.uiV24
++    ? [
++        {
++          id: 24,
++          name: 'Version 24',
++          summary: 'Version 23, in the same style, with what testing found: help comes first when your words sound heavy, your chapter is a real practice that ends on time, and it is chosen around your health notes.',
++          previews: [
++            { key: 'v24-progress', screen: 'Progress', before: '/versions/v24/before-progress.webp', after: '/versions/v24/progress.webp', caption: 'The next chapter names its practice, says why this one, and plays in one tap. A shorter one sits under it.', changes: ['Play chapter N, on a button', 'Shorter · 3 min', 'This week, in words', 'Need someone now?'] },
++            { key: 'v24-chapter', screen: 'Your chapter', before: '/versions/v24/before-chapter.webp', after: '/versions/v24/chapter.webp', caption: 'Your own chapter is a guided practice with its own clock. It ends by itself and then asks how you feel.', changes: ['One line at a time', 'The time left', 'Stop and carry on later'] },
++            { key: 'v24-after', screen: 'After a chapter', before: '/versions/v24/before-after.webp', after: '/versions/v24/after.webp', caption: 'After the check-in: a word for the feeling if you like, and once, anything to work around.', changes: ['A word, only if you like', 'Health notes by tapping'] },
++            { key: 'v24-me', screen: 'Me', before: '/versions/v24/before-me.webp', after: '/versions/v24/me.webp', caption: 'Health notes can be changed here, and help is one tap away.', changes: ['Health notes', 'Need someone now?'] },
++          ],
++          changes: [
++            { group: 'Safety first', items: ['Whatever you type on Create, in the ask button or in the chat is read first. If it sounds like you are at risk, help comes before anything else, and no chapter is offered that day.', 'Need someone now? is one tap away on Create, Progress and Me.', 'Health notes, by tapping: they only change which practices you are offered.'] },
++            { group: 'Your chapter', items: ['A real practice, chosen for your goal and your health notes, with one line of why.', 'It ends by itself at the minutes shown, then asks how you feel.', 'A shorter one is always one tap away. One left half-way can be carried on.'] },
++            { group: 'Between chapters', items: ['A word for the feeling after a chapter, only if you like.', 'How was the night? the morning after, on the sleep plan.', 'This week, in words, from your own answers.'] },
++            { group: 'Good to know', items: ['The look is Version 8’s: the same colours, text sizes, cards and buttons.', 'Everything else is Version 23.'] },
++          ],
++        },
++      ]
++    : []),
+ ]
+ 
+ const KEY = 'aurelia.ui.version'

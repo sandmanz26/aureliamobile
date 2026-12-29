@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-29 — Design v24 (U400, J523)
+
+- `web_app` and `admin_cms`: design v24 behind `RELEASES.uiV24` (staging only). Designs 1 to 23 unchanged (five screens of 8, 15, 21 and 23 compared at 402px). Not on `web_prod`. `mobile_app` not affected.
+
 ### 2026-12-29 — Design v23 (U399, J522)
 
 - `web_app` and `admin_cms`: design v23 behind `RELEASES.uiV23` (staging only). Designs 1 to 22 unchanged (compared at 402px). Not on `web_prod`. `mobile_app` is not affected.
