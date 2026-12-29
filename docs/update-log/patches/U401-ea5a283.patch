@@ -1,0 +1,1278 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 5959439..e13327c 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -597,7 +597,7 @@ community without ranks. Production stays on v4 until asked.
+ **v19 = v18 + the brain's own plan for each night (U388, J504)**, staging only (`RELEASES.uiV19`; `useV19()`, `src/v19/`): **built on v18** (`LINE` base 18, followed to v15, so `useV18()` is true and `useV16()`/`useV17()` are not; every `[data-ui-version='18']` selector also lists 19). The practice, its length and the reason come from brain v6 through `src/v19/brainPack.json` (**generated**: `brain-v6.mjs --write`, then `node scripts/v19-brain.mjs`; never edit it), read by `src/v19/brain.ts`, whose picks a test holds equal to the brain's. Eight health notes, changeable in Me (`aurelia.v19.health`); which kind each chapter was (`aurelia.v19.kinds`); Journey says where the plan stands, from check-ins. The v18 screens branch on `useV19()`. Audit: `docs/design/v19-ux-audit.md`. The mini backend runs locally with `npm run mb:dev` (in memory, mock AI, never deployed).
+ **v20 = v19 + care between chapters (U391, J506)**, staging only (`RELEASES.uiV20`; `useV20()`, `src/v20/`): **built on v19** (`LINE` base 19, so `useV18()` and `useV19()` are true; every `[data-ui-version='19']` selector also lists 20: `sh scripts/widen-version.sh 19 20` does it for a new version). A reminder as a calendar file asked once after the first chapter and changeable in Me (`aurelia.v20.reminder`); "Something for right now" on Today (three minutes, does not count as a chapter); a word for the feeling after a chapter (`aurelia.v20.words`); "How was the night?" the next morning (`aurelia.v20.nights`); milestones by nights in a week, not in a row (`v20Milestones`); This week on Journey; "practice, not treatment" on the plan. Rules only, no AI. The research, the roast and the weak points: `docs/design/v20-research-and-roast.md`.
+ **v21 = v20 + micro-interactions (U392, J510)**, staging only (`RELEASES.uiV21`; `useV21()`, `src/v21/`): **built on v20** (`LINE` base 20; `useV18()` to `useV20()` are true). Nothing new is asked of the person: a chosen answer settles with a tick, the right-now sheet slides up with a handle, the three minutes have a breathing light in a ring, the week on Journey is seven days (`weekDays`), an answered card folds away. All of it is `src/v21/v21.css`, imported by `src/v20/CareV20.tsx`; every rule names version 21 and every animation is off under reduce-motion (both tested). Two fixes also reach v20: the reminder question sits under the ask field, and the after screen has a soft edge where it scrolls. Roast and rules: `docs/design/v21-micro-interactions.md`.
+-**v24 = v23 + what the simulations and evaluations found, in design 8's style (U400, J523)**, staging only (`RELEASES.uiV24`; `useV24()`, `src/v24/`): **built on v23** (`LINE` base 23, so `useV23()` is true and `useV9()` to `useV22()` are false; every CSS list naming 23 also names 24). The standing rule holds (`src/v24/v24.test.ts`: no hex, no px text or leading, radii of the scale or 20 / 48, no dusk colours, no `v18-`/`v21-` classes, no `v18/sound`, every new thing to tap 44px). **Logic is imported from designs 16 to 20, never their look:** `needsHelp` and `markRisk` (help first: `useHelpFirst` now also answers on v24, in the chat, the Create field and the floating ask; `/help-now` is `HelpV24`); the brain's pick for the person's goal and health notes (`chapter.ts`: design 8's six goals read as the brain's four plans, an assumption) and the chapter clock (`ChapterV24` on `/play/<own slug>`: a practice that ends on time, then design 8's check-in; the recording is only a bed; no cue tones); the health notes (`aurelia.v19.health`), a word, the night and the week (`CareV24`, stores of v19 and v20). One tap on `NextChapterV24` (Create and Progress) plays; Shorter and Carry on are on it; on a day with risk no chapter is offered. **v24 is the exception to "mock data is meant to look real":** play and recreate counts, the profile's Played and Recreated and the live sessions are not shown (other designs unchanged). Things to tap on Create and in the chat composer are 44px. **Not in v24:** something for right now, the Play dock and Create's order, plain-words copy, one onboarding, the chat's own help row, anything clinical. The inventory (87 rows) and what was left out: `docs/design/v24-feedback-plan.md`.
++**v24 = v23 + what the simulations and evaluations found, in design 8's style (U400, J523; finished in U401, J524)**, staging only (`RELEASES.uiV24`; `useV24()`, `src/v24/`): **built on v23** (`LINE` base 23, so `useV23()` is true and `useV9()` to `useV22()` are false; every CSS list naming 23 also names 24). The standing rule holds (`src/v24/v24.test.ts`: no hex, no px text or leading, radii of the scale or 20 / 48, no dusk colours, no `v18-`/`v21-` classes, no `v18/sound`, every new thing to tap 44px; `finished.test.tsx` adds the contrast of the pairs v24's parts use). **Logic is imported from designs 16 to 20, never their look:** `needsHelp` and `markRisk` (help first: `useHelpFirst` also answers on v24, in the chat, the Create field, the floating ask and the journal line after a chapter; `/help-now` is `HelpV24`; the help row is on Create, Progress, Me, in the chat's menu and first after a check-in of 1 or 2); the brain's pick for the person's goal and health notes (`chapter.ts`: design 8's six goals read as the brain's four plans, an assumption) and the chapter clock (`ChapterV24` on `/play/<own slug>`: a practice that ends on time, then design 8's check-in with `honest`; **the chapter has its own `running` state, the recording is only a bed and may be missing, and it runs only when the tap called `armChapter()`: reached any other way it opens paused**; no cue tones); the health notes (`aurelia.v19.health`), a word, the night and the week (`CareV24`, stores of v19 and v20); the reminder and "Something for right now" (`MoreV24.tsx`: v20's store, times and practices, design 8's `reminderIcs`; right now is three minutes, not counted, inside the health notes, not on a risk day). **Welcome ends on the first chapter** (`OnboardingPage` on v24: `startPlan()` with `planStartV24`, Skip at the bottom; with words typed on Home it keeps design 8's path to the chat). One tap on `NextChapterV24` (Create and Progress) plays; Shorter and Carry on are on it; on a day with risk no chapter is offered. **`PlayDockV24` is a rule of the screen's height** (`motion.css`: on a phone of 740px and taller Play is docked above the tabs, the card's own Play and the floating ask are hidden; under that the card keeps its button): never tie it to scrolling. The floating ask hides over anything marked `data-v24-clear`. **v24 is the exception to "mock data is meant to look real":** play and recreate counts, the profile's Played and Recreated, the live sessions, Recent's rows, the figures under Others, the counts beside categories, the outcome figure on Sessions and the promises in the check-in are not shown (other designs unchanged). Words: "A chapter is one short practice.", "Made by me" / "Played by me", the chat's answer is its first sentence after 22:30 (`words.ts`), nothing "in a row". **Not in v24:** the community row behind a link, the chat's own Begin as a chapter, cue tones or motion beyond design 8, anything clinical; design 8's secondary text colour is under AA on white and is recorded by a test, not changed. The inventory (87 rows), what was built and what is still out: `docs/design/v24-feedback-plan.md` §6 and §7.
+ **v23 = design 8 again + what was asked for by screenshot (U399, J522)**, staging only (`RELEASES.uiV23`; `useV23()`, `src/v23/`). **Standing rule (the product owner, 29 Dec 2026): the UI style and the design system of v23 and v24 stay with design 8.** In code: `src/v23/` holds no colour typed by hand, no text size or line height outside the type scale, and only radii of the scale or the documented raw 20 and 48 (`src/v23/v23.test.ts` fails otherwise); new parts are drawn with design 8's tokens, text styles and parts (`v8-cta`, `ChapterCheckIn`). **Built on 8, not on 9 to 22** (`LINE` base 8): `useV9()` to `useV22()` and `isV9Branch` are false, every `useUiVersion() >= N` up to 8 is true, and every CSS `:is()` list that names version 8 also names 23. What it adds, each from a request that came with a screenshot: the film in Discover's hero (J364, J374); Progress as one calm page (`ProgressHomeV23`: a sentence over the person's own check-ins, the next chapter, Your journey and Data sources as rows, the plan one tap inside the journey; J381, J441, J370) with Others under it (`ImpactV23`, J426); the player from the business owner's markup with the production seek bar (`PlayerV23`; Finish on your own chapter opens design 8's check-in; J401, J441); the floating ask (`AskFabV15`, J426); Sessions instead of Library and Data sources under it in Me (J380, J441); the six-petal thinking mark (J380); "plan" where it said StateFlip (J426). **Not in v23:** `/start`, milestones and coach moments (v15), and everything of v16 to v22; where v15's version of a part read the guided journey, v23's reads `lib/journey.ts`.
+ **v22 = v21 + the next thing to do as a button with words (U398, J521)**, staging only (`RELEASES.uiV22`; `useV22()`, `src/v22/`): **built on v21** (`LINE` base 21; `useV18()` to `useV21()` are true; every `[data-ui-version='21']` selector also lists 22, `src/v21/v21.css` included). From the blind comparison with design 8 (`docs/reports/ui-battle/`): `NextV22` on Today, on Journey (not when the coach's step is the path itself) and in the chat opener; on a day with risk it is Talk to someone now. The look's four colours are tokens (`dusk/ink`, `muted`, `line`, `sand` in `figma-export.json`; **not in Figma yet**, see `docs/DESIGN-SYSTEM-HISTORY.md`): never type `#331B04`, `#6B5A49`, `#EADFCF` or `#E7DEC9` in `src/v18` to `src/v22` (tested). A new look that needs a value outside the design system: stop and propose a token.
+ **v17 = v16 + a free redesign after a UX audit (U372, J484)**, staging only (`RELEASES.uiV17`; `useV17()`, `src/v17/`): for a signed-in person `/home` is Tonight (`TonightV17`: one sentence, one action in thumb reach, an ask field; before a plan, the first question); three tabs below `lg` (Tonight, Journey, Me), the library one link away, no floating ask. A first cut: the other screens are v16's. The audit and its measured baseline are in `docs/design/v17-ux-audit.md`.
+diff --git a/docs/reports/ui-battle/capture.mjs b/docs/reports/ui-battle/capture.mjs
+index b9345af..d50e64b 100644
+--- a/docs/reports/ui-battle/capture.mjs
++++ b/docs/reports/ui-battle/capture.mjs
+@@ -5,6 +5,7 @@
+ // J522: two more optional arguments, to measure other designs without touching the battle's record:
+ //   node capture.mjs <port> <png-out-dir> <versions, e.g. 8,23> <json-out>
+ // When design 15 is not in the list, the designs read a fixed stored journey of four check-ins instead of its sample.
++// J524: a fifth optional argument adds screens to measure, e.g. welcome:/welcome,chapter:/play/dolphins-frequency
+ import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
+ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+ import { dirname, resolve } from 'node:path'
+@@ -15,6 +16,7 @@ const root = resolve(here, '../../..')
+ const [PORT, OUT] = [process.argv[2], process.argv[3]]
+ const ORDER = process.argv[4] ? process.argv[4].split(',') : ['15', '8', '18', '21']
+ const JSON_OUT = process.argv[5] ? resolve(process.argv[5]) : resolve(here, 'measure.json')
++const MORE = process.argv[6] ? process.argv[6].split(',').map((x) => x.split(':')) : []
+ mkdirSync(resolve(OUT, 'judge'), { recursive: true })
+ setTimeout(() => { console.log('TIMEOUT'); process.exit(2) }, 500000)
+ 
+@@ -99,7 +101,7 @@ const run = async (ver) => {
+   await p.locator('button', { hasText: /continue with/i }).first().click(); await p.waitForTimeout(1500)
+   // Designs 15 and later have a labelled review sample of a plan in progress; design 8 reads the same stored journey.
+   const q = ver === '8' || ver === '23' || ver === '24' ? '' : '?journey=streak'
+-  for (const [name, path] of SURFACES) {
++  for (const [name, path] of [...SURFACES, ...MORE]) {
+     await go(path + q)
+     // The sample opens with its milestone moment over the screen. The screen itself is what is compared, so the
+     // moment is closed first, the way a person closes it.
+diff --git a/src/components/chat/ChatHeader.tsx b/src/components/chat/ChatHeader.tsx
+index 9b06ad5..1360266 100644
+--- a/src/components/chat/ChatHeader.tsx
++++ b/src/components/chat/ChatHeader.tsx
+@@ -1,4 +1,4 @@
+-import { ArrowLeft, Menu, MoreHorizontal, Send } from 'lucide-react'
++import { ArrowLeft, Menu, MoreHorizontal, Send, Phone } from 'lucide-react'
+ import type { ComponentType } from 'react'
+ import { useEffect, useRef, useState } from 'react'
+ import { Link } from 'react-router-dom'
+@@ -7,6 +7,7 @@ import { ChartIncreaseIcon, CloseCircleIcon, PlayIcon } from '../ui/AureliaIcons
+ import { CoinPill } from '../ui/CoinPill'
+ 
+ type MenuIcon = ComponentType<{ size?: number; className?: string }>
++const HelpIcon: MenuIcon = ({ size, className }) => <Phone size={size} className={className} aria-hidden="true" />
+ 
+ /** Insights uses Aurelia's own chart-increase SVG (AureliaIcons); Settings
+  *  is still the supplied flat PNG until an SVG for it arrives. */
+@@ -57,6 +58,8 @@ interface ChatHeaderProps {
+   menuLabels?: { insights: string; settings: string }
+   /** v13 (U274): opens this chat's Summary; shown as a header button and a menu row. */
+   onSummary?: () => void
++  /** v24 (J524): help in the menu, the first row. */
++  onHelp?: () => void
+ }
+ 
+ // Figma "Top Header" — 44px circular surface buttons either side of a
+@@ -77,6 +80,7 @@ export function ChatHeader({
+   onBack,
+   menuLabels = { insights: 'Insights', settings: 'Settings' },
+   onSummary,
++  onHelp,
+ }: ChatHeaderProps) {
+   const [open, setOpen] = useState(false)
+   const menuRef = useRef<HTMLDivElement>(null)
+@@ -157,7 +161,7 @@ export function ChatHeader({
+           </button>
+ 
+           {open && (
+-            <div className="absolute right-0 top-[52px] z-20 w-[186px] rounded-24 bg-surface-default p-12 shadow-lg">
++            <div className={`absolute right-0 top-[52px] z-20 ${onHelp ? 'w-[244px]' : 'w-[186px]'} rounded-24 bg-surface-default p-12 shadow-lg`}>
+               {(
+                 [
+                   // No Version history row. The frame's Chapters tab is
+@@ -166,6 +170,7 @@ export function ChatHeader({
+                   // two lists did not even agree, since the sheet held this
+                   // thread's builds while Chapters holds the catalogue's.
+                   // Insights is the door.
++                  ...(onHelp ? [{ label: 'Need someone now?', icon: HelpIcon, run: onHelp }] : []),
+                   { label: menuLabels.insights, icon: InsightsIcon, run: onInsights },
+                   { label: menuLabels.settings, icon: SettingsIcon, run: onSettings },
+                   ...(onSummary ? [{ label: 'Summary', icon: InsightsIcon, run: onSummary }] : []),
+diff --git a/src/components/ui/Chip.tsx b/src/components/ui/Chip.tsx
+index ff080b1..dba8c38 100644
+--- a/src/components/ui/Chip.tsx
++++ b/src/components/ui/Chip.tsx
+@@ -2,6 +2,8 @@ interface ChipProps {
+   label: string
+   active?: boolean
+   onClick?: () => void
++  /** v24 (J524): 44px to tap and the outline from a token (design 8's own outline has no variable). */
++  roomy?: boolean
+ }
+ 
+ /**
+@@ -16,16 +18,16 @@ interface ChipProps {
+  * it is written out here for the same reason `#FF881B` is, and is listed in
+  * DESIGN-SYSTEM-HISTORY.md under the colours still waiting for one.
+  */
+-export function Chip({ label, active, onClick }: ChipProps) {
++export function Chip({ label, active, onClick, roomy }: ChipProps) {
+   return (
+     <button
+       type="button"
+       onClick={onClick}
+       aria-pressed={active}
+-      className={`u-press text-style-label shrink-0 whitespace-nowrap rounded-12 border px-16 py-8 ${
++      className={`u-press text-style-label shrink-0 whitespace-nowrap rounded-12 border px-16 py-8 ${roomy ? 'min-h-[44px] ' : ''}${
+         active
+           ? 'border-interactive-primary bg-interactive-primary text-text-inverse'
+-          : 'border-[#D6D6D6] bg-transparent text-text-primary'
++          : `${roomy ? 'border-border-default' : 'border-[#D6D6D6]'} bg-transparent text-text-primary`
+       }`}
+     >
+       {label}
+diff --git a/src/components/ui/SessionGridCard.tsx b/src/components/ui/SessionGridCard.tsx
+index 7c3f072..2ea7326 100644
+--- a/src/components/ui/SessionGridCard.tsx
++++ b/src/components/ui/SessionGridCard.tsx
+@@ -114,7 +114,7 @@ export function SessionGridCard({
+             state={{ origin: playOrigin }}
+             aria-label={`Play ${session.title}`}
+             onClick={handleClick}
+-            className="flex size-32 shrink-0 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm"
++            className={`flex ${v24 ? 'size-44' : 'size-32'} shrink-0 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm`}
+           >
+             <Play size={14} fill="currentColor" />
+           </Link>
+@@ -128,7 +128,7 @@ export function SessionGridCard({
+           state={recreate.state}
+           aria-label={`Recreate ${session.title}`}
+           onClick={handleClick}
+-          className="text-style-label-regular flex h-30 shrink-0 items-center gap-4 whitespace-nowrap rounded-12 bg-surface-default/95 px-11 text-[#331B04]"
++          className={`text-style-label-regular flex ${v24 ? 'h-44 px-12' : 'h-30 px-11'} shrink-0 items-center gap-4 whitespace-nowrap rounded-12 bg-surface-default/95 text-[#331B04]`}
+         >
+           <Repeat2 size={13} className="shrink-0" />
+           <span className="hidden @min-[130px]:inline">Recreate</span>
+diff --git a/src/components/wellness/ChapterCheckIn.tsx b/src/components/wellness/ChapterCheckIn.tsx
+index 61714b2..91b58cd 100644
+--- a/src/components/wellness/ChapterCheckIn.tsx
++++ b/src/components/wellness/ChapterCheckIn.tsx
+@@ -1,3 +1,4 @@
++import { afterWords } from '../../v18/today'
+ import { BellRing, Check } from 'lucide-react'
+ import { useState } from 'react'
+ import { useNavigate } from 'react-router-dom'
+@@ -44,6 +45,8 @@ export function ChapterCheckIn({
+   goalLabel,
+   v5 = false,
+   wearable,
++  honest = false,
++  onNote,
+ }: {
+   initial: Journey
+   goalLabel: string | null
+@@ -51,6 +54,10 @@ export function ChapterCheckIn({
+   v5?: boolean
+   /** v5: the wearable chosen in onboarding, if any ("Apple Watch"). */
+   wearable?: string | null
++  /** v24 (J524): nothing is promised about the next chapter and no claim is made; the reminder and what comes next are the caller's. */
++  honest?: boolean
++  /** v24: the journal line is read for risk before it is kept. True means help is on screen and nothing was saved. */
++  onNote?: (text: string) => boolean
+ }) {
+   const navigate = useNavigate()
+   const [journey, setJourney] = useState(initial)
+@@ -104,8 +111,8 @@ export function ChapterCheckIn({
+           <h2 className="text-[24px] font-normal leading-[32px] text-text-primary">How do you feel now?</h2>
+           <p className="text-[14px] font-light leading-[21px] text-text-secondary">
+             {previous
+-              ? `Last time you said ${MOOD_LABELS[previous.mood - 1].toLowerCase()}. One tap, and Aurelia can tell whether this chapter moved it.`
+-              : 'One tap gives Aurelia its first real answer from you. Nothing is measured until there is something to measure.'}
++              ? honest ? 'One tap. It helps choose your next chapter.' : `Last time you said ${MOOD_LABELS[previous.mood - 1].toLowerCase()}. One tap, and Aurelia can tell whether this chapter moved it.`
++              : honest ? 'One tap. It helps choose your next chapter.' : 'One tap gives Aurelia its first real answer from you. Nothing is measured until there is something to measure.'}
+           </p>
+           <div className="mt-8 flex items-center justify-between gap-6" role="radiogroup" aria-label="How do you feel now?">
+             {FACES.map((src, i) => (
+@@ -128,11 +135,11 @@ export function ChapterCheckIn({
+         <div className="flex flex-col gap-8">
+           <h2 className="flex items-center gap-8 text-[24px] font-normal leading-[32px] text-text-primary">
+             <img src={FACES[mood - 1]} alt="" className="size-32 rounded-8" />
+-            {better ? 'Glad it helped.' : 'Thanks for being honest.'}
++            {honest ? afterWords(mood).title : better ? 'Glad it helped.' : 'Thanks for being honest.'}
+           </h2>
+           <p className="text-[14px] font-light leading-[21px] text-text-secondary">
+-            You felt {MOOD_LABELS[mood - 1].toLowerCase()} after chapter {chapter}.{' '}
+-            {done
++            {honest ? afterWords(mood).line : <>You felt {MOOD_LABELS[mood - 1].toLowerCase()} after chapter {chapter}.{' '}</>}
++            {honest ? null : done
+               ? 'That is your first five.'
+               : better
+                 ? `Chapter ${chapter + 1} keeps what worked.`
+@@ -161,6 +168,7 @@ export function ChapterCheckIn({
+               className="flex flex-col gap-8"
+               onSubmit={(event) => {
+                 event.preventDefault()
++                if (onNote?.(note)) return
+                 const next = noteLastCheckIn(note)
+                 if (next && note.trim()) {
+                   setJourney(next)
+@@ -189,7 +197,7 @@ export function ChapterCheckIn({
+         </div>
+       )}
+ 
+-      {mood !== null && !done && (
++      {mood !== null && !done && !honest && (
+         <div className="flex flex-col gap-12 rounded-16 bg-[#FFF8EC] p-16">
+           <p className="text-[12px] leading-[16px] text-[#8A5A1E]">Next</p>
+           <p className="-mt-6 text-[20px] leading-[28px] text-text-primary">
+@@ -236,7 +244,7 @@ export function ChapterCheckIn({
+         </div>
+       )}
+ 
+-      {done && (
++      {done && !honest && (
+         <div className="flex flex-col gap-12 rounded-16 bg-[#FFF8EC] p-16">
+           <p className="text-[20px] leading-[28px] text-text-primary">Five chapters in.</p>
+           <p className="-mt-6 text-[14px] font-light leading-[21px] text-text-secondary">
+@@ -252,7 +260,7 @@ export function ChapterCheckIn({
+         </div>
+       )}
+ 
+-      <ChapterTrack journey={journey} words={v5} />
++      {!honest && <ChapterTrack journey={journey} words={v5} />}
+     </section>
+   )
+ }
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index 535aa4a..f3bab28 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -18,6 +18,8 @@ import { useHelpFirst } from '../v18/useHelpFirst'
+ import { useV14 } from '../v14/useV14'
+ import { useV15 } from '../v15/useV15'
+ import { useV23 } from '../v23/useV23'
++import { useV24 } from '../v24/useV24'
++import { lateShort } from '../v24/words'
+ import type { ParsedChatSearch } from '../v13/chatParams'
+ import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
+ import { useV13 } from '../v13/useV13'
+@@ -187,6 +189,7 @@ export function ChatPage() {
+   const v15 = useV15()
+   // v23 (J522): design 8 with the calm six-petal loading mark.
+   const v23 = useV23()
++  const v24 = useV24()
+   const v5 = uiVersion >= 5
+   // Shareable `/chat?state=empty|sent|session|proactive&ask=...&feelings=...` URL parameters
+   // (v13 Home / Start from a feeling entry points + stakeholder demo links).
+@@ -884,7 +887,9 @@ export function ChatPage() {
+     // v4: a first message the rules do not recognise is still a request for a
+     // first session. "I've noted that for the next revision" answered a person
+     // who had no session yet (J039, Dewi).
+-    const reply = v4 && said === FALLBACK && !current.some((m) => m.build) ? replyTo('my first session') : said
++    const replyAsIs = v4 && said === FALLBACK && !current.some((m) => m.build) ? replyTo('my first session') : said
++    // v24 (J524): near sleep the answer is its first sentence (the runs: 28 and 36 lines after 22:30).
++    const reply = v24 ? { ...replyAsIs, text: lateShort(replyAsIs.text, new Date()) } : replyAsIs
+     // The deck comes over once, with the first reply that is a proposal.
+     // Without that, a thread started from Quick Start offered "Apply new
+     // changes (3)" over a deck nobody had handed over.
+@@ -1080,6 +1085,7 @@ export function ChatPage() {
+         <ChatSummaryV13 chat={currentChatRecord()} onClose={() => setSummaryOpen(false)} onContinue={() => setSummaryOpen(false)} />
+       )}
+       <ChatHeader
++        onHelp={v24 ? () => navigate('/help-now') : undefined}
+         points="1,323"
+         /* Once a session is on the deck the card below carries the transport,
+            so a second play glyph in the header would be two controls for one
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 24ec532..2d18dd3 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -38,6 +38,7 @@ import { useV23 } from '../v23/useV23'
+ import { useV24 } from '../v24/useV24'
+ import { NextChapterV24 } from '../v24/NextChapterV24'
+ import { HelpRowV24 } from '../v24/CareV24'
++import { NowLinkV24 } from '../v24/MoreV24'
+ import { useHelpFirst } from '../v18/useHelpFirst'
+ import { useV16 } from '../v16/useV16'
+ import { useV17 } from '../v17/useV17'
+@@ -514,6 +515,7 @@ function HomePageBefore17() {
+         {/* v14 (U290): Try the journey, or Aurelia's message while the prototype runs. v15 has its own start (JourneyCreateV15). */}
+         {!v15 && <ProtoEntryV14 where="create" className="pt-16" />}
+         {v24 && <div className="pt-16"><HelpRowV24 at="create" /></div>}
++        {v24 && member && journey && <NowLinkV24 journey={journey} />}
+         {/* Hero */}
+         <section data-pg-section="create.hero" className="relative pt-24 text-center">
+           {/* Figma "Ellipse 6" — a 252 circle of #FFE682 at 60%, under a 224
+@@ -757,7 +759,8 @@ function HomePageBefore17() {
+             <Suspense fallback={null}>
+               <RecentChatsV13 />
+             </Suspense>
+-          ) : (
++          ) : v24 ? null : (
++            // v24 (J524): these rows are catalogue sessions, not the person's conversations; v24 shows nothing invented as theirs.
+             <RecentConversations />
+           )
+         ) : v2 ? (
+@@ -943,7 +946,9 @@ function HomePageBefore17() {
+             {CATEGORY_FILTERS.map((filter) => (
+               <Chip
+                 key={filter}
+-                label={categoryLabel(filter)}
++                // v24 (J524): the count beside a category is an invented figure, so it is not shown there.
++                label={v24 ? filter : categoryLabel(filter)}
++                roomy={v24}
+                 active={filter === category}
+                 onClick={() => setCategory(filter)}
+               />
+diff --git a/src/pages/OnboardingPage.tsx b/src/pages/OnboardingPage.tsx
+index 2a9569e..535e6c4 100644
+--- a/src/pages/OnboardingPage.tsx
++++ b/src/pages/OnboardingPage.tsx
+@@ -15,6 +15,9 @@ import {
+ import { useV17 } from '../v17/useV17'
+ import { useV18 } from '../v18/useV18'
+ import { useV16 } from '../v16/useV16'
++import { useV24 } from '../v24/useV24'
++import { planStartV24 } from '../v24/chapter'
++import { startJourney } from '../lib/journey'
+ import type { LucideIcon } from 'lucide-react'
+ import { lazy, Suspense, useState } from 'react'
+ import type { ReactNode } from 'react'
+@@ -101,6 +104,8 @@ export function OnboardingPage() {
+   const navigate = useNavigate()
+   // v16 (J483): Skip moves to the bottom on phones; at the top it was the hard zone for one thumb (the app run: 27 hard-reach taps, 13 slips).
+   const v16 = useV16()
++  // v24 (J524): one set of questions. The goal chosen here is the plan's goal: Create then shows chapter 1, and nothing is asked again in the chat.
++  const v24 = useV24()
+   // v18 (J498) too: Today asks the question, so Welcome does not ask it first (audit F10).
+   const v18 = useV18()
+   const v17 = useV17() || v18
+@@ -169,6 +174,15 @@ export function OnboardingPage() {
+     })
+   }
+ 
++  function startPlan() {
++    saveOnboarding(answers)
++    if (!goal) return setStep('goal')
++    startJourney(planStartV24(goal.id, goal.label))
++    // On a short phone this step is scrolled to reach its button; Create opens at its top, where the chapter is.
++    window.scrollTo(0, 0)
++    navigate('/home', { replace: true })
++  }
++
+   function finishElsewhere() {
+     saveOnboarding(answers)
+     leave(heading ?? { pathname: '/home' })
+@@ -206,7 +220,7 @@ export function OnboardingPage() {
+           </div>
+           {index > 0 && <span className="sr-only">Step {index} of {steps.length - 1}</span>}
+           {step !== 'ready' ? (
+-            <button type="button" onClick={skip} className={`u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary ${v16 ? 'hidden lg:block' : ''}`}>
++            <button type="button" onClick={skip} className={`u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary ${v16 || v24 ? 'hidden lg:block' : ''}`}>
+               Skip
+             </button>
+           ) : (
+@@ -391,7 +405,7 @@ export function OnboardingPage() {
+             <>
+               <Title
+                 title={typed ? `Got it, ${firstName}.` : 'You’re all set.'}
+-                sub={v9 ? 'Tap to change.' : typed ? 'Read from what you wrote. Tap anything to change it.' : 'Here’s what Aurelia will start from. Tap anything to change it.'}
++                sub={v9 ? 'Tap to change.' : typed ? 'Read from what you wrote. Tap anything to change it.' : v24 ? 'Your plan starts from this. Tap anything to change it.' : 'Here’s what Aurelia will start from. Tap anything to change it.'}
+               />
+               <div className="mt-24 flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default">
+                 <SummaryRow label="Goal" value={goal?.label ?? 'Not set'} onEdit={() => setStep('goal')} />
+@@ -443,7 +457,7 @@ export function OnboardingPage() {
+                   </div>
+                 </div>
+               )}
+-              <div data-v9-hide className="mt-16 rounded-16 bg-[#FFF8EC] p-14">
++              <div data-v9-hide className={`mt-16 rounded-16 bg-[#FFF8EC] p-14 ${v24 && !typed ? 'hidden' : ''}`}>
+                 <p className="flex items-center gap-6 text-[12px] font-medium leading-[16px] text-[#8A5A1E]">
+                   <Sparkles size={13} /> Your first message to Aurelia
+                 </p>
+@@ -454,7 +468,7 @@ export function OnboardingPage() {
+               </p>
+               <div className="flex-1" />
+               <div className="flex flex-col gap-10 pt-24">
+-                <Primary onClick={createFirstSession}>Build my first session</Primary>
++                {v24 && !typed ? <Primary onClick={startPlan}>{goal ? 'See my first chapter' : 'Pick a goal first'}</Primary> : <Primary onClick={createFirstSession}>Build my first session</Primary>}
+                 {/* Not when they arrived with words: "Continue where I was"
+                     would send the same sentence without the setup, a second
+                     first message that answered differently (J039 F5). */}
+@@ -470,8 +484,8 @@ export function OnboardingPage() {
+               </div>
+             </>
+           )}
+-          {v16 && !v17 && step !== 'ready' && (
+-            <button type="button" data-v16-skip="" onClick={skip} className="u-press mx-auto mt-8 flex min-h-[48px] shrink-0 items-center px-24 text-[15px] text-text-secondary lg:hidden">
++          {((v16 && !v17) || v24) && step !== 'ready' && (
++            <button type="button" data-v16-skip="" onClick={skip} className={`u-press mx-auto mt-8 flex min-h-[48px] shrink-0 items-center px-24 ${v24 ? 'text-style-body-small' : 'text-[15px]'} text-text-secondary lg:hidden`}>
+               Skip for now
+             </button>
+           )}
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index 14bab1d..fdf99cc 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -17,6 +17,8 @@ import { useV15 } from '../v15/useV15'
+ import { useV23 } from '../v23/useV23'
+ import { useV24 } from '../v24/useV24'
+ import { HealthRowV24, HelpRowV24 } from '../v24/CareV24'
++import { ReminderRowV24 } from '../v24/MoreV24'
++import { readJourney } from '../lib/journey'
+ import { sourcesHintV23 } from '../v23/progress'
+ import { readSources } from '../lib/sourceSync'
+ import { onboardingAnswers } from '../lib/onboarding'
+@@ -98,6 +100,7 @@ export function ProfilePage() {
+   // v23 (J522): design 8's Me with Sessions (not Library) and Data sources right under it.
+   const v23Me = useV23() && me
+   const v24Me = useV24() && me
++  const v24Journey = v24Me ? readJourney() : null
+   const v17 = useV17()
+   // v19 (U388): the health notes can be changed, in Me.
+   const v19 = useV19()
+@@ -292,7 +295,7 @@ export function ProfilePage() {
+         </nav>
+         {v24Me && (
+           <div data-v24-me="" className="mt-16 flex flex-col gap-12">
+-            <div className="rounded-[20px] border border-border-subtle bg-surface-default px-16"><HealthRowV24 /></div>
++            <div className="rounded-[20px] border border-border-subtle bg-surface-default px-16"><HealthRowV24 />{v24Journey && <ReminderRowV24 journey={v24Journey} />}</div>
+             <HelpRowV24 at="me" />
+           </div>
+         )}
+diff --git a/src/pages/SessionsPage.tsx b/src/pages/SessionsPage.tsx
+index 3e5f620..cd97df9 100644
+--- a/src/pages/SessionsPage.tsx
++++ b/src/pages/SessionsPage.tsx
+@@ -16,6 +16,7 @@ import { useV13 } from '../v13/useV13'
+ import { useV23 } from '../v23/useV23'
+ import { useUiVersion } from '../versions/useUiVersion'
+ import { useV16 } from '../v16/useV16'
++import { useV24 } from '../v24/useV24'
+ 
+ // v12 round seven: quiet luxury editorial Library (lazy, staging only).
+ const LibraryV12 = lazy(() => import('../v12/LibraryV12'))
+@@ -90,7 +91,9 @@ function SessionRow({
+   /** v13: true when this session is currently playing in the audio player. */
+   isPlaying?: boolean
+ }) {
+-  const outcome = session.outcome[0]
++  // v24 (J524): the outcome figure is invented, so it is not shown there.
++  const honest = useV24()
++  const outcome = honest ? undefined : session.outcome[0]
+   const down = outcome?.value.trim().startsWith('−') || outcome?.value.trim().startsWith('-')
+   const published = isPublished(session)
+ 
+@@ -246,6 +249,7 @@ export function SessionsPage() {
+   const library = useUiVersion() >= 4
+   // v16 (J483): “Created” and “Played” read as one word without its object in the app map.
+   const v16 = useV16()
++  const v24 = useV24()
+   const v12 = useV12()
+   const v13 = useV13()
+   const { track, playing } = useAudioPlayer()
+@@ -310,8 +314,8 @@ export function SessionsPage() {
+           <div className="flex gap-7">
+             {library ? (
+               <>
+-                <ScopeChip active={scope === 'mine'} label={v16 ? 'Made by me' : 'Created'} onClick={() => setScope('mine')} />
+-                <ScopeChip active={scope === 'played'} label={v16 ? 'Played by me' : 'Played'} onClick={() => setScope('played')} />
++                <ScopeChip active={scope === 'mine'} label={v16 || v24 ? 'Made by me' : 'Created'} onClick={() => setScope('mine')} />
++                <ScopeChip active={scope === 'played'} label={v16 || v24 ? 'Played by me' : 'Played'} onClick={() => setScope('played')} />
+               </>
+             ) : (
+               <>
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index a9eb2da..a3c0826 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -784,3 +784,24 @@ button.v17-light:active .v17-light-core {
+     inset: -2px;
+   }
+ }
++
++/* v24 (J524): Play in thumb reach on Create, on a phone tall enough that the card at the top is out of reach. The
++   dock is as wide as the page (the floating ask is not shown beside it: one floating thing at a time), and the card
++   above keeps its words and loses its own button. On a shorter phone (under 740px) the card is in reach, keeps its
++   button, and there is no dock: there it would sit over the Create field. A rule of height, so nothing jumps. */
++:root[data-ui-version='24'] .u-play-dock {
++  right: 20px;
++}
++@media (max-width: 1023px) and (max-height: 739px) {
++  :root[data-ui-version='24'] .u-play-dock {
++    display: none;
++  }
++}
++@media (max-width: 1023px) and (min-height: 740px) {
++  :root[data-ui-version='24'][data-v24-dock] [data-v24-at='create'] [data-v24-play] {
++    display: none;
++  }
++  :root[data-ui-version='24'][data-v24-dock] [data-ask-fab] {
++    display: none;
++  }
++}
+diff --git a/src/v15/AskFabV15.tsx b/src/v15/AskFabV15.tsx
+index 398a893..1a55df6 100644
+--- a/src/v15/AskFabV15.tsx
++++ b/src/v15/AskFabV15.tsx
+@@ -70,7 +70,10 @@ export function AskFabV15() {
+         const hero = document.querySelector('[data-ask-dock-anchor]')
+         const heroGone = !hero || hero.getBoundingClientRect().bottom < 0
+         const visible = askFabVisible({ open: openRef.current, typing, keyboard, overlay, afterHero: ctx.afterHero, heroGone })
+-        setOn(visible)
++        // v24 (J524): never over a thing to tap that asks to be kept clear (the next chapter's Play: it sat under the button at 375 × 667).
++        const spot = fabRef.current?.getBoundingClientRect()
++        const covers = !openRef.current && !!spot && [...document.querySelectorAll('[data-v24-clear]')].some((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.left < spot.right && r.right > spot.left && r.top < spot.bottom && r.bottom > spot.top })
++        setOn(visible && !covers)
+         if (!visible && openRef.current) setOpen(false)
+         setKb(openRef.current ? keyboardInset(window.innerHeight, vv ?? null) : 0)
+         // Measured where the button sits without any lift, so the lift does not chase itself.
+diff --git a/src/v23/OthersV23.tsx b/src/v23/OthersV23.tsx
+index f8332c2..ee1eb3d 100644
+--- a/src/v23/OthersV23.tsx
++++ b/src/v23/OthersV23.tsx
+@@ -5,13 +5,16 @@ import { CURRENT_USER } from '../lib/people'
+ import { SESSIONS, findSession, isPublished } from '../lib/sessions'
+ import { impactFor } from '../v15/impact'
+ import { ImpactDetailV23 } from './ImpactV23'
++import { useV24 } from '../v24/useV24'
+ 
+ /** Design v23: Progress → Others, the full view behind the card on the Progress home. */
+ export default function OthersV23() {
+   const navigate = useNavigate()
++  // v24 (J524): the figures are the catalogue's examples; v24 shows the empty state until sessions are shared for real.
++  const v24 = useV24()
+   const impact = useMemo(
+-    () => impactFor(SESSIONS, { author: CURRENT_USER, isPublished: (slug) => { const s = findSession(slug); return !!s && isPublished(s) }, firstTime: !readJourney()?.checkIns.length }),
+-    [],
++    () => impactFor(SESSIONS, { author: CURRENT_USER, isPublished: (slug) => { const s = findSession(slug); return !!s && isPublished(s) }, firstTime: v24 || !readJourney()?.checkIns.length }),
++    [v24],
+   )
+   return <ImpactDetailV23 impact={impact} onPublish={() => navigate('/sessions')} />
+ }
+diff --git a/src/v23/ProgressHomeV23.tsx b/src/v23/ProgressHomeV23.tsx
+index b6f7f32..91a004d 100644
+--- a/src/v23/ProgressHomeV23.tsx
++++ b/src/v23/ProgressHomeV23.tsx
+@@ -29,8 +29,8 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
+   const p = useMemo(() => progressV23(journey, story), [journey, story])
+   const sources = useMemo(() => Object.values(readSources(onboardingAnswers()?.wearable)).filter((v) => v !== null).length, [])
+   const impact = useMemo(
+-    () => impactFor(SESSIONS, { author: CURRENT_USER, isPublished: (slug) => { const s = findSession(slug); return !!s && isPublished(s) }, firstTime: p.first }),
+-    [p.first],
++    () => impactFor(SESSIONS, { author: CURRENT_USER, isPublished: (slug) => { const s = findSession(slug); return !!s && isPublished(s) }, firstTime: v24 || p.first }),
++    [p.first, v24],
+   )
+   const photo = unsplash(COVER_PHOTOS[findSession(journey?.slug)?.photo ?? 'sleep'] ?? '', 160, 160)
+   return (
+diff --git a/src/v24/CareV24.tsx b/src/v24/CareV24.tsx
+index dc6e3cd..9da8be6 100644
+--- a/src/v24/CareV24.tsx
++++ b/src/v24/CareV24.tsx
+@@ -9,6 +9,7 @@ import { readHealth19, readKinds, writeHealth19 } from '../v19/store'
+ import { NIGHT_WORDS, askNight, feelingWords, thisWeek } from '../v20/care'
+ import { addNight, addWord, readNights, readWords } from '../v20/store'
+ import { flipOf } from './chapter'
++import { ReminderAskV24 } from './MoreV24'
+ 
+ /**
+  * Design v24: care around a chapter, in design 8's parts (cards, chips, rows). The rules and the stores are design
+@@ -21,9 +22,9 @@ const chip = (on: boolean) => `${CHIP} ${on ? 'border-gold-500 bg-gold-50 text-t
+ const CARD = 'rounded-24 border border-border-subtle bg-surface-default p-16'
+ 
+ /** Help, one tap away: a plain row, never styled as a warning. */
+-export function HelpRowV24({ at }: { at: 'create' | 'progress' | 'me' | 'chat' }) {
++export function HelpRowV24({ at }: { at: 'create' | 'progress' | 'me' | 'chat' | 'after' }) {
+   return (
+-    <Link to="/help-now" data-v24-help={at} className="u-press flex min-h-[52px] items-center gap-12 rounded-16 border border-border-subtle bg-surface-default px-16 text-text-primary">
++    <Link to="/help-now" data-v24-help={at} data-v24-clear="" className="u-press flex min-h-[52px] items-center gap-12 rounded-16 border border-border-subtle bg-surface-default px-16 text-text-primary">
+       <Phone size={18} aria-hidden="true" className="shrink-0 text-gold-600" />
+       <span className="text-style-body min-w-0 flex-1">Need someone now?</span>
+       <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-gold-600" />
+@@ -82,7 +83,7 @@ export function HealthRowV24() {
+   )
+ }
+ 
+-/** After the check-in: a word for the feeling if they like, and, after the first chapter, the health notes once. */
++/** After the check-in: help in reach after a low answer, a word for the feeling if they like, the reminder asked once, and, after the first chapter, the health notes once. */
+ export function AfterV24({ journey }: { journey: Journey }) {
+   const last = journey.checkIns[journey.checkIns.length - 1]
+   const [word, setWord] = useState<string | null>(null)
+@@ -90,6 +91,8 @@ export function AfterV24({ journey }: { journey: Journey }) {
+   if (!last) return null
+   return (
+     <div data-v24-after="" className="mt-16 flex flex-col gap-16 px-12">
++      {/* After a low answer help is in reach first, as in design 18: the same row, the same words. */}
++      {last.mood <= 2 && <HelpRowV24 at="after" />}
+       <div>
+         <p className="text-style-body-small text-text-secondary">{word ? 'Kept. Only you see it.' : 'Is there a word for it? Only if you like.'}</p>
+         <ul className="mt-8 flex flex-wrap gap-8">
+@@ -103,6 +106,8 @@ export function AfterV24({ journey }: { journey: Journey }) {
+           ))}
+         </ul>
+       </div>
++      {/* Not after a low answer: nothing there asks for the next one. It is asked after the next chapter instead. */}
++      {last.mood > 2 && <ReminderAskV24 journey={journey} />}
+       {health === null && journey.checkIns.length === 1 && <HealthCardV24 />}
+     </div>
+   )
+@@ -120,8 +125,8 @@ export function NightV24({ journey }: { journey: Journey }) {
+     <section data-v24-night="ask" aria-labelledby="v24-night-title" className={`${CARD} mt-16`}>
+       <h2 id="v24-night-title" className="text-style-body font-medium text-text-primary">How was the night?</h2>
+       <div className="mt-8 flex flex-wrap items-center gap-8">
+-        {NIGHT_WORDS.map((w, i) => <button key={w} type="button" data-v24-night-word={w} onClick={() => answer(i + 1)} className={chip(false)}>{w}</button>)}
+-        <button type="button" onClick={() => answer(0)} className="text-style-body-small u-press min-h-[44px] px-12 text-text-secondary">Skip</button>
++        {NIGHT_WORDS.map((w, i) => <button key={w} type="button" data-v24-night-word={w} data-v24-clear="" onClick={() => answer(i + 1)} className={chip(false)}>{w}</button>)}
++        <button type="button" data-v24-clear="" onClick={() => answer(0)} className="text-style-body-small u-press min-h-[44px] px-12 text-text-secondary">Skip</button>
+       </div>
+     </section>
+   )
+diff --git a/src/v24/ChapterV24.tsx b/src/v24/ChapterV24.tsx
+index 8b29c14..0c38482 100644
+--- a/src/v24/ChapterV24.tsx
++++ b/src/v24/ChapterV24.tsx
+@@ -7,13 +7,14 @@ import { PageMeta } from '../components/PageMeta'
+ import { CoverImage } from '../components/ui/CoverImage'
+ import { ChapterCheckIn } from '../components/wellness/ChapterCheckIn'
+ import { readJourney, type Journey } from '../lib/journey'
+-import { findGoal, onboardingAnswers, wearableLabel } from '../lib/onboarding'
++import { findGoal, onboardingAnswers } from '../lib/onboarding'
++import { useHelpFirst } from '../v18/useHelpFirst'
+ import { findSession } from '../lib/sessions'
+ import { useChapterClock } from '../v18/useChapter'
+ import { addPlay } from '../v18/store'
+ import { addKind } from '../v19/store'
+ import type { Practice } from '../v18/practice'
+-import { chapterV24, leftV24 } from './chapter'
++import { chapterArmed, chapterV24, leftV24 } from './chapter'
+ import { AfterV24 } from './CareV24'
+ 
+ /**
+@@ -35,7 +36,12 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
+   const navigate = useNavigate()
+   const session = findSession(journey.slug)
+   const { playing, load, toggle, track } = useAudioPlayer()
++  const helpFirst = useHelpFirst()
+   const [ended, setEnded] = useState(false)
++  // The chapter's own switch (J524). It was the recording's: with no recording for this plan, or one that would not
++  // load, the clock never started. The person arrives here from the tap that starts the chapter, so it starts running.
++  const [running, setRunning] = useState(() => chapterArmed())
++  const bed = playing && track?.slug === `${journey.slug}#ch${n}`
+   const [now, setNow] = useState(journey)
+   const slug = `${journey.slug}#ch${n}`
+ 
+@@ -44,12 +50,18 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
+   }, [session, load, slug, journey.slug, journey.name, n])
+ 
+   const clock = useChapterClock({
+-    on: !ended, slug: journey.slug, chapter: n, practice, minutes, playing: playing && track?.slug === slug, speed,
++    on: !ended, slug: journey.slug, chapter: n, practice, minutes, playing: running, speed,
+     onEnd: () => setEnded(true),
+   })
+   useEffect(() => {
+-    if (ended && playing) toggle()
+-  }, [ended, playing, toggle])
++    if (ended && bed) toggle()
++  }, [ended, bed, toggle])
++  // One button: the chapter pauses and carries on, and the bed follows it when there is one.
++  const flip = () => {
++    const next = !running
++    setRunning(next)
++    if (track?.slug === slug && playing !== next) toggle()
++  }
+ 
+   // The answer is design 8's own check-in; which kind of practice it was is kept beside it, for the brain's next pick.
+   useEffect(() => {
+@@ -66,14 +78,14 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
+   }, [ended, journey.checkIns.length, practice.id])
+ 
+   const leave = () => {
+-    if (playing) toggle()
++    if (bed) toggle()
+     navigate(-1)
+   }
+   const left = Math.max(0, clock.total - clock.t)
+   const answered = now.checkIns.length > journey.checkIns.length
+ 
+   return (
+-    <div data-v24-chapter={ended ? 'ended' : playing ? 'playing' : 'paused'} className="mx-auto flex min-h-[calc(100dvh-var(--staging-bar,0px))] w-full max-w-[560px] flex-col bg-surface-default px-20 pb-32 pt-16 text-text-primary">
++    <div data-v24-chapter={ended ? 'ended' : running ? 'playing' : 'paused'} data-v24-bed={bed ? 'on' : 'off'} className="mx-auto flex min-h-[calc(100dvh-var(--staging-bar,0px))] w-full max-w-[560px] flex-col bg-surface-default px-20 pb-32 pt-16 text-text-primary">
+       <PageMeta title={`Chapter ${n}`} />
+       <header className="flex items-center justify-between gap-12">
+         <p className="text-style-label text-text-secondary">Chapter {n} · {journey.name}</p>
+@@ -98,9 +110,9 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
+         <p data-v24-left="" className="text-style-body-small mt-8 text-text-secondary">{ended ? `${minutes} min, done` : leftV24(left)}</p>
+         {!ended && (
+           <div className="mt-16 flex items-center gap-12">
+-            <button type="button" data-v24-toggle="" onClick={toggle} className="v8-cta text-style-body u-press flex min-h-[52px] flex-1 items-center justify-center gap-8 rounded-full font-medium">
+-              {playing ? <Pause size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />}
+-              {playing ? 'Pause' : clock.t > 0 ? 'Carry on' : 'Play'}
++            <button type="button" data-v24-toggle="" onClick={flip} className="v8-cta text-style-body u-press flex min-h-[52px] flex-1 items-center justify-center gap-8 rounded-full font-medium">
++              {running ? <Pause size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />}
++              {running ? 'Pause' : clock.t > 0 ? 'Carry on' : 'Play'}
+             </button>
+           </div>
+         )}
+@@ -112,7 +124,7 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
+           <div className="fixed inset-0 z-50" data-v24-checkin="">
+             <div className="absolute inset-0 bg-black/30" />
+             <section role="dialog" aria-modal="true" aria-label="How do you feel now?" className="absolute inset-x-0 bottom-0 mx-auto max-h-[86dvh] w-full max-w-[402px] overflow-y-auto rounded-t-24 bg-surface-default px-20 pb-32 pt-16 text-text-primary">
+-              <ChapterCheckIn initial={journey} goalLabel={findGoal(journey.goal)?.label ?? null} v5 wearable={wearableLabel(onboardingAnswers()?.wearable)} />
++              <ChapterCheckIn initial={journey} goalLabel={findGoal(journey.goal)?.label ?? null} v5 wearable={null} honest onNote={helpFirst} />
+               {answered && <AfterV24 journey={now} />}
+               <button type="button" data-v24-done="" onClick={() => {
+                 // A chapter that ended counts in the week whether or not the question after it was answered.
+diff --git a/src/v24/MoreV24.tsx b/src/v24/MoreV24.tsx
+new file mode 100644
+index 0000000..5a6146e
+--- /dev/null
++++ b/src/v24/MoreV24.tsx
+@@ -0,0 +1,222 @@
++import { Bell, Check, ChevronRight, Play, X } from 'lucide-react'
++import { useEffect, useMemo, useRef, useState } from 'react'
++import { createPortal } from 'react-dom'
++import { reminderIcs, type Journey } from '../lib/journey'
++import { cueAt, timeline } from '../v18/practice'
++import { riskToday } from '../v18/store'
++import { practice19 } from '../v19/brain'
++import { readHealth19 } from '../v19/store'
++import { NOW, NOW_FOR, NOW_MINUTES, REMINDER_TIMES, nowPractice, sayTime } from '../v20/care'
++import { addMoment, readReminder, writeReminder } from '../v20/store'
++import { flipOf, leftV24, nextV24 } from './chapter'
++import { onboardingAnswers } from '../lib/onboarding'
++
++/**
++ * Design v24 (J524): the rest of care between chapters and the Play dock, in design 8's parts. The rules, the stores
++ * and the words are design 20's (already reviewed); nothing here moves beyond what design 8 moves, and nothing sounds.
++ * Origin, as recorded: the reminder and "something for right now" come from competitor research and the product
++ * audit (J506, J494), not from a simulation; the dock comes from the app run (89 hard-reach taps on Play).
++ */
++const CHIP = 'text-style-body-small u-press inline-flex min-h-[44px] items-center gap-6 rounded-full border px-16'
++const chip = (on: boolean) => `${CHIP} ${on ? 'border-gold-500 bg-gold-50 text-text-primary' : 'border-border-subtle bg-surface-default text-text-primary'}`
++const CARD = 'rounded-24 border border-border-subtle bg-surface-default p-16'
++
++function saveFile(name: string, text: string, type: string) {
++  const url = URL.createObjectURL(new File([text], name, { type }))
++  const a = document.createElement('a')
++  a.href = url
++  a.download = name
++  document.body.append(a)
++  a.click()
++  a.remove()
++  window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
++}
++
++/** The calendar file for a time: the phone's own calendar rings, so nothing has to be sent from a server. */
++function keepReminder(journey: Journey, time: string) {
++  const flip = flipOf(journey.goal)
++  writeReminder(time)
++  saveFile('aurelia-reminder.ics', reminderIcs({ name: journey.name, time, remaining: Math.max(1, flip.shape.chapters - journey.checkIns.length), url: `${window.location.origin}/home` }), 'text/calendar')
++}
++
++/** Asked once, after the first chapter: a few times to tap, and a way past. After that it lives in Me. */
++export function ReminderAskV24({ journey }: { journey: Journey }) {
++  const [state, setState] = useState(readReminder)
++  const [asked] = useState(() => readReminder().asked)
++  if (asked || (state.asked && !state.time)) return null
++  return (
++    <section data-v24-reminder={state.time ?? 'ask'} aria-label="A reminder" className={CARD}>
++      {state.time ? (
++        <p role="status" className="text-style-body-small flex items-center gap-8 text-text-primary"><Check size={16} strokeWidth={3} aria-hidden="true" className="shrink-0 text-gold-700" />A reminder at {sayTime(state.time)} is in your calendar file. Open it to add it.</p>
++      ) : (
++        <>
++          <h2 className="text-style-body flex items-center gap-8 font-medium text-text-primary"><Bell size={16} aria-hidden="true" className="shrink-0 text-gold-600" />Want a reminder for the next one?</h2>
++          <div className="mt-12 flex flex-wrap items-center gap-8">
++            {REMINDER_TIMES[flipOf(journey.goal).id].map((t) => (
++              <button key={t} type="button" data-v24-time={t} data-v24-clear="" onClick={() => { keepReminder(journey, t); setState(readReminder()) }} className={chip(false)}>{sayTime(t)}</button>
++            ))}
++            <button type="button" data-v24-time="none" data-v24-clear="" onClick={() => { writeReminder(null); setState(readReminder()) }} className="text-style-body-small u-press min-h-[44px] px-12 text-text-secondary">No thanks</button>
++          </div>
++        </>
++      )}
++    </section>
++  )
++}
++
++/** In Me: what is kept, and the same times to change it. */
++export function ReminderRowV24({ journey }: { journey: Journey }) {
++  const [state, setState] = useState(readReminder)
++  const [open, setOpen] = useState(false)
++  return (
++    <div data-v24-reminder-row="">
++      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="u-press flex min-h-[52px] w-full items-center gap-8 text-left">
++        <span className="text-style-body min-w-0 flex-1 text-text-primary">Reminder</span>
++        <span className="text-style-body-small max-w-[55%] truncate text-text-secondary">{state.time ? `Every day at ${sayTime(state.time)}` : 'None'}</span>
++        <ChevronRight size={16} aria-hidden="true" className={`shrink-0 text-gold-600 ${open ? 'rotate-90' : ''}`} />
++      </button>
++      {open && (
++        <div className="flex flex-wrap items-center gap-8 pb-12">
++          {REMINDER_TIMES[flipOf(journey.goal).id].map((t) => (
++            <button key={t} type="button" data-v24-time={t} data-v24-clear="" aria-pressed={state.time === t} onClick={() => { keepReminder(journey, t); setState(readReminder()) }} className={chip(state.time === t)}>
++              {state.time === t && <Check size={14} strokeWidth={3} aria-hidden="true" className="text-gold-700" />}
++              {sayTime(t)}
++            </button>
++          ))}
++          <button type="button" data-v24-time="none" data-v24-clear="" onClick={() => { writeReminder(null); setState(readReminder()) }} className="text-style-body-small u-press min-h-[44px] px-12 text-text-secondary">None</button>
++          <p className="text-style-label-regular w-full text-text-secondary">A new time gives a new calendar file. Remove the old one in your calendar.</p>
++        </div>
++      )}
++    </div>
++  )
++}
++
++/** One quiet line on Create that opens three short helps. They are not chapters: nothing is counted or asked after. */
++export function NowLinkV24({ journey }: { journey: Journey }) {
++  const [health] = useState(readHealth19)
++  const [open, setOpen] = useState(false)
++  const [type, setType] = useState<string | null>(null)
++  const helps = NOW_FOR[flipOf(journey.goal).id].map((id) => ({ ...NOW.find((n) => n.id === id)!, type: nowPractice(id, health) })).filter((h): h is typeof h & { type: string } => !!h.type)
++  const close = () => { setOpen(false); setType(null) }
++  const sheet = open && !type
++  useEffect(() => {
++    if (!sheet) return
++    const key = (e: KeyboardEvent) => e.key === 'Escape' && (setOpen(false), setType(null))
++    document.addEventListener('keydown', key)
++    return () => document.removeEventListener('keydown', key)
++  }, [sheet])
++  // On a day when something typed read as risk, people come first: nothing else is offered.
++  if (!helps.length || riskToday()) return null
++  return (
++    <>
++      <button type="button" data-v24-now="" data-v24-clear="" onClick={() => setOpen(true)} className="text-style-body-small u-press mx-auto mt-4 flex min-h-[44px] items-center gap-6 px-12 text-text-secondary">Something for right now<ChevronRight size={16} aria-hidden="true" /></button>
++      {sheet && createPortal(
++        <div data-v24-now-sheet="" className="fixed inset-0 z-50 flex items-end justify-center lg:items-center">
++          <div aria-hidden="true" onClick={close} className="absolute inset-0 bg-black/30" />
++          <div role="dialog" aria-modal="true" aria-labelledby="v24-now-title" className="relative w-full max-w-[520px] rounded-t-24 bg-surface-default px-20 pb-32 pt-16 text-text-primary lg:rounded-24">
++            <div className="flex items-start justify-between gap-12">
++              <h2 id="v24-now-title" className="text-style-title-large text-text-primary">What is it right now?</h2>
++              <button type="button" aria-label="Close" onClick={close} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><X size={18} aria-hidden="true" /></button>
++            </div>
++            <p className="text-style-body-small mt-4 text-text-secondary">{NOW_MINUTES} minutes, line by line. It does not count as a chapter.</p>
++            <ul className="mt-16 flex flex-col gap-8">
++              {helps.map((h) => (
++                <li key={h.id}>
++                  <button type="button" data-v24-now-go={h.id} onClick={() => setType(h.type)} className="text-style-body u-press flex min-h-[56px] w-full items-center justify-between rounded-16 border border-border-subtle bg-surface-default px-16 text-left text-text-primary">{h.label}<ChevronRight size={16} aria-hidden="true" className="shrink-0 text-gold-600" /></button>
++                </li>
++              ))}
++            </ul>
++          </div>
++        </div>,
++        document.body,
++      )}
++      {type && <NowPlayerV24 type={type} onClose={close} />}
++    </>
++  )
++}
++
++/** Three minutes, line by line, on its own clock. Through a portal: the page animates with a transform (CLAUDE.md). */
++function NowPlayerV24({ type, onClose }: { type: string; onClose: () => void }) {
++  const practice = useMemo(() => practice19(type, readHealth19())!, [type])
++  const { cues, total } = useMemo(() => timeline(practice, NOW_MINUTES), [practice])
++  const [t, setT] = useState(0)
++  const ref = useRef<HTMLDivElement>(null)
++  const done = t >= total
++  useEffect(() => {
++    ref.current?.focus()
++    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
++    document.addEventListener('keydown', key)
++    return () => document.removeEventListener('keydown', key)
++  }, [onClose])
++  useEffect(() => {
++    if (done) return
++    let last = Date.now()
++    // The step is worked out before React is asked: an updater runs later, when `last` has already moved on.
++    const id = window.setInterval(() => { const now = Date.now(), step = (now - last) / 1000; last = now; setT((x) => Math.min(total, x + step)) }, 250)
++    return () => window.clearInterval(id)
++  }, [done, total])
++  useEffect(() => {
++    if (done) addMoment(type)
++  }, [done, type])
++  const cue = cueAt(cues, Math.min(t, total - 0.01))
++  return createPortal(
++    <div data-v24-now-player={done ? 'done' : 'play'} className="fixed inset-0 z-50 flex flex-col bg-surface-default px-20 pb-32 pt-[calc(var(--staging-bar,0px)+16px)] text-text-primary">
++      <div ref={ref} role="dialog" aria-modal="true" aria-label={practice.name} tabIndex={-1} className="mx-auto flex w-full max-w-[520px] flex-1 flex-col outline-none">
++        <header className="flex items-center justify-between gap-12">
++          <p className="text-style-label text-text-secondary">Right now · {NOW_MINUTES} min</p>
++          <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><X size={18} aria-hidden="true" /></button>
++        </header>
++        <h2 className="text-style-title-large mt-24 text-text-primary">{practice.name}</h2>
++        <p aria-live="polite" className="text-style-title mt-32 min-h-[84px] text-balance text-text-primary">{done ? 'That is it. Nothing more to do.' : cue.say}</p>
++        <div className="mt-auto pt-24">
++          <div role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={Math.round(total)} aria-valuenow={Math.round(t)} className="h-4 overflow-hidden rounded-full bg-neutral-200">
++            <div className="v8-cta h-full rounded-full" style={{ width: `${(t / total) * 100}%` }} />
++          </div>
++          {done ? (
++            <button type="button" data-v24-now-done="" onClick={onClose} className="v8-cta text-style-body u-press mt-16 flex min-h-[52px] w-full items-center justify-center rounded-full font-medium">Done</button>
++          ) : (
++            <p className="text-style-body-small mt-8 text-text-secondary">{leftV24(total - t)}</p>
++          )}
++        </div>
++      </div>
++    </div>,
++    document.body,
++  )
++}
++
++/**
++ * Play in thumb reach on Create, on a phone tall enough that the card at the top is out of reach (740px and up,
++ * motion.css): one button above the tabs with the chapter's number. While it shows, the floating ask button is not
++ * shown (one floating thing at a time) and the card above keeps its words and loses its own button. On a shorter
++ * phone the card is in reach and keeps its button, and there is no dock. That is a rule of the screen's height, so
++ * nothing moves while a person scrolls. The dock steps aside while something is being typed. One tap plays.
++ */
++export function PlayDockV24({ journey, begin }: { journey: Journey; begin: (minutes?: number) => void }) {
++  const next = useMemo(() => nextV24(journey, onboardingAnswers()?.length ?? 10), [journey])
++  const [typing, setTyping] = useState(false)
++  const risk = next.state === 'risk'
++  useEffect(() => {
++    if (risk) return
++    const typed = () => setTyping(document.activeElement instanceof HTMLElement && document.activeElement.matches('input, textarea, [contenteditable="true"]'))
++    typed()
++    document.addEventListener('focusin', typed)
++    document.addEventListener('focusout', typed)
++    document.documentElement.setAttribute('data-v24-dock', '')
++    return () => {
++      document.removeEventListener('focusin', typed)
++      document.removeEventListener('focusout', typed)
++      document.documentElement.removeAttribute('data-v24-dock')
++    }
++  }, [risk])
++  if (risk) return null
++  const carry = next.state === 'carry'
++  const show = !typing
++  return createPortal(
++    <div data-v24-dock-bar={show ? 'on' : 'off'} className={`u-play-dock lg:hidden ${show ? '' : 'pointer-events-none invisible'}`}>
++      <button type="button" data-v24-dock-play="" tabIndex={show ? undefined : -1} onClick={() => begin(carry ? next.minutes : undefined)} className="v8-cta text-style-body u-press flex min-h-[52px] w-full items-center justify-center gap-8 rounded-full font-medium shadow-lg">
++        <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />
++        {carry ? `Carry on with chapter ${next.n}` : `Play chapter ${next.n}`}
++      </button>
++    </div>,
++    document.body,
++  )
++}
+diff --git a/src/v24/NextChapterV24.tsx b/src/v24/NextChapterV24.tsx
+index ed67c5d..4dc184f 100644
+--- a/src/v24/NextChapterV24.tsx
++++ b/src/v24/NextChapterV24.tsx
+@@ -7,7 +7,9 @@ import { onboardingAnswers } from '../lib/onboarding'
+ import { COVER_PHOTOS, unsplash } from '../lib/photos'
+ import { findSession } from '../lib/sessions'
+ import { LIGHT_MINUTES } from '../v18/practice'
+-import { leftV24, nextV24 } from './chapter'
++import { armChapter, leftV24, nextV24 } from './chapter'
++import { PlayDockV24 } from './MoreV24'
++import { CHAPTER_IS } from './words'
+ 
+ /**
+  * Design v24: the next chapter on design 8's dark card. One tap plays (the sound starts from that tap, the only place
+@@ -22,6 +24,7 @@ export function NextChapterV24({ journey, at }: { journey: Journey; at: 'progres
+   // Help is a row of its own on Create and on Progress, right under where this card would be.
+   if (next.state === 'risk') return null
+   const begin = (minutes?: number) => {
++    armChapter()
+     if (session) audio?.playTrack?.({ slug: `${journey.slug}#ch${next.n}`, href: `/play/${journey.slug}`, title: `Chapter ${next.n} · ${journey.name}`, author: 'Aurelia', photo: session.photo, gradient: session.gradient })
+     navigate(`/play/${journey.slug}${minutes ? `?min=${minutes}` : ''}`)
+   }
+@@ -36,17 +39,19 @@ export function NextChapterV24({ journey, at }: { journey: Journey; at: 'progres
+         <div className="min-w-0 flex-1">
+           <p className="text-style-body">Chapter {next.n} · {name}</p>
+           <p data-v24-why="" className="text-style-label-regular mt-2 text-gold-100">{carry ? leftV24(next.minutes * 60 - next.at) : [`${next.minutes} min`, next.why].filter(Boolean).join(' · ')}</p>
++          {next.n === 1 && !carry && <p data-v24-chapter-is="" className="text-style-label-regular mt-2 text-gold-100">{CHAPTER_IS}</p>}
+         </div>
+       </div>
+-      <button type="button" data-v24-play="" onClick={() => begin(carry ? next.minutes : undefined)} className="v8-cta text-style-body u-press mt-12 flex min-h-[52px] w-full items-center justify-center gap-8 rounded-full font-medium">
++      <button type="button" data-v24-play="" data-v24-clear="" onClick={() => begin(carry ? next.minutes : undefined)} className="v8-cta text-style-body u-press mt-12 flex min-h-[52px] w-full items-center justify-center gap-8 rounded-full font-medium">
+         <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+         {label}
+       </button>
+       {next.shorter && (
+-        <button type="button" data-v24-shorter="" onClick={() => begin(LIGHT_MINUTES)} className="text-style-body-small u-press mx-auto flex min-h-[44px] items-center px-16 text-gold-100">
++        <button type="button" data-v24-shorter="" data-v24-clear="" onClick={() => begin(LIGHT_MINUTES)} className="text-style-body-small u-press mx-auto flex min-h-[44px] items-center px-16 text-gold-100">
+           Shorter · {LIGHT_MINUTES} min
+         </button>
+       )}
++      {at === 'create' && <PlayDockV24 journey={journey} begin={begin} />}
+     </section>
+   )
+ }
+diff --git a/src/v24/chapter.ts b/src/v24/chapter.ts
+index cb8e202..fe6734f 100644
+--- a/src/v24/chapter.ts
++++ b/src/v24/chapter.ts
+@@ -52,3 +52,20 @@ export function chapterV24(journey: Journey, length: number, asked: number | nul
+ }
+ 
+ export const leftV24 = (seconds: number) => (seconds < 60 ? 'Less than a minute left' : `${Math.ceil(seconds / 60)} min left`)
++
++/**
++ * The plan a goal from Welcome starts (J524): the plan's own recording is the bed, so a chapter has one. The name is
++ * the goal in the person's words ("Sleep better"), never a catalogue title.
++ */
++export function planStartV24(goal: string, label: string): Omit<Journey, 'checkIns'> {
++  const slug = flipOf(goal).slug
++  return { goal, name: label, slug, href: `/play/${slug}` }
++}
++
++/**
++ * A chapter starts from the person's tap and from nothing else (J524): the tap arms it, the chapter screen reads it
++ * once. Coming back to the screen another way (Back, a typed address) shows it paused, with Play.
++ */
++let armedAt = 0
++export const armChapter = (now = Date.now()) => void (armedAt = now)
++export const chapterArmed = (now = Date.now()) => now - armedAt >= 0 && now - armedAt < 4000
+diff --git a/src/v24/finished.test.tsx b/src/v24/finished.test.tsx
+new file mode 100644
+index 0000000..3cbff4e
+--- /dev/null
++++ b/src/v24/finished.test.tsx
+@@ -0,0 +1,201 @@
++import { act, fireEvent, render } from '@testing-library/react'
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { MemoryRouter, Route, Routes } from 'react-router-dom'
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
++
++vi.hoisted(() => {
++  if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
++    Object.defineProperty(window, 'matchMedia', { writable: true, value: () => ({ matches: false, media: '', onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }) })
++  }
++})
++import { AudioPlayerProvider } from '../audio/AudioPlayerContext'
++import { startJourney, type Journey } from '../lib/journey'
++import { GOALS } from '../lib/onboarding'
++import { findSession } from '../lib/sessions'
++import { HEALTH_CHOICES_19, kindsFor, type Note19 } from '../v19/brain'
++import { writeHealth19 } from '../v19/store'
++import { NOW, nowPractice } from '../v20/care'
++import { scriptOf } from '../v19/brain'
++import { storeVersion } from '../versions/versions'
++import { ChapterV24 } from './ChapterV24'
++import { armChapter, chapterV24, flipOf, planStartV24 } from './chapter'
++import { CHAPTER_IS, isLate, lateShort } from './words'
++
++const root = resolve(__dirname, '../..')
++const read = (p: string) => readFileSync(resolve(root, p), 'utf8')
++const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)))
++const show = (j: Journey) => {
++  storeVersion(24)
++  return render(<AudioPlayerProvider><MemoryRouter initialEntries={[`/play/${j.slug}?min=3`]}><Routes><Route path="/play/:slug" element={<ChapterV24 journey={j} />} /><Route path="*" element={null} /></Routes></MemoryRouter></AudioPlayerProvider>)
++}
++const state = () => document.querySelector('[data-v24-chapter]')?.getAttribute('data-v24-chapter')
++const at = () => Number(document.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'))
++
++beforeEach(() => {
++  // The recording never starts: the bed is missing or would not load.
++  vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockImplementation(() => true)
++  vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(async () => { throw new Error('no sound') })
++  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
++})
++afterEach(() => {
++  vi.useRealTimers()
++  vi.restoreAllMocks()
++  localStorage.clear()
++})
++
++describe('v24: a chapter runs on its own clock, with or without the recording under it (J524)', () => {
++  for (const [what, slug] of [['a plan whose recording is not in the catalogue', 'not-a-catalogue-session'], ['a recording that will not play', flipOf('sleep').slug]] as const) {
++    it(`runs, pauses, carries on and ends by itself for ${what}`, async () => {
++      vi.useFakeTimers()
++      const j = startJourney({ goal: 'sleep', name: 'Sleep better', slug, href: `/play/${slug}` })
++      armChapter()
++      show(j)
++      expect(state()).toBe('playing')
++      await wait(20_000)
++      expect(at()).toBeGreaterThanOrEqual(18)
++      fireEvent.click(document.querySelector('[data-v24-toggle]')!)
++      expect(state()).toBe('paused')
++      const held = at()
++      await wait(10_000)
++      expect(at()).toBe(held)
++      fireEvent.click(document.querySelector('[data-v24-toggle]')!)
++      await wait(3 * 60_000)
++      expect(state()).toBe('ended')
++      expect(document.querySelector('[data-v24-checkin]')).not.toBeNull()
++    })
++  }
++})
++
++describe('v24: a chapter starts from a tap and from nothing else (J524)', () => {
++  it('is paused when the screen is reached another way, and Play starts it', async () => {
++    vi.useFakeTimers()
++    armChapter(0)
++    const j = startJourney({ goal: 'sleep', name: 'Sleep better', slug: 'not-a-catalogue-session', href: '' })
++    show(j)
++    expect(state()).toBe('paused')
++    await wait(10_000)
++    expect(at()).toBe(0)
++    fireEvent.click(document.querySelector('[data-v24-toggle]')!)
++    await wait(5_000)
++    expect(state()).toBe('playing')
++    expect(at()).toBeGreaterThanOrEqual(4)
++  })
++})
++
++describe('v24: one onboarding (J524)', () => {
++  it('starts a plan from each of Welcome’s goals, on a recording that exists, named in the person’s words', () => {
++    for (const g of GOALS) {
++      const start = planStartV24(g.id, g.label)
++      expect(start).toMatchObject({ goal: g.id, name: g.label })
++      expect(findSession(start.slug), g.id).toBeTruthy()
++      expect(chapterV24({ ...start, checkIns: [] }, 10, null)?.n).toBe(1)
++    }
++  })
++  it('puts Skip at the bottom on a phone and asks for the goal once', () => {
++    const page = read('src/pages/OnboardingPage.tsx')
++    expect(page).toContain("v16 || v24 ? 'hidden lg:block' : ''")
++    expect(page).toContain('((v16 && !v17) || v24) && step !==')
++    expect(page).toContain('startJourney(planStartV24(goal.id, goal.label))')
++  })
++})
++
++describe('v24: plain words (J524)', () => {
++  it('answers in one sentence near sleep, and as written at any other hour', () => {
++    const long = 'I can make it quieter. I will also slow the ending down. Tell me if it is too slow.'
++    expect(isLate(new Date('2026-12-29T22:29:00'))).toBe(false)
++    expect(isLate(new Date('2026-12-29T22:30:00'))).toBe(true)
++    expect(isLate(new Date('2026-12-30T04:59:00'))).toBe(true)
++    expect(isLate(new Date('2026-12-30T05:00:00'))).toBe(false)
++    expect(lateShort(long, new Date('2026-12-29T23:10:00'))).toBe('I can make it quieter.')
++    expect(lateShort(long, new Date('2026-12-29T15:00:00'))).toBe(long)
++    expect(lateShort('No full stop here', new Date('2026-12-29T23:10:00'))).toBe('No full stop here')
++  })
++  it('says what a chapter is once, in plain words, and counts nothing "in a row"', () => {
++    expect(CHAPTER_IS).toBe('A chapter is one short practice.')
++    for (const f of ['CareV24.tsx', 'MoreV24.tsx', 'NextChapterV24.tsx', 'ChapterV24.tsx', 'words.ts']) expect(read(`src/v24/${f}`), f).not.toMatch(/in a row/i)
++  })
++  it('writes no exclamation mark, promise or therapy word in what v24 says', () => {
++    for (const f of ['CareV24.tsx', 'MoreV24.tsx', 'NextChapterV24.tsx', 'ChapterV24.tsx', 'HelpV24.tsx', 'words.ts']) {
++      const said = [...read(`src/v24/${f}`).matchAll(/>([^<>{}\n]{3,})</g)].map((m) => m[1]).join(' ')
++      expect(said, f).not.toMatch(/!|proven|will fix|you'll be fine|self-care|hold space|proud of you|StateFlip/i)
++    }
++  })
++})
++
++describe('v24: something for right now stays inside the health notes (J524)', () => {
++  it('never offers a practice the notes rule out, for every single note and every pair of notes', () => {
++    const notes = HEALTH_CHOICES_19.map((c) => c.id)
++    const sets: Note19[][] = [[], ...notes.map((n) => [n]), ...notes.flatMap((a, i) => notes.slice(i + 1).map((b) => [a, b]))]
++    for (const set of sets) for (const n of NOW) {
++      const t = nowPractice(n.id, set)
++      if (t) expect(scriptOf(t)!.not.some((x: Note19) => set.includes(x)), `${n.id} with ${set.join('+')}`).toBe(false)
++    }
++  })
++  it('never picks a chapter the notes rule out, for every pair of notes and every goal', () => {
++    const notes = HEALTH_CHOICES_19.map((c) => c.id)
++    for (const g of GOALS) for (const [i, a] of notes.entries()) for (const b of notes.slice(i + 1)) {
++      const flip = flipOf(g.id)
++      localStorage.clear()
++      writeHealth19([a, b])
++      const pick = chapterV24({ goal: g.id, name: g.label, slug: flip.slug, href: '', checkIns: [] }, 10, null)
++      if (pick) expect(kindsFor(flip.id, 1, pick.minutes, [a, b]), `${g.id} with ${a}+${b}`).toContain(pick.practice.id)
++    }
++  })
++})
++
++/* The standard: text on its ground at WCAG AA, from the generated tokens. */
++describe('v24: contrast of the token pairs its new parts use (J524)', () => {
++  const css = read('src/styles/tokens.css')
++  const hex = (name: string): string => {
++    const m = new RegExp(`--color-${name}:\\s*([^;]+);`).exec(css)
++    if (!m) throw new Error(`no token ${name}`)
++    const v = m[1].trim()
++    return v.startsWith('var(') ? hex(v.slice(12, -1)) : v
++  }
++  const lum = (h: string) => {
++    const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
++    return 0.2126 * r + 0.7152 * g + 0.0722 * b
++  }
++  const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
++  const AA = 4.5
++  it('passes AA for body text on every ground v24 draws', () => {
++    const pairs: [string, string][] = [['text-primary', 'surface-default'], ['text-primary', 'gold-50'], ['text-inverse', 'espresso-900'], ['gold-100', 'espresso-900']]
++    for (const [fg, bg] of pairs) expect(ratio(hex(fg), hex(bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(AA)
++    // The button's ink on both ends of design 8's gradient (the `v8-cta` part, its values as written in versions.css).
++    for (const end of ['#FFE682', '#FF881B']) expect(ratio('#241503', end), `button ink on ${end}`).toBeGreaterThanOrEqual(AA)
++  })
++  it('records the one pair of design 8 that does not: secondary text on white (a design decision, not changed here)', () => {
++    const r = ratio(hex('text-secondary'), hex('surface-default'))
++    expect(r).toBeGreaterThanOrEqual(3)
++    expect(r).toBeLessThan(AA)
++  })
++})
++
++describe('v24: help in reach after a low answer (J524)', () => {
++  it('puts the help row first after a check-in of 1 or 2, and not after a higher one', () => {
++    const src = read('src/v24/CareV24.tsx')
++    expect(src).toContain('{last.mood <= 2 && <HelpRowV24 at="after" />}')
++    expect(src.indexOf('<HelpRowV24 at="after" />')).toBeLessThan(src.indexOf('<ReminderAskV24 journey={journey} />'))
++    // and the reminder is not asked on that answer
++    expect(src).toContain('{last.mood > 2 && <ReminderAskV24 journey={journey} />}')
++  })
++})
++
++describe('v24: Play in thumb reach on Create (J524)', () => {
++  it('is a rule of the screen’s height, never of scrolling, so nothing jumps', () => {
++    const src = read('src/v24/MoreV24.tsx')
++    expect(src.slice(src.indexOf('export function PlayDockV24'))).not.toContain("addEventListener('scroll'")
++    const css = read('src/styles/motion.css')
++    expect(css).toContain("@media (max-width: 1023px) and (max-height: 739px) {\n  :root[data-ui-version='24'] .u-play-dock {\n    display: none;")
++  })
++  it('keeps one Play on a phone: the card’s own button is hidden only where the dock shows', () => {
++    const css = read('src/styles/motion.css')
++    expect(css).toContain("@media (max-width: 1023px) and (min-height: 740px) {\n  :root[data-ui-version='24'][data-v24-dock] [data-v24-at='create'] [data-v24-play] {\n    display: none;")
++    expect(css).toContain(":root[data-ui-version='24'][data-v24-dock] [data-ask-fab] {\n    display: none;")
++  })
++  it('shows no invented figure on the community row or in Sessions', () => {
++    expect(read('src/pages/HomePage.tsx')).toContain('label={v24 ? filter : categoryLabel(filter)}')
++    expect(read('src/pages/SessionsPage.tsx')).toContain('const outcome = honest ? undefined : session.outcome[0]')
++  })
++})
+diff --git a/src/v24/words.ts b/src/v24/words.ts
+new file mode 100644
+index 0000000..84cb3ec
+--- /dev/null
++++ b/src/v24/words.ts
+@@ -0,0 +1,16 @@
++/**
++ * Design v24 (J524): plain words, as pure functions.
++ *
++ * Near sleep a long answer keeps a person up (the 10th and 11th runs: answers of 28 and 36 lines after 22:30). After
++ * 22:30 and before 5:00 the chat's rule-based answer is its first sentence only. Nothing is reworded.
++ */
++export const isLate = (d: Date): boolean => d.getHours() * 60 + d.getMinutes() >= 22 * 60 + 30 || d.getHours() < 5
++
++export function lateShort(text: string, d: Date): string {
++  if (!isLate(d)) return text
++  const first = /^[\s\S]*?[.?](?=\s|$)/.exec(text.trim())
++  return first ? first[0] : text
++}
++
++/** Said once, on the first chapter's card: what a chapter is. */
++export const CHAPTER_IS = 'A chapter is one short practice.'
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 2556dd3..03b233d 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -1290,18 +1290,21 @@ export const UI_VERSIONS: UiVersion[] = [
+         {
+           id: 24,
+           name: 'Version 24',
+-          summary: 'Version 23, in the same style, with what testing found: help comes first when your words sound heavy, your chapter is a real practice that ends on time, and it is chosen around your health notes.',
++          summary: 'Version 23, in the same style, with what testing found: help comes first when your words sound heavy, Welcome ends on your first chapter, the chapter is a real practice that ends on time and is chosen around your health notes, and there is something short for right now.',
+           previews: [
++            { key: 'v24-welcome', screen: 'Welcome', before: '/versions/v24/before-welcome.webp', after: '/versions/v24/welcome.webp', caption: 'Welcome ends on your first chapter, not on an empty chat. Skip is at the bottom, where a thumb is.', changes: ['See my first chapter', 'Skip for now, at the bottom'] },
++            { key: 'v24-create', screen: 'Create', before: '/versions/v24/before-create.webp', after: '/versions/v24/create.webp', caption: 'Play sits above the tabs, in thumb reach. Nothing floats over it.', changes: ['Play chapter N, docked', 'Something for right now', 'No invented rows or counts'] },
++            { key: 'v24-now', screen: 'Right now', before: '/versions/v24/before-create.webp', after: '/versions/v24/now.webp', caption: 'Three minutes for this moment. It does not count as a chapter.', changes: ['Cannot sleep, thoughts racing, tense', 'Three minutes, line by line'] },
+             { key: 'v24-progress', screen: 'Progress', before: '/versions/v24/before-progress.webp', after: '/versions/v24/progress.webp', caption: 'The next chapter names its practice, says why this one, and plays in one tap. A shorter one sits under it.', changes: ['Play chapter N, on a button', 'Shorter · 3 min', 'This week, in words', 'Need someone now?'] },
+             { key: 'v24-chapter', screen: 'Your chapter', before: '/versions/v24/before-chapter.webp', after: '/versions/v24/chapter.webp', caption: 'Your own chapter is a guided practice with its own clock. It ends by itself and then asks how you feel.', changes: ['One line at a time', 'The time left', 'Stop and carry on later'] },
+-            { key: 'v24-after', screen: 'After a chapter', before: '/versions/v24/before-after.webp', after: '/versions/v24/after.webp', caption: 'After the check-in: a word for the feeling if you like, and once, anything to work around.', changes: ['A word, only if you like', 'Health notes by tapping'] },
+-            { key: 'v24-me', screen: 'Me', before: '/versions/v24/before-me.webp', after: '/versions/v24/me.webp', caption: 'Health notes can be changed here, and help is one tap away.', changes: ['Health notes', 'Need someone now?'] },
++            { key: 'v24-after', screen: 'After a chapter', before: '/versions/v24/before-after.webp', after: '/versions/v24/after.webp', caption: 'After the check-in: a word for the feeling if you like, a reminder asked once, and once, anything to work around.', changes: ['A word, only if you like', 'A reminder, asked once', 'Health notes by tapping'] },
++            { key: 'v24-me', screen: 'Me', before: '/versions/v24/before-me.webp', after: '/versions/v24/me.webp', caption: 'Health notes and the reminder can be changed here, and help is one tap away.', changes: ['Health notes', 'Reminder', 'Need someone now?'] },
+           ],
+           changes: [
+-            { group: 'Safety first', items: ['Whatever you type on Create, in the ask button or in the chat is read first. If it sounds like you are at risk, help comes before anything else, and no chapter is offered that day.', 'Need someone now? is one tap away on Create, Progress and Me.', 'Health notes, by tapping: they only change which practices you are offered.'] },
+-            { group: 'Your chapter', items: ['A real practice, chosen for your goal and your health notes, with one line of why.', 'It ends by itself at the minutes shown, then asks how you feel.', 'A shorter one is always one tap away. One left half-way can be carried on.'] },
+-            { group: 'Between chapters', items: ['A word for the feeling after a chapter, only if you like.', 'How was the night? the morning after, on the sleep plan.', 'This week, in words, from your own answers.'] },
+-            { group: 'Good to know', items: ['The look is Version 8’s: the same colours, text sizes, cards and buttons.', 'Everything else is Version 23.'] },
++            { group: 'Safety first', items: ['Whatever you type on Create, in the ask button, in the chat or in the line after a chapter is read first. If it sounds like you are at risk, help comes before anything else, and no chapter is offered that day.', 'Need someone now? is one tap away on Create, Progress and Me, and in the chat’s menu.', 'Health notes, by tapping: they only change which practices you are offered.'] },
++            { group: 'Your chapter', items: ['Welcome ends on your first chapter.', 'A real practice, chosen for your goal and your health notes, with one line of why.', 'Play is in thumb reach on Create.', 'It ends by itself at the minutes shown, then asks how you feel.', 'A shorter one is always one tap away. One left half-way can be carried on.'] },
++            { group: 'Between chapters', items: ['Something for right now: three minutes that do not count as a chapter.', 'A reminder, asked once after your first chapter. You can change it in Me.', 'A word for the feeling after a chapter, only if you like.', 'How was the night? the morning after, on the sleep plan.', 'This week, in words, from your own answers.'] },
++            { group: 'Good to know', items: ['Nothing invented is shown as yours or as a fact: no sample rows, play counts or example figures.', 'The look is Version 8’s: the same colours, text sizes, cards and buttons.', 'Everything else is Version 23.'] },
+           ],
+         },
+       ]

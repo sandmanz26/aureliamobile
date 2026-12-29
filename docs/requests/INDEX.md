@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J524 | 2026-12-29 | [Design v24 finished](J524-design-v24-finished.md) | The product owner | U401 |
 | J523 | 2026-12-29 | [Design v24](J523-design-v24.md) | The product owner | U400 |
 | J522 | 2026-12-29 | [Design v23](J522-design-v23.md) | The product owner | U399 |
 | J521 | 2026-12-28 | [Design v22](J521-design-v22.md) | The product owner | U398 |

@@ -221,7 +221,7 @@ Not measurable here, and said so: whether real people start, stay or feel better
 7. **Clinical items stay out** until the clinical safety lead has seen them (what is said about a doctor, the size of
    a dip, the wording of the help card per country). The help card uses the wording already in the app.
 
-## 6. What phase 2 built (J523 / U400, 29 December 2026)
+## 6. What phase 2 built (J523 / U400, finished in J524 / U401, 29 December 2026)
 
 The product owner's answers to section 5: a real chapter is in (the goal is the one from Welcome, no new screen); care
 between chapters is in, with its origin recorded (competitor research and the product audit, not a simulation);
@@ -232,17 +232,27 @@ the scale. The lead: keep the floating ask; clinical items stay out.
 | --- | --- | --- | --- |
 | W0 | Scaffolding | yes | |
 | W1 | Help first | yes: the chat, the Create field (signed out too) and the floating ask; `HelpV24`; no chapter that day | |
-| W2 | Help in reach | Create, Progress, Me | the chat's menu: the chat composer area was not redrawn |
+| W2 | Help in reach | Create, Progress, Me, **the chat's menu (J524)**, **first after a check-in of 1 or 2 (J524)** | |
 | W3 | Health notes | yes: one card after chapter 1, a row in Me | |
-| W4 | A real chapter | yes: the brain's pick with its reason, one tap plays, ends on time, Shorter, Carry on | the chat's own Begin still opens v23's player for other sessions |
-| W5 | 44px targets | Create (field, voice, send, feeling chips, recent rows) and the chat composer | Skip at the bottom of onboarding (W9 not built) |
-| W6 | Reach and order on Create | no | whole package: the next chapter already leads Create with its own Play; the dock, the ask button's hide rules and the order were not done |
-| W10 | Care between chapters | a word after the check-in, the night question, this week | something for right now (needs a second way into the chapter player); the reminder is design 8's own, in its check-in |
-| W8 | Nothing invented | play and recreate counts on session cards and Session details, Played and Recreated on Me, live sessions on Create and Discover | claims inside design 8's own check-in text, the sample rows of Recent, the Example figures under Others (labelled) |
-| W7 | Plain words | no | whole package |
-| W9 | One onboarding | no | whole package |
-| W11 | Tab bar at phone sizes | checked at 375 and 402 in the walk, nothing changed | 320 and 393 with a phone's user agent not run |
-| W12 | The standard, held by tests | yes (`src/v24/v24.test.ts`) | a contrast check |
+| W4 | A real chapter | yes: the brain's pick with its reason, one tap plays, ends on time, Shorter, Carry on; **J524: its own clock with or without a recording, and it starts only from the tap** | the chat's own Begin still opens v23's player for other sessions (a chapter is the person's own plan; a session made in the chat is not one) |
+| W5 | 44px targets | Create (field, voice, send, feeling chips), the chat composer, **J524: Skip at the bottom of Welcome (48px), the community row's chips and its cards' Play and Recreate** | |
+| W6 | Reach and order on Create | **J524: yes.** Play docked above the tabs on a phone of 740px and taller; under that the card at the top is in reach and keeps its own button (the dock would sit over the Create field). The floating ask is not shown beside the dock and hides over any marked thing to tap. Order: next chapter, help, something for right now, the field, the community row | the community row is not moved behind a link: that is a new home for it, a design decision |
+| W10 | Care between chapters | a word after the check-in, the night question, this week; **J524: something for right now (three minutes, not counted, inside the health notes, not on a risk day) and the reminder (asked once after a chapter that went well or okay, changeable in Me; v20's store and times, design 8's calendar file)** | |
+| W8 | Nothing invented | play and recreate counts, Played and Recreated on Me, live sessions; **J524: Recent's rows (catalogue sessions shown as the person's own), the example figures under Others (the empty state shows), the promise and the "few days in a row" claim and the example heart-rate reading in the check-in, the counts beside categories, the outcome figure on Sessions** | the sessions listed in Sessions are still the sample library; the community row's sessions and authors are sample content, shown as content, not as the person's |
+| W7 | Plain words | **J524: yes.** "A chapter is one short practice." on the first chapter's card; "Made by me" and "Played by me"; the chat's answer is its first sentence after 22:30; nothing counts "in a row"; no exclamation mark, promise or therapy word in v24's text (tested) | the community cards' own words are unchanged: no reviewed wording existed to reuse |
+| W9 | One onboarding | **J524: yes.** Welcome's goal starts the plan and Welcome ends on the first chapter; Skip at the bottom | with words typed on Home before sign-in, design 8's path to the chat is kept (the sentence would otherwise be dropped) |
+| W11 | Tab bar at phone sizes | checked at 320 × 568, 375 × 667, 393 × 852 with a phone's user agent and 402 × 874 (J524), nothing changed | |
+| W12 | The standard, held by tests | yes (`src/v24/v24.test.ts`); **J524: a contrast test for the pairs v24's new parts use (`finished.test.tsx`)** | design 8's secondary text on white is about 4.2 to 1, under AA: recorded by the test, not changed (a token) |
 
 Sound: no cue tones. A chapter's sound is the session's own recording as a bed, started by the tap that opens it,
 which is all design 8 has.
+
+## 7. Still out after J524, and why
+
+| What | Why |
+| --- | --- |
+| The community row behind a link | a new place for it is a design decision; v24 keeps design 8's Create |
+| The chat's own Begin as a chapter | a session made in the chat is not a chapter of the plan |
+| Anything clinical (the goal-to-plan table, health and help wording) | waits for the clinical lead; v24 only uses wording already in the app |
+| Design 8's secondary text colour | about 4.2 to 1 on white, under AA; a token of the design system, so a design-system decision |
+| Cue tones, a living light, motion beyond design 8 | the standing rule (HANDOFF §2 rule 20) |

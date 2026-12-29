@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-29 — Design v24 finished (U401, J524)
+
+- `web_app` and `admin_cms`: the rest of design v24 behind `RELEASES.uiV24` (staging only): one onboarding, Play docked on Create, something for right now, the reminder, help in the chat’s menu, plain words, nothing invented shown as a fact, a chapter that keeps its own time. Designs 1 to 23 unchanged (29 screens of 8, 15, 21 and 23 compared at 402px, 0 pixels). Not on `web_prod`. `mobile_app` not affected. `storybook`: `Chip` has a new `roomy` prop, no story yet.
+
 ### 2026-12-29 — Design v24 (U400, J523)
 
 - `web_app` and `admin_cms`: design v24 behind `RELEASES.uiV24` (staging only). Designs 1 to 23 unchanged (five screens of 8, 15, 21 and 23 compared at 402px). Not on `web_prod`. `mobile_app` not affected.
