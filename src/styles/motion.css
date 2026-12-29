@@ -784,3 +784,24 @@ button.v17-light:active .v17-light-core {
     inset: -2px;
   }
 }
+
+/* v24 (J524): Play in thumb reach on Create, on a phone tall enough that the card at the top is out of reach. The
+   dock is as wide as the page (the floating ask is not shown beside it: one floating thing at a time), and the card
+   above keeps its words and loses its own button. On a shorter phone (under 740px) the card is in reach, keeps its
+   button, and there is no dock: there it would sit over the Create field. A rule of height, so nothing jumps. */
+:root[data-ui-version='24'] .u-play-dock {
+  right: 20px;
+}
+@media (max-width: 1023px) and (max-height: 739px) {
+  :root[data-ui-version='24'] .u-play-dock {
+    display: none;
+  }
+}
+@media (max-width: 1023px) and (min-height: 740px) {
+  :root[data-ui-version='24'][data-v24-dock] [data-v24-at='create'] [data-v24-play] {
+    display: none;
+  }
+  :root[data-ui-version='24'][data-v24-dock] [data-ask-fab] {
+    display: none;
+  }
+}

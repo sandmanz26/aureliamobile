@@ -7,7 +7,9 @@ import { onboardingAnswers } from '../lib/onboarding'
 import { COVER_PHOTOS, unsplash } from '../lib/photos'
 import { findSession } from '../lib/sessions'
 import { LIGHT_MINUTES } from '../v18/practice'
-import { leftV24, nextV24 } from './chapter'
+import { armChapter, leftV24, nextV24 } from './chapter'
+import { PlayDockV24 } from './MoreV24'
+import { CHAPTER_IS } from './words'
 
 /**
  * Design v24: the next chapter on design 8's dark card. One tap plays (the sound starts from that tap, the only place
@@ -22,6 +24,7 @@ export function NextChapterV24({ journey, at }: { journey: Journey; at: 'progres
   // Help is a row of its own on Create and on Progress, right under where this card would be.
   if (next.state === 'risk') return null
   const begin = (minutes?: number) => {
+    armChapter()
     if (session) audio?.playTrack?.({ slug: `${journey.slug}#ch${next.n}`, href: `/play/${journey.slug}`, title: `Chapter ${next.n} · ${journey.name}`, author: 'Aurelia', photo: session.photo, gradient: session.gradient })
     navigate(`/play/${journey.slug}${minutes ? `?min=${minutes}` : ''}`)
   }
@@ -36,17 +39,19 @@ export function NextChapterV24({ journey, at }: { journey: Journey; at: 'progres
         <div className="min-w-0 flex-1">
           <p className="text-style-body">Chapter {next.n} · {name}</p>
           <p data-v24-why="" className="text-style-label-regular mt-2 text-gold-100">{carry ? leftV24(next.minutes * 60 - next.at) : [`${next.minutes} min`, next.why].filter(Boolean).join(' · ')}</p>
+          {next.n === 1 && !carry && <p data-v24-chapter-is="" className="text-style-label-regular mt-2 text-gold-100">{CHAPTER_IS}</p>}
         </div>
       </div>
-      <button type="button" data-v24-play="" onClick={() => begin(carry ? next.minutes : undefined)} className="v8-cta text-style-body u-press mt-12 flex min-h-[52px] w-full items-center justify-center gap-8 rounded-full font-medium">
+      <button type="button" data-v24-play="" data-v24-clear="" onClick={() => begin(carry ? next.minutes : undefined)} className="v8-cta text-style-body u-press mt-12 flex min-h-[52px] w-full items-center justify-center gap-8 rounded-full font-medium">
         <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />
         {label}
       </button>
       {next.shorter && (
-        <button type="button" data-v24-shorter="" onClick={() => begin(LIGHT_MINUTES)} className="text-style-body-small u-press mx-auto flex min-h-[44px] items-center px-16 text-gold-100">
+        <button type="button" data-v24-shorter="" data-v24-clear="" onClick={() => begin(LIGHT_MINUTES)} className="text-style-body-small u-press mx-auto flex min-h-[44px] items-center px-16 text-gold-100">
           Shorter · {LIGHT_MINUTES} min
         </button>
       )}
+      {at === 'create' && <PlayDockV24 journey={journey} begin={begin} />}
     </section>
   )
 }

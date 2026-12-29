@@ -114,7 +114,7 @@ export function SessionGridCard({
             state={{ origin: playOrigin }}
             aria-label={`Play ${session.title}`}
             onClick={handleClick}
-            className="flex size-32 shrink-0 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm"
+            className={`flex ${v24 ? 'size-44' : 'size-32'} shrink-0 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm`}
           >
             <Play size={14} fill="currentColor" />
           </Link>
@@ -128,7 +128,7 @@ export function SessionGridCard({
           state={recreate.state}
           aria-label={`Recreate ${session.title}`}
           onClick={handleClick}
-          className="text-style-label-regular flex h-30 shrink-0 items-center gap-4 whitespace-nowrap rounded-12 bg-surface-default/95 px-11 text-[#331B04]"
+          className={`text-style-label-regular flex ${v24 ? 'h-44 px-12' : 'h-30 px-11'} shrink-0 items-center gap-4 whitespace-nowrap rounded-12 bg-surface-default/95 text-[#331B04]`}
         >
           <Repeat2 size={13} className="shrink-0" />
           <span className="hidden @min-[130px]:inline">Recreate</span>

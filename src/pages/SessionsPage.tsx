@@ -16,6 +16,7 @@ import { useV13 } from '../v13/useV13'
 import { useV23 } from '../v23/useV23'
 import { useUiVersion } from '../versions/useUiVersion'
 import { useV16 } from '../v16/useV16'
+import { useV24 } from '../v24/useV24'
 
 // v12 round seven: quiet luxury editorial Library (lazy, staging only).
 const LibraryV12 = lazy(() => import('../v12/LibraryV12'))
@@ -90,7 +91,9 @@ function SessionRow({
   /** v13: true when this session is currently playing in the audio player. */
   isPlaying?: boolean
 }) {
-  const outcome = session.outcome[0]
+  // v24 (J524): the outcome figure is invented, so it is not shown there.
+  const honest = useV24()
+  const outcome = honest ? undefined : session.outcome[0]
   const down = outcome?.value.trim().startsWith('−') || outcome?.value.trim().startsWith('-')
   const published = isPublished(session)
 
@@ -246,6 +249,7 @@ export function SessionsPage() {
   const library = useUiVersion() >= 4
   // v16 (J483): “Created” and “Played” read as one word without its object in the app map.
   const v16 = useV16()
+  const v24 = useV24()
   const v12 = useV12()
   const v13 = useV13()
   const { track, playing } = useAudioPlayer()
@@ -310,8 +314,8 @@ export function SessionsPage() {
           <div className="flex gap-7">
             {library ? (
               <>
-                <ScopeChip active={scope === 'mine'} label={v16 ? 'Made by me' : 'Created'} onClick={() => setScope('mine')} />
-                <ScopeChip active={scope === 'played'} label={v16 ? 'Played by me' : 'Played'} onClick={() => setScope('played')} />
+                <ScopeChip active={scope === 'mine'} label={v16 || v24 ? 'Made by me' : 'Created'} onClick={() => setScope('mine')} />
+                <ScopeChip active={scope === 'played'} label={v16 || v24 ? 'Played by me' : 'Played'} onClick={() => setScope('played')} />
               </>
             ) : (
               <>

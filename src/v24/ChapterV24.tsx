@@ -7,13 +7,14 @@ import { PageMeta } from '../components/PageMeta'
 import { CoverImage } from '../components/ui/CoverImage'
 import { ChapterCheckIn } from '../components/wellness/ChapterCheckIn'
 import { readJourney, type Journey } from '../lib/journey'
-import { findGoal, onboardingAnswers, wearableLabel } from '../lib/onboarding'
+import { findGoal, onboardingAnswers } from '../lib/onboarding'
+import { useHelpFirst } from '../v18/useHelpFirst'
 import { findSession } from '../lib/sessions'
 import { useChapterClock } from '../v18/useChapter'
 import { addPlay } from '../v18/store'
 import { addKind } from '../v19/store'
 import type { Practice } from '../v18/practice'
-import { chapterV24, leftV24 } from './chapter'
+import { chapterArmed, chapterV24, leftV24 } from './chapter'
 import { AfterV24 } from './CareV24'
 
 /**
@@ -35,7 +36,12 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
   const navigate = useNavigate()
   const session = findSession(journey.slug)
   const { playing, load, toggle, track } = useAudioPlayer()
+  const helpFirst = useHelpFirst()
   const [ended, setEnded] = useState(false)
+  // The chapter's own switch (J524). It was the recording's: with no recording for this plan, or one that would not
+  // load, the clock never started. The person arrives here from the tap that starts the chapter, so it starts running.
+  const [running, setRunning] = useState(() => chapterArmed())
+  const bed = playing && track?.slug === `${journey.slug}#ch${n}`
   const [now, setNow] = useState(journey)
   const slug = `${journey.slug}#ch${n}`
 
@@ -44,12 +50,18 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
   }, [session, load, slug, journey.slug, journey.name, n])
 
   const clock = useChapterClock({
-    on: !ended, slug: journey.slug, chapter: n, practice, minutes, playing: playing && track?.slug === slug, speed,
+    on: !ended, slug: journey.slug, chapter: n, practice, minutes, playing: running, speed,
     onEnd: () => setEnded(true),
   })
   useEffect(() => {
-    if (ended && playing) toggle()
-  }, [ended, playing, toggle])
+    if (ended && bed) toggle()
+  }, [ended, bed, toggle])
+  // One button: the chapter pauses and carries on, and the bed follows it when there is one.
+  const flip = () => {
+    const next = !running
+    setRunning(next)
+    if (track?.slug === slug && playing !== next) toggle()
+  }
 
   // The answer is design 8's own check-in; which kind of practice it was is kept beside it, for the brain's next pick.
   useEffect(() => {
@@ -66,14 +78,14 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
   }, [ended, journey.checkIns.length, practice.id])
 
   const leave = () => {
-    if (playing) toggle()
+    if (bed) toggle()
     navigate(-1)
   }
   const left = Math.max(0, clock.total - clock.t)
   const answered = now.checkIns.length > journey.checkIns.length
 
   return (
-    <div data-v24-chapter={ended ? 'ended' : playing ? 'playing' : 'paused'} className="mx-auto flex min-h-[calc(100dvh-var(--staging-bar,0px))] w-full max-w-[560px] flex-col bg-surface-default px-20 pb-32 pt-16 text-text-primary">
+    <div data-v24-chapter={ended ? 'ended' : running ? 'playing' : 'paused'} data-v24-bed={bed ? 'on' : 'off'} className="mx-auto flex min-h-[calc(100dvh-var(--staging-bar,0px))] w-full max-w-[560px] flex-col bg-surface-default px-20 pb-32 pt-16 text-text-primary">
       <PageMeta title={`Chapter ${n}`} />
       <header className="flex items-center justify-between gap-12">
         <p className="text-style-label text-text-secondary">Chapter {n} · {journey.name}</p>
@@ -98,9 +110,9 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
         <p data-v24-left="" className="text-style-body-small mt-8 text-text-secondary">{ended ? `${minutes} min, done` : leftV24(left)}</p>
         {!ended && (
           <div className="mt-16 flex items-center gap-12">
-            <button type="button" data-v24-toggle="" onClick={toggle} className="v8-cta text-style-body u-press flex min-h-[52px] flex-1 items-center justify-center gap-8 rounded-full font-medium">
-              {playing ? <Pause size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />}
-              {playing ? 'Pause' : clock.t > 0 ? 'Carry on' : 'Play'}
+            <button type="button" data-v24-toggle="" onClick={flip} className="v8-cta text-style-body u-press flex min-h-[52px] flex-1 items-center justify-center gap-8 rounded-full font-medium">
+              {running ? <Pause size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />}
+              {running ? 'Pause' : clock.t > 0 ? 'Carry on' : 'Play'}
             </button>
           </div>
         )}
@@ -112,7 +124,7 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
           <div className="fixed inset-0 z-50" data-v24-checkin="">
             <div className="absolute inset-0 bg-black/30" />
             <section role="dialog" aria-modal="true" aria-label="How do you feel now?" className="absolute inset-x-0 bottom-0 mx-auto max-h-[86dvh] w-full max-w-[402px] overflow-y-auto rounded-t-24 bg-surface-default px-20 pb-32 pt-16 text-text-primary">
-              <ChapterCheckIn initial={journey} goalLabel={findGoal(journey.goal)?.label ?? null} v5 wearable={wearableLabel(onboardingAnswers()?.wearable)} />
+              <ChapterCheckIn initial={journey} goalLabel={findGoal(journey.goal)?.label ?? null} v5 wearable={null} honest onNote={helpFirst} />
               {answered && <AfterV24 journey={now} />}
               <button type="button" data-v24-done="" onClick={() => {
                 // A chapter that ended counts in the week whether or not the question after it was answered.

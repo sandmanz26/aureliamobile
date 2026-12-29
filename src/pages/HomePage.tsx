@@ -38,6 +38,7 @@ import { useV23 } from '../v23/useV23'
 import { useV24 } from '../v24/useV24'
 import { NextChapterV24 } from '../v24/NextChapterV24'
 import { HelpRowV24 } from '../v24/CareV24'
+import { NowLinkV24 } from '../v24/MoreV24'
 import { useHelpFirst } from '../v18/useHelpFirst'
 import { useV16 } from '../v16/useV16'
 import { useV17 } from '../v17/useV17'
@@ -514,6 +515,7 @@ function HomePageBefore17() {
         {/* v14 (U290): Try the journey, or Aurelia's message while the prototype runs. v15 has its own start (JourneyCreateV15). */}
         {!v15 && <ProtoEntryV14 where="create" className="pt-16" />}
         {v24 && <div className="pt-16"><HelpRowV24 at="create" /></div>}
+        {v24 && member && journey && <NowLinkV24 journey={journey} />}
         {/* Hero */}
         <section data-pg-section="create.hero" className="relative pt-24 text-center">
           {/* Figma "Ellipse 6" — a 252 circle of #FFE682 at 60%, under a 224
@@ -757,7 +759,8 @@ function HomePageBefore17() {
             <Suspense fallback={null}>
               <RecentChatsV13 />
             </Suspense>
-          ) : (
+          ) : v24 ? null : (
+            // v24 (J524): these rows are catalogue sessions, not the person's conversations; v24 shows nothing invented as theirs.
             <RecentConversations />
           )
         ) : v2 ? (
@@ -943,7 +946,9 @@ function HomePageBefore17() {
             {CATEGORY_FILTERS.map((filter) => (
               <Chip
                 key={filter}
-                label={categoryLabel(filter)}
+                // v24 (J524): the count beside a category is an invented figure, so it is not shown there.
+                label={v24 ? filter : categoryLabel(filter)}
+                roomy={v24}
                 active={filter === category}
                 onClick={() => setCategory(filter)}
               />

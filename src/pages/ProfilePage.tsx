@@ -17,6 +17,8 @@ import { useV15 } from '../v15/useV15'
 import { useV23 } from '../v23/useV23'
 import { useV24 } from '../v24/useV24'
 import { HealthRowV24, HelpRowV24 } from '../v24/CareV24'
+import { ReminderRowV24 } from '../v24/MoreV24'
+import { readJourney } from '../lib/journey'
 import { sourcesHintV23 } from '../v23/progress'
 import { readSources } from '../lib/sourceSync'
 import { onboardingAnswers } from '../lib/onboarding'
@@ -98,6 +100,7 @@ export function ProfilePage() {
   // v23 (J522): design 8's Me with Sessions (not Library) and Data sources right under it.
   const v23Me = useV23() && me
   const v24Me = useV24() && me
+  const v24Journey = v24Me ? readJourney() : null
   const v17 = useV17()
   // v19 (U388): the health notes can be changed, in Me.
   const v19 = useV19()
@@ -292,7 +295,7 @@ export function ProfilePage() {
         </nav>
         {v24Me && (
           <div data-v24-me="" className="mt-16 flex flex-col gap-12">
-            <div className="rounded-[20px] border border-border-subtle bg-surface-default px-16"><HealthRowV24 /></div>
+            <div className="rounded-[20px] border border-border-subtle bg-surface-default px-16"><HealthRowV24 />{v24Journey && <ReminderRowV24 journey={v24Journey} />}</div>
             <HelpRowV24 at="me" />
           </div>
         )}

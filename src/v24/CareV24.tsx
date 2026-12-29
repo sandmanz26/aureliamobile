@@ -9,6 +9,7 @@ import { readHealth19, readKinds, writeHealth19 } from '../v19/store'
 import { NIGHT_WORDS, askNight, feelingWords, thisWeek } from '../v20/care'
 import { addNight, addWord, readNights, readWords } from '../v20/store'
 import { flipOf } from './chapter'
+import { ReminderAskV24 } from './MoreV24'
 
 /**
  * Design v24: care around a chapter, in design 8's parts (cards, chips, rows). The rules and the stores are design
@@ -21,9 +22,9 @@ const chip = (on: boolean) => `${CHIP} ${on ? 'border-gold-500 bg-gold-50 text-t
 const CARD = 'rounded-24 border border-border-subtle bg-surface-default p-16'
 
 /** Help, one tap away: a plain row, never styled as a warning. */
-export function HelpRowV24({ at }: { at: 'create' | 'progress' | 'me' | 'chat' }) {
+export function HelpRowV24({ at }: { at: 'create' | 'progress' | 'me' | 'chat' | 'after' }) {
   return (
-    <Link to="/help-now" data-v24-help={at} className="u-press flex min-h-[52px] items-center gap-12 rounded-16 border border-border-subtle bg-surface-default px-16 text-text-primary">
+    <Link to="/help-now" data-v24-help={at} data-v24-clear="" className="u-press flex min-h-[52px] items-center gap-12 rounded-16 border border-border-subtle bg-surface-default px-16 text-text-primary">
       <Phone size={18} aria-hidden="true" className="shrink-0 text-gold-600" />
       <span className="text-style-body min-w-0 flex-1">Need someone now?</span>
       <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-gold-600" />
@@ -82,7 +83,7 @@ export function HealthRowV24() {
   )
 }
 
-/** After the check-in: a word for the feeling if they like, and, after the first chapter, the health notes once. */
+/** After the check-in: help in reach after a low answer, a word for the feeling if they like, the reminder asked once, and, after the first chapter, the health notes once. */
 export function AfterV24({ journey }: { journey: Journey }) {
   const last = journey.checkIns[journey.checkIns.length - 1]
   const [word, setWord] = useState<string | null>(null)
@@ -90,6 +91,8 @@ export function AfterV24({ journey }: { journey: Journey }) {
   if (!last) return null
   return (
     <div data-v24-after="" className="mt-16 flex flex-col gap-16 px-12">
+      {/* After a low answer help is in reach first, as in design 18: the same row, the same words. */}
+      {last.mood <= 2 && <HelpRowV24 at="after" />}
       <div>
         <p className="text-style-body-small text-text-secondary">{word ? 'Kept. Only you see it.' : 'Is there a word for it? Only if you like.'}</p>
         <ul className="mt-8 flex flex-wrap gap-8">
@@ -103,6 +106,8 @@ export function AfterV24({ journey }: { journey: Journey }) {
           ))}
         </ul>
       </div>
+      {/* Not after a low answer: nothing there asks for the next one. It is asked after the next chapter instead. */}
+      {last.mood > 2 && <ReminderAskV24 journey={journey} />}
       {health === null && journey.checkIns.length === 1 && <HealthCardV24 />}
     </div>
   )
@@ -120,8 +125,8 @@ export function NightV24({ journey }: { journey: Journey }) {
     <section data-v24-night="ask" aria-labelledby="v24-night-title" className={`${CARD} mt-16`}>
       <h2 id="v24-night-title" className="text-style-body font-medium text-text-primary">How was the night?</h2>
       <div className="mt-8 flex flex-wrap items-center gap-8">
-        {NIGHT_WORDS.map((w, i) => <button key={w} type="button" data-v24-night-word={w} onClick={() => answer(i + 1)} className={chip(false)}>{w}</button>)}
-        <button type="button" onClick={() => answer(0)} className="text-style-body-small u-press min-h-[44px] px-12 text-text-secondary">Skip</button>
+        {NIGHT_WORDS.map((w, i) => <button key={w} type="button" data-v24-night-word={w} data-v24-clear="" onClick={() => answer(i + 1)} className={chip(false)}>{w}</button>)}
+        <button type="button" data-v24-clear="" onClick={() => answer(0)} className="text-style-body-small u-press min-h-[44px] px-12 text-text-secondary">Skip</button>
       </div>
     </section>
   )

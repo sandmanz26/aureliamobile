@@ -29,8 +29,8 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
   const p = useMemo(() => progressV23(journey, story), [journey, story])
   const sources = useMemo(() => Object.values(readSources(onboardingAnswers()?.wearable)).filter((v) => v !== null).length, [])
   const impact = useMemo(
-    () => impactFor(SESSIONS, { author: CURRENT_USER, isPublished: (slug) => { const s = findSession(slug); return !!s && isPublished(s) }, firstTime: p.first }),
-    [p.first],
+    () => impactFor(SESSIONS, { author: CURRENT_USER, isPublished: (slug) => { const s = findSession(slug); return !!s && isPublished(s) }, firstTime: v24 || p.first }),
+    [p.first, v24],
   )
   const photo = unsplash(COVER_PHOTOS[findSession(journey?.slug)?.photo ?? 'sleep'] ?? '', 160, 160)
   return (

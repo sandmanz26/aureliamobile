@@ -5,6 +5,7 @@
 // J522: two more optional arguments, to measure other designs without touching the battle's record:
 //   node capture.mjs <port> <png-out-dir> <versions, e.g. 8,23> <json-out>
 // When design 15 is not in the list, the designs read a fixed stored journey of four check-ins instead of its sample.
+// J524: a fifth optional argument adds screens to measure, e.g. welcome:/welcome,chapter:/play/dolphins-frequency
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -15,6 +16,7 @@ const root = resolve(here, '../../..')
 const [PORT, OUT] = [process.argv[2], process.argv[3]]
 const ORDER = process.argv[4] ? process.argv[4].split(',') : ['15', '8', '18', '21']
 const JSON_OUT = process.argv[5] ? resolve(process.argv[5]) : resolve(here, 'measure.json')
+const MORE = process.argv[6] ? process.argv[6].split(',').map((x) => x.split(':')) : []
 mkdirSync(resolve(OUT, 'judge'), { recursive: true })
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2) }, 500000)
 
@@ -99,7 +101,7 @@ const run = async (ver) => {
   await p.locator('button', { hasText: /continue with/i }).first().click(); await p.waitForTimeout(1500)
   // Designs 15 and later have a labelled review sample of a plan in progress; design 8 reads the same stored journey.
   const q = ver === '8' || ver === '23' || ver === '24' ? '' : '?journey=streak'
-  for (const [name, path] of SURFACES) {
+  for (const [name, path] of [...SURFACES, ...MORE]) {
     await go(path + q)
     // The sample opens with its milestone moment over the screen. The screen itself is what is compared, so the
     // moment is closed first, the way a person closes it.

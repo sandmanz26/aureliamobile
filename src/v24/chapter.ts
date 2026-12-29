@@ -52,3 +52,20 @@ export function chapterV24(journey: Journey, length: number, asked: number | nul
 }
 
 export const leftV24 = (seconds: number) => (seconds < 60 ? 'Less than a minute left' : `${Math.ceil(seconds / 60)} min left`)
+
+/**
+ * The plan a goal from Welcome starts (J524): the plan's own recording is the bed, so a chapter has one. The name is
+ * the goal in the person's words ("Sleep better"), never a catalogue title.
+ */
+export function planStartV24(goal: string, label: string): Omit<Journey, 'checkIns'> {
+  const slug = flipOf(goal).slug
+  return { goal, name: label, slug, href: `/play/${slug}` }
+}
+
+/**
+ * A chapter starts from the person's tap and from nothing else (J524): the tap arms it, the chapter screen reads it
+ * once. Coming back to the screen another way (Back, a typed address) shows it paused, with Play.
+ */
+let armedAt = 0
+export const armChapter = (now = Date.now()) => void (armedAt = now)
+export const chapterArmed = (now = Date.now()) => now - armedAt >= 0 && now - armedAt < 4000

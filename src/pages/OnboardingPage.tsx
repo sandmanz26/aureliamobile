@@ -15,6 +15,9 @@ import {
 import { useV17 } from '../v17/useV17'
 import { useV18 } from '../v18/useV18'
 import { useV16 } from '../v16/useV16'
+import { useV24 } from '../v24/useV24'
+import { planStartV24 } from '../v24/chapter'
+import { startJourney } from '../lib/journey'
 import type { LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -101,6 +104,8 @@ export function OnboardingPage() {
   const navigate = useNavigate()
   // v16 (J483): Skip moves to the bottom on phones; at the top it was the hard zone for one thumb (the app run: 27 hard-reach taps, 13 slips).
   const v16 = useV16()
+  // v24 (J524): one set of questions. The goal chosen here is the plan's goal: Create then shows chapter 1, and nothing is asked again in the chat.
+  const v24 = useV24()
   // v18 (J498) too: Today asks the question, so Welcome does not ask it first (audit F10).
   const v18 = useV18()
   const v17 = useV17() || v18
@@ -169,6 +174,15 @@ export function OnboardingPage() {
     })
   }
 
+  function startPlan() {
+    saveOnboarding(answers)
+    if (!goal) return setStep('goal')
+    startJourney(planStartV24(goal.id, goal.label))
+    // On a short phone this step is scrolled to reach its button; Create opens at its top, where the chapter is.
+    window.scrollTo(0, 0)
+    navigate('/home', { replace: true })
+  }
+
   function finishElsewhere() {
     saveOnboarding(answers)
     leave(heading ?? { pathname: '/home' })
@@ -206,7 +220,7 @@ export function OnboardingPage() {
           </div>
           {index > 0 && <span className="sr-only">Step {index} of {steps.length - 1}</span>}
           {step !== 'ready' ? (
-            <button type="button" onClick={skip} className={`u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary ${v16 ? 'hidden lg:block' : ''}`}>
+            <button type="button" onClick={skip} className={`u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary ${v16 || v24 ? 'hidden lg:block' : ''}`}>
               Skip
             </button>
           ) : (
@@ -391,7 +405,7 @@ export function OnboardingPage() {
             <>
               <Title
                 title={typed ? `Got it, ${firstName}.` : 'You’re all set.'}
-                sub={v9 ? 'Tap to change.' : typed ? 'Read from what you wrote. Tap anything to change it.' : 'Here’s what Aurelia will start from. Tap anything to change it.'}
+                sub={v9 ? 'Tap to change.' : typed ? 'Read from what you wrote. Tap anything to change it.' : v24 ? 'Your plan starts from this. Tap anything to change it.' : 'Here’s what Aurelia will start from. Tap anything to change it.'}
               />
               <div className="mt-24 flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default">
                 <SummaryRow label="Goal" value={goal?.label ?? 'Not set'} onEdit={() => setStep('goal')} />
@@ -443,7 +457,7 @@ export function OnboardingPage() {
                   </div>
                 </div>
               )}
-              <div data-v9-hide className="mt-16 rounded-16 bg-[#FFF8EC] p-14">
+              <div data-v9-hide className={`mt-16 rounded-16 bg-[#FFF8EC] p-14 ${v24 && !typed ? 'hidden' : ''}`}>
                 <p className="flex items-center gap-6 text-[12px] font-medium leading-[16px] text-[#8A5A1E]">
                   <Sparkles size={13} /> Your first message to Aurelia
                 </p>
@@ -454,7 +468,7 @@ export function OnboardingPage() {
               </p>
               <div className="flex-1" />
               <div className="flex flex-col gap-10 pt-24">
-                <Primary onClick={createFirstSession}>Build my first session</Primary>
+                {v24 && !typed ? <Primary onClick={startPlan}>{goal ? 'See my first chapter' : 'Pick a goal first'}</Primary> : <Primary onClick={createFirstSession}>Build my first session</Primary>}
                 {/* Not when they arrived with words: "Continue where I was"
                     would send the same sentence without the setup, a second
                     first message that answered differently (J039 F5). */}
@@ -470,8 +484,8 @@ export function OnboardingPage() {
               </div>
             </>
           )}
-          {v16 && !v17 && step !== 'ready' && (
-            <button type="button" data-v16-skip="" onClick={skip} className="u-press mx-auto mt-8 flex min-h-[48px] shrink-0 items-center px-24 text-[15px] text-text-secondary lg:hidden">
+          {((v16 && !v17) || v24) && step !== 'ready' && (
+            <button type="button" data-v16-skip="" onClick={skip} className={`u-press mx-auto mt-8 flex min-h-[48px] shrink-0 items-center px-24 ${v24 ? 'text-style-body-small' : 'text-[15px]'} text-text-secondary lg:hidden`}>
               Skip for now
             </button>
           )}

@@ -1,4 +1,4 @@
-import { ArrowLeft, Menu, MoreHorizontal, Send } from 'lucide-react'
+import { ArrowLeft, Menu, MoreHorizontal, Send, Phone } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -7,6 +7,7 @@ import { ChartIncreaseIcon, CloseCircleIcon, PlayIcon } from '../ui/AureliaIcons
 import { CoinPill } from '../ui/CoinPill'
 
 type MenuIcon = ComponentType<{ size?: number; className?: string }>
+const HelpIcon: MenuIcon = ({ size, className }) => <Phone size={size} className={className} aria-hidden="true" />
 
 /** Insights uses Aurelia's own chart-increase SVG (AureliaIcons); Settings
  *  is still the supplied flat PNG until an SVG for it arrives. */
@@ -57,6 +58,8 @@ interface ChatHeaderProps {
   menuLabels?: { insights: string; settings: string }
   /** v13 (U274): opens this chat's Summary; shown as a header button and a menu row. */
   onSummary?: () => void
+  /** v24 (J524): help in the menu, the first row. */
+  onHelp?: () => void
 }
 
 // Figma "Top Header" — 44px circular surface buttons either side of a
@@ -77,6 +80,7 @@ export function ChatHeader({
   onBack,
   menuLabels = { insights: 'Insights', settings: 'Settings' },
   onSummary,
+  onHelp,
 }: ChatHeaderProps) {
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -157,7 +161,7 @@ export function ChatHeader({
           </button>
 
           {open && (
-            <div className="absolute right-0 top-[52px] z-20 w-[186px] rounded-24 bg-surface-default p-12 shadow-lg">
+            <div className={`absolute right-0 top-[52px] z-20 ${onHelp ? 'w-[244px]' : 'w-[186px]'} rounded-24 bg-surface-default p-12 shadow-lg`}>
               {(
                 [
                   // No Version history row. The frame's Chapters tab is
@@ -166,6 +170,7 @@ export function ChatHeader({
                   // two lists did not even agree, since the sheet held this
                   // thread's builds while Chapters holds the catalogue's.
                   // Insights is the door.
+                  ...(onHelp ? [{ label: 'Need someone now?', icon: HelpIcon, run: onHelp }] : []),
                   { label: menuLabels.insights, icon: InsightsIcon, run: onInsights },
                   { label: menuLabels.settings, icon: SettingsIcon, run: onSettings },
                   ...(onSummary ? [{ label: 'Summary', icon: InsightsIcon, run: onSummary }] : []),

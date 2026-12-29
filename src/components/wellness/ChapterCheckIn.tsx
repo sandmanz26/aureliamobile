@@ -1,3 +1,4 @@
+import { afterWords } from '../../v18/today'
 import { BellRing, Check } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -44,6 +45,8 @@ export function ChapterCheckIn({
   goalLabel,
   v5 = false,
   wearable,
+  honest = false,
+  onNote,
 }: {
   initial: Journey
   goalLabel: string | null
@@ -51,6 +54,10 @@ export function ChapterCheckIn({
   v5?: boolean
   /** v5: the wearable chosen in onboarding, if any ("Apple Watch"). */
   wearable?: string | null
+  /** v24 (J524): nothing is promised about the next chapter and no claim is made; the reminder and what comes next are the caller's. */
+  honest?: boolean
+  /** v24: the journal line is read for risk before it is kept. True means help is on screen and nothing was saved. */
+  onNote?: (text: string) => boolean
 }) {
   const navigate = useNavigate()
   const [journey, setJourney] = useState(initial)
@@ -104,8 +111,8 @@ export function ChapterCheckIn({
           <h2 className="text-[24px] font-normal leading-[32px] text-text-primary">How do you feel now?</h2>
           <p className="text-[14px] font-light leading-[21px] text-text-secondary">
             {previous
-              ? `Last time you said ${MOOD_LABELS[previous.mood - 1].toLowerCase()}. One tap, and Aurelia can tell whether this chapter moved it.`
-              : 'One tap gives Aurelia its first real answer from you. Nothing is measured until there is something to measure.'}
+              ? honest ? 'One tap. It helps choose your next chapter.' : `Last time you said ${MOOD_LABELS[previous.mood - 1].toLowerCase()}. One tap, and Aurelia can tell whether this chapter moved it.`
+              : honest ? 'One tap. It helps choose your next chapter.' : 'One tap gives Aurelia its first real answer from you. Nothing is measured until there is something to measure.'}
           </p>
           <div className="mt-8 flex items-center justify-between gap-6" role="radiogroup" aria-label="How do you feel now?">
             {FACES.map((src, i) => (
@@ -128,11 +135,11 @@ export function ChapterCheckIn({
         <div className="flex flex-col gap-8">
           <h2 className="flex items-center gap-8 text-[24px] font-normal leading-[32px] text-text-primary">
             <img src={FACES[mood - 1]} alt="" className="size-32 rounded-8" />
-            {better ? 'Glad it helped.' : 'Thanks for being honest.'}
+            {honest ? afterWords(mood).title : better ? 'Glad it helped.' : 'Thanks for being honest.'}
           </h2>
           <p className="text-[14px] font-light leading-[21px] text-text-secondary">
-            You felt {MOOD_LABELS[mood - 1].toLowerCase()} after chapter {chapter}.{' '}
-            {done
+            {honest ? afterWords(mood).line : <>You felt {MOOD_LABELS[mood - 1].toLowerCase()} after chapter {chapter}.{' '}</>}
+            {honest ? null : done
               ? 'That is your first five.'
               : better
                 ? `Chapter ${chapter + 1} keeps what worked.`
@@ -161,6 +168,7 @@ export function ChapterCheckIn({
               className="flex flex-col gap-8"
               onSubmit={(event) => {
                 event.preventDefault()
+                if (onNote?.(note)) return
                 const next = noteLastCheckIn(note)
                 if (next && note.trim()) {
                   setJourney(next)
@@ -189,7 +197,7 @@ export function ChapterCheckIn({
         </div>
       )}
 
-      {mood !== null && !done && (
+      {mood !== null && !done && !honest && (
         <div className="flex flex-col gap-12 rounded-16 bg-[#FFF8EC] p-16">
           <p className="text-[12px] leading-[16px] text-[#8A5A1E]">Next</p>
           <p className="-mt-6 text-[20px] leading-[28px] text-text-primary">
@@ -236,7 +244,7 @@ export function ChapterCheckIn({
         </div>
       )}
 
-      {done && (
+      {done && !honest && (
         <div className="flex flex-col gap-12 rounded-16 bg-[#FFF8EC] p-16">
           <p className="text-[20px] leading-[28px] text-text-primary">Five chapters in.</p>
           <p className="-mt-6 text-[14px] font-light leading-[21px] text-text-secondary">
@@ -252,7 +260,7 @@ export function ChapterCheckIn({
         </div>
       )}
 
-      <ChapterTrack journey={journey} words={v5} />
+      {!honest && <ChapterTrack journey={journey} words={v5} />}
     </section>
   )
 }

@@ -70,7 +70,10 @@ export function AskFabV15() {
         const hero = document.querySelector('[data-ask-dock-anchor]')
         const heroGone = !hero || hero.getBoundingClientRect().bottom < 0
         const visible = askFabVisible({ open: openRef.current, typing, keyboard, overlay, afterHero: ctx.afterHero, heroGone })
-        setOn(visible)
+        // v24 (J524): never over a thing to tap that asks to be kept clear (the next chapter's Play: it sat under the button at 375 × 667).
+        const spot = fabRef.current?.getBoundingClientRect()
+        const covers = !openRef.current && !!spot && [...document.querySelectorAll('[data-v24-clear]')].some((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.left < spot.right && r.right > spot.left && r.top < spot.bottom && r.bottom > spot.top })
+        setOn(visible && !covers)
         if (!visible && openRef.current) setOpen(false)
         setKb(openRef.current ? keyboardInset(window.innerHeight, vv ?? null) : 0)
         // Measured where the button sits without any lift, so the lift does not chase itself.

@@ -18,6 +18,8 @@ import { useHelpFirst } from '../v18/useHelpFirst'
 import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
 import { useV23 } from '../v23/useV23'
+import { useV24 } from '../v24/useV24'
+import { lateShort } from '../v24/words'
 import type { ParsedChatSearch } from '../v13/chatParams'
 import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
 import { useV13 } from '../v13/useV13'
@@ -187,6 +189,7 @@ export function ChatPage() {
   const v15 = useV15()
   // v23 (J522): design 8 with the calm six-petal loading mark.
   const v23 = useV23()
+  const v24 = useV24()
   const v5 = uiVersion >= 5
   // Shareable `/chat?state=empty|sent|session|proactive&ask=...&feelings=...` URL parameters
   // (v13 Home / Start from a feeling entry points + stakeholder demo links).
@@ -884,7 +887,9 @@ export function ChatPage() {
     // v4: a first message the rules do not recognise is still a request for a
     // first session. "I've noted that for the next revision" answered a person
     // who had no session yet (J039, Dewi).
-    const reply = v4 && said === FALLBACK && !current.some((m) => m.build) ? replyTo('my first session') : said
+    const replyAsIs = v4 && said === FALLBACK && !current.some((m) => m.build) ? replyTo('my first session') : said
+    // v24 (J524): near sleep the answer is its first sentence (the runs: 28 and 36 lines after 22:30).
+    const reply = v24 ? { ...replyAsIs, text: lateShort(replyAsIs.text, new Date()) } : replyAsIs
     // The deck comes over once, with the first reply that is a proposal.
     // Without that, a thread started from Quick Start offered "Apply new
     // changes (3)" over a deck nobody had handed over.
@@ -1080,6 +1085,7 @@ export function ChatPage() {
         <ChatSummaryV13 chat={currentChatRecord()} onClose={() => setSummaryOpen(false)} onContinue={() => setSummaryOpen(false)} />
       )}
       <ChatHeader
+        onHelp={v24 ? () => navigate('/help-now') : undefined}
         points="1,323"
         /* Once a session is on the deck the card below carries the transport,
            so a second play glyph in the header would be two controls for one
