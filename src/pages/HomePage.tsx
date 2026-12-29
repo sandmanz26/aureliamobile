@@ -34,6 +34,7 @@ import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
 import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
+import { useV23 } from '../v23/useV23'
 import { useV16 } from '../v16/useV16'
 import { useV17 } from '../v17/useV17'
 import { useV18 } from '../v18/useV18'
@@ -201,6 +202,7 @@ function HomePageBefore17() {
   const v12 = useV12()
   const v13 = useV13()
   const v15 = useV15()
+  const v23 = useV23()
   const v16 = useV16()
   // v4 (U050): once there is a first session, Home is about the next chapter
   // of it rather than about selling the app to someone already inside it.
@@ -530,7 +532,7 @@ function HomePageBefore17() {
               title={heroHint}
               className="relative mx-auto mt-14 flex h-18 w-fit max-w-full items-center gap-6 text-[13px] font-medium leading-[18px] tracking-[-0.01em] text-text-secondary"
             >
-              <span aria-hidden="true" className="size-6 shrink-0 rounded-full bg-[#E9A93A]" />
+              <span aria-hidden="true" className={`size-6 shrink-0 rounded-full ${v23 ? 'bg-amber-500' : 'bg-[#E9A93A]'}`} />
               <span className="min-w-0 truncate">{heroHint}</span>
             </p>
           )}
@@ -550,7 +552,7 @@ function HomePageBefore17() {
             }`}
           >
             <span data-pg="create.hero.before">Create the</span>{' '}
-            <em className="italic" style={{ color: '#E9A93A' }}>
+            <em className="italic" style={{ color: v23 ? 'var(--color-amber-500)' : '#E9A93A' }}>
               <RotatingWord words={HEADLINE_WORDS} label="peace, mind, energy and state" />
             </em>
             {/* v13 (U273): always two lines, the break after the cycling word,
@@ -570,7 +572,7 @@ function HomePageBefore17() {
               someone stopped before saying anything, and what they typed
               travels with them so they never have to write it twice. */}
           <div
-            data-ask-dock-anchor={v13 ? '' : undefined}
+            data-ask-dock-anchor={v13 || v23 ? '' : undefined}
             className="relative mt-24 rounded-24 border-[1.5px] bg-surface-default px-16 pb-10 pt-14 text-left"
             style={{ borderColor: '#EFA63C' }}
           >

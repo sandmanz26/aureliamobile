@@ -2,6 +2,9 @@
 // design tokens. Usage: node capture.mjs <port> <png-out-dir>   (the build is served by `vite preview` on <port>)
 // Writes <png-out-dir>/v<N>-<surface>.png (with the staging bar), <png-out-dir>/judge/… (bar cropped, for the blind
 // judges) and measure.json beside this file.
+// J522: two more optional arguments, to measure other designs without touching the battle's record:
+//   node capture.mjs <port> <png-out-dir> <versions, e.g. 8,23> <json-out>
+// When design 15 is not in the list, the designs read a fixed stored journey of four check-ins instead of its sample.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -10,6 +13,8 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../..')
 const [PORT, OUT] = [process.argv[2], process.argv[3]]
+const ORDER = process.argv[4] ? process.argv[4].split(',') : ['15', '8', '18', '21']
+const JSON_OUT = process.argv[5] ? resolve(process.argv[5]) : resolve(here, 'measure.json')
 mkdirSync(resolve(OUT, 'judge'), { recursive: true })
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2) }, 500000)
 
@@ -83,7 +88,7 @@ const measure = (S) => {
 
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
 const results = {}
-let journey = null
+let journey = ORDER.includes('15') ? null : JSON.stringify({ goal: 'sleep', name: 'Sleep better', slug: 'dolphins-frequency', href: '/play/dolphins-frequency', checkIns: [2, 3, 3, 4].map((mood, i) => ({ at: Date.parse('2026-12-23T21:30:00') + i * 86_400_000, mood })) })
 const run = async (ver) => {
   const c = await b.newContext({ viewport: { width: 402, height: 874 }, serviceWorkers: 'block', deviceScaleFactor: 2 })
   await c.addInitScript(init, [ver, journey])
@@ -93,7 +98,7 @@ const run = async (ver) => {
   await p.goto(`http://localhost:${PORT}/login`); await p.waitForTimeout(1500)
   await p.locator('button', { hasText: /continue with/i }).first().click(); await p.waitForTimeout(1500)
   // Designs 15 and later have a labelled review sample of a plan in progress; design 8 reads the same stored journey.
-  const q = ver === '8' ? '' : '?journey=streak'
+  const q = ver === '8' || ver === '23' || ver === '24' ? '' : '?journey=streak'
   for (const [name, path] of SURFACES) {
     await go(path + q)
     // The sample opens with its milestone moment over the screen. The screen itself is what is compared, so the
@@ -110,6 +115,6 @@ const run = async (ver) => {
   if (ver === '15') journey = await p.evaluate(() => localStorage.getItem('aurelia.journey'))
   await c.close()
 }
-for (const v of ['15', '8', '18', '21']) await run(v)
-writeFileSync(resolve(here, 'measure.json'), JSON.stringify({ scales: { colours: colours.length, type, radii, spacing }, screens: results }, null, 1))
+for (const v of ORDER) await run(v)
+writeFileSync(JSON_OUT, JSON.stringify({ scales: { colours: colours.length, type, radii, spacing }, screens: results }, null, 1))
 process.exit(0)

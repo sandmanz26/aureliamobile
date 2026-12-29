@@ -14,6 +14,10 @@ import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
+import { useV23 } from '../v23/useV23'
+import { sourcesHintV23 } from '../v23/progress'
+import { readSources } from '../lib/sourceSync'
+import { onboardingAnswers } from '../lib/onboarding'
 import { connectedSourcesV15, sourcesHint } from '../v15/sources'
 import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
 import { V13_GOLD } from '../v13/meCover'
@@ -89,6 +93,8 @@ export function ProfilePage() {
   const v13Me = useV13() && me
   // v15 (U336, the business owner): Data sources sits under Sessions on Me.
   const v15Me = useV15() && me
+  // v23 (J522): design 8's Me with Sessions (not Library) and Data sources right under it.
+  const v23Me = useV23() && me
   const v17 = useV17()
   // v19 (U388): the health notes can be changed, in Me.
   const v19 = useV19()
@@ -239,7 +245,17 @@ export function ProfilePage() {
         {/* v14 (U290): the journey prototype's way in. */}
         <ProtoEntryV14 where="me" className="mt-20" />
         <nav aria-label="Your account" data-pg-section="me.menu" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
-          <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me ? 'Sessions' : 'Library'} hint={v9 ? undefined : v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
+          <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me || v23Me ? 'Sessions' : 'Library'} hint={v9 ? undefined : v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
+          {v23Me && (
+            <MeRow
+              to="/wellness"
+              state={{ tab: 'Connect', from: 'me' }}
+              data="v23-me-sources"
+              icon={<Watch size={22} strokeWidth={1.5} />}
+              label="Data sources"
+              hint={sourcesHintV23(Object.values(readSources(onboardingAnswers()?.wearable)).filter((v) => v !== null).length)}
+            />
+          )}
           {v15Me && (
             <MeRow
               to="/wellness"

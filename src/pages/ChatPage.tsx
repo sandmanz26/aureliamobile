@@ -17,6 +17,7 @@ import { riskToday } from '../v18/store'
 import { useHelpFirst } from '../v18/useHelpFirst'
 import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
+import { useV23 } from '../v23/useV23'
 import type { ParsedChatSearch } from '../v13/chatParams'
 import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
 import { useV13 } from '../v13/useV13'
@@ -184,6 +185,8 @@ export function ChatPage() {
   // v14: opened from the ask bar on a menu, the field carries the bar's words.
   const v14 = useV14()
   const v15 = useV15()
+  // v23 (J522): design 8 with the calm six-petal loading mark.
+  const v23 = useV23()
   const v5 = uiVersion >= 5
   // Shareable `/chat?state=empty|sent|session|proactive&ask=...&feelings=...` URL parameters
   // (v13 Home / Start from a feeling entry points + stakeholder demo links).
@@ -1267,8 +1270,8 @@ export function ChatPage() {
             </div>
           )}
 
-          {typing && v13 && <ThinkingV13 />}
-          {typing && !v13 && (
+          {typing && (v13 || v23) && <ThinkingV13 />}
+          {typing && !v13 && !v23 && (
             <div className="u-message mt-12 flex items-center gap-10">
               <span className="w-24 shrink-0">
                 <AureliaLogo iconSize={24} markOnly />

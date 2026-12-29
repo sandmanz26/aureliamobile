@@ -8,6 +8,8 @@ import { DiscoverHeroV13 } from '../v13/DiscoverHeroV13'
 import { DiscoverSearchBarV13 } from '../v13/DiscoverSearchBarV13'
 import { resolveIdentityAkpHints } from '../v13/identityAkp'
 import { useV13 } from '../v13/useV13'
+import { useV23 } from '../v23/useV23'
+import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
 import { Link } from 'react-router-dom'
 import liveSessionsMap from '../assets/live-sessions-map.png'
 import { isV9Branch, useUiVersion } from '../versions/useUiVersion'
@@ -243,6 +245,8 @@ export function ExplorePage() {
   const name = v4 ? 'Discover' : 'Explore'
   const v12 = useV12()
   const v13 = useV13()
+  // v23 (J522): design 8 with the film in the hero card (the poster shows both eyes).
+  const v23 = useV23()
   const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20 || ui === 21 || ui === 22
   const identityHints = v13 ? resolveIdentityAkpHints() : null
 
@@ -364,7 +368,7 @@ export function ExplorePage() {
             </button>
             <h1 data-pg="discover.title" className="text-style-title-large text-text-primary">
               {/* v17 and v18: the desktop sidebar says Library, so the page does too. The phone is unchanged. */}
-              {ui >= 19 && ui < 100 ? 'Library' : desk ? <><span className="lg:hidden">{name}</span><span className="hidden lg:inline">Library</span></> : name}
+              {ui >= 19 && ui <= 22 ? 'Library' : desk ? <><span className="lg:hidden">{name}</span><span className="hidden lg:inline">Library</span></> : name}
             </h1>
           </div>
           <div className="flex shrink-0 items-center gap-8">
@@ -378,7 +382,8 @@ export function ExplorePage() {
 
         {/* Hero video banner — the one thing the app wants you to press today. */}
         {isEnabled('sessions.hero') && v13 && <DiscoverHeroV13 />}
-        {isEnabled('sessions.hero') && !v13 && (
+        {isEnabled('sessions.hero') && v23 && <DiscoverHeroVideoV13 />}
+        {isEnabled('sessions.hero') && !v13 && !v23 && (
         <Link
           to="/chat"
           aria-label="Play today’s session"
