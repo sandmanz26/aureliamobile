@@ -1258,6 +1258,30 @@ export const UI_VERSIONS: UiVersion[] = [
         },
       ]
     : []),
+  // v23 (U399, J522): design 8 again, in its own style and design system, plus what was asked for by screenshot.
+  // Standing rule (the product owner, 29 Dec 2026): the UI style and design system of v23 and v24 stay with design 8.
+  // Staging only (RELEASES.uiV23); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV23
+    ? [
+        {
+          id: 23,
+          name: 'Version 23',
+          summary: 'Version 8, in the same style, with the changes that were asked for: the film on Discover, a calm Progress with You and Others, the new player, a floating ask button, and Sessions and Data sources in Me.',
+          previews: [
+            { key: 'v23-progress', screen: 'Progress', before: '/versions/v23/before-progress.webp', after: '/versions/v23/progress.webp', caption: 'Version 8 opened on a story card and a deck, with Journey and Plan as tabs. Version 23 is one calm page: one sentence, your own line, the next chapter, then Others.', changes: ['One sentence over your own check-ins', 'Journey, the plan and Data sources one tap behind', 'Others: what your shared sessions did'] },
+            { key: 'v23-discover', screen: 'Discover', before: '/versions/v23/before-discover.webp', after: '/versions/v23/discover.webp', caption: 'The hero card plays the film, with both eyes in view. A sparkle button opens the ask field on every menu.', changes: ['The film in the hero card', 'A floating ask button'] },
+            { key: 'v23-player', screen: 'Player', before: '/versions/v23/before-player.webp', after: '/versions/v23/player.webp', caption: 'The cover fills the top and fades into its own colour. One Play, the line being spoken, the time left, and the same seek bar as before.', changes: ['The cover and its colour', 'The seek bar you can drag', 'Finish asks how you feel'] },
+            { key: 'v23-me', screen: 'Me', before: '/versions/v23/before-me.webp', after: '/versions/v23/me.webp', caption: 'Library is called Sessions, and Data sources sits right under it.', changes: ['Sessions, not Library', 'Data sources under Sessions'] },
+          ],
+          changes: [
+            { group: 'Progress', items: ['One calm page: a sentence in plain words over your own check-ins, and the next chapter.', 'Your journey and Data sources are one tap behind; the plan is inside the journey, not beside it.', 'Others: what the sessions you shared did for other people (example figures until sessions are shared for real).'] },
+            { group: 'Playing a session', items: ['The new player: the cover, one Play, the line being spoken and the time left.', 'The seek bar from before, to drag.', 'Finish on your own chapter asks how you feel now.'] },
+            { group: 'Everywhere', items: ['A sparkle button opens the ask field on Create, Discover, Progress and Me.', 'Discover opens with the film.', 'Library is called Sessions; Data sources sits under it in Me.', 'While Aurelia thinks: six petals at the pace of a slow breath.', 'The word "plan" where it said StateFlip.'] },
+            { group: 'Good to know', items: ['The look is Version 8’s: the same colours, text sizes, cards and buttons.', 'Not here: the guided start, milestones and coach messages of Versions 15 to 22.'] },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'

@@ -14,6 +14,7 @@ import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
 import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
+import { useV23 } from '../v23/useV23'
 import { useV17 } from '../v17/useV17'
 import { useV18 } from '../v18/useV18'
 import type { ProgressDemoState } from '../v13/progressSessions'
@@ -40,6 +41,10 @@ const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'
 
 // v8 (U222): the "Your journey" story and the recommended-needs deck, read from the same model, so it loads only in v8.
 const JourneyV8 = lazy(() => import('../components/wellness/JourneyV8'))
+// v23 (J522): design 8 with one calm Progress home; the journey, the plan, the data sources and Others sit behind it.
+const ProgressHomeV23 = lazy(() => import('../v23/ProgressHomeV23'))
+const OthersV23 = lazy(() => import('../v23/OthersV23'))
+const V23_TITLES: Partial<Record<WellnessTab, string>> = { Analytics: 'Your journey', Plan: 'Your plan', Connect: 'Data sources', Others: 'Others' }
 const ProgressRecapV10 = lazy(() => import('../v10/ProgressRecapV10'))
 const RhythmCardV11 = lazy(() => import('../v11/RhythmCardV11'))
 const CareProgressV12 = lazy(() => import('../v12/CareV12').then((m) => ({ default: m.CareProgressV12 })))
@@ -199,11 +204,12 @@ export function WellnessPage() {
   const fromChat = v13 && chatReturn !== null
   const v14 = useV14()
   const v15 = useV15()
+  const v23 = useV23()
   // v17 (J484): the tab is Journey, so the page is too.
   const journeyName = useV18()
   const home = useV17() || journeyName ? 'Journey' : 'Progress'
   // v15 (U336): Data sources opened from Me goes back to Me, not to Progress.
-  const [fromMe] = useState(() => v15 && (location.state as { from?: string } | null)?.from === 'me')
+  const [fromMe] = useState(() => (v15 || v23) && (location.state as { from?: string } | null)?.from === 'me')
   const [demoState, setDemoState] = useState<ProgressDemoState>(() => {
     const param = new URLSearchParams(location.search).get('demo')
     if (param === 'first_time' || param === 'new') return 'first_time'
@@ -213,9 +219,9 @@ export function WellnessPage() {
   // U281: the demo states are a review tool, so they show only on /wellness?demo=active|rough|new.
   const [showStates] = useState(() => new URLSearchParams(location.search).has('demo'))
   const [tab, setTab] = useState<WellnessTab>(
-    asked === 'Connect' && v6 ? 'Connect' : asked === 'Others' && v15 ? 'Others' : v15 && (asked === 'Path' || location.hash === '#journey') ? 'Path' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
+    asked === 'Connect' && v6 ? 'Connect' : asked === 'Others' && (v15 || v23) ? 'Others' : v15 && (asked === 'Path' || location.hash === '#journey') ? 'Path' : v13 || v23 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
   )
-  const detail = v14 && !fromChat ? V14_TITLES[tab] : undefined
+  const detail = v14 && !fromChat ? V14_TITLES[tab] : v23 && tab !== 'Overview' ? V23_TITLES[tab] : undefined
   const [requestSent, setRequestSent] = useState(false)
   // v2+ (U039): Analytics is the Figma "My Wellness/Analytics" list — one
   // card per session with its progress, opening the full analysis. v1 keeps
@@ -374,7 +380,22 @@ export function WellnessPage() {
             ← Your journey
           </button>
         )}
-        <div data-v9-hide className={v7 ? '-mx-20 flex gap-8 overflow-x-auto px-20 lg:mx-0 lg:px-0' : 'flex gap-8'}>
+        {v23 && tab === 'Overview' && (
+          <Suspense fallback={<div className="mt-24 h-[360px] rounded-24 bg-surface-default" />}>
+            <ProgressHomeV23
+              onOpen={(view) => {
+                setTab(view)
+                window.scrollTo(0, 0)
+              }}
+            />
+          </Suspense>
+        )}
+        {v23 && tab === 'Others' && (
+          <Suspense fallback={null}>
+            <OthersV23 />
+          </Suspense>
+        )}
+        <div data-v9-hide className={`${v23 ? 'hidden ' : ''}${v7 ? '-mx-20 flex gap-8 overflow-x-auto px-20 lg:mx-0 lg:px-0' : 'flex gap-8'}`}>
           {v8 && (
             <WellnessTabButton
               active={tab === 'Analytics'}
@@ -430,7 +451,11 @@ export function WellnessPage() {
             <Journey
               insights={v9 && <ProgressInsightsV9 />}
               links={
-                v9 && (
+                v23 ? (
+                  <div className="mt-24 flex gap-8">
+                    <WellnessTabButton active={false} icon={<CalendarDays size={16} />} label="See the plan" onClick={() => (setTab('Plan'), window.scrollTo(0, 0))} />
+                  </div>
+                ) : v9 && (
                   <div className="mt-24 flex gap-8">
                     <WellnessTabButton active={false} icon={<CalendarDays size={16} />} label="Plan" onClick={() => setTab('Plan')} />
                     <WellnessTabButton active={false} icon={<Link2 size={16} />} label="Data sources" onClick={() => setTab('Connect')} />

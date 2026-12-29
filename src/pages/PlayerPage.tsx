@@ -33,6 +33,8 @@ import { useUiVersion } from '../versions/useUiVersion'
 import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
 import { useV15 } from '../v15/useV15'
+import { useV23 } from '../v23/useV23'
+import { PlayerV23 } from '../v23/PlayerV23'
 import { PlayerV15 } from '../v15/PlayerV15'
 import { PlayerV17 } from '../v17/PlayerV17'
 
@@ -229,9 +231,12 @@ export function PlayerPage() {
   const v15 = useV15()
   // v17 (J487): the room at night.
   const v17 = useV17()
+  // v23 (J522): design 8 with the player from the business owner's markup, in the design system's text styles.
+  const v23 = useV23()
   // v18 (J489): dusk, and the chapter lands in the player: the check-in, then what it did.
   if (useV18()) return <Suspense fallback={null}><PlayerV18 /></Suspense>
   if (v17) return <PlayerV17 />
+  if (v23) return <PlayerV23 />
   return v15 ? <PlayerV15 /> : <ClassicPlayer />
 }
 

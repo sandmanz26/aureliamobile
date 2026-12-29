@@ -13,6 +13,7 @@ import type { SessionRecord } from '../lib/sessions'
 import { PUBLISHED_SESSIONS, SESSIONS, durationLabel, isPublished, isRecreated, recentSessions } from '../lib/sessions'
 import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
+import { useV23 } from '../v23/useV23'
 import { useUiVersion } from '../versions/useUiVersion'
 import { useV16 } from '../v16/useV16'
 
@@ -250,7 +251,9 @@ export function SessionsPage() {
   const { track, playing } = useAudioPlayer()
   const [scope, setScope] = useState<'all' | 'mine' | 'played'>(() => (library ? 'mine' : 'all'))
   // U284: the business owner's word for it on v13 is Sessions.
-  const title = library && !v13 ? 'Library' : 'Sessions'
+  // v23 (J522): the business owner's name for it, Sessions.
+  const v23 = useV23()
+  const title = library && !v13 && !v23 ? 'Library' : 'Sessions'
   // Deleted in this browser only. The catalogue is a module constant, so a
   // reload brings them back — the same contract as every other thing this demo
   // remembers, and better than a delete that visibly does nothing.

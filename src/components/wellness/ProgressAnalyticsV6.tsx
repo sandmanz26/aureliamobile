@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { readJourney } from '../../lib/journey'
 import { progressModel, type ProgressModel } from '../../lib/progressModel'
 import { MOOD_FACES } from '../daily/moods'
+import { useV23 } from '../../v23/useV23'
 
 /**
  * Progress → Your goals, design v6 (U178). The business owner asked for the
@@ -16,11 +17,13 @@ export default function ProgressAnalyticsV6() {
   const [m] = useState<ProgressModel>(() => progressModel(readJourney()?.checkIns ?? []))
   const gain = Math.round((m.now - m.start) * 10) / 10
   const pct = Math.round(m.progress * 100)
+  // v23 (J522): "StateFlip" is an internal name; people see "plan".
+  const plan = useV23()
 
   return (
     <div className="mt-24 flex flex-col gap-16 lg:grid lg:grid-cols-2 lg:items-start lg:gap-16">
       {/* Hero: where you are on the way */}
-      <section aria-label="Your sleep StateFlip" className="flex flex-col gap-16 rounded-24 border border-border-subtle bg-surface-default p-20 lg:row-span-2">
+      <section aria-label={plan ? 'Your sleep plan' : 'Your sleep StateFlip'} className="flex flex-col gap-16 rounded-24 border border-border-subtle bg-surface-default p-20 lg:row-span-2">
         <div className="flex flex-wrap items-center justify-between gap-8">
           <span className="text-[14px] font-medium leading-[20px] text-text-primary">Sleep better</span>
           <Tag example={m.example} />
@@ -97,7 +100,7 @@ export default function ProgressAnalyticsV6() {
       <Helped m={m} />
 
       <p className="text-[12px] leading-[18px] text-text-secondary lg:col-span-2">
-        {m.example ? 'Example until your first check-ins: ' : 'Your chapters, measured against '}the sleep StateFlip in Aurelia’s model, from a score of {m.start} to {m.target} in {m.totalChapters} chapters. Uplift and steps are the model’s, projected from where you are.
+        {m.example ? 'Example until your first check-ins: ' : 'Your chapters, measured against '}the sleep {plan ? 'plan' : 'StateFlip'} in Aurelia’s model, from a score of {m.start} to {m.target} in {m.totalChapters} chapters. Uplift and steps are the model’s, projected from where you are.
       </p>
     </div>
   )

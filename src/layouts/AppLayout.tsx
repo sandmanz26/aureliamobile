@@ -25,6 +25,7 @@ import { useV17 } from '../v17/useV17'
 import { useV18 } from '../v18/useV18'
 import { PlanAside } from '../desktop/PlanAside'
 import { useV15 } from '../v15/useV15'
+import { useV23 } from '../v23/useV23'
 import { AureliaLogo } from '../components/ui/AureliaLogo'
 import { readString, writeString } from '../lib/storage'
 import { RELEASES } from '../versions/releases'
@@ -376,6 +377,8 @@ export function AppLayout() {
   const v17 = useV17()
   // v18 (J489): asking is a field on Today and Journey, so no button floats over the page.
   const v18 = useV18()
+  // v23 (J522): design 8 with the floating ask button.
+  const v23 = useV23()
   const hideTabBar =
     location.pathname.startsWith('/chat') ||
     (v13 && (!signedIn || location.pathname.startsWith('/session/')))
@@ -462,6 +465,7 @@ export function AppLayout() {
                 bar with a sticky Recreate CTA). */}
             {/* v15: the same ask as a floating button that opens into the field (AskFabV15). */}
             {v14 && !hideTabBar && !v17 && !v18 && (v15 ? <AskFabV15 /> : <AskDockV14 />)}
+            {v23 && !hideTabBar && <AskFabV15 />}
             {v4 && !hideTabBar && <TabBar />}
           </div>
         </div>
