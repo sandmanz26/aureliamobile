@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J525 | 2026-12-29 | [Features the simulations recommend, from the saved runs](J525-features-the-simulations-recommend.md) | The product owner | — |
 | J524 | 2026-12-29 | [Design v24 finished](J524-design-v24-finished.md) | The product owner | U401 |
 | J523 | 2026-12-29 | [Design v24](J523-design-v24.md) | The product owner | U400 |
 | J522 | 2026-12-29 | [Design v23](J522-design-v23.md) | The product owner | U399 |
