@@ -1,0 +1,504 @@
+commit f4fa3e88885844e5c2c821fdfc9cf7e75359ad4e
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 17:50:34 2026 +0000
+
+    Design v24: more than one chat, and type roles on a phone (U409)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/chat/ChatSessionContext.tsx b/src/chat/ChatSessionContext.tsx
+index eee3178..e155c07 100644
+--- a/src/chat/ChatSessionContext.tsx
++++ b/src/chat/ChatSessionContext.tsx
+@@ -1,4 +1,4 @@
+-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
++import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import type { Dispatch, ReactNode, SetStateAction } from 'react'
+ import type { SessionRecord } from '../lib/sessions'
+ import { isPublished } from '../lib/sessions'
+@@ -71,6 +71,35 @@ export interface ChatSessionValue {
+   nextMessageId: () => number
+   /** Back to a starting thread — the demo conversation unless given one. */
+   reset: (opening?: Message[]) => void
++  /**
++   * J535: the conversations kept beside the one that is open. Starting a new conversation (any door that calls
++   * `reset`) keeps the one that was open, if the person said something in it and got an answer; `openChat` goes back
++   * to one, with its thread, its session and its versions. In memory, like the thread itself: a reload starts clean.
++   */
++  chats: ChatKept[]
++  openChat: (id: number) => void
++}
++
++/** A kept conversation, as the list shows it. */
++export interface ChatKept {
++  id: number
++  /** The person's first words in it. */
++  title: string
++  /** When its last message was written. */
++  at: number
++  snap: ChatSnap
++}
++interface ChatSnap {
++  messages: Message[]
++  publishedVersionId: string | null
++  applied: string[]
++  deck: Recommendation[]
++  sessionSlug: string | null
++  draft: Draft
++  versions: DraftVersion[]
++  currentVersionId: string | null
++  nextId: number
++  nextVersionNo: number
+ }
+ 
+ /** Exported for the admin Simulation Board's read-only scripted provider (U294); the app uses ChatSessionProvider. */
+@@ -129,6 +158,25 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
+   const nextVersionNo = useRef(1)
+   const nextMessageId = useCallback(() => nextId.current++, [])
+ 
++  // J535: more than one conversation. The open one is the state above; the others wait here.
++  const [chats, setChats] = useState<ChatKept[]>([])
++  const chatNo = useRef(1)
++  const live = useRef<ChatSnap | null>(null)
++  // A layout effect, so it is current before any screen's own effect starts a new conversation.
++  useLayoutEffect(() => {
++    live.current = { messages, publishedVersionId, applied, deck, sessionSlug, draft, versions, currentVersionId, nextId: nextId.current, nextVersionNo: nextVersionNo.current }
++  })
++  /** Keep the open conversation, if it is one: the person wrote in it and it answered. The demo thread is not theirs. */
++  const keep = useCallback(() => {
++    const snap = live.current
++    if (!snap || snap.messages === OPENING_MESSAGES) return
++    const first = snap.messages.find((m) => m.from === 'user' && m.text.trim())
++    if (!first || !snap.messages.some((m) => m.from === 'aurelia' && m.id > first.id)) return
++    const id = chatNo.current
++    const kept: ChatKept = { id, title: first.text.trim().slice(0, 60), at: snap.messages[snap.messages.length - 1].at, snap }
++    setChats((list) => [kept, ...list.filter((c) => c.id !== id)])
++  }, [])
++
+   /**
+    * Records the cut a build is making.
+    *
+@@ -240,6 +288,9 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
+    * thread never renders somebody else's conversation on the way to theirs.
+    */
+   const reset = useCallback((opening: Message[] = OPENING_MESSAGES) => {
++    // J535: the conversation that was open is kept, and the new one gets its own number.
++    keep()
++    chatNo.current += 1
+     // The cockpit's mini player names "the session running in this
+     // conversation", and it is driven by the audio player rather than by the
+     // thread — so a track loaded before this thread existed kept sitting in
+@@ -265,7 +316,30 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
+     setCurrentVersionId(own ? null : 'v0')
+     nextVersionNo.current = 1
+     nextId.current = opening.length + 1
+-  }, [stop])
++  }, [stop, keep])
++
++  const openChat = useCallback((id: number) => {
++    const target = chats.find((c) => c.id === id)
++    if (!target) return
++    keep()
++    stop()
++    const t = target.snap
++    setChats((list) => list.filter((c) => c.id !== id))
++    chatNo.current = id
++    setMessages(t.messages)
++    setPublishedVersionId(t.publishedVersionId)
++    setApplied(t.applied)
++    setDeck(t.deck)
++    setSessionState('idle')
++    setProgress(0)
++    setDeckOpen(false)
++    setSessionSlug(t.sessionSlug)
++    setDraft(t.draft)
++    setVersions(t.versions)
++    setCurrentVersionId(t.currentVersionId)
++    nextId.current = t.nextId
++    nextVersionNo.current = t.nextVersionNo
++  }, [chats, keep, stop])
+ 
+   const value = useMemo<ChatSessionValue>(
+     () => ({
+@@ -280,10 +354,11 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
+       versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession,
+       nextMessageId,
+       reset,
++      chats, openChat,
+     }),
+     [
+       messages, applied, deck, replaceDeck, sessionState, progress, deckOpen, sessionSlug, openSession, draft,
+-      versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession, nextMessageId, reset,
++      versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession, nextMessageId, reset, chats, openChat,
+     ],
+   )
+ 
+diff --git a/src/components/chat/ChatHeader.tsx b/src/components/chat/ChatHeader.tsx
+index 1360266..5ad075e 100644
+--- a/src/components/chat/ChatHeader.tsx
++++ b/src/components/chat/ChatHeader.tsx
+@@ -1,4 +1,4 @@
+-import { ArrowLeft, Menu, MoreHorizontal, Send, Phone } from 'lucide-react'
++import { ArrowLeft, Menu, MoreHorizontal, Send, Phone, MessagesSquare } from 'lucide-react'
+ import type { ComponentType } from 'react'
+ import { useEffect, useRef, useState } from 'react'
+ import { Link } from 'react-router-dom'
+@@ -60,6 +60,9 @@ interface ChatHeaderProps {
+   onSummary?: () => void
+   /** v24 (J524): help in the menu, the first row. */
+   onHelp?: () => void
++  /** v24 (J535): opens the list of the person's chats; the number is how many are kept beside this one. */
++  onChats?: () => void
++  chatsKept?: number
+ }
+ 
+ // Figma "Top Header" — 44px circular surface buttons either side of a
+@@ -81,6 +84,8 @@ export function ChatHeader({
+   menuLabels = { insights: 'Insights', settings: 'Settings' },
+   onSummary,
+   onHelp,
++  onChats,
++  chatsKept = 0,
+ }: ChatHeaderProps) {
+   const [open, setOpen] = useState(false)
+   const menuRef = useRef<HTMLDivElement>(null)
+@@ -147,6 +152,20 @@ export function ChatHeader({
+           </button>
+         )}
+ 
++        {onChats && (
++          <button
++            type="button"
++            onClick={onChats}
++            aria-haspopup="dialog"
++            aria-label={chatsKept ? `Your chats, ${chatsKept + 1}` : 'Your chats'}
++            data-v24-chats-open=""
++            className="u-press flex h-44 items-center gap-6 rounded-12 bg-surface-default px-14 text-[14px] font-medium text-text-primary shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]"
++          >
++            <MessagesSquare size={18} aria-hidden="true" />
++            Chats{chatsKept ? ` · ${chatsKept + 1}` : ''}
++          </button>
++        )}
++
+         <CoinPill points={points} className="shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]" />
+ 
+         <div className="relative" ref={menuRef}>
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index 07cb6cf..e9d367c 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -19,6 +19,7 @@ import { useV14 } from '../v14/useV14'
+ import { useV15 } from '../v15/useV15'
+ import { useV23 } from '../v23/useV23'
+ import { planStartV24 } from '../v24/chapter'
++import { ChatsV24 } from '../v24/ChatsV24'
+ import { goalOfWords, openPlan } from '../v24/plans'
+ import { useV24 } from '../v24/useV24'
+ import { lateShort } from '../v24/words'
+@@ -165,6 +166,7 @@ export function ChatPage() {
+   // returns to the thread rather than a fresh one.
+   const {
+     messages, setMessages,
++    chats, openChat,
+     applied, setApplied,
+     deck, replaceDeck,
+     sessionState, setSessionState,
+@@ -192,6 +194,7 @@ export function ChatPage() {
+   // v23 (J522): design 8 with the calm six-petal loading mark.
+   const v23 = useV23()
+   const v24 = useV24()
++  const [chatsOpen, setChatsOpen] = useState(false)
+   const v5 = uiVersion >= 5
+   // Shareable `/chat?state=empty|sent|session|proactive&ask=...&feelings=...` URL parameters
+   // (v13 Home / Start from a feeling entry points + stakeholder demo links).
+@@ -1092,6 +1095,8 @@ export function ChatPage() {
+       )}
+       <ChatHeader
+         onHelp={v24 ? () => navigate('/help-now') : undefined}
++        onChats={v24 ? () => setChatsOpen(true) : undefined}
++        chatsKept={chats.length}
+         points="1,323"
+         /* Once a session is on the deck the card below carries the transport,
+            so a second play glyph in the header would be two controls for one
+@@ -1434,6 +1439,23 @@ export function ChatPage() {
+         </div>
+       )}
+ 
++      {v24 && chatsOpen && (
++        <ChatsV24
++          open={{ title: messages.find((m) => m.from === 'user' && m.text.trim())?.text ?? null }}
++          chats={chats}
++          onClose={() => setChatsOpen(false)}
++          onOpen={(id) => {
++            openChat(id)
++            setChatsOpen(false)
++          }}
++          onNew={() => {
++            reset([])
++            setChatsOpen(false)
++            navigate('/chat?state=empty', { replace: true })
++          }}
++        />
++      )}
++
+       {addOpen && (
+         <AddSheet
+           nextLabel={versions.length ? nextVersionLabel(versions[versions.length - 1].label) : draft.title}
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 791fdc1..43ae095 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -299,7 +299,8 @@ function HomePageBefore17() {
+     }
+     // An empty send still opens chat — there is nothing to carry, but the tap
+     // clearly meant "take me there".
+-    gate('/chat', text ? { ask: text } : undefined)
++    // v24 (J535): what is asked on Create starts a chat of its own; the one that was open is kept in Your chats.
++    gate('/chat', text ? (v24 ? { ask: text, fresh: true } : { ask: text }) : undefined)
+   }
+ 
+   function askAurelia(event: React.FormEvent) {
+@@ -565,6 +566,7 @@ function HomePageBefore17() {
+           ) : (
+           <h1
+             data-v13-hero-headline={v13 ? '' : undefined}
++            data-hero=""
+             className={`text-style-title-large relative text-text-primary ${
+               v13 ? 'mt-10 line-clamp-2 min-h-[2lh]' : identityHints ? 'mt-10' : 'mt-26'
+             }`}
+diff --git a/src/sim/scriptedSession.ts b/src/sim/scriptedSession.ts
+index 66a5b24..678583a 100644
+--- a/src/sim/scriptedSession.ts
++++ b/src/sim/scriptedSession.ts
+@@ -37,5 +37,7 @@ export function scriptedSession(messages: Message[]): ChatSessionValue {
+     openSession: noop,
+     nextMessageId: () => 0,
+     reset: noop,
++    chats: [],
++    openChat: noop,
+   }
+ }
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index f896507..8ee41ee 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -845,3 +845,23 @@ button.v17-light:active .v17-light-core {
+ :root[data-ui-version='24']:not([data-admin]) :is(.text-\[26px\], .text-\[28px\]) { font-size: var(--text-28); line-height: var(--text-28--line-height); }
+ :root[data-ui-version='24']:not([data-admin]) :is(.text-\[30px\], .text-\[32px\], .text-\[34px\]) { font-size: var(--text-32); line-height: var(--text-32--line-height); }
+ :root[data-ui-version='24']:not([data-admin]) :is(.text-\[40px\], .text-\[44px\]) { font-size: var(--text-40); line-height: var(--text-40--line-height); }
++
++/* Design v24 (J535): the type roles on a phone, from a second audit by role (the first one, J533, only moved sizes
++   onto the scale, which nobody could see). The rules, each a common mobile convention (Apple's and Material's type
++   ramps agree on them):
++   1. Nothing to read is under 12px. 10px was used for content on several screens.
++   2. No light weight under 20px: thin letters at 12 to 16px read badly on a phone. Regular is the floor.
++   3. A sentence that describes something is 14px, not 12. 12 is for captions and tab labels only.
++   4. Every screen's title is the same: 28 / 36, semibold. They were 24, some regular and some semibold. Create's
++      line over its field is a greeting, not a title, and keeps its size so it stays on one line.
++   5. A section's label is 14 / 20 semibold, so it reads as a heading and not as a caption.
++   6. The sentence under a title is smaller than the title: 24 / 32 regular (it was 32 semibold, larger than the title).
++   The staging bar is not part of the app and keeps its own size. */
++@media (max-width: 1023.98px) {
++  :root[data-ui-version='24']:not([data-admin]) .u-page :is(.text-style-caption, .text-style-caption-light, .text-\[10px\]) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
++  :root[data-ui-version='24']:not([data-admin]) .u-page :is(.font-light, .text-style-body-light, .text-style-body-small-light, .text-style-label-light, .text-style-caption-light) { font-weight: 400; }
++  :root[data-ui-version='24']:not([data-admin]) .u-page :is(.text-style-label-light, .text-style-body-small-light) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
++  :root[data-ui-version='24']:not([data-admin]) .u-page h1:is(.text-style-title-large, .text-style-title-large-regular, .text-\[24px\]):not([data-hero]) { font-size: var(--text-28); line-height: var(--text-28--line-height); font-weight: 600; }
++  :root[data-ui-version='24']:not([data-admin]) .u-page h2.text-style-label { font-size: var(--text-14); line-height: var(--text-14--line-height); font-weight: 600; }
++  :root[data-ui-version='24']:not([data-admin]) .u-page [data-v23-sentence] { font-size: var(--text-24); line-height: var(--text-24--line-height); font-weight: 400; }
++}
+diff --git a/src/v24/ChapterV24.tsx b/src/v24/ChapterV24.tsx
+index 98f0618..8a804ba 100644
+--- a/src/v24/ChapterV24.tsx
++++ b/src/v24/ChapterV24.tsx
+@@ -117,7 +117,7 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
+         </div>
+         <div className="min-w-0 flex-1">
+           <h1 className="text-style-title text-text-primary">{practice.name}</h1>
+-          <p className="text-style-label-regular mt-2 text-text-secondary">{practice.what}</p>
++          <p className="text-style-body-small mt-2 text-text-secondary">{practice.what}</p>
+         </div>
+       </div>
+ 
+@@ -159,7 +159,7 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
+             Finish now
+           </button>
+         )}
+-        {practice.stop && !ended && <p className="text-style-label-regular mt-12 text-text-secondary">{practice.stop}</p>}
++        {practice.stop && !ended && <p className="text-style-body-small mt-12 text-text-secondary">{practice.stop}</p>}
+       </div>
+ 
+       {ended &&
+diff --git a/src/v24/ChatsV24.tsx b/src/v24/ChatsV24.tsx
+new file mode 100644
+index 0000000..5ecdf2d
+--- /dev/null
++++ b/src/v24/ChatsV24.tsx
+@@ -0,0 +1,57 @@
++import { Plus, X } from 'lucide-react'
++import { useEffect } from 'react'
++import { createPortal } from 'react-dom'
++import type { ChatKept } from '../chat/ChatSessionContext'
++
++const when = (at: number, now = Date.now()) => {
++  const min = Math.floor((now - at) / 60_000)
++  if (min < 1) return 'Just now'
++  if (min < 60) return `${min} min ago`
++  const h = Math.floor(min / 60)
++  return h < 24 ? `${h} h ago` : `${Math.floor(h / 24)} d ago`
++}
++
++/**
++ * Design 24 (J535): the person's conversations. The open one first, then the ones kept, newest first; a tap goes to
++ * one, with its thread and its session as they were left. New chat starts another and keeps this one. Design 8's
++ * sheet and rows; through a portal, as every sheet (CLAUDE.md).
++ */
++export function ChatsV24({ open, chats, onOpen, onNew, onClose }: { open: { title: string | null }; chats: ChatKept[]; onOpen: (id: number) => void; onNew: () => void; onClose: () => void }) {
++  useEffect(() => {
++    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
++    document.addEventListener('keydown', key)
++    return () => document.removeEventListener('keydown', key)
++  }, [onClose])
++  return createPortal(
++    <div data-v24-chats="" className="fixed inset-0 z-50 flex items-end justify-center lg:items-center">
++      <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/30" />
++      <div role="dialog" aria-modal="true" aria-labelledby="v24-chats-title" className="relative flex max-h-[88dvh] w-full max-w-[520px] flex-col rounded-t-24 bg-surface-default px-20 pb-24 pt-16 text-text-primary lg:rounded-24">
++        <div className="flex items-start justify-between gap-12">
++          <h2 id="v24-chats-title" className="text-style-title-large text-text-primary">Your chats</h2>
++          <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><X size={18} aria-hidden="true" /></button>
++        </div>
++        <ul className="mt-16 flex min-h-0 flex-1 flex-col overflow-y-auto">
++          <li>
++            <div data-v24-chat="open" aria-current="true" className="flex min-h-[56px] items-center gap-12">
++              <span className="text-style-body min-w-0 flex-1 truncate text-text-primary">{open.title ?? 'New chat'}</span>
++              <span className="text-style-body-small shrink-0 text-text-secondary">Open now</span>
++            </div>
++          </li>
++          {chats.map((c) => (
++            <li key={c.id} className="border-t border-border-subtle">
++              <button type="button" data-v24-chat="kept" onClick={() => onOpen(c.id)} className="u-press flex min-h-[56px] w-full items-center gap-12 text-left">
++                <span className="text-style-body min-w-0 flex-1 truncate text-text-primary">{c.title}</span>
++                <span className="text-style-body-small shrink-0 text-text-secondary">{when(c.at)}</span>
++              </button>
++            </li>
++          ))}
++        </ul>
++        <button type="button" data-v24-chat-new="" onClick={onNew} className="v8-cta text-style-body u-press mt-16 flex min-h-[52px] w-full items-center justify-center gap-8 rounded-full font-medium">
++          <Plus size={18} aria-hidden="true" />
++          New chat
++        </button>
++      </div>
++    </div>,
++    document.body,
++  )
++}
+diff --git a/src/v24/MoreV24.tsx b/src/v24/MoreV24.tsx
+index 5a6146e..cb78906 100644
+--- a/src/v24/MoreV24.tsx
++++ b/src/v24/MoreV24.tsx
+@@ -83,7 +83,7 @@ export function ReminderRowV24({ journey }: { journey: Journey }) {
+             </button>
+           ))}
+           <button type="button" data-v24-time="none" data-v24-clear="" onClick={() => { writeReminder(null); setState(readReminder()) }} className="text-style-body-small u-press min-h-[44px] px-12 text-text-secondary">None</button>
+-          <p className="text-style-label-regular w-full text-text-secondary">A new time gives a new calendar file. Remove the old one in your calendar.</p>
++          <p className="text-style-body-small w-full text-text-secondary">A new time gives a new calendar file. Remove the old one in your calendar.</p>
+         </div>
+       )}
+     </div>
+diff --git a/src/v24/NextChapterV24.tsx b/src/v24/NextChapterV24.tsx
+index 4dc184f..ff5519c 100644
+--- a/src/v24/NextChapterV24.tsx
++++ b/src/v24/NextChapterV24.tsx
+@@ -38,8 +38,8 @@ export function NextChapterV24({ journey, at }: { journey: Journey; at: 'progres
+         <img src={photo} alt="" className="size-64 shrink-0 rounded-16 object-cover" />
+         <div className="min-w-0 flex-1">
+           <p className="text-style-body">Chapter {next.n} · {name}</p>
+-          <p data-v24-why="" className="text-style-label-regular mt-2 text-gold-100">{carry ? leftV24(next.minutes * 60 - next.at) : [`${next.minutes} min`, next.why].filter(Boolean).join(' · ')}</p>
+-          {next.n === 1 && !carry && <p data-v24-chapter-is="" className="text-style-label-regular mt-2 text-gold-100">{CHAPTER_IS}</p>}
++          <p data-v24-why="" className="text-style-body-small mt-2 text-gold-100">{carry ? leftV24(next.minutes * 60 - next.at) : [`${next.minutes} min`, next.why].filter(Boolean).join(' · ')}</p>
++          {next.n === 1 && !carry && <p data-v24-chapter-is="" className="text-style-body-small mt-2 text-gold-100">{CHAPTER_IS}</p>}
+         </div>
+       </div>
+       <button type="button" data-v24-play="" data-v24-clear="" onClick={() => begin(carry ? next.minutes : undefined)} className="v8-cta text-style-body u-press mt-12 flex min-h-[52px] w-full items-center justify-center gap-8 rounded-full font-medium">
+diff --git a/src/v24/chats.test.tsx b/src/v24/chats.test.tsx
+new file mode 100644
+index 0000000..3015f0e
+--- /dev/null
++++ b/src/v24/chats.test.tsx
+@@ -0,0 +1,46 @@
++// @vitest-environment jsdom
++import { act, renderHook } from '@testing-library/react'
++import type { ReactNode } from 'react'
++import { describe, expect, it } from 'vitest'
++import { AudioPlayerProvider } from '../audio/AudioPlayerContext'
++import { ChatSessionProvider, useChatSession } from '../chat/ChatSessionContext'
++import type { Message } from '../chat/thread'
++
++const wrapper = ({ children }: { children: ReactNode }) => <AudioPlayerProvider><ChatSessionProvider>{children}</ChatSessionProvider></AudioPlayerProvider>
++const say = (id: number, from: Message['from'], text: string): Message => ({ id, from, at: 1000 + id, text })
++
++describe('J535: more than one chat', () => {
++  it('keeps the chat that was open when another starts, and goes back to it as it was left', () => {
++    const { result } = renderHook(() => useChatSession(), { wrapper })
++    // The demo thread is not the person's: starting a chat does not keep it.
++    act(() => result.current.reset([]))
++    expect(result.current.chats).toHaveLength(0)
++    act(() => result.current.setMessages([say(1, 'user', 'I can’t sleep well.'), say(2, 'aurelia', 'That is the pattern I would build against.')]))
++    act(() => result.current.reset([]))
++    expect(result.current.chats.map((c) => c.title)).toEqual(['I can’t sleep well.'])
++    expect(result.current.messages).toEqual([])
++    act(() => result.current.setMessages([say(1, 'user', 'I’m stressed.'), say(2, 'aurelia', 'Let us take the edge off.')]))
++    const first = result.current.chats[0].id
++    act(() => result.current.openChat(first))
++    expect(result.current.messages.map((m) => m.text)).toEqual(['I can’t sleep well.', 'That is the pattern I would build against.'])
++    expect(result.current.chats.map((c) => c.title)).toEqual(['I’m stressed.'])
++  })
++  it('does not keep a chat nobody answered, or an empty one', () => {
++    const { result } = renderHook(() => useChatSession(), { wrapper })
++    act(() => result.current.reset([]))
++    act(() => result.current.reset([]))
++    act(() => result.current.setMessages([say(1, 'user', 'hello')]))
++    act(() => result.current.reset([]))
++    expect(result.current.chats).toHaveLength(0)
++  })
++  it('never lists one chat twice', () => {
++    const { result } = renderHook(() => useChatSession(), { wrapper })
++    act(() => result.current.reset([]))
++    act(() => result.current.setMessages([say(1, 'user', 'one'), say(2, 'aurelia', 'ok')]))
++    act(() => result.current.reset([]))
++    const id = result.current.chats[0].id
++    act(() => result.current.openChat(id))
++    act(() => result.current.reset([]))
++    expect(result.current.chats.map((c) => c.id)).toEqual([id])
++  })
++})
+diff --git a/src/v24/j528.test.tsx b/src/v24/j528.test.tsx
+index 81ea7b8..efaabb6 100644
+--- a/src/v24/j528.test.tsx
++++ b/src/v24/j528.test.tsx
+@@ -115,3 +115,25 @@ describe('v24 (J534): the ready-made first messages are offered where a chat sta
+     expect(read('src/components/chat/ChatComposer.tsx')).toContain("offer !== 'ready'")
+   })
+ })
++
++describe('v24 (J535): type roles on a phone', () => {
++  const css = read('src/styles/motion.css')
++  const at = css.indexOf('Design v24 (J535)')
++  const block = css.slice(at)
++  it('is for phones, the consumer app and design 24 only', () => {
++    expect(at).toBeGreaterThan(0)
++    expect(block).toContain('@media (max-width: 1023.98px)')
++    const rules = block.split('\n').filter((l) => l.includes('{') && l.includes('font-'))
++    expect(rules.length).toBe(6)
++    for (const r of rules) expect(r).toContain(":root[data-ui-version='24']:not([data-admin]) .u-page ")
++  })
++  it('keeps nothing under 12px, no light weight on small text, one title for every screen', () => {
++    expect(block).toMatch(/\.text-style-caption, \.text-style-caption-light, \.text-\\\[10px\\\]\) \{ font-size: var\(--text-12\)/)
++    expect(block).toMatch(/\.font-light, [^)]*\) \{ font-weight: 400; \}/)
++    expect(block).toMatch(/h1:is\([^)]*\):not\(\[data-hero\]\) \{ font-size: var\(--text-28\); line-height: var\(--text-28--line-height\); font-weight: 600; \}/)
++    expect(block).toMatch(/h2\.text-style-label \{ font-size: var\(--text-14\)/)
++  })
++  it('writes sentences and meta lines of design 24’s own parts at 14, not 12', () => {
++    for (const f of ['NextChapterV24.tsx', 'ChapterV24.tsx', 'CareV24.tsx', 'MoreV24.tsx']) expect(read(`src/v24/${f}`), f).not.toMatch(/text-style-label-(regular|light)/)
++  })
++})

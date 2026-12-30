@@ -1,7 +1,9 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J534** · updated 25 Dec 2026
+**Covers up to J535** · updated 25 Dec 2026
 
+- **J535 / U409 (a change nobody can see is not a fix):** when asked to tidy how something looks, show a before and after picture and say plainly if the change is only in the numbers. Type on a phone is judged by role (title, section label, body, secondary, caption), not by whether a size is on the scale.
+- **J535 (chats):** `reset()` in `ChatSessionContext` now keeps the open conversation; do not add another store for threads. Chats live in memory only.
 - **J534 / U408 (check the path a person takes):** a feature is checked from where a person really starts, not by opening its page directly. A chat starts on Create or from the floating ask; `/chat` opened by hand is not that path.
 - **J533 / U407 (think as head of product):** question a recorded decision when the product has moved past it: “one journey” was right for five chapters in design 4 and wrong once a person can have many chats about different needs. A plan belongs to a need, not to the first chat. When a screen shows one number for a person, ask what happens with ten.
 - **J533 (look):** design 24’s radius and text are remapped in one place (`motion.css`, `:not([data-admin])`); do not type radii or sizes per component to match it. `radius/20` and `radius/40` must be added in Figma.

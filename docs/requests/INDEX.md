@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J535 | 2026-12-30 | [Design v24: multi chat and type roles](J535-v24-multi-chat-and-type-roles.md) | The product owner | U409 |
 | J534 | 2026-12-30 | [Design v24: starters where a chat starts](J534-v24-starters-where-a-chat-starts.md) | The product owner | U408 |
 | J533 | 2026-12-30 | [Design v24: rounder, tidied text, plans by need](J533-v24-rounder-tidied-text-plans-by-need.md) | The product owner | U407 |
 | J532 | 2026-12-30 | [AI brain: the engineering fixes](J532-ai-brain-engineering-fixes.md) | The product owner | U406 |
