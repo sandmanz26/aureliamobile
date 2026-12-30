@@ -4,7 +4,7 @@ import { readJson, writeJson } from '../lib/storage'
 import { DISCOVER_LAYOUTS } from './discoverLab'
 
 /**
- * The review panel of design 24 (J539): a few looks to compare, switchable from any page, and a text of the
+ * The review panel of design 24 (J539): looks to compare, the content and its order always the same, switchable from any page, and a text of the
  * choices to copy and send. A tool for choosing on staging; each control goes away when its choice is made.
  * `now` is always the app as it is, so with every control on `now` nothing changes.
  */
@@ -14,9 +14,11 @@ export const LOOK_CONTROLS = [
     label: 'Progress page',
     options: [
       { id: 'now', label: 'Now', about: 'Text and a line on the page ground.' },
-      { id: 'cards', label: 'A · Cards', about: 'Each part on its own white card with a soft shadow.' },
-      { id: 'warm', label: 'B · Warm', about: 'Cards, and the line in a gold wash with a filled area.' },
-      { id: 'dark', label: 'C · Dark top', about: 'The sentence and the line on espresso; the next chapter on a light card.' },
+      { id: 'sunrise', label: '1 · Sunrise', about: 'A gold sky behind the top; the rest on white cards.' },
+      { id: 'night', label: '2 · Night', about: 'The top on espresso, edge to edge; the next chapter overlaps it on a light card.' },
+      { id: 'bento', label: '3 · Tiles', about: 'Every part a tile; the three rows become tiles with their value large.' },
+      { id: 'editorial', label: '4 · Editorial', about: 'Led by type: a large sentence, small capitals, strong rules, no cards.' },
+      { id: 'glow', label: '5 · Glow', about: 'A warm glow behind the line, gold outlines, a deeper dark card.' },
     ],
   },
   {

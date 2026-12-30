@@ -119,7 +119,8 @@ describe('v24 (J534): the ready-made first messages are offered where a chat sta
 describe('v24 (J536): one text style for each kind of element, on a phone', () => {
   const css = read('src/styles/motion.css')
   const at = css.indexOf('Design v24 (J535')
-  const block = css.slice(at)
+  // The block ends where the next request's rules begin (J539 added rules after it).
+  const block = css.slice(at, css.indexOf('/* J539: a row that scrolls sideways'))
   const rule = (sel: string) => block.split('\n').find((l) => l.includes(`#root ${sel} {`)) ?? ''
   it('is for phones, the consumer app and design 24 only', () => {
     expect(at).toBeGreaterThan(0)

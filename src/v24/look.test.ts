@@ -12,22 +12,29 @@ describe('the review panel of design 24 (J539)', () => {
     expect(readLook()).toEqual(LOOK_NOW)
   })
   it('keeps a choice on the device and drops anything a control does not offer', () => {
-    setLook({ progress: 'warm', space: 'roomy' })
-    expect(readLook()).toMatchObject({ progress: 'warm', space: 'roomy', depth: 'now' })
-    expect(JSON.parse(localStorage.getItem('aurelia.v24.look') ?? '{}').progress).toBe('warm')
+    setLook({ progress: 'night', space: 'roomy' })
+    expect(readLook()).toMatchObject({ progress: 'night', space: 'roomy', depth: 'now' })
+    expect(JSON.parse(localStorage.getItem('aurelia.v24.look') ?? '{}').progress).toBe('night')
     expect(cleanLook({ progress: 'nonsense', depth: 'soft' })).toEqual({ ...LOOK_NOW, depth: 'soft' })
   })
   it('copies the page, the screen and every choice as plain text', () => {
-    const text = lookText({ ...LOOK_NOW, progress: 'cards' }, '/wellness', 402, 874)
-    expect(text.split('\n')).toEqual(['Aurelia look · design 24', 'page: /wellness', 'screen: 402 x 874', 'progress: cards (A · Cards)', 'space: now', 'depth: now', 'discover: now'])
+    const text = lookText({ ...LOOK_NOW, progress: 'bento' }, '/wellness', 402, 874)
+    expect(text.split('\n')).toEqual(['Aurelia look · design 24', 'page: /wellness', 'screen: 402 x 874', 'progress: bento (3 · Tiles)', 'space: now', 'depth: now', 'discover: now'])
   })
   it('has a rule in the stylesheet for every look that is CSS only, on design 24 and outside the admin', () => {
     const css = read('src/styles/motion.css')
     for (const c of LOOK_CONTROLS) {
       if (c.key === 'discover') continue
-      for (const o of c.options) if (o.id !== 'now' && o.id !== 'cards') expect(css, `${c.key}:${o.id}`).toContain(`[data-v24-${c.key}='${o.id}']`)
+      for (const o of c.options) if (o.id !== 'now') expect(css, `${c.key}:${o.id}`).toContain(`[data-v24-${c.key}='${o.id}']`)
     }
     for (const m of css.matchAll(/^.*\[data-v24-(?:progress|space|depth)[^{]*\{/gm)) expect(m[0], m[0].slice(0, 60)).toMatch(/\[data-ui-version='24'\].*:not\(\[data-admin\]\)/)
+  })
+  it('has five looks for Progress, and none of them hides or reorders a part of the page', () => {
+    expect(LOOK_CONTROLS[0].options.map((o) => o.id)).toEqual(['now', 'sunrise', 'night', 'bento', 'editorial', 'glow'])
+    const css = read('src/styles/motion.css')
+    const rules = [...css.matchAll(/^.*\[data-v24-progress=[^{]*\{[^}]*\}/gm)].map((m) => m[0])
+    expect(rules.length).toBeGreaterThan(30)
+    for (const rule of rules) expect(rule, rule.slice(0, 80)).not.toMatch(/display:\s*none|visibility:\s*hidden/)
   })
   it('is opened from the bar that is on every page, and only on design 24', () => {
     const bar = read('src/versions/StagingBar.tsx')
