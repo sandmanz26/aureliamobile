@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J541 | 2026-12-31 | [Design v24: four Discover looks, same structure](J541-v24-discover-four-looks-same-structure.md) | The product owner | U415 |
 | J540 | 2026-12-31 | [Design v24: five Progress looks, same structure](J540-v24-progress-five-looks-same-structure.md) | The product owner | U414 |
 | J539 | 2026-12-30 | [Design v24: review panel, Progress looks, spacing](J539-v24-look-panel-progress-looks-spacing.md) | The product owner | U413 |
 | J538 | 2026-12-30 | [Design v24: four Discover layouts, hover fix](J538-v24-discover-four-layouts-hover-fix.md) | The product owner | U412 |

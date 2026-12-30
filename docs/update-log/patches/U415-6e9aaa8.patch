@@ -1,0 +1,554 @@
+commit 6e9aaa88a5a4650037dfe3c886fef23beb5ad867
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 23:51:50 2026 +0000
+
+    Design v24: four new looks for Discover, same content and order (U415)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/index.css b/src/index.css
+index e6b4e01..5fb52c6 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1,5 +1,6 @@
+ @import './styles/tokens.css';
+ @import './styles/motion.css';
++@import './styles/discover24.css';
+ @import './styles/versions.css';
+ @import './styles/desktop.css';
+ @import './admin/admin.css';
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index ce01ac8..3eecab3 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -55,8 +55,6 @@ const LIVE_DOTS: readonly [number, number][] = [
+ // v12 round six/seven: the composer that docks above the tab bar as the page scrolls, and the editorial Discover surface (lazy, staging only).
+ const ComposerV12 = lazy(() => import('../v12/ComposerV12'))
+ const DiscoverV12 = lazy(() => import('../v12/DiscoverV12'))
+-// v24 (J539): four other layouts of this page, for review.
+-const DiscoverLabV24 = lazy(() => import('../v24/DiscoverLabV24'))
+ 
+ /**
+  * Sessions in progress. The only shelf that carries a progress bar, because it
+@@ -255,7 +253,8 @@ export function ExplorePage() {
+   const v23 = useV23()
+   const v24 = useV24()
+   const layout = asLayout(useLook().discover)
+-  const lab = v24 && layout !== 'now' ? layout : null
++  // v24 (J540): a look is an attribute on the page; the content and its order are never changed by it.
++  const lookId = v24 && layout !== 'now' ? layout : undefined
+   const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20 || ui === 21 || ui === 22
+   const identityHints = v13 ? resolveIdentityAkpHints() : null
+ 
+@@ -322,6 +321,7 @@ export function ExplorePage() {
+   return (
+     <div
+       data-desk="library"
++      data-v24-discover={lookId}
+       className={
+         v13
+           ? 'relative -mb-72 -mt-[30px] min-h-dvh overflow-x-clip pb-[112px] pt-[30px] lg:mb-0 lg:mt-0 lg:pb-48 lg:pt-0'
+@@ -393,12 +393,6 @@ export function ExplorePage() {
+             onChange={(id) => setLook({ discover: id })}
+           />
+         )}
+-        {lab && (
+-          <Suspense fallback={<div className="min-h-[480px]" />}>
+-            <DiscoverLabV24 layout={lab} />
+-          </Suspense>
+-        )}
+-        {!lab && (<>
+         {v13 && <DiscoverSearchBarV13 />}
+ 
+         {/* Hero video banner — the one thing the app wants you to press today. */}
+@@ -687,7 +681,6 @@ export function ExplorePage() {
+             <SessionShelf shelf="impact" inlinePreview={v13} />
+           </section>
+         )}
+-        </>)}
+       </div>
+ 
+       {categoriesOpen && (
+diff --git a/src/styles/discover24.css b/src/styles/discover24.css
+new file mode 100644
+index 0000000..6ee56b9
+--- /dev/null
++++ b/src/styles/discover24.css
+@@ -0,0 +1,64 @@
++/*
++ * Discover on design 24: four looks of the page as it is (J540). Every rule starts with design 24, outside the
++ * admin, and the look's attribute on the page. No rule hides or reorders a section (tested). Colours are tokens.
++ */
++
++/* 1 · Gallery: large cards, deep corners and shadow, bigger headings, more air. */
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] [data-pg-section='discover.hero'] { border-radius: 32px; box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.45); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] section[data-pg-section] { margin-top: 48px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] section[data-pg-section] h2 { font-size: var(--text-24); line-height: var(--text-24--line-height); font-weight: 600; letter-spacing: -0.01em; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] section[data-pg-section] .overflow-x-auto { gap: 16px; padding-top: 4px; padding-bottom: 28px; margin-bottom: -24px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] section[data-pg-section] article { width: 288px; aspect-ratio: 4 / 5; border-radius: 32px; padding: 14px; box-shadow: 0 18px 32px -18px rgb(0 0 0 / 0.5); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] [data-pg-section='discover.journeys'] a.u-press { width: 288px; height: 360px; border-radius: 32px; box-shadow: 0 18px 32px -18px rgb(0 0 0 / 0.5); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] [data-pg-section='discover.community'] button[aria-pressed] { min-height: 44px; border-radius: 999px; padding-inline: 20px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] [data-pg-section='discover.creators'] a { width: 104px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] [data-pg-section='discover.creators'] a > span:first-child { width: 88px !important; height: 88px !important; box-shadow: 0 0 0 3px var(--color-background-default), 0 0 0 5px var(--color-gold-400); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] [data-pg-section='discover.creators'] .overflow-x-auto { padding-top: 8px; padding-inline-start: 26px; }
++
++/* 2 · Panels: every section on its own white panel; smaller cards, soft filled chips. */
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] [data-pg-section='discover.hero'] { border-radius: 32px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] section[data-pg-section] { margin-top: 16px; border-radius: 32px; background: var(--color-surface-default); padding: 20px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 28px -16px rgb(0 0 0 / 0.22); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] section[data-pg-section] h2 { font-weight: 600; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] section[data-pg-section] .overflow-x-auto { margin-inline: -20px; padding-inline: 20px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] section[data-pg-section] article { width: 196px; border-radius: 24px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] [data-pg-section='discover.journeys'] a.u-press { width: 196px; height: 264px; border-radius: 24px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] [data-pg-section='discover.community'] button[aria-pressed] { min-height: 44px; border-color: transparent; border-radius: 999px; background: var(--color-background-elevated); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] [data-pg-section='discover.community'] button[aria-pressed='true'] { background: var(--color-interactive-primary); color: var(--color-text-inverse); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] [data-pg-section='discover.creators'] a > span:first-child { box-shadow: 0 0 0 3px var(--color-surface-default), 0 0 0 4px var(--color-border-default); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] [data-pg-section='discover.creators'] .overflow-x-auto { padding-top: 6px; }
++
++/* 3 · Bands: sections on bands of colour from edge to edge. */
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.hero'] { border-radius: 32px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'],
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.creators'],
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.impact'] { margin-inline: -20px; border-radius: 40px; padding: 28px 20px; }
++@media (min-width: 1024px) {
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'],
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.creators'],
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.impact'] { margin-inline: -24px; padding-inline: 24px; }
++}
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'] { background: var(--color-espresso-900); color: var(--color-text-inverse); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'] h2 { color: var(--color-text-inverse); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'] :is(a, button).text-text-brand { color: var(--color-gold-300); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'] p { color: var(--color-gold-100); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'] button[aria-pressed] { min-height: 44px; border-radius: 999px; border-color: color-mix(in srgb, var(--color-gold-300) 55%, transparent); color: var(--color-text-inverse); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'] button[aria-pressed='true'] { border-color: var(--color-gold-400); background: var(--color-gold-400); color: var(--color-espresso-900); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.creators'] { background: var(--color-gold-100); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.creators'] a > span:first-child { box-shadow: 0 0 0 3px var(--color-gold-100), 0 0 0 5px var(--color-espresso-900); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.creators'] .overflow-x-auto { padding-top: 8px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.impact'] { background: var(--color-background-elevated); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] section[data-pg-section] h2 { font-weight: 600; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] section[data-pg-section] article { border-radius: 24px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.journeys'] a.u-press { border-radius: 24px; }
++
++/* 4 · Editorial: led by type. A rule over each section, small capitals, tabs for chips, squarer cards. */
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.hero'] { border-radius: 8px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] section[data-pg-section] { margin-top: 40px; border-top: 2px solid var(--color-text-primary); padding-top: 14px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] section[data-pg-section] h2 { font-size: var(--text-12); line-height: var(--text-12--line-height); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] section[data-pg-section] article { width: 268px; aspect-ratio: 4 / 3; border-radius: 8px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.journeys'] a.u-press { border-radius: 8px; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.community'] .overflow-x-auto:has(button[aria-pressed]) { gap: 20px; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: 0; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.community'] button[aria-pressed] { min-height: 44px; border-width: 0 0 2px; border-color: transparent; border-radius: 0; background: transparent; padding-inline: 0; color: var(--color-text-secondary); }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.community'] button[aria-pressed='true'] { border-color: var(--color-text-primary); color: var(--color-text-primary); font-weight: 600; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.creators'] a { align-items: flex-start; text-align: left; }
++:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.creators'] a > span:first-child { border-radius: 8px; }
+diff --git a/src/v24/DiscoverLabV24.tsx b/src/v24/DiscoverLabV24.tsx
+deleted file mode 100644
+index e839327..0000000
+--- a/src/v24/DiscoverLabV24.tsx
++++ /dev/null
+@@ -1,249 +0,0 @@
+-import { Play, Repeat2, Search, X } from 'lucide-react'
+-import { useState } from 'react'
+-import { Link } from 'react-router-dom'
+-import { useRecreateTarget } from '../chat/recreate'
+-import { Chip } from '../components/ui/Chip'
+-import { CoverImage } from '../components/ui/CoverImage'
+-import { PhotoCircle } from '../components/ui/PhotoCircle'
+-import { SessionGridCard } from '../components/ui/SessionGridCard'
+-import { trustedCreators } from '../lib/people'
+-import type { CategoryFilter, SessionRecord } from '../lib/sessions'
+-import { CATEGORY_FILTERS, PUBLISHED_SESSIONS, sessionsInCategory } from '../lib/sessions'
+-import { NEEDS, SHORT_MINUTES, forHour, matches, type DiscoverLayout } from './discoverLab'
+-
+-/**
+- * Discover on design 24, four layouts for review (J539). Each uses the catalogue as it is and design 8's tokens,
+- * text styles and parts. Nothing invented is shown: no play or recreate counts (v24's rule).
+- */
+-
+-const RING = 'conic-gradient(from 200deg, var(--color-gold-300), var(--color-blue-300), var(--color-gold-300))'
+-const SHELF = '-mx-20 mt-16 flex gap-12 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24'
+-const row = 'min-h-[44px]'
+-
+-const Heading = ({ children }: { children: string }) => <h2 className="text-style-title text-text-primary">{children}</h2>
+-
+-function Chips({ value, onChange }: { value: CategoryFilter; onChange: (c: CategoryFilter) => void }) {
+-  return (
+-    <div className="-mx-20 flex gap-8 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
+-      {CATEGORY_FILTERS.map((f) => (
+-        <Chip key={f} roomy label={f} active={f === value} onClick={() => onChange(f)} />
+-      ))}
+-    </div>
+-  )
+-}
+-
+-function Shelf({ sessions }: { sessions: SessionRecord[] }) {
+-  return (
+-    <div className={SHELF}>
+-      {sessions.map((s) => (
+-        <SessionGridCard key={s.slug} session={s} className="aspect-[228/303] w-[228px] shrink-0" />
+-      ))}
+-    </div>
+-  )
+-}
+-
+-function Grid({ sessions }: { sessions: SessionRecord[] }) {
+-  return (
+-    <div className="mt-16 grid grid-cols-2 gap-12 lg:grid-cols-4">
+-      {sessions.map((s) => (
+-        <SessionGridCard key={s.slug} session={s} />
+-      ))}
+-    </div>
+-  )
+-}
+-
+-function Makers() {
+-  return (
+-    <section className="mt-32">
+-      <Heading>People who make these</Heading>
+-      <div className="-mx-20 mt-16 flex gap-16 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
+-        {trustedCreators().map((c) => (
+-          <Link key={c.slug} to={`/profile/${c.slug}`} className={`${row} flex w-[92px] shrink-0 flex-col items-center gap-6 text-center`}>
+-            <PhotoCircle photo={c.photo} size={72} gradient={RING} alt={c.name} />
+-            <span className="text-style-body-small block w-full truncate font-medium text-text-primary">{c.name}</span>
+-          </Link>
+-        ))}
+-      </div>
+-    </section>
+-  )
+-}
+-
+-/** Play and Recreate as two buttons with words, under the picture, not over it. */
+-function Actions({ session }: { session: SessionRecord }) {
+-  const recreate = useRecreateTarget(session)
+-  return (
+-    <div className="mt-12 flex gap-8">
+-      <Link to={`/play/${session.slug}`} state={{ origin: 'community' }} className="v8-cta text-style-label flex min-h-[44px] flex-1 items-center justify-center gap-6 rounded-12 bg-button-primary-background px-16 text-button-primary-text">
+-        <Play size={14} fill="currentColor" aria-hidden="true" /> Play
+-      </Link>
+-      <Link to={recreate.to} state={recreate.state} className="text-style-label flex min-h-[44px] flex-1 items-center justify-center gap-6 rounded-12 border border-border-default px-16 text-text-primary">
+-        <Repeat2 size={14} aria-hidden="true" /> Recreate
+-      </Link>
+-    </div>
+-  )
+-}
+-
+-const meta = (s: SessionRecord) => `${s.author} · ${s.minutes} min · ${s.category}`
+-
+-/** 1 · By need: one question, five answers, then only what fits. */
+-function ByNeed() {
+-  const [need, setNeed] = useState<CategoryFilter>('All')
+-  const picked = NEEDS.find((n) => n.category === need)
+-  return (
+-    <>
+-      <p className="text-style-title-large text-text-primary">What do you need right now?</p>
+-      <div className="mt-16 grid grid-cols-2 gap-12 lg:grid-cols-5">
+-        {NEEDS.map((n, i) => {
+-          const cover = sessionsInCategory(n.category)[0]
+-          const on = n.category === need
+-          return (
+-            <button
+-              key={n.category}
+-              type="button"
+-              aria-pressed={on}
+-              data-v24-need={n.category}
+-              onClick={() => setNeed(on ? 'All' : n.category)}
+-              className={`relative flex min-h-[112px] flex-col justify-end overflow-hidden rounded-16 p-12 text-left text-text-inverse ${i === NEEDS.length - 1 ? 'col-span-2 lg:col-span-1 ' : ''}${on ? 'ring-2 ring-interactive-primary ring-offset-2' : ''}`}
+-            >
+-              {cover && <CoverImage photo={cover.photo} gradient={cover.gradient} width={360} height={240} />}
+-              <span className="text-style-body relative font-semibold">{n.label}</span>
+-              <span className="text-style-caption relative opacity-90">{n.line}</span>
+-            </button>
+-          )
+-        })}
+-      </div>
+-      <section className="mt-32">
+-        <Heading>{picked ? `For "${picked.label}"` : 'Or start with one of these'}</Heading>
+-        {picked ? <Grid sessions={sessionsInCategory(picked.category)} /> : <Shelf sessions={PUBLISHED_SESSIONS.filter((s) => s.shelves.includes('picked'))} />}
+-      </section>
+-      <Makers />
+-    </>
+-  )
+-}
+-
+-/** 2 · Feed: one large card at a time; what it is and who made it are read before anything is tapped. */
+-function Feed() {
+-  const [category, setCategory] = useState<CategoryFilter>('All')
+-  return (
+-    <>
+-      <Chips value={category} onChange={setCategory} />
+-      <div key={category} className="u-fade mt-16 grid gap-32 lg:grid-cols-2 lg:gap-24">
+-        {sessionsInCategory(category).map((s) => (
+-          <article key={s.slug} data-v24-feed-card="">
+-            <Link to={`/session/${s.slug}`} aria-label={`Open ${s.title}`} className="relative block aspect-[16/10] min-h-[44px] overflow-hidden rounded-24">
+-              <CoverImage photo={s.photo} gradient={s.gradient} width={760} height={480} scrim={false} />
+-            </Link>
+-            <h3 className="text-style-title mt-12 text-text-primary">{s.title}</h3>
+-            <p className="text-style-body-small mt-4 line-clamp-2 text-text-secondary">{s.summary}</p>
+-            <p className="text-style-caption mt-8 flex items-center gap-6 text-text-secondary">
+-              <PhotoCircle photo={s.authorPhoto} size={20} gradient={RING} alt="" />
+-              {meta(s)}
+-            </p>
+-            <Actions session={s} />
+-          </article>
+-        ))}
+-      </div>
+-    </>
+-  )
+-}
+-
+-/** 3 · Search: a field, the categories, and a tight list. The whole catalogue on about two screens. */
+-function Find() {
+-  const [typed, setTyped] = useState('')
+-  const [category, setCategory] = useState<CategoryFilter>('All')
+-  const found = sessionsInCategory(category).filter((s) => matches(s, typed))
+-  return (
+-    <>
+-      <label className="flex min-h-[48px] items-center gap-8 rounded-16 border border-border-default bg-surface-default px-16">
+-        <Search size={18} className="shrink-0 text-icon-default" aria-hidden="true" />
+-        <input
+-          value={typed}
+-          onChange={(e) => setTyped(e.target.value)}
+-          placeholder="A title, a person, a feeling"
+-          aria-label="Search sessions"
+-          data-v24-search=""
+-          className="text-style-body min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-secondary"
+-        />
+-        {typed && (
+-          <button type="button" aria-label="Clear" onClick={() => setTyped('')} className="-mr-12 flex size-44 items-center justify-center text-icon-default">
+-            <X size={16} />
+-          </button>
+-        )}
+-      </label>
+-      <div className="mt-12">
+-        <Chips value={category} onChange={setCategory} />
+-      </div>
+-      <p className="text-style-caption mt-16 text-text-secondary" aria-live="polite">
+-        {found.length === 1 ? '1 session' : `${found.length} sessions`}
+-      </p>
+-      <ul className="mt-8 lg:grid lg:grid-cols-2 lg:gap-x-24">
+-        {found.map((s) => (
+-          <li key={s.slug} data-v24-find-row="" className="flex items-center gap-12 border-b border-border-default py-8">
+-            <Link to={`/session/${s.slug}`} className={`${row} flex min-w-0 flex-1 items-center gap-12`}>
+-              <span className="relative size-56 shrink-0 overflow-hidden rounded-12">
+-                <CoverImage photo={s.photo} gradient={s.gradient} width={120} height={120} scrim={false} />
+-              </span>
+-              <span className="min-w-0">
+-                <span className="text-style-body block truncate font-semibold text-text-primary">{s.title}</span>
+-                <span className="text-style-caption block truncate text-text-secondary">{meta(s)}</span>
+-              </span>
+-            </Link>
+-            <Link to={`/play/${s.slug}`} state={{ origin: 'community' }} aria-label={`Play ${s.title}`} className="flex size-44 shrink-0 items-center justify-center rounded-full bg-interactive-primary text-text-inverse">
+-              <Play size={14} fill="currentColor" />
+-            </Link>
+-          </li>
+-        ))}
+-      </ul>
+-      {found.length === 0 && <p className="text-style-body-small mt-16 text-text-secondary">Nothing matches. Try fewer words or another category.</p>}
+-    </>
+-  )
+-}
+-
+-/** 4 · For this hour: one pick for the time of day, then by how long there is. */
+-function ForThisHour() {
+-  const [hour] = useState(() => new Date().getHours())
+-  const { category, title } = forHour(hour)
+-  const fits = sessionsInCategory(category)
+-  const pick = fits[0]
+-  const rest = PUBLISHED_SESSIONS.filter((s) => s.slug !== pick?.slug)
+-  return (
+-    <>
+-      {pick && (
+-        <article data-v24-hour-pick={category}>
+-          <p className="text-style-label text-text-brand">{title}</p>
+-          <Link to={`/session/${pick.slug}`} aria-label={`Open ${pick.title}`} className="relative mt-8 flex aspect-[362/244] min-h-[44px] flex-col justify-end overflow-hidden rounded-24 p-16 text-text-inverse lg:aspect-[960/360]">
+-            <CoverImage photo={pick.photo} gradient={pick.gradient} width={960} height={520} />
+-            <span className="text-style-title-large relative">{pick.title}</span>
+-            <span className="text-style-body-small relative mt-4 line-clamp-2 opacity-90">{pick.summary}</span>
+-            <span className="text-style-caption relative mt-8 opacity-90">{meta(pick)}</span>
+-          </Link>
+-          <Actions session={pick} />
+-        </article>
+-      )}
+-      <section className="mt-32">
+-        <Heading>{`More for ${category.toLowerCase()}`}</Heading>
+-        <Shelf sessions={fits.slice(1)} />
+-      </section>
+-      <section className="mt-32">
+-        <Heading>{`${SHORT_MINUTES} minutes or less`}</Heading>
+-        <Shelf sessions={rest.filter((s) => s.minutes <= SHORT_MINUTES)} />
+-      </section>
+-      <section className="mt-32">
+-        <Heading>When there is time</Heading>
+-        <Shelf sessions={rest.filter((s) => s.minutes > SHORT_MINUTES && s.category !== category)} />
+-      </section>
+-      <Makers />
+-    </>
+-  )
+-}
+-
+-export default function DiscoverLabV24({ layout }: { layout: Exclude<DiscoverLayout, 'now'> }) {
+-  return (
+-    <div data-v24-discover={layout}>
+-      {layout === 'need' && <ByNeed />}
+-      {layout === 'feed' && <Feed />}
+-      {layout === 'find' && <Find />}
+-      {layout === 'time' && <ForThisHour />}
+-    </div>
+-  )
+-}
+diff --git a/src/v24/DiscoverSwitchV24.tsx b/src/v24/DiscoverSwitchV24.tsx
+index f717d37..5b074f7 100644
+--- a/src/v24/DiscoverSwitchV24.tsx
++++ b/src/v24/DiscoverSwitchV24.tsx
+@@ -1,14 +1,14 @@
+ import { DISCOVER_LAYOUTS, type DiscoverLayout } from './discoverLab'
+ 
+ /**
+- * The review switcher over Discover on design 24 (J539): the page as it is and four other layouts. A tool for
++ * The review switcher over Discover on design 24 (J539): the page as it is and four looks of it (same content, same order). A tool for
+  * choosing, on staging; it goes away when one layout is chosen.
+  */
+ export function DiscoverSwitchV24({ value, onChange }: { value: DiscoverLayout; onChange: (id: DiscoverLayout) => void }) {
+   const about = DISCOVER_LAYOUTS.find((l) => l.id === value)?.about
+   return (
+     <div data-v24-discover-switch="" className="mb-24 rounded-16 border border-dashed border-border-default p-12">
+-      <p className="text-style-caption text-text-secondary">Review · Discover layouts</p>
++      <p className="text-style-caption text-text-secondary">Review · Discover looks</p>
+       <div role="group" aria-label="Discover layout" className="-mx-12 mt-8 flex gap-8 overflow-x-auto px-12">
+         {DISCOVER_LAYOUTS.map((l) => (
+           <button
+diff --git a/src/v24/discoverLab.test.ts b/src/v24/discoverLab.test.ts
+index a9bbb96..068bca9 100644
+--- a/src/v24/discoverLab.test.ts
++++ b/src/v24/discoverLab.test.ts
+@@ -1,39 +1,42 @@
+-import { readFileSync } from 'node:fs'
++import { existsSync, readFileSync } from 'node:fs'
+ import { resolve } from 'node:path'
+ import { describe, expect, it } from 'vitest'
+-import { PUBLISHED_SESSIONS, sessionsInCategory } from '../lib/sessions'
+-import { DISCOVER_LAYOUTS, NEEDS, asLayout, forHour, matches } from './discoverLab'
++import { DISCOVER_LAYOUTS, asLayout } from './discoverLab'
+ 
+-const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
++const root = resolve(__dirname, '../..')
++const read = (p: string) => readFileSync(resolve(root, p), 'utf8')
++const css = read('src/styles/discover24.css').replace(/\/\*[\s\S]*?\*\//g, '')
++/** Every rule as [selectors, body], with the media wrapper taken off. */
++const rules = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]] as const)
++const looks = DISCOVER_LAYOUTS.map((l) => l.id).filter((id) => id !== 'now')
+ 
+-describe('Discover layouts on design 24 (J539)', () => {
+-  it('offers the page as it is and four others, and reads anything unknown as the page as it is', () => {
+-    expect(DISCOVER_LAYOUTS.map((l) => l.id)).toEqual(['now', 'need', 'feed', 'find', 'time'])
+-    expect(asLayout('feed')).toBe('feed')
+-    expect(asLayout('nonsense')).toBe('now')
++describe('Discover looks on design 24 (J540)', () => {
++  it('offers the page as it is and four looks, and reads anything unknown as the page as it is', () => {
++    expect(DISCOVER_LAYOUTS.map((l) => l.id)).toEqual(['now', 'gallery', 'panels', 'bands', 'editorial'])
++    expect(asLayout('bands')).toBe('bands')
++    expect(asLayout('feed')).toBe('now')
++    for (const l of DISCOVER_LAYOUTS) expect(l.about.length, l.id).toBeGreaterThan(10)
+   })
+-  it('has sessions behind every need', () => {
+-    for (const n of NEEDS) expect(sessionsInCategory(n.category).length, n.label).toBeGreaterThan(0)
++  it('has rules for every look, each for design 24, outside the admin, under the look on the page', () => {
++    expect(rules.length).toBeGreaterThan(40)
++    for (const id of looks) expect(rules.filter(([s]) => s.includes(`[data-v24-discover='${id}']`)).length, id).toBeGreaterThan(7)
++    for (const [selectors] of rules) for (const s of selectors.split(',\n')) {
++      expect(s.trim(), s.trim().slice(0, 90)).toMatch(/^:root\[data-ui-version='24'\]:not\(\[data-admin\]\) #root \[data-v24-discover='(gallery|panels|bands|editorial)'\]/)
++    }
+   })
+-  it('picks a category for every hour of the day', () => {
+-    expect(forHour(7).category).toBe('Energy')
+-    expect(forHour(13).category).toBe('Meditations')
+-    expect(forHour(19).category).toBe('Calm')
+-    expect(forHour(23).category).toBe('Sleep')
+-    expect(forHour(2).category).toBe('Sleep')
++  it('never hides or reorders a part of the page, and types no colour by hand', () => {
++    for (const [s, body] of rules) expect(body, s.slice(0, 90)).not.toMatch(/display:\s*none|visibility:\s*hidden|(^|[;\s])order:|content:/)
++    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
+   })
+-  it('searches the title, the maker, the category and the tags, every word', () => {
+-    const s = PUBLISHED_SESSIONS[0]
+-    expect(matches(s, '')).toBe(true)
+-    expect(matches(s, s.title.toUpperCase())).toBe(true)
+-    expect(matches(s, `${s.author.split(' ')[0]} ${s.category}`)).toBe(true)
+-    expect(matches(s, 'zzzz')).toBe(false)
++  it('is one page: the look is an attribute, and the layouts that changed the content are gone', () => {
++    const page = read('src/pages/ExplorePage.tsx')
++    expect(page).toContain('data-v24-discover={lookId}')
++    expect(page).toContain("const lookId = v24 && layout !== 'now' ? layout : undefined")
++    expect(page).not.toContain('DiscoverLabV24')
++    expect(existsSync(resolve(root, 'src/v24/DiscoverLabV24.tsx'))).toBe(false)
++    expect(read('src/index.css')).toContain("@import './styles/discover24.css';")
+   })
+-  it('shows no invented count in the new layouts', () => {
+-    expect(read('src/v24/DiscoverLabV24.tsx')).not.toMatch(/\.plays\b|\.recreated\b|categoryLabel|\.description\b/)
++  it('shows no invented count beside a category on design 24', () => {
+     expect(read('src/pages/ExplorePage.tsx')).toContain('label={v24 ? filter : categoryLabel(filter)}')
+   })
+-  it('keeps cards and chips still on hover inside a row that scrolls sideways', () => {
+-    expect(read('src/styles/motion.css')).toMatch(/\.overflow-x-auto :is\(\.u-lift, \.u-press\):hover \{\s*transform: none/)
+-  })
+ })
+diff --git a/src/v24/discoverLab.ts b/src/v24/discoverLab.ts
+index dcef5e1..b11624f 100644
+--- a/src/v24/discoverLab.ts
++++ b/src/v24/discoverLab.ts
+@@ -1,49 +1,17 @@
+-import type { Category, SessionRecord } from '../lib/sessions'
+-
+ /**
+- * Discover on design 24, four ways to lay it out, for review (J539). Pure rules here; the screens are in
+- * `DiscoverLabV24.tsx`. `now` is the page as it is.
++ * Discover on design 24: four looks of the page as it is, for review (J540; they replace the four layouts of J538,
++ * which changed the content). A look never hides, adds or reorders a section: it is an attribute on the page
++ * (`data-v24-discover`) and rules in `src/styles/discover24.css`. `now` is the page with no attribute.
+  */
+ export const DISCOVER_LAYOUTS = [
+   { id: 'now', label: 'Now', about: 'The page as it is.' },
+-  { id: 'need', label: '1 · By need', about: 'Start from what you need, then see only that.' },
+-  { id: 'feed', label: '2 · Feed', about: 'One big card at a time, with what it is and who made it.' },
+-  { id: 'find', label: '3 · Search', about: 'A search field and a tight list, like a music app.' },
+-  { id: 'time', label: '4 · For this hour', about: 'One pick for the time of day, then short and long ones.' },
++  { id: 'gallery', label: '1 · Gallery', about: 'Large cards with deep corners and shadow, bigger headings, more air.' },
++  { id: 'panels', label: '2 · Panels', about: 'Every section on its own white panel; smaller cards, soft filled chips.' },
++  { id: 'bands', label: '3 · Bands', about: 'Sections on bands of colour from edge to edge: espresso, gold, grey.' },
++  { id: 'editorial', label: '4 · Editorial', about: 'Led by type: a rule over each section, small capitals, tabs for chips, squarer cards.' },
+ ] as const
+ 
+ export type DiscoverLayout = (typeof DISCOVER_LAYOUTS)[number]['id']
+ 
+ /** The stored choice is part of the review panel's choices (`look.ts`); anything unknown is the page as it is. */
+ export const asLayout = (id: string): DiscoverLayout => (DISCOVER_LAYOUTS.some((l) => l.id === id) ? (id as DiscoverLayout) : 'now')
+-
+-/** The five categories of the catalogue, said as a need. Words only; the categories are the data's own. */
+-export const NEEDS: { category: Category; label: string; line: string }[] = [
+-  { category: 'Sleep', label: 'Sleep', line: 'Wind down and drift off' },
+-  { category: 'Calm', label: 'Calm down', line: 'When it is all too much' },
+-  { category: 'Energy', label: 'More energy', line: 'A lift without coffee' },
+-  { category: 'Meditations', label: 'Meditate', line: 'Guided, eyes closed' },
+-  { category: 'Music', label: 'Just music', line: 'Sound with no words' },
+-]
+-
+-/**
+- * Which category fits the hour. A fixed rule, an assumption, not learned from anyone: morning energy, daytime
+- * meditation, evening calm, night sleep.
+- */
+-export function forHour(hour: number): { category: Category; title: string } {
+-  if (hour >= 5 && hour < 11) return { category: 'Energy', title: 'For this morning' }
+-  if (hour >= 11 && hour < 17) return { category: 'Meditations', title: 'For this afternoon' }
+-  if (hour >= 17 && hour < 21) return { category: 'Calm', title: 'For this evening' }
+-  return { category: 'Sleep', title: 'For tonight' }
+-}
+-
+-/** Short is ten minutes or less. */
+-export const SHORT_MINUTES = 10
+-
+-/** Every word typed must be in the title, the maker, the category or a tag. Empty words match everything. */
+-export function matches(session: SessionRecord, typed: string): boolean {
+-  const words = typed.toLowerCase().split(/\s+/).filter(Boolean)
+-  if (!words.length) return true
+-  const hay = [session.title, session.author, session.category, ...session.tags].join(' ').toLowerCase()
+-  return words.every((w) => hay.includes(w))
+-}

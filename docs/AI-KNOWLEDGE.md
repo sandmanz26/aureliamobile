@@ -1,7 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J540** · updated 25 Dec 2026
+**Covers up to J541** · updated 25 Dec 2026
 
+- **J541 / U415:** Discover’s looks are CSS in `src/styles/discover24.css`, keyed on `data-v24-discover` on the page (ids in `src/v24/discoverLab.ts`); `DiscoverLabV24` is gone. Two sessions can work in one tree if each keeps to named files and the lead commits by path (`git commit -- <paths>`).
 - **J540 / U414 (what a variant is, the product owner, 31 Dec):** a variant of a page keeps its content and the order of its parts; only the drawing changes (surface, depth, type, shape). A layout that changes what the page holds is a different product idea, not a variant, and was rejected twice. When the product owner withdraws a message, undo it and return at once to the request before it; do not ask again what was already asked.
 - **J539 / U413 (the review panel):** looks to compare live in `src/v24/look.ts` (`LOOK_CONTROLS`, stored in `aurelia.v24.look`, put on the root as `data-v24-progress|space|depth`) with their CSS at the end of `motion.css`; the panel is `LookPanelV24`, opened from `StagingBar`. When the product owner pastes text that starts “Aurelia look · design 24”, those are their choices: build them in as the default and remove the control. To judge a look, measure the gaps between blocks after the entry animation has ended (a scaled block reads wrong).
 - **J538 / U412:** `overflow-x: auto` clips vertically too, so never move a thing on hover inside a sideways row (rule at the end of `motion.css`). Discover’s review layouts live in `src/v24/discoverLab.ts` and `DiscoverLabV24.tsx` (lazy); when one is chosen, remove the switcher and the others. Say which viewport a change applies to: the product owner reviews on desktop too, and J536’s text rules are under 1024px only.
