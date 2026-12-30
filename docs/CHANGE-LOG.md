@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-30 — Design v24: rounder corners, tidied text, one plan for each need (U407, J533)
+
+- `web_app` and `admin_cms`: design 24 only (staging); two radius tokens added to the snapshot for every branch's token file. `web_prod`: not touched. `mobile_app`: does not have the two tokens yet.
+
 ### 2026-12-30 — AI brain: the engineering fixes from the review (U406, J532)
 
 - `web_app` and `admin_cms`: the brain's generator, its pack, the app's reader and stores, design 24's chapter minutes, the generated safety rules (fields only), tests; and the mini backend (local only, never deployed). No screen looks different. `web_prod` and `mobile_app`: not touched.

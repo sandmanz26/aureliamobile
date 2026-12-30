@@ -1,0 +1,413 @@
+commit ed2ac4452529fb2383396618f2cfac6fb317130d
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 17:16:01 2026 +0000
+
+    Design v24: rounder corners with two new radius tokens, tidied text, and one plan for each need (U407)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/design-tokens/figma-export.json b/design-tokens/figma-export.json
+index 4fc05a1..19be871 100644
+--- a/design-tokens/figma-export.json
++++ b/design-tokens/figma-export.json
+@@ -40,7 +40,7 @@
+     },
+     "Aurelia Numbers": {
+       "spacing": { "2": 2, "4": 4, "6": 6, "8": 8, "10": 10, "12": 12, "14": 14, "16": 16, "20": 20, "24": 24, "28": 28, "32": 32, "40": 40, "48": 48, "56": 56, "64": 64, "80": 80, "96": 96, "112": 112, "128": 128 },
+-      "radius": { "0": 0, "2": 2, "4": 4, "8": 8, "12": 12, "16": 16, "24": 24, "32": 32, "full": 999 },
++      "radius": { "0": 0, "2": 2, "4": 4, "8": 8, "12": 12, "16": 16, "20": 20, "24": 24, "32": 32, "40": 40, "full": 999 },
+       "size": { "16": 16, "20": 20, "24": 24, "32": 32, "40": 40, "48": 48, "56": 56, "64": 64, "80": 80, "96": 96, "128": 128 },
+       "padding": { "xs": 8, "sm": 12, "md": 16, "lg": 24, "xl": 32 },
+       "margin": { "xs": 8, "sm": 12, "md": 16, "lg": 24, "xl": 32 }
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index d2f85b1..35d9599 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -914,6 +914,11 @@ function RailFooter({ onNavigate }: { onNavigate?: () => void }) {
+ }
+ 
+ export function AdminLayout() {
++  // J533: design 24's rounder corners and tidied text are for the consumer app; the admin marks itself out of them.
++  useEffect(() => {
++    document.documentElement.setAttribute('data-admin', '')
++    return () => document.documentElement.removeAttribute('data-admin')
++  }, [])
+   const [open, setOpen] = useState(false)
+   const { pathname, search } = useLocation()
+   const nav2 = RELEASES.adminNav2
+diff --git a/src/designsystem/tokens.test.ts b/src/designsystem/tokens.test.ts
+index 8a8aeb3..5436b92 100644
+--- a/src/designsystem/tokens.test.ts
++++ b/src/designsystem/tokens.test.ts
+@@ -6,13 +6,13 @@ describe('design system tokens', () => {
+   const t = parseExport(raw)
+ 
+   it('counts the same variables the design-system history records', () => {
+-    // 255 since J521: the four dusk colours are in the snapshot and not in Figma yet (docs/DESIGN-SYSTEM-HISTORY.md).
+-    expect(t.total).toBe(255)
++    // 257 since J533 (radius 20 and 40, not in Figma yet); 255 since J521: the four dusk colours are in the snapshot and not in Figma yet (docs/DESIGN-SYSTEM-HISTORY.md).
++    expect(t.total).toBe(257)
+     expect(Object.fromEntries(t.collections.map((c) => [c.name, c.count]))).toEqual({
+       'Aurelia Brand': 72,
+       'Aurelia Primitives': 68,
+       'Aurelia Semantic': 33,
+-      'Aurelia Numbers': 50,
++      'Aurelia Numbers': 52,
+       'Aurelia Typography': 32,
+     })
+   })
+@@ -23,7 +23,8 @@ describe('design system tokens', () => {
+   })
+ 
+   it('keeps the radius scale closed and ordered', () => {
+-    expect(t.radius.map(([k]) => k)).toEqual(['0', '2', '4', '8', '12', '16', '24', '32', 'full'])
++    // 20 and 40 since J533: asked for by the product owner for design 24's rounder look; not in Figma yet.
++    expect(t.radius.map(([k]) => k)).toEqual(['0', '2', '4', '8', '12', '16', '20', '24', '32', '40', 'full'])
+   })
+ 
+   it('names what every semantic colour is for', () => {
+diff --git a/src/lib/journey.ts b/src/lib/journey.ts
+index 274bbea..18802d7 100644
+--- a/src/lib/journey.ts
++++ b/src/lib/journey.ts
+@@ -53,7 +53,8 @@ export interface Journey {
+ 
+ const KEY = 'aurelia.journey'
+ 
+-const schema = z.object({
++/** Exported for design 24's plans (J533): the plans a person is not on are kept in the same shape. */
++export const journeySchema = z.object({
+   goal: z.string().nullable(),
+   name: z.string(),
+   slug: z.string(),
+@@ -64,7 +65,7 @@ const schema = z.object({
+ })
+ 
+ export function readJourney(): Journey | null {
+-  return readJson<Journey | null>(KEY, schema.nullable(), null)
++  return readJson<Journey | null>(KEY, journeySchema.nullable(), null)
+ }
+ 
+ /**
+@@ -78,6 +79,12 @@ export function startJourney(start: Omit<Journey, 'checkIns'>): Journey {
+   return journey
+ }
+ 
++/** Design 24 (J533): make a kept plan the current one again, with its own check-ins. */
++export function restoreJourney(journey: Journey): Journey {
++  writeJson(KEY, journey)
++  return journey
++}
++
+ export function addCheckIn(mood: number, at = Date.now()): Journey | null {
+   const journey = readJourney()
+   if (!journey) return null
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index aa97ed4..07cb6cf 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -18,6 +18,8 @@ import { useHelpFirst } from '../v18/useHelpFirst'
+ import { useV14 } from '../v14/useV14'
+ import { useV15 } from '../v15/useV15'
+ import { useV23 } from '../v23/useV23'
++import { planStartV24 } from '../v24/chapter'
++import { goalOfWords, openPlan } from '../v24/plans'
+ import { useV24 } from '../v24/useV24'
+ import { lateShort } from '../v24/words'
+ import type { ParsedChatSearch } from '../v13/chatParams'
+@@ -864,7 +866,11 @@ export function ChatPage() {
+     // v4 (U050): the first thing someone builds of their own — whichever door
+     // they came in by — is chapter 1 of their journey. A catalogue session
+     // being re-cut is somebody else's and does not start one.
+-    if (v4 && !sessionSlug && !readJourney()) {
++    if (v24 && !sessionSlug) {
++      // v24 (J533): a chat about another need opens that need's own plan; Progress no longer reads every chat as one.
++      const goal = goalOfWords(messages.filter((m) => m.from === 'user').map((m) => m.text), answers?.goal ?? null) ?? 'sleep'
++      openPlan(planStartV24(goal, findGoal(goal)?.label ?? sessionNameOf(draft.title)))
++    } else if (v4 && !sessionSlug && !readJourney()) {
+       startJourney({ goal: answers?.goal ?? null, name: sessionNameOf(draft.title), slug: draft.slug, href: `/play/${draft.slug}` })
+     }
+     setProgress(0)
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index dd8c82a..f896507 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -820,3 +820,28 @@ button.v17-light:active .v17-light-core {
+     height: 24px;
+   }
+ }
++
++/* Design v24 (J533): rounder corners and tidied text, asked for by the product owner. Consumer app only.
++   RADIUS. One step up the radius scale for every part at once, by re-pointing the scale's variables (the utilities
++   read them), so nothing is typed per component and nested corners keep their relation: a 32 card with 12 of padding
++   holds a 20 picture (32 - 12), a 32 card with 16 holds 16. Small radii (2, 4, 8) stay: on a 24px box a larger one
++   would turn a square into a circle. Pills stay pills. The values are the scale's own (16, 20, 32, 40), written as
++   numbers because a variable pointing at the next one would chain all the way up; a test holds them to the tokens. */
++:root[data-ui-version='24']:not([data-admin]) {
++  --radius-12: 16px;
++  --radius-16: 20px;
++  --radius-24: 32px;
++  --radius-32: 40px;
++}
++/* TEXT. From an audit of every screen: sizes typed by hand in older parts (11, 13, 15, 34, 44) move to the nearest
++   step of the type scale, and every hand-typed size takes its step's own line height. */
++:root[data-ui-version='24']:not([data-admin]) :is(.text-\[10px\]) { font-size: var(--text-10); line-height: var(--text-10--line-height); }
++:root[data-ui-version='24']:not([data-admin]) :is(.text-\[11px\], .text-\[12px\]) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
++:root[data-ui-version='24']:not([data-admin]) :is(.text-\[13px\], .text-\[14px\]) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
++:root[data-ui-version='24']:not([data-admin]) :is(.text-\[15px\], .text-\[16px\]) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
++:root[data-ui-version='24']:not([data-admin]) :is(.text-\[18px\]) { font-size: var(--text-18); line-height: var(--text-18--line-height); }
++:root[data-ui-version='24']:not([data-admin]) :is(.text-\[20px\]) { font-size: var(--text-20); line-height: var(--text-20--line-height); }
++:root[data-ui-version='24']:not([data-admin]) :is(.text-\[22px\], .text-\[24px\]) { font-size: var(--text-24); line-height: var(--text-24--line-height); }
++:root[data-ui-version='24']:not([data-admin]) :is(.text-\[26px\], .text-\[28px\]) { font-size: var(--text-28); line-height: var(--text-28--line-height); }
++:root[data-ui-version='24']:not([data-admin]) :is(.text-\[30px\], .text-\[32px\], .text-\[34px\]) { font-size: var(--text-32); line-height: var(--text-32--line-height); }
++:root[data-ui-version='24']:not([data-admin]) :is(.text-\[40px\], .text-\[44px\]) { font-size: var(--text-40); line-height: var(--text-40--line-height); }
+diff --git a/src/styles/tokens.css b/src/styles/tokens.css
+index c5a0618..37b0e2c 100644
+--- a/src/styles/tokens.css
++++ b/src/styles/tokens.css
+@@ -201,8 +201,10 @@
+   --radius-8: 8px;
+   --radius-12: 12px;
+   --radius-16: 16px;
++  --radius-20: 20px;
+   --radius-24: 24px;
+   --radius-32: 32px;
++  --radius-40: 40px;
+   --radius-full: 9999px;
+ 
+   /* size scale (icons/avatars/touch targets) */
+diff --git a/src/v23/ProgressHomeV23.tsx b/src/v23/ProgressHomeV23.tsx
+index 91a004d..bce01b6 100644
+--- a/src/v23/ProgressHomeV23.tsx
++++ b/src/v23/ProgressHomeV23.tsx
+@@ -1,5 +1,5 @@
+ import { ArrowRight, ChevronRight, Play } from 'lucide-react'
+-import { useMemo } from 'react'
++import { useMemo, useState } from 'react'
+ import { useNavigate } from 'react-router-dom'
+ import { readJourney } from '../lib/journey'
+ import { storyData } from '../lib/journeyStory'
+@@ -10,6 +10,7 @@ import { SESSIONS, findSession, isPublished } from '../lib/sessions'
+ import { readSources } from '../lib/sourceSync'
+ import { impactFor } from '../v15/impact'
+ import { ImpactCardV23 } from './ImpactV23'
++import { PlansV24 } from '../v24/PlansV24'
+ import { useV24 } from '../v24/useV24'
+ import { NextChapterV24 } from '../v24/NextChapterV24'
+ import { HelpRowV24, NightV24, WeekV24 } from '../v24/CareV24'
+@@ -24,7 +25,8 @@ import { progressV23, rowsV23, type ProgressV23, type RowV23 } from './progress'
+ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['view'] | 'Others') => void }) {
+   const navigate = useNavigate()
+   const v24 = useV24()
+-  const journey = useMemo(() => readJourney(), [])
++  // v24 (J533): Progress can go to another of the person's plans, so the plan read here can change.
++  const [journey, setJourney] = useState(readJourney)
+   const story = useMemo(() => storyData(journey?.checkIns ?? []), [journey])
+   const p = useMemo(() => progressV23(journey, story), [journey, story])
+   const sources = useMemo(() => Object.values(readSources(onboardingAnswers()?.wearable)).filter((v) => v !== null).length, [])
+@@ -36,7 +38,7 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
+   return (
+     <div data-v23-progress={p.first ? 'new' : 'plan'} className="mx-auto mt-24 w-full max-w-[560px]">
+       <section aria-labelledby="v23-you">
+-        <h2 id="v23-you" className="text-style-label text-text-secondary">You</h2>
++        <h2 id="v23-you" className="text-style-label text-text-secondary">{v24 && journey ? `You · ${journey.name}` : 'You'}</h2>
+         <p data-v23-sentence="" className="text-style-headline mt-8 text-balance text-text-primary">{v24 && journey && p.first ? 'Your path starts here.' : p.sentence}</p>
+         <LineV23 p={p} />
+       </section>
+@@ -61,6 +63,7 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
+         </span>
+       </button>}
+       {v24 && journey && <WeekV24 journey={journey} />}
++      {v24 && <PlansV24 onSwitch={(j) => { setJourney(j); window.scrollTo(0, 0) }} />}
+       <ul data-v23-rows="" className="mt-16">
+         {rowsV23(story.chaptersDone, p.first, sources).map((r, i) => (
+           <li key={r.view} className={i ? 'border-t border-border-subtle' : ''}>
+diff --git a/src/v24/PlansV24.tsx b/src/v24/PlansV24.tsx
+new file mode 100644
+index 0000000..7d45814
+--- /dev/null
++++ b/src/v24/PlansV24.tsx
+@@ -0,0 +1,38 @@
++import { ChevronRight } from 'lucide-react'
++import type { Journey } from '../lib/journey'
++import { allPlans, switchPlan } from './plans'
++
++const chapters = (n: number) => (n === 0 ? 'Not started' : n === 1 ? '1 chapter' : `${n} chapters`)
++
++/**
++ * Design 24 (J533): every plan the person has, one for each need. The one they are on is marked; a tap on another
++ * goes to it, with its own chapters and check-ins. Shown from the second plan on. Design 8's rows.
++ */
++export function PlansV24({ onSwitch }: { onSwitch: (journey: Journey) => void }) {
++  const plans = allPlans()
++  if (plans.length < 2) return null
++  return (
++    <section data-v24-plans="" aria-labelledby="v24-plans" className="mt-24">
++      <h2 id="v24-plans" className="text-style-label text-text-secondary">Your plans</h2>
++      <ul className="mt-8">
++        {plans.map((p, i) => (
++          <li key={p.goal ?? p.name} className={i ? 'border-t border-border-subtle' : ''}>
++            <button
++              type="button"
++              data-v24-plan={i === 0 ? 'now' : 'kept'}
++              data-v24-clear=""
++              aria-current={i === 0 ? 'true' : undefined}
++              disabled={i === 0}
++              onClick={() => { const j = switchPlan(p.goal); if (j) onSwitch(j) }}
++              className="u-press flex min-h-[52px] w-full items-center gap-8 text-left"
++            >
++              <span className="text-style-body min-w-0 flex-1 text-text-primary">{p.name}</span>
++              <span className="text-style-body-small text-text-secondary">{i === 0 ? `${chapters(p.checkIns.length)} · on this now` : chapters(p.checkIns.length)}</span>
++              {i > 0 && <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-gold-600" />}
++            </button>
++          </li>
++        ))}
++      </ul>
++    </section>
++  )
++}
+diff --git a/src/v24/j528.test.tsx b/src/v24/j528.test.tsx
+index 05c0acb..b08fe64 100644
+--- a/src/v24/j528.test.tsx
++++ b/src/v24/j528.test.tsx
+@@ -79,3 +79,27 @@ describe('v24 (J530): the room above the tab bar', () => {
+     expect(read('src/pages/HomePage.tsx')).toContain("v24 ? '-mb-96 pb-[144px] lg:mb-0 lg:pb-48' : 'pb-48'")
+   })
+ })
++
++describe('v24 (J533): rounder corners and tidied text', () => {
++  const css = read('src/styles/motion.css')
++  const tokens = read('src/styles/tokens.css')
++  const block = css.slice(css.indexOf("--radius-12: 16px") - 80, css.indexOf("--radius-32: 40px") + 30)
++  it('steps the radius scale up with the scale’s own values, for the consumer app on design 24 only', () => {
++    expect(block).toContain(":root[data-ui-version='24']:not([data-admin])")
++    for (const [from, to] of [[12, 16], [16, 20], [24, 32], [32, 40]]) {
++      expect(block).toContain(`--radius-${from}: ${to}px;`)
++      expect(tokens, `radius ${to} is a token`).toContain(`--radius-${to}: ${to}px;`)
++    }
++    expect(block).not.toMatch(/--radius-(2|4|8):/)
++    expect(read('src/admin/AdminLayout.tsx')).toContain("setAttribute('data-admin', '')")
++  })
++  it('moves hand-typed text sizes to steps of the type scale, with the step’s line height', () => {
++    const rules = [...css.matchAll(/:root\[data-ui-version='24'\]:not\(\[data-admin\]\) :is\(([^)]*)\) \{ font-size: var\(--text-(\d+)\); line-height: var\(--text-(\d+)--line-height\); \}/g)]
++    expect(rules.length).toBe(10)
++    for (const [, , size, lh] of rules) {
++      expect(size).toBe(lh)
++      expect(tokens).toContain(`--text-${size}:`)
++    }
++    for (const typed of [11, 13, 15, 34, 44]) expect(rules.some(([, sel]) => sel.includes(`text-\\[${typed}px\\]`)), `${typed}px`).toBe(true)
++  })
++})
+diff --git a/src/v24/plans.test.ts b/src/v24/plans.test.ts
+new file mode 100644
+index 0000000..0188df9
+--- /dev/null
++++ b/src/v24/plans.test.ts
+@@ -0,0 +1,44 @@
++// @vitest-environment jsdom
++import { beforeEach, describe, expect, it } from 'vitest'
++import { addCheckIn, readJourney } from '../lib/journey'
++import { planStartV24 } from './chapter'
++import { allPlans, goalOfWords, keptPlans, openPlan, switchPlan } from './plans'
++
++beforeEach(() => localStorage.clear())
++
++describe('v24 (J533): one plan for each need', () => {
++  it('keeps the plan a person was on when a chat opens another need, each with its own check-ins', () => {
++    openPlan(planStartV24('sleep', 'Sleep better'))
++    addCheckIn(2)
++    addCheckIn(4)
++    openPlan(planStartV24('calm', 'Feel calmer'))
++    expect(readJourney()).toMatchObject({ goal: 'calm', checkIns: [] })
++    addCheckIn(3)
++    expect(allPlans().map((p) => [p.goal, p.checkIns.length])).toEqual([['calm', 1], ['sleep', 2]])
++    expect(keptPlans().map((p) => p.goal)).toEqual(['sleep'])
++  })
++  it('goes back to a kept plan with its history, and never makes two plans for one need', () => {
++    openPlan(planStartV24('sleep', 'Sleep better'))
++    addCheckIn(5)
++    openPlan(planStartV24('energy', 'More energy'))
++    openPlan(planStartV24('sleep', 'Sleep better'))
++    expect(readJourney()).toMatchObject({ goal: 'sleep' })
++    expect(readJourney()!.checkIns).toHaveLength(1)
++    openPlan(planStartV24('sleep', 'Sleep better'))
++    expect(allPlans().map((p) => p.goal)).toEqual(['sleep', 'energy'])
++    expect(switchPlan('energy')).toMatchObject({ goal: 'energy' })
++    expect(allPlans().map((p) => p.goal)).toEqual(['energy', 'sleep'])
++    expect(switchPlan('focus')).toBeNull()
++  })
++  it('reads the need from the person’s own words, the newest first, and falls back to the goal from Welcome', () => {
++    expect(goalOfWords(['I can’t sleep well.'], 'calm')).toBe('sleep')
++    expect(goalOfWords(['I’m stressed.'], 'sleep')).toBe('calm')
++    expect(goalOfWords(['I feel anxious.'], 'sleep')).toBe('regulate')
++    expect(goalOfWords(['My mind keeps racing and I feel tense.'], 'sleep')).toBe('regulate')
++    expect(goalOfWords(['I can’t focus.'], 'sleep')).toBe('focus')
++    expect(goalOfWords(['I have no energy.'], 'sleep')).toBe('energy')
++    expect(goalOfWords(['I can’t sleep well.', 'make it longer', 'I’m stressed.'], null)).toBe('calm')
++    expect(goalOfWords(['make it longer'], 'sleep')).toBe('sleep')
++    expect(goalOfWords([], null)).toBeNull()
++  })
++})
+diff --git a/src/v24/plans.ts b/src/v24/plans.ts
+new file mode 100644
+index 0000000..e79d0f8
+--- /dev/null
++++ b/src/v24/plans.ts
+@@ -0,0 +1,56 @@
++import { z } from 'zod'
++import { journeySchema, readJourney, restoreJourney, startJourney, type Journey } from '../lib/journey'
++import { readJson, writeJson } from '../lib/storage'
++
++/**
++ * Design 24 (J533): one plan for each need, not one plan for everything. Before this, only the first thing a person
++ * built started a plan, and its goal was the one picked in Welcome: ten chats about sleep, stress and energy were all
++ * read as that one plan, so Progress judged different needs as one. Now a chat about another need opens that need's
++ * own plan, with its own chapters and check-ins, and Progress lists them. The plan the person is on stays where every
++ * screen already reads it (`aurelia.journey`); the others wait here, in the same shape.
++ */
++const KEY = 'aurelia.v24.plans'
++const schema = z.array(journeySchema)
++
++/** The plans the person is not on right now. */
++export const keptPlans = (): Journey[] => readJson<Journey[]>(KEY, schema, [])
++
++/** Every plan, the current one first. */
++export function allPlans(): Journey[] {
++  const now = readJourney()
++  return now ? [now, ...keptPlans().filter((p) => p.goal !== now.goal)] : keptPlans()
++}
++
++/** Open the plan for a need: the one already kept for it, with its history, or a new one. The current plan is kept. */
++export function openPlan(start: Omit<Journey, 'checkIns'>): Journey {
++  const now = readJourney()
++  if (now && now.goal === start.goal) return now
++  const kept = keptPlans()
++  const back = kept.find((p) => p.goal === start.goal)
++  writeJson(KEY, [...(now ? [now] : []), ...kept.filter((p) => p.goal !== start.goal && p.goal !== now?.goal)])
++  return back ? restoreJourney(back) : startJourney(start)
++}
++
++/** Go to a kept plan from Progress. */
++export function switchPlan(goal: string | null): Journey | null {
++  const back = keptPlans().find((p) => p.goal === goal)
++  return back ? openPlan(back) : null
++}
++
++/**
++ * Which need a chat is about, from the person's own words in it, newest first. The sentences are the ones the chat's
++ * ready-made first messages and Create's feelings send, plus plain words for the same needs. Nothing found: the
++ * goal from Welcome. An assumption (fixed words, no model), said in the request file.
++ */
++const WORDS: [RegExp, string][] = [
++  [/\b(sleep|asleep|insomnia|awake at night|bedtime)\b/i, 'sleep'],
++  [/\b(stress|stressed|pressure|overwhelm|burn(ed|t)? out)/i, 'calm'],
++  [/\b(anxious|anxiety|worr(y|ied)|racing|overthink|tense|panic)/i, 'regulate'],
++  [/\b(focus|concentrat|distract)/i, 'focus'],
++  [/\b(no energy|energy|drained|tired|exhausted|feel(ing)? low|flat)\b/i, 'energy'],
++  [/\b(clear my mind|clarity|foggy|fog)\b/i, 'clarity'],
++]
++export function goalOfWords(said: string[], fallback: string | null): string | null {
++  for (const text of [...said].reverse()) for (const [re, goal] of WORDS) if (re.test(text)) return goal
++  return fallback
++}
