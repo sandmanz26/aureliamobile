@@ -48,3 +48,21 @@ describe('v24 (J528): a chapter can be ended early, and Data sources shows a few
     expect(read('src/pages/WellnessPage.tsx')).toContain('few={v24}')
   })
 })
+
+describe('v24 (J529): the chapter runs as lines, like lyrics', () => {
+  const src = read('src/v24/ChapterV24.tsx')
+  it('lists every line of the chapter and marks the one being said', () => {
+    expect(src).toContain('const { cues } = useMemo(() => timeline(practice, minutes), [practice, minutes])')
+    expect(src).toContain("data-v24-line={i === at ? 'now' : i < at ? 'said' : 'next'}")
+    expect(src).toContain('onClick={() => clock.seek(c.at)}')
+  })
+  it('keeps the picture small and every line 44px to tap', () => {
+    expect(src).toContain('relative size-64 shrink-0 overflow-hidden rounded-16')
+    expect(src).not.toContain('h-[148px]')
+    expect(src.slice(src.indexOf('data-v24-line='), src.indexOf('{c.say}'))).toContain('min-h-[44px]')
+  })
+  it('does not glide when motion is reduced, and still says the line to a screen reader', () => {
+    expect(src).toContain("behavior: calm ? 'auto' : 'smooth'")
+    expect(src).toContain('<p data-v24-cue="" aria-live="polite" className="sr-only">')
+  })
+})

@@ -1,5 +1,5 @@
 import { Pause, Play, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAudioPlayer } from '../audio/AudioPlayerContext'
@@ -13,7 +13,7 @@ import { findSession } from '../lib/sessions'
 import { useChapterClock } from '../v18/useChapter'
 import { addPlay } from '../v18/store'
 import { addKind } from '../v19/store'
-import type { Practice } from '../v18/practice'
+import { timeline, type Practice } from '../v18/practice'
 import { chapterArmed, chapterV24, leftV24 } from './chapter'
 import { AfterV24 } from './CareV24'
 
@@ -53,6 +53,22 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
     on: !ended, slug: journey.slug, chapter: n, practice, minutes, playing: running, speed,
     onEnd: () => setEnded(true),
   })
+  // J529: every line of the chapter, the one being said in the middle of the screen.
+  const { cues } = useMemo(() => timeline(practice, minutes), [practice, minutes])
+  const at = ended ? cues.length : cues.findIndex((c) => c.at === clock.cue.at)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const centre = () => {
+      const el = box.current?.querySelector<HTMLElement>('[data-v24-line="now"]')
+      if (!box.current || !el) return
+      const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      box.current.scrollTo?.({ top: el.offsetTop - box.current.clientHeight / 2 + el.clientHeight / 2, behavior: calm ? 'auto' : 'smooth' })
+    }
+    centre()
+    // A turned phone or a keyboard changes the box: the line being said stays in the middle.
+    window.addEventListener('resize', centre)
+    return () => window.removeEventListener('resize', centre)
+  }, [at])
   useEffect(() => {
     if (ended && bed) toggle()
   }, [ended, bed, toggle])
@@ -85,7 +101,7 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
   const answered = now.checkIns.length > journey.checkIns.length
 
   return (
-    <div data-v24-chapter={ended ? 'ended' : running ? 'playing' : 'paused'} data-v24-bed={bed ? 'on' : 'off'} className="mx-auto flex min-h-[calc(100dvh-var(--staging-bar,0px))] w-full max-w-[560px] flex-col bg-surface-default px-20 pb-32 pt-16 text-text-primary">
+    <div data-v24-chapter={ended ? 'ended' : running ? 'playing' : 'paused'} data-v24-bed={bed ? 'on' : 'off'} className="mx-auto flex h-[calc(100dvh-var(--staging-bar,0px))] w-full max-w-[560px] flex-col bg-surface-default px-20 pb-24 pt-16 text-text-primary">
       <PageMeta title={`Chapter ${n}`} />
       <header className="flex items-center justify-between gap-12">
         <p className="text-style-label text-text-secondary">Chapter {n} · {journey.name}</p>
@@ -94,16 +110,37 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
         </button>
       </header>
 
-      <div className="relative mt-16 h-[148px] overflow-hidden rounded-24">
-        {session && <CoverImage photo={session.photo} gradient={session.gradient} />}
+      {/* J529: the picture is only decoration; the words run, as lyrics do in a music player. */}
+      <div className="mt-16 flex items-center gap-12">
+        <div className="relative size-64 shrink-0 overflow-hidden rounded-16">
+          {session && <CoverImage photo={session.photo} gradient={session.gradient} />}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-style-title text-text-primary">{practice.name}</h1>
+          <p className="text-style-label-regular mt-2 text-text-secondary">{practice.what}</p>
+        </div>
       </div>
 
-      <h1 className="text-style-title-large mt-24 text-text-primary">{practice.name}</h1>
-      <p className="text-style-body-small mt-4 text-text-secondary">{practice.what}</p>
+      <div ref={box} data-v24-lines="" className="v24-lines relative mt-16 min-h-0 flex-1 overflow-y-auto">
+        <ol aria-label="The chapter, line by line" className="flex flex-col gap-16 py-[28dvh]">
+          {cues.map((c, i) => (
+            <li key={c.at}>
+              <button
+                type="button"
+                data-v24-line={i === at ? 'now' : i < at ? 'said' : 'next'}
+                aria-current={i === at ? 'step' : undefined}
+                onClick={() => clock.seek(c.at)}
+                className={`u-press block min-h-[44px] w-full text-balance text-left transition-colors ${i === at ? 'text-style-title-large text-text-primary' : `text-style-title ${i < at ? 'text-text-secondary opacity-60' : 'text-text-secondary'}`}`}
+              >
+                {c.say}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p data-v24-cue="" aria-live="polite" className="sr-only">{ended ? 'That is the chapter.' : clock.cue.say}</p>
+      </div>
 
-      <p data-v24-cue="" aria-live="polite" className="text-style-title mt-32 min-h-[84px] text-balance text-text-primary">{ended ? 'That is the chapter.' : clock.cue.say}</p>
-
-      <div className="mt-auto pt-24">
+      <div className="pt-16">
         <div role="progressbar" aria-label="Chapter progress" aria-valuemin={0} aria-valuemax={Math.round(clock.total)} aria-valuenow={Math.round(clock.t)} className="h-4 overflow-hidden rounded-full bg-neutral-200">
           <div className="v8-cta h-full rounded-full" style={{ width: `${(clock.t / clock.total) * 100}%` }} />
         </div>

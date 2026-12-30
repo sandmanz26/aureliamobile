@@ -805,3 +805,10 @@ button.v17-light:active .v17-light-core {
     display: none;
   }
 }
+
+/* Design v24 (J529): the chapter's running lines fade at the top and bottom of their box, like lyrics. */
+:root[data-ui-version='24'] .v24-lines {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 16%, black 84%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 16%, black 84%, transparent);
+  scrollbar-width: none;
+}
