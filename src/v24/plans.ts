@@ -31,6 +31,22 @@ export function openPlan(start: Omit<Journey, 'checkIns'>): Journey {
   return back ? restoreJourney(back) : startJourney(start)
 }
 
+/**
+ * J537: every need the person has talked about is a plan on Progress, whether or not a chapter was built for it yet.
+ * A chat about stress shows "Feel calmer, not started yet" beside the sleep plan they are on; nothing is written
+ * until they open it. `start` makes the plan a goal would begin (design 24's `planStartV24`).
+ */
+export function plansWithChats(plans: Journey[], chatGoals: (string | null)[], start: (goal: string) => Omit<Journey, 'checkIns'>): Journey[] {
+  const have = new Set(plans.map((p) => p.goal))
+  const more: Journey[] = []
+  for (const goal of chatGoals) {
+    if (!goal || have.has(goal)) continue
+    have.add(goal)
+    more.push({ ...start(goal), checkIns: [] })
+  }
+  return [...plans, ...more]
+}
+
 /** Go to a kept plan from Progress. */
 export function switchPlan(goal: string | null): Journey | null {
   const back = keptPlans().find((p) => p.goal === goal)

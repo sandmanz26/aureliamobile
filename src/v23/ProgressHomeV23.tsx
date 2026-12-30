@@ -1,16 +1,19 @@
-import { ArrowRight, ChevronRight, Play } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { readJourney } from '../lib/journey'
 import { storyData } from '../lib/journeyStory'
-import { onboardingAnswers } from '../lib/onboarding'
+import { findGoal, onboardingAnswers } from '../lib/onboarding'
 import { COVER_PHOTOS, unsplash } from '../lib/photos'
 import { CURRENT_USER } from '../lib/people'
 import { SESSIONS, findSession, isPublished } from '../lib/sessions'
 import { readSources } from '../lib/sourceSync'
 import { impactFor } from '../v15/impact'
 import { ImpactCardV23 } from './ImpactV23'
-import { PlansV24 } from '../v24/PlansV24'
+import { useChatSession } from '../chat/ChatSessionContext'
+import { OverviewV24 } from '../v24/OverviewV24'
+import { planStartV24 } from '../v24/chapter'
+import { allPlans, openPlan, plansWithChats } from '../v24/plans'
 import { useV24 } from '../v24/useV24'
 import { NextChapterV24 } from '../v24/NextChapterV24'
 import { HelpRowV24, NightV24, WeekV24 } from '../v24/CareV24'
@@ -27,6 +30,11 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
   const v24 = useV24()
   // v24 (J533): Progress can go to another of the person's plans, so the plan read here can change.
   const [journey, setJourney] = useState(readJourney)
+  // v24 (J537): with more than one plan, Progress opens on all of them; one plan's page is a tap inside.
+  const { allChats: chats } = useChatSession()
+  const plans = v24 ? plansWithChats(allPlans(), chats.map((c) => c.goal), (goal) => planStartV24(goal, findGoal(goal)?.label ?? goal)) : []
+  const [one, setOne] = useState(false)
+  const all = v24 && plans.length > 1 && !one
   const story = useMemo(() => storyData(journey?.checkIns ?? []), [journey])
   const p = useMemo(() => progressV23(journey, story), [journey, story])
   const sources = useMemo(() => Object.values(readSources(onboardingAnswers()?.wearable)).filter((v) => v !== null).length, [])
@@ -37,6 +45,14 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
   const photo = unsplash(COVER_PHOTOS[findSession(journey?.slug)?.photo ?? 'sleep'] ?? '', 160, 160)
   return (
     <div data-v23-progress={p.first ? 'new' : 'plan'} className="mx-auto mt-24 w-full max-w-[560px]">
+      {all && <OverviewV24 plans={plans} chats={chats} onOpen={(plan) => { setJourney(openPlan(plan)); setOne(true); window.scrollTo(0, 0) }} />}
+      {v24 && plans.length > 1 && one && (
+        <button type="button" data-v24-all-plans="" onClick={() => { setOne(false); window.scrollTo(0, 0) }} className="text-style-body-small u-press -ml-8 mb-8 flex min-h-[44px] items-center gap-4 px-8 text-text-secondary">
+          <ChevronLeft size={16} aria-hidden="true" />
+          All plans
+        </button>
+      )}
+      {!all && <>
       <section aria-labelledby="v23-you">
         <h2 id="v23-you" className="text-style-label text-text-secondary">{v24 && journey ? `You · ${journey.name}` : 'You'}</h2>
         <p data-v23-sentence="" className="text-style-headline mt-8 text-balance text-text-primary">{v24 && journey && p.first ? 'Your path starts here.' : p.sentence}</p>
@@ -63,7 +79,6 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
         </span>
       </button>}
       {v24 && journey && <WeekV24 journey={journey} />}
-      {v24 && <PlansV24 onSwitch={(j) => { setJourney(j); window.scrollTo(0, 0) }} />}
       <ul data-v23-rows="" className="mt-16">
         {rowsV23(story.chaptersDone, p.first, sources).map((r, i) => (
           <li key={r.view} className={i ? 'border-t border-border-subtle' : ''}>
@@ -74,7 +89,17 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
             </button>
           </li>
         ))}
+        {v24 && journey && (
+          <li className="border-t border-border-subtle">
+            <button type="button" data-v24-row-chats="" data-v24-clear="" onClick={() => navigate('/chats')} className="u-press flex min-h-[52px] w-full items-center gap-8 text-left">
+              <span className="text-style-body min-w-0 flex-1 text-text-primary">Chats in this plan</span>
+              <span className="text-style-body-small text-text-secondary">{chats.filter((c) => c.goal === journey.goal).length || 'None yet'}</span>
+              <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-gold-600" />
+            </button>
+          </li>
+        )}
       </ul>
+      </>}
       <section aria-labelledby="v23-others" className="mt-32">
         <h2 id="v23-others" className="text-style-label text-text-secondary">Others</h2>
         <div className="mt-8">

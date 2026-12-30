@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { addCheckIn, readJourney } from '../lib/journey'
 import { planStartV24 } from './chapter'
-import { allPlans, goalOfWords, keptPlans, openPlan, switchPlan } from './plans'
+import { allPlans, goalOfWords, keptPlans, openPlan, plansWithChats, switchPlan } from './plans'
 
 beforeEach(() => localStorage.clear())
 
@@ -40,5 +40,14 @@ describe('v24 (J533): one plan for each need', () => {
     expect(goalOfWords(['I can’t sleep well.', 'make it longer', 'I’m stressed.'], null)).toBe('calm')
     expect(goalOfWords(['make it longer'], 'sleep')).toBe('sleep')
     expect(goalOfWords([], null)).toBeNull()
+  })
+  it('J537: shows a need the person only talked about as a plan not started, and writes nothing until it is opened', () => {
+    openPlan(planStartV24('sleep', 'Sleep better'))
+    const plans = plansWithChats(allPlans(), ['calm', 'sleep', null, 'calm', 'energy'], (g) => planStartV24(g, g))
+    expect(plans.map((p) => [p.goal, p.checkIns.length])).toEqual([['sleep', 0], ['calm', 0], ['energy', 0]])
+    expect(keptPlans()).toHaveLength(0)
+    openPlan(plans[1])
+    expect(readJourney()).toMatchObject({ goal: 'calm' })
+    expect(keptPlans().map((p) => p.goal)).toEqual(['sleep'])
   })
 })

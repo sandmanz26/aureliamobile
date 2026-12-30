@@ -2,7 +2,7 @@ import { Suspense, lazy, useState } from 'react'
 import { useV17 } from '../v17/useV17'
 import { useV19 } from '../v19/useV19'
 import { useV20 } from '../v20/useV20'
-import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker, Watch } from 'lucide-react'
+import { ArrowLeft, ChevronRight, LifeBuoy, Menu, MessagesSquare, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker, Watch } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
@@ -15,6 +15,7 @@ import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
 import { useV23 } from '../v23/useV23'
+import { useChatSession } from '../chat/ChatSessionContext'
 import { useV24 } from '../v24/useV24'
 import { HealthRowV24, HelpRowV24 } from '../v24/CareV24'
 import { ReminderRowV24 } from '../v24/MoreV24'
@@ -100,6 +101,8 @@ export function ProfilePage() {
   // v23 (J522): design 8's Me with Sessions (not Library) and Data sources right under it.
   const v23Me = useV23() && me
   const v24Me = useV24() && me
+  // J537: the person's chats, found from Me.
+  const chatCount = useChatSession().allChats.length
   const v24Journey = v24Me ? readJourney() : null
   const v17 = useV17()
   // v19 (U388): the health notes can be changed, in Me.
@@ -252,6 +255,7 @@ export function ProfilePage() {
         {/* v14 (U290): the journey prototype's way in. */}
         <ProtoEntryV14 where="me" className="mt-20" />
         <nav aria-label="Your account" data-pg-section="me.menu" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
+          {v24Me && <MeRow to="/chats" data="v24-me-chats" icon={<MessagesSquare size={24} strokeWidth={1.5} />} label="Chats" hint={chatCount ? `${chatCount} with Aurelia` : 'Your conversations with Aurelia'} />}
           <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me || v23Me ? 'Sessions' : 'Library'} hint={v9 ? undefined : v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
           {v23Me && (
             <MeRow

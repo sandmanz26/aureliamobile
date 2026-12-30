@@ -1,18 +1,4 @@
-import {
-  ArrowRight,
-  ArrowUp,
-  Coins,
-  Menu,
-  Mic,
-  Music,
-  Pause,
-  Play,
-  Sparkles,
-  TrendingUp,
-  Users,
-  Waves,
-  Wind,
-} from 'lucide-react'
+import { ArrowRight, ArrowUp, Coins, Menu, Mic, Music, Pause, Play, Sparkles, TrendingUp, Users, Waves, Wind, MessagesSquare, ChevronRight } from 'lucide-react'
 import { lazy, Suspense, useDeferredValue, useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { CSSProperties } from 'react'
@@ -35,6 +21,7 @@ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
 import { useV23 } from '../v23/useV23'
+import { useChatSession } from '../chat/ChatSessionContext'
 import { StartersV24 } from '../v24/StartersV24'
 import { useV24 } from '../v24/useV24'
 import { NextChapterV24 } from '../v24/NextChapterV24'
@@ -311,6 +298,7 @@ function HomePageBefore17() {
   // v24 (J534): going to type on Create first offers the ready-made first messages, once a visit. The product
   // owner asked for them where a chat starts; J528 had put them only in the chat's own field.
   const [starters, setStarters] = useState<'ready' | 'open' | 'done'>('ready')
+  const chatCount = useChatSession().allChats.length
   const askRef = useRef<HTMLInputElement>(null)
 
   // Ongoing Live Sessions and Quick Start are built once and placed by
@@ -654,6 +642,15 @@ function HomePageBefore17() {
           )}
 
           {v10 && <BriefPlan ask={ask} onStart={() => gate('/chat', { ask: ask.trim() })} />}
+
+          {/* v24 (J537): the chats already had are one tap from where a new one starts. */}
+          {v24 && chatCount > 0 && (
+            <Link to="/chats" data-v24-create-chats="" data-v24-clear="" className="text-style-body-small u-press mx-auto mt-8 flex min-h-[44px] w-fit items-center gap-6 px-12 text-text-secondary">
+              <MessagesSquare size={16} aria-hidden="true" />
+              Your chats · {chatCount}
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+          )}
 
           {/* "How are you feeling?" (U036) — for when the words are the hard
               part. Scrolls sideways on a phone, wraps and centres on desktop. */}

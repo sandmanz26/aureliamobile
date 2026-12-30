@@ -153,6 +153,7 @@ const V13BeforeAfterPage = lazy(() => import('./admin/pages/V13BeforeAfterPage')
 const V13BeforeAfterPrintPage = lazy(() => import('./admin/pages/V13BeforeAfterPrintPage').then((m) => ({ default: m.V13BeforeAfterPrintPage })))
 const HelpNowPageV10 = lazy(() => import('./v10/HelpNowPageV10'))
 const HelpV24 = lazy(() => import('./v24/HelpV24'))
+const ChatsPageV24 = lazy(() => import('./v24/ChatsPageV24'))
 const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
 const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
 const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
@@ -886,6 +887,15 @@ export default function App() {
                   <ModuleGuard module="chat">
                     <RecentPage />
                   </ModuleGuard>
+                </RequireAuth>
+              }
+            />
+            {/* J537: every chat the person has had (design 24 links here from Me, Create, Progress and the chat). */}
+            <Route
+              path="/chats"
+              element={
+                <RequireAuth>
+                  <ChatsPageV24 />
                 </RequireAuth>
               }
             />

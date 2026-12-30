@@ -1,4 +1,7 @@
-import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { z } from 'zod'
+import { readJson, writeJson } from '../lib/storage'
+import { goalOfWords } from '../v24/plans'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import type { SessionRecord } from '../lib/sessions'
 import { isPublished } from '../lib/sessions'
@@ -78,6 +81,12 @@ export interface ChatSessionValue {
    */
   chats: ChatKept[]
   openChat: (id: number) => void
+  /** J537: take one conversation off the list. */
+  removeChat: (id: number) => void
+  /** J537: every conversation, the open one first (if it is one yet). Lists and counts read this, not `chats`. */
+  allChats: ChatKept[]
+  /** The number of the conversation that is open. */
+  openChatId: number
 }
 
 /** A kept conversation, as the list shows it. */
@@ -87,6 +96,8 @@ export interface ChatKept {
   title: string
   /** When its last message was written. */
   at: number
+  /** J537: the need it is about (a goal id), read from the person's words, so Progress can show it with its plan. */
+  goal: string | null
   snap: ChatSnap
 }
 interface ChatSnap {
@@ -101,6 +112,22 @@ interface ChatSnap {
   nextId: number
   nextVersionNo: number
 }
+
+/** A conversation is kept if it is one: the person wrote in it and it answered. The demo thread is not theirs. */
+function asKept(id: number, snap: ChatSnap): ChatKept | null {
+  if (snap.messages === OPENING_MESSAGES) return null
+  const first = snap.messages.find((m) => m.from === 'user' && m.text.trim())
+  if (!first || !snap.messages.some((m) => m.from === 'aurelia' && m.id > first.id)) return null
+  const said = snap.messages.filter((m) => m.from === 'user').map((m) => m.text)
+  return { id, title: first.text.trim().slice(0, 60), at: snap.messages[snap.messages.length - 1].at, goal: goalOfWords(said, null), snap }
+}
+
+const CHATS_KEY = 'aurelia.v24.chats'
+interface StoredChats { next: number; chats: ChatKept[]; open: ChatKept | null }
+const keptSchema = z.object({ id: z.number(), title: z.string(), at: z.number(), goal: z.string().nullable(), snap: z.object({ messages: z.array(z.object({ id: z.number(), from: z.enum(['aurelia', 'user']), text: z.string(), at: z.number() }).passthrough()) }).passthrough() })
+const chatsSchema = z.object({ next: z.number().int().min(1), chats: z.array(keptSchema).max(200), open: keptSchema.nullable() })
+const readChats = (): StoredChats => readJson<StoredChats>(CHATS_KEY, chatsSchema as unknown as z.ZodType<StoredChats>, { next: 1, chats: [], open: null })
+const writeChats = (v: StoredChats) => writeJson(CHATS_KEY, v)
 
 /** Exported for the admin Simulation Board's read-only scripted provider (U294); the app uses ChatSessionProvider. */
 export const ChatSessionContext = createContext<ChatSessionValue | null>(null)
@@ -159,8 +186,11 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
   const nextMessageId = useCallback(() => nextId.current++, [])
 
   // J535: more than one conversation. The open one is the state above; the others wait here.
-  const [chats, setChats] = useState<ChatKept[]>([])
-  const chatNo = useRef(1)
+  // J537: kept on the device, with the one that was open when the page was left, so a reload loses none of them.
+  const [stored] = useState(readChats)
+  const [chats, setChats] = useState<ChatKept[]>(() => (stored.open ? [stored.open, ...stored.chats.filter((c) => c.id !== stored.open!.id)] : stored.chats))
+  const chatNo = useRef(stored.next)
+  const [openChatId, setOpenChatId] = useState(stored.next)
   const live = useRef<ChatSnap | null>(null)
   // A layout effect, so it is current before any screen's own effect starts a new conversation.
   useLayoutEffect(() => {
@@ -168,14 +198,14 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
   })
   /** Keep the open conversation, if it is one: the person wrote in it and it answered. The demo thread is not theirs. */
   const keep = useCallback(() => {
-    const snap = live.current
-    if (!snap || snap.messages === OPENING_MESSAGES) return
-    const first = snap.messages.find((m) => m.from === 'user' && m.text.trim())
-    if (!first || !snap.messages.some((m) => m.from === 'aurelia' && m.id > first.id)) return
-    const id = chatNo.current
-    const kept: ChatKept = { id, title: first.text.trim().slice(0, 60), at: snap.messages[snap.messages.length - 1].at, snap }
-    setChats((list) => [kept, ...list.filter((c) => c.id !== id)])
+    const kept = live.current && asKept(chatNo.current, live.current)
+    if (kept) setChats((list) => [kept, ...list.filter((c) => c.id !== kept.id)])
   }, [])
+  const removeChat = useCallback((id: number) => setChats((list) => list.filter((c) => c.id !== id)), [])
+  useEffect(() => {
+    const open = asKept(chatNo.current, { messages, publishedVersionId, applied, deck, sessionSlug, draft, versions, currentVersionId, nextId: nextId.current, nextVersionNo: nextVersionNo.current })
+    writeChats({ next: Math.max(chatNo.current + 1, ...chats.map((c) => c.id + 1)), chats, open })
+  }, [chats, messages, publishedVersionId, applied, deck, sessionSlug, draft, versions, currentVersionId])
 
   /**
    * Records the cut a build is making.
@@ -291,6 +321,7 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
     // J535: the conversation that was open is kept, and the new one gets its own number.
     keep()
     chatNo.current += 1
+    setOpenChatId(chatNo.current)
     // The cockpit's mini player names "the session running in this
     // conversation", and it is driven by the audio player rather than by the
     // thread — so a track loaded before this thread existed kept sitting in
@@ -318,6 +349,11 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
     nextId.current = opening.length + 1
   }, [stop, keep])
 
+  const allChats = useMemo(() => {
+    const open = asKept(openChatId, { messages, publishedVersionId, applied, deck, sessionSlug, draft, versions, currentVersionId, nextId: 0, nextVersionNo: 0 })
+    return open ? [open, ...chats.filter((c) => c.id !== openChatId)] : chats
+  }, [openChatId, chats, messages, publishedVersionId, applied, deck, sessionSlug, draft, versions, currentVersionId])
+
   const openChat = useCallback((id: number) => {
     const target = chats.find((c) => c.id === id)
     if (!target) return
@@ -326,6 +362,7 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
     const t = target.snap
     setChats((list) => list.filter((c) => c.id !== id))
     chatNo.current = id
+    setOpenChatId(id)
     setMessages(t.messages)
     setPublishedVersionId(t.publishedVersionId)
     setApplied(t.applied)
@@ -354,11 +391,11 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
       versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession,
       nextMessageId,
       reset,
-      chats, openChat,
+      chats, openChat, removeChat, allChats, openChatId,
     }),
     [
       messages, applied, deck, replaceDeck, sessionState, progress, deckOpen, sessionSlug, openSession, draft,
-      versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession, nextMessageId, reset, chats, openChat,
+      versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession, nextMessageId, reset, chats, openChat, removeChat, allChats, openChatId,
     ],
   )
 
