@@ -1,0 +1,183 @@
+commit 306748c0dca74153954e5d4d5c4c6ae36eb127b7
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 18:10:34 2026 +0000
+
+    Design v24: one text style for each kind of element on a phone, a step smaller (U410)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 43ae095..86f8ae0 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -566,7 +566,6 @@ function HomePageBefore17() {
+           ) : (
+           <h1
+             data-v13-hero-headline={v13 ? '' : undefined}
+-            data-hero=""
+             className={`text-style-title-large relative text-text-primary ${
+               v13 ? 'mt-10 line-clamp-2 min-h-[2lh]' : identityHints ? 'mt-10' : 'mt-26'
+             }`}
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index 8ee41ee..cb354ac 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -846,22 +846,30 @@ button.v17-light:active .v17-light-core {
+ :root[data-ui-version='24']:not([data-admin]) :is(.text-\[30px\], .text-\[32px\], .text-\[34px\]) { font-size: var(--text-32); line-height: var(--text-32--line-height); }
+ :root[data-ui-version='24']:not([data-admin]) :is(.text-\[40px\], .text-\[44px\]) { font-size: var(--text-40); line-height: var(--text-40--line-height); }
+ 
+-/* Design v24 (J535): the type roles on a phone, from a second audit by role (the first one, J533, only moved sizes
+-   onto the scale, which nobody could see). The rules, each a common mobile convention (Apple's and Material's type
+-   ramps agree on them):
+-   1. Nothing to read is under 12px. 10px was used for content on several screens.
+-   2. No light weight under 20px: thin letters at 12 to 16px read badly on a phone. Regular is the floor.
+-   3. A sentence that describes something is 14px, not 12. 12 is for captions and tab labels only.
+-   4. Every screen's title is the same: 28 / 36, semibold. They were 24, some regular and some semibold. Create's
+-      line over its field is a greeting, not a title, and keeps its size so it stays on one line.
+-   5. A section's label is 14 / 20 semibold, so it reads as a heading and not as a caption.
+-   6. The sentence under a title is smaller than the title: 24 / 32 regular (it was 32 semibold, larger than the title).
+-   The staging bar is not part of the app and keeps its own size. */
++/* Design v24 (J535, made consistent and a step smaller in J536): the type roles on a phone. One style for each
++   kind of element, on every screen. From an audit by element: screen titles had five styles (20 to 32, regular to
++   semibold), section headings six (12 to 20), and the main button was regular weight.
++     screen title (h1)            24 / 32  semibold
++     section heading (h2)         18 / 24  semibold
++     small label over a section   14 / 20  semibold
++     heading inside a card (h3)   16 / 24  semibold
++     body and rows                16 / 24  regular
++     secondary and descriptions   14 / 20  regular
++     caption, tab label           12 / 16  (nothing to read is smaller)
++     main button                  16 / 24  semibold
++     the sentence under a title   20 / 28  regular
++   No light weight on small text. These follow the usual mobile ramps (title, heading, body, secondary, caption, one
++   step apart, weight for hierarchy before size). The staging bar is not part of the app and keeps its own size.
++   Scoped to the app's root and not to `.u-page`: Sessions, Welcome and the chapter screen sit outside that wrapper
++   and were missed by the first pass. Sheets are portalled outside the root and are written in these roles by hand. */
+ @media (max-width: 1023.98px) {
+-  :root[data-ui-version='24']:not([data-admin]) .u-page :is(.text-style-caption, .text-style-caption-light, .text-\[10px\]) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
+-  :root[data-ui-version='24']:not([data-admin]) .u-page :is(.font-light, .text-style-body-light, .text-style-body-small-light, .text-style-label-light, .text-style-caption-light) { font-weight: 400; }
+-  :root[data-ui-version='24']:not([data-admin]) .u-page :is(.text-style-label-light, .text-style-body-small-light) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
+-  :root[data-ui-version='24']:not([data-admin]) .u-page h1:is(.text-style-title-large, .text-style-title-large-regular, .text-\[24px\]):not([data-hero]) { font-size: var(--text-28); line-height: var(--text-28--line-height); font-weight: 600; }
+-  :root[data-ui-version='24']:not([data-admin]) .u-page h2.text-style-label { font-size: var(--text-14); line-height: var(--text-14--line-height); font-weight: 600; }
+-  :root[data-ui-version='24']:not([data-admin]) .u-page [data-v23-sentence] { font-size: var(--text-24); line-height: var(--text-24--line-height); font-weight: 400; }
++  :root[data-ui-version='24']:not([data-admin]) #root :is(.text-style-caption, .text-style-caption-light, .text-\[10px\]):not(.z-\[90\] *) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
++  :root[data-ui-version='24']:not([data-admin]) #root :is(.font-light, .text-style-body-light, .text-style-body-small-light, .text-style-label-light, .text-style-caption-light) { font-weight: 400; }
++  :root[data-ui-version='24']:not([data-admin]) #root :is(.text-style-label-light, .text-style-body-small-light) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
++  :root[data-ui-version='24']:not([data-admin]) #root h1 { font-size: var(--text-24); line-height: var(--text-24--line-height); font-weight: 600 !important; }
++  :root[data-ui-version='24']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title) { font-size: var(--text-18); line-height: var(--text-18--line-height); font-weight: 600; }
++  :root[data-ui-version='24']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]) { font-size: var(--text-14); line-height: var(--text-14--line-height); font-weight: 600; }
++  :root[data-ui-version='24']:not([data-admin]) #root h3 { font-size: var(--text-16); line-height: var(--text-16--line-height); font-weight: 600; }
++  :root[data-ui-version='24']:not([data-admin]) #root :is(.v8-cta, .bg-button-primary-background) { font-weight: 600; }
++  :root[data-ui-version='24']:not([data-admin]) #root [data-v23-sentence] { font-size: var(--text-20); line-height: var(--text-20--line-height); font-weight: 400; }
+ }
+diff --git a/src/v24/ChapterV24.tsx b/src/v24/ChapterV24.tsx
+index 8a804ba..8b18cdd 100644
+--- a/src/v24/ChapterV24.tsx
++++ b/src/v24/ChapterV24.tsx
+@@ -130,7 +130,7 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
+                 data-v24-line={i === at ? 'now' : i < at ? 'said' : 'next'}
+                 aria-current={i === at ? 'step' : undefined}
+                 onClick={() => clock.seek(c.at)}
+-                className={`u-press block min-h-[44px] w-full text-balance text-left transition-colors ${i === at ? 'text-style-title-large text-text-primary' : `text-style-title ${i < at ? 'text-text-secondary opacity-60' : 'text-text-secondary'}`}`}
++                className={`u-press block min-h-[44px] w-full text-balance text-left transition-colors ${i === at ? 'text-style-title font-semibold text-text-primary' : `text-style-body-large ${i < at ? 'text-text-secondary opacity-60' : 'text-text-secondary'}`}`}
+               >
+                 {c.say}
+               </button>
+diff --git a/src/v24/ChatsV24.tsx b/src/v24/ChatsV24.tsx
+index 5ecdf2d..2b45a9e 100644
+--- a/src/v24/ChatsV24.tsx
++++ b/src/v24/ChatsV24.tsx
+@@ -27,7 +27,7 @@ export function ChatsV24({ open, chats, onOpen, onNew, onClose }: { open: { titl
+       <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/30" />
+       <div role="dialog" aria-modal="true" aria-labelledby="v24-chats-title" className="relative flex max-h-[88dvh] w-full max-w-[520px] flex-col rounded-t-24 bg-surface-default px-20 pb-24 pt-16 text-text-primary lg:rounded-24">
+         <div className="flex items-start justify-between gap-12">
+-          <h2 id="v24-chats-title" className="text-style-title-large text-text-primary">Your chats</h2>
++          <h2 id="v24-chats-title" className="text-style-title font-semibold text-text-primary">Your chats</h2>
+           <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><X size={18} aria-hidden="true" /></button>
+         </div>
+         <ul className="mt-16 flex min-h-0 flex-1 flex-col overflow-y-auto">
+diff --git a/src/v24/MoreV24.tsx b/src/v24/MoreV24.tsx
+index cb78906..336d009 100644
+--- a/src/v24/MoreV24.tsx
++++ b/src/v24/MoreV24.tsx
+@@ -114,7 +114,7 @@ export function NowLinkV24({ journey }: { journey: Journey }) {
+           <div aria-hidden="true" onClick={close} className="absolute inset-0 bg-black/30" />
+           <div role="dialog" aria-modal="true" aria-labelledby="v24-now-title" className="relative w-full max-w-[520px] rounded-t-24 bg-surface-default px-20 pb-32 pt-16 text-text-primary lg:rounded-24">
+             <div className="flex items-start justify-between gap-12">
+-              <h2 id="v24-now-title" className="text-style-title-large text-text-primary">What is it right now?</h2>
++              <h2 id="v24-now-title" className="text-style-title font-semibold text-text-primary">What is it right now?</h2>
+               <button type="button" aria-label="Close" onClick={close} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><X size={18} aria-hidden="true" /></button>
+             </div>
+             <p className="text-style-body-small mt-4 text-text-secondary">{NOW_MINUTES} minutes, line by line. It does not count as a chapter.</p>
+@@ -165,7 +165,7 @@ function NowPlayerV24({ type, onClose }: { type: string; onClose: () => void })
+           <p className="text-style-label text-text-secondary">Right now · {NOW_MINUTES} min</p>
+           <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><X size={18} aria-hidden="true" /></button>
+         </header>
+-        <h2 className="text-style-title-large mt-24 text-text-primary">{practice.name}</h2>
++        <h2 className="text-style-title mt-24 font-semibold text-text-primary">{practice.name}</h2>
+         <p aria-live="polite" className="text-style-title mt-32 min-h-[84px] text-balance text-text-primary">{done ? 'That is it. Nothing more to do.' : cue.say}</p>
+         <div className="mt-auto pt-24">
+           <div role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={Math.round(total)} aria-valuenow={Math.round(t)} className="h-4 overflow-hidden rounded-full bg-neutral-200">
+diff --git a/src/v24/StartersV24.tsx b/src/v24/StartersV24.tsx
+index a33c69c..4bfa0a2 100644
+--- a/src/v24/StartersV24.tsx
++++ b/src/v24/StartersV24.tsx
+@@ -21,7 +21,7 @@ export function StartersV24({ onPick, onClose }: { onPick: (text: string) => voi
+       <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/30" />
+       <div role="dialog" aria-modal="true" aria-labelledby="v24-starters-title" className="relative flex max-h-[88dvh] w-full max-w-[520px] flex-col rounded-t-24 bg-surface-default px-20 pb-24 pt-16 text-text-primary lg:rounded-24">
+         <div className="flex items-start justify-between gap-12">
+-          <h2 id="v24-starters-title" className="text-style-title-large text-text-primary">Start from how you feel</h2>
++          <h2 id="v24-starters-title" className="text-style-title font-semibold text-text-primary">Start from how you feel</h2>
+           <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><X size={18} aria-hidden="true" /></button>
+         </div>
+         <p className="text-style-body-small mt-4 text-text-secondary">Tap one, or type your own.</p>
+diff --git a/src/v24/j528.test.tsx b/src/v24/j528.test.tsx
+index efaabb6..5b4dae9 100644
+--- a/src/v24/j528.test.tsx
++++ b/src/v24/j528.test.tsx
+@@ -116,24 +116,34 @@ describe('v24 (J534): the ready-made first messages are offered where a chat sta
+   })
+ })
+ 
+-describe('v24 (J535): type roles on a phone', () => {
++describe('v24 (J536): one text style for each kind of element, on a phone', () => {
+   const css = read('src/styles/motion.css')
+-  const at = css.indexOf('Design v24 (J535)')
++  const at = css.indexOf('Design v24 (J535')
+   const block = css.slice(at)
++  const rule = (sel: string) => block.split('\n').find((l) => l.includes(`#root ${sel} {`)) ?? ''
+   it('is for phones, the consumer app and design 24 only', () => {
+     expect(at).toBeGreaterThan(0)
+     expect(block).toContain('@media (max-width: 1023.98px)')
+     const rules = block.split('\n').filter((l) => l.includes('{') && l.includes('font-'))
+-    expect(rules.length).toBe(6)
+-    for (const r of rules) expect(r).toContain(":root[data-ui-version='24']:not([data-admin]) .u-page ")
+-  })
+-  it('keeps nothing under 12px, no light weight on small text, one title for every screen', () => {
+-    expect(block).toMatch(/\.text-style-caption, \.text-style-caption-light, \.text-\\\[10px\\\]\) \{ font-size: var\(--text-12\)/)
++    expect(rules.length).toBe(9)
++    for (const r of rules) expect(r).toContain(":root[data-ui-version='24']:not([data-admin]) #root ")
++  })
++  it('gives every screen title, section heading, card heading and main button one style', () => {
++    // Important: Sessions' title carries `font-normal!`, which would otherwise keep it regular.
++    expect(rule('h1')).toContain('font-size: var(--text-24); line-height: var(--text-24--line-height); font-weight: 600 !important;')
++    expect(rule('h2:is(.text-style-body, .text-style-body-small, .text-style-title)')).toContain('font-size: var(--text-18); line-height: var(--text-18--line-height); font-weight: 600;')
++    expect(rule('h3')).toContain('font-size: var(--text-16); line-height: var(--text-16--line-height); font-weight: 600;')
++    expect(rule(':is(.v8-cta, .bg-button-primary-background)')).toContain('font-weight: 600;')
++    expect(rule('[data-v23-sentence]')).toContain('font-size: var(--text-20)')
++  })
++  it('keeps nothing under 12px and no light weight on small text', () => {
++    const small = block.split('\n').find((l) => l.includes('.text-style-caption, .text-style-caption-light')) ?? ''
++    expect(small).toContain('font-size: var(--text-12)')
++    expect(small, 'the staging bar keeps its own size').toContain(':not(.z-\\[90\\] *)')
+     expect(block).toMatch(/\.font-light, [^)]*\) \{ font-weight: 400; \}/)
+-    expect(block).toMatch(/h1:is\([^)]*\):not\(\[data-hero\]\) \{ font-size: var\(--text-28\); line-height: var\(--text-28--line-height\); font-weight: 600; \}/)
+-    expect(block).toMatch(/h2\.text-style-label \{ font-size: var\(--text-14\)/)
+   })
+-  it('writes sentences and meta lines of design 24’s own parts at 14, not 12', () => {
++  it('writes design 24’s own parts in the same roles', () => {
+     for (const f of ['NextChapterV24.tsx', 'ChapterV24.tsx', 'CareV24.tsx', 'MoreV24.tsx']) expect(read(`src/v24/${f}`), f).not.toMatch(/text-style-label-(regular|light)/)
++    for (const f of ['StartersV24.tsx', 'ChatsV24.tsx', 'MoreV24.tsx']) expect(read(`src/v24/${f}`), f).not.toContain('text-style-title-large')
+   })
+ })

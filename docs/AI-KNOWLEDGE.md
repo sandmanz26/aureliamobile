@@ -1,7 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J535** · updated 25 Dec 2026
+**Covers up to J536** · updated 25 Dec 2026
 
+- **J536 / U410 (audit by element):** to check consistency, group what is on screen by kind of element (h1, h2, h3, button, row, text) across every screen and list the styles each kind uses; the scripts are in the request file’s Verification. Some screens (Sessions, Welcome, the chapter) are outside `.u-page`: scope design-wide rules to `#root`.
 - **J535 / U409 (a change nobody can see is not a fix):** when asked to tidy how something looks, show a before and after picture and say plainly if the change is only in the numbers. Type on a phone is judged by role (title, section label, body, secondary, caption), not by whether a size is on the scale.
 - **J535 (chats):** `reset()` in `ChatSessionContext` now keeps the open conversation; do not add another store for threads. Chats live in memory only.
 - **J534 / U408 (check the path a person takes):** a feature is checked from where a person really starts, not by opening its page directly. A chat starts on Create or from the floating ask; `/chat` opened by hand is not that path.
