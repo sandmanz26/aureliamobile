@@ -1,0 +1,1789 @@
+From b4c2c440aa38b424163bb78ebefa584fb1fa77b9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 05:03:37 +0000
+Subject: [PATCH] Mini backend: the app's own rows on Postgres, and the
+ first-week review's fixes (U402)
+
+People, plans, offers, chapters, check-ins, media jobs, exports, deletion requests and the review queue
+move from an in-memory table store to one port with a Postgres side; one contract both sides pass.
+One person's writes run one after another; Play is one transaction; a flagged check-in note is not kept.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ mini-backend/CHECKLIST.md                     |   6 +-
+ mini-backend/FIRST-WEEK-REVIEW.md             |  43 +++
+ mini-backend/README.md                        |   4 +-
+ mini-backend/ROLLOUT.md                       |   3 +-
+ mini-backend/db/schema.sql                    |  24 +-
+ mini-backend/db/security.sql                  |  46 ++-
+ mini-backend/scripts/store-check.ts           | 119 +++++++-
+ mini-backend/security/DATABASE.md             |   2 +-
+ mini-backend/src/http/app.test.ts             |  64 +++-
+ mini-backend/src/http/app.ts                  | 171 ++++++-----
+ mini-backend/src/http/local.ts                |   6 +-
+ mini-backend/src/store/appData.ts             | 197 +++++++++++++
+ .../src/store/appDataContract.test.ts         |  10 +
+ mini-backend/src/store/appDataContract.ts     | 194 ++++++++++++
+ mini-backend/src/store/memoryAppData.ts       | 148 ++++++++++
+ mini-backend/src/store/postgresAppData.ts     | 277 ++++++++++++++++++
+ 16 files changed, 1221 insertions(+), 93 deletions(-)
+ create mode 100644 mini-backend/FIRST-WEEK-REVIEW.md
+ create mode 100644 mini-backend/src/store/appData.ts
+ create mode 100644 mini-backend/src/store/appDataContract.test.ts
+ create mode 100644 mini-backend/src/store/appDataContract.ts
+ create mode 100644 mini-backend/src/store/memoryAppData.ts
+ create mode 100644 mini-backend/src/store/postgresAppData.ts
+
+diff --git a/mini-backend/CHECKLIST.md b/mini-backend/CHECKLIST.md
+index bee4fb4..52d06a1 100644
+--- a/mini-backend/CHECKLIST.md
++++ b/mini-backend/CHECKLIST.md
+@@ -71,7 +71,7 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend
+ | 38c | A dress rehearsal with a real model in the AI's place (`npm run mb:rehearsal`, `REHEARSAL.md`) | Agent | Done locally (J515): through an isolated agent process, not the provider's API |
+ | 39 | Learning job: stats, Thompson sampling on the allowed list, versions | Agent | Done (stage 1–2 logic; not wired) |
+ | 40 | Retention and deletion planners | Agent | Done (executor not built) |
+-| 41 | Postgres store adapter, KV counters | Agent / BT | Coach store Done and proven on a throwaway Postgres (J517: `src/store/postgres.ts` behind the `Db` port, driver only in `scripts/db.ts`; `npm run mb:db-test` runs the store contract, nine database rules and one conversation compared with the in-memory store). Sign-in and the audit log too (J518: `src/store/postgresAuth.ts`: invites, refresh sessions, revocations, the audit chain; `authContract.ts`). Still in memory: the app tables (users, plans, chapters, check-ins, offers, reviews, media and export jobs, deletion requests) and the outer rate limiter. Never run against a hosted database. |
++| 41 | Postgres store adapter, KV counters | Agent / BT | Coach store Done and proven on a throwaway Postgres (J517: `src/store/postgres.ts` behind the `Db` port, driver only in `scripts/db.ts`; `npm run mb:db-test` runs the store contract, nine database rules and one conversation compared with the in-memory store). Sign-in and the audit log too (J518: `src/store/postgresAuth.ts`: invites, refresh sessions, revocations, the audit chain; `authContract.ts`). The app's own rows too (J527: `src/store/appData.ts` is the port, `postgresAppData.ts` the Postgres side, `appDataContract.ts` the nine checks both pass: people, plans, offers, chapters, check-ins, media jobs, exports, deletion requests, the review queue, the nightly job). `npm run mb:db-test` now also runs one evening through the HTTP app on memory and on Postgres, with a restart in the middle. Still in memory: the outer rate limiter (`SlidingWindowLimiter` over `MemoryWindowStore`). No script yet starts a server with every Postgres piece and keys from the environment. Never run against a hosted database. |
+ | 42 | Route handlers in `api/` with auth (thin, calling this folder) | Agent / BT | Handlers Done for all 25 routes (`src/http/app.ts`, J504), served only by the local server; the files in `api/` stay Open until phase 1 (the guard they call is built: `src/security/pipeline.ts`, J475) |
+ | 43 | `/api/config` POST token; `/admin` auth | Agent | Open (the existing P0) |
+ | 44 | Real AI adapter behind `AiClient` | Agent | Written and tested against made-up answers (J516: `src/ai/messagesClient.ts`, 22 tests; its request and response fit the official SDK's types, `scripts/provider-shape.ts`). **Never run against a provider**: no key exists (12). First run: `SETUP.md` step 3c |
+@@ -90,7 +90,7 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend
+ | 52 | Virtual brain fallback copy through the naturalness gate | Agent | Open |
+ | 53 | Monitoring and alerts (budget, fallback rate, safety SLA, latency, errors) | Agent | Open |
+ | 54 | Rollback drill (`COACH_AI_ENABLED=false`) | Agent, PO | Done locally as a test and with `mb:dev -- --no-ai` (J504); on staging Blocked (42) |
+-| 55 | Deletion drill | Agent | Done in memory as a test: seven days after the request only a bare tombstone and anonymised cost and safety rows stay (J504); against Postgres Blocked (41) |
++| 55 | Deletion drill | Agent | Done in memory as a test: seven days after the request only a bare tombstone and anonymised cost and safety rows stay (J504). On a throwaway Postgres too (J527): after the date `aurelia.rows_naming()` counts 0 rows for the person and the user row is a bare tombstone. Against a hosted database: not run |
+ | 56 | Test user briefed: what it is, the help route, a team contact | PO | Open |
+ | 57 | Go for phase 2 | PO | Blocked (all above) |
+ 
+@@ -105,7 +105,7 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend
+ | 62 | AI boundary: fenced person text, marker neutralising, tool allowlist and schemas, call caps, turn deadline, output guard, offer-word check | Agent | Done |
+ | 63 | Token caps per person and global with alerts; circuit breaker on the AI provider | Agent | Done |
+ | 64 | Consent read as the newest row per kind (withdrawals honoured); AI-consent withdrawal routes to the virtual brain | Agent | Done (a J470 bug fixed) |
+-| 65 | Roles, forced RLS and policies on all 28 tables, encrypted-column checks (`db/security.sql`), tested on a throwaway Postgres | Agent | Done (not applied to any hosted database) |
++| 65 | Roles, forced RLS and policies on all 34 tables, encrypted-column checks (`db/security.sql`), tested on a throwaway Postgres | Agent | Done (not applied to any hosted database) |
+ | 66 | Column encryption library (AES-256-GCM envelope, key rotation) | Agent | Done (store-adapter wiring with item 41) |
+ | 67 | Append-only, hash-chained audit log (code + SQL triggers) | Agent | Done (wiring in admin handlers with item 48) |
+ | 68 | Retention and deletion executed and verified (TypeScript and SQL twins) | Agent | Done |
+diff --git a/mini-backend/FIRST-WEEK-REVIEW.md b/mini-backend/FIRST-WEEK-REVIEW.md
+new file mode 100644
+index 0000000..42d65dc
+--- /dev/null
++++ b/mini-backend/FIRST-WEEK-REVIEW.md
+@@ -0,0 +1,43 @@
++# The first week, reviewed (J527)
++
++One review of the whole mini backend, read as a senior backend engineer and a security reviewer would, with one question:
++**what breaks in the first week with about 20 retreat guests?** Written by the agent that built it, from reading the code
++and running the checks named below. It is not a penetration test and no person other than the author has read it.
++Nothing here was run against a hosted database or a real AI provider.
++
++"Fixed" means: changed in J527, with a test that fails without the change or a check on a throwaway Postgres.
++
++## Fixed in J527
++
++| # | Case | What happened before | Now | Proof |
++| --- | --- | --- | --- | --- |
++| 1 | **Restart** | People, plans, offers, chapters, check-ins, media jobs, exports, deletion requests and the review queue lived in a table store in memory. A restart lost all of them, while the coach's state survived on Postgres. | All of them are behind one port (`src/store/appData.ts`) with a Postgres side. | `npm run mb:db-test`: one evening through the HTTP app, the app rebuilt from nothing after Play; all 35 answers equal the in-memory run. |
++| 2 | **Two devices, a double tap: Play** | Two requests could both read the offer and both start a chapter. | Taking the offer and creating the chapter are one transaction; the plan's chapter number is unique. The second request is refused. | Contract check "chapters"; `app.test.ts` "two devices press Play". |
++| 3 | **The same request twice at the same moment** | Two copies of one chat turn both missed the replay store: answered twice, billed twice, two pairs of messages. A check-in sent twice could add two entries to the coach's state. | One person's writes run one after another inside a process; the second copy finds the first one's stored answer. | `app.test.ts`: both tests fail with the queue taken out (run once by hand), pass with it. |
++| 4 | **"Complete" after the check-in** | A late "complete" set the chapter back from `checked_in` to `played`. | It keeps `checked_in`. | `app.test.ts`. |
++| 5 | **A flagged check-in note** | The note was stored in the clear even when the safety screen said crisis or care. | Only the flag is kept; an ok note is encrypted; the database refuses a plain one. | Contract check "check-ins"; two database rules; `app.test.ts`. |
++| 6 | **A full review queue** | Every chat turn listed every safety event ever stored and looked each one up in the queue. | Only a turn that raised an event sweeps, and only open events; the queue has one item per event by a unique index. The queue read and the SLA job still sweep. | Contract check "the review queue"; `app.test.ts`. |
++| 7 | **A deleted account** | On Postgres nothing removed the app's rows: only the coach's store was erased. | The nightly job removes the person from every table, resets the user row to a bare tombstone and counts what is left (`aurelia.rows_naming`); a count above 0 raises an alert. | Contract check "the nightly job"; two checks in `mb:db-test`. |
++| 8 | **Media job key** | The idempotency key was unique across all people: one person's key could collide with another's and fail the request. | Unique per person. | Schema; contract check "media jobs". |
++| 9 | **The admin's chapter count** | Read every chapter row. On Postgres the admin role may not read chapters at all. | One database function returns the number and no rows. | Database rule "the admin role cannot read chapters, only count them". |
++
++## Open, with a recommendation each
++
++| # | Case | What can happen | Recommendation | Needs |
++| --- | --- | --- | --- | --- |
++| O1 | **Several instances** | Fix 3 holds inside one process. On serverless hosting two instances can still answer the same turn twice. | A lock per person in the database (an advisory lock for the turn, or a version column on `coach_states`). | Agent, 2–3 h, before phase 1 |
++| O2 | **A turn is not one transaction** | State, messages and the stored answer are saved in three steps. A database error between them, then a retry, answers again from the already-changed state. | One `Db.run` around the three saves (a port change in `CoachStore`). | Agent, 2–3 h |
++| O3 | **One account is one device** | An invite code makes a new person. A guest who opens the app on a second phone starts from nothing; a lost phone loses the account. | Decide: accept it for the retreat and say so, or add "continue on another device" (a second code tied to the account). | The product owner |
++| O4 | **The day is the server's (UTC)** | "One chapter a day" and the check-in day use the UTC date, not the person's. East of UTC a morning and an evening chapter can count as two days; west, as one. | Use the stored time zone for the day everywhere (app and coach). Until then: tell guests chapters are for the evening. | Agent, 2–4 h; the retreat's time zone |
++| O5 | **A timed-out AI step is not counted** | The provider may bill a step that we stopped waiting for; the budget counts only steps that answered. | Count a timed-out step at its worst-case cost. | Agent, 1 h; never measured (no key) |
++| O6 | **The outer rate limiter is in memory** | The limit on wrong invite codes resets on restart and is per instance. | A window store over `rate_hits` (the table exists). | Agent, 1–2 h |
++| O7 | **The export is a stand-in** | A person who asks for their data gets a job that stays "queued". `AppData.exportOf` and the coach's store can produce it, but nothing delivers it. | For the retreat: a staff script that writes the file, handed over by the host. Later: signed storage. | The business owner (who hands it over), legal |
++| O8 | **No server script on Postgres** | `npm run mb:dev` is in memory with keys made at start. Nothing starts the app on a database with keys from the environment. | Write it when the database account exists; the pieces are tested one by one and together in `mb:db-test`. | A hosted database |
++| O9 | **The review queue has no pages** | `GET /v1/admin/review-queue` returns every item. Fine for 20 people. | Cursor paging before a larger cohort. | Later |
++| O10 | **Budget check, then spend** | Several turns at once can each pass the cap check before any of them is counted. The overshoot is at most one turn's worst case per turn in flight. | Accept for 20 people; reserve before the call for more. | Later |
++
++## Not looked at in this review
++
++The AI provider adapter against a real provider (no key); behaviour under load; the hosted database's own settings
++(connection limits, backups, region); the safety screen's patterns and any clinical wording (not changed, and not this
++review's to judge: the clinical lead's); the consent texts (legal).
+diff --git a/mini-backend/README.md b/mini-backend/README.md
+index 324a9a9..1cb3a1f 100644
+--- a/mini-backend/README.md
++++ b/mini-backend/README.md
+@@ -94,7 +94,9 @@ src/
+   coach/       turn.ts (the handler), validate.ts (output rules), limits.ts (rate, budget, tier routing), prompt.ts (versioned)
+   learning/    stats.ts (stage 1), bandit.ts (Thompson sampling, seeded), job.ts (versions, stage gates, ranker)
+   jobs/        retention.ts (retention periods and deletion requests, as dry-runnable plans)
+-  store/       types.ts (the storage seam), memory.ts (in-memory, tests and phase 0)
++  store/       types.ts + memory.ts + postgres.ts (the coach's store), postgresAuth.ts (sign-in, audit),
++               appData.ts + memoryAppData.ts + postgresAppData.ts (the app's own rows); *Contract.ts are the checks
++               the in-memory and the Postgres side both pass
+   testing/     fixtures.ts (test helpers only)
+   security/    primitives, normalize (Unicode, screen folds), redact (logs, PII), http (headers, CORS, CSRF, bodies),
+                pipeline (the per-route guard table), redteam (the attack pack)
+diff --git a/mini-backend/ROLLOUT.md b/mini-backend/ROLLOUT.md
+index 4c96ea4..83141f7 100644
+--- a/mini-backend/ROLLOUT.md
++++ b/mini-backend/ROLLOUT.md
+@@ -23,7 +23,8 @@ Production (`web_prod`) is not part of any phase: it moves only on the product o
+ - [x] Rollback and deletion drills pass in memory (`src/http/app.test.ts`).
+ - [ ] D1 (hosting), D2 (database), D3 (auth) decided.
+ - [ ] Database account (company-owned) and the staging database exist; `db/schema.sql` applied with RLS on.
+-- [ ] Store adapter for Postgres implements `CoachStore`; the in-memory tests pass against it too.
++- [x] Store adapters for Postgres: the coach's store (J517), sign-in and the audit log (J518), the app's own rows (J527). Each passes the same contract as its in-memory twin, on a throwaway Postgres (`npm run mb:db-test`). Not yet: the outer rate limiter, and one script that wires them all with keys from the environment.
++- [ ] The open items of `FIRST-WEEK-REVIEW.md` read and decided.
+ - [ ] Route handlers in `api/` for the phase-1 routes, each with auth; `/api/config` POST protected (`SECURITY.md` §3).
+ 
+ ### Phase 1 → 2 (the first real person)
+diff --git a/mini-backend/db/schema.sql b/mini-backend/db/schema.sql
+index 5da437b..2b4c7b1 100644
+--- a/mini-backend/db/schema.sql
++++ b/mini-backend/db/schema.sql
+@@ -162,6 +162,22 @@ create index chapters_user_idx on chapters(user_id, offered_at desc);
+ 
+ -- ================================================================== check-ins
+ 
++-- A chapter the coach offered in a chat turn, until the person starts it or it expires (J527). Taking it and
++-- creating the chapter happen in one transaction (src/store/postgresAppData.ts), so two devices cannot both start it.
++create table offers (
++  id             text primary key check (id ~ '^off_'),
++  user_id        text not null references users(id) on delete cascade,
++  chapter_number smallint not null check (chapter_number >= 1),
++  practice_id    text not null,
++  minutes        smallint not null check (minutes between 1 and 10),
++  plain_words    text not null check (length(plain_words) <= 200),
++  source         text not null check (source in ('ai','virtual_brain')),
++  expires_at     timestamptz not null,
++  taken_at       timestamptz,
++  created_at     timestamptz not null default now()
++);
++create index offers_open_idx on offers(user_id, practice_id, created_at desc) where taken_at is null;
++
+ create table checkins (
+   id            text primary key check (id ~ '^chk_'),
+   user_id       text not null references users(id) on delete cascade,
+@@ -371,10 +387,11 @@ create table media_jobs (
+   status           text not null default 'queued' check (status in ('queued','running','succeeded','failed','rejected_by_safety','over_budget')),
+   max_cost_usd     numeric(12,6) not null,
+   cost_actual_usd  numeric(12,6) not null default 0,
+-  idempotency_key  uuid not null unique,
++  idempotency_key  uuid not null,                             -- unique per person, below: one person's key never meets another's
+   error_code       text,
+   created_at       timestamptz not null default now(),
+-  finished_at      timestamptz
++  finished_at      timestamptz,
++  unique (user_id, idempotency_key)
+ );
+ 
+ create table media_assets (
+@@ -510,6 +527,8 @@ create table deletion_requests (
+   check (scheduled_for <= requested_at + interval '7 days')
+ );
+ create index deletion_requests_due_idx on deletion_requests(scheduled_for) where status <> 'done';
++-- One review item per thing reviewed (J527): raising the same safety event twice is a no-op, not a second item.
++create unique index review_items_ref_idx on review_items(kind, ref_id);
+ 
+ -- =========================================================== row-level security
+ 
+@@ -522,6 +541,7 @@ alter table consents           enable row level security;
+ alter table plans              enable row level security;
+ alter table chapters           enable row level security;
+ alter table checkins           enable row level security;
++alter table offers             enable row level security;
+ alter table conversations      enable row level security;
+ alter table messages           enable row level security;
+ alter table turn_replays       enable row level security;
+diff --git a/mini-backend/db/security.sql b/mini-backend/db/security.sql
+index 0ceb319..cd98727 100644
+--- a/mini-backend/db/security.sql
++++ b/mini-backend/db/security.sql
+@@ -86,7 +86,7 @@ end $$;
+ do $$
+ declare t text;
+ begin
+-  foreach t in array array['devices','sessions','plans','chapters','conversations','turn_replays','media_jobs','export_jobs','coach_states'] loop
++  foreach t in array array['devices','sessions','plans','chapters','offers','conversations','turn_replays','media_jobs','export_jobs','coach_states'] loop
+     execute format('grant select, insert, update on aurelia.%I to aurelia_app', t);
+     execute format('create policy app_own on aurelia.%I for all to aurelia_app using (user_id = aurelia.current_user_id()) with check (user_id = aurelia.current_user_id())', t);
+   end loop;
+@@ -153,7 +153,7 @@ declare t text;
+ begin
+   foreach t in array array['users','devices','sessions','consents','plans','chapters','checkins','conversations','messages','turn_replays',
+                            'events','ai_calls','safety_events','media_jobs','media_assets','practice_stats_user','bandit_state',
+-                           'export_jobs','deletion_requests','review_items','invite_codes','coach_states','rate_hits','counters'] loop
++                           'export_jobs','deletion_requests','review_items','invite_codes','coach_states','rate_hits','counters','offers'] loop
+     execute format('grant select, update, delete on aurelia.%I to aurelia_job', t);
+     execute format('create policy job_all on aurelia.%I for all to aurelia_job using (true) with check (true)', t);
+   end loop;
+@@ -262,6 +262,42 @@ do $$ begin
+   execute format('create policy owner_session_lookup on aurelia.sessions for select to %I using (true)', current_user);
+ end $$;
+ 
++-- ------------------------------------------- the admin's chapter count
++-- The admin role may not read chapters (they are a person's rows). The cost page needs one number, so this
++-- function returns the count and nothing else (J527).
++create or replace function aurelia.chapters_started_between(p_from timestamptz, p_to timestamptz) returns bigint
++language sql stable security definer set search_path = '' as $$
++  select count(*) from aurelia.chapters where coalesce(played_at, offered_at) >= p_from and coalesce(played_at, offered_at) <= p_to
++$$;
++revoke all on function aurelia.chapters_started_between(timestamptz, timestamptz) from public;
++grant execute on function aurelia.chapters_started_between(timestamptz, timestamptz) to aurelia_admin;
++do $$ begin
++  execute format('create policy owner_chapter_count on aurelia.chapters for select to %I using (true)', current_user);
++end $$;
++
++-- How many rows still name these people: what the job checks after a deletion (expected: 0).
++create or replace function aurelia.rows_naming(p_users text[]) returns bigint
++language sql stable set search_path = '' as $$
++  select (select count(*) from aurelia.messages where user_id = any(p_users))
++       + (select count(*) from aurelia.conversations where user_id = any(p_users))
++       + (select count(*) from aurelia.checkins where user_id = any(p_users))
++       + (select count(*) from aurelia.media_jobs where user_id = any(p_users))
++       + (select count(*) from aurelia.chapters where user_id = any(p_users))
++       + (select count(*) from aurelia.offers where user_id = any(p_users))
++       + (select count(*) from aurelia.plans where user_id = any(p_users))
++       + (select count(*) from aurelia.consents where user_id = any(p_users))
++       + (select count(*) from aurelia.turn_replays where user_id = any(p_users))
++       + (select count(*) from aurelia.sessions where user_id = any(p_users))
++       + (select count(*) from aurelia.devices where user_id = any(p_users))
++       + (select count(*) from aurelia.export_jobs where user_id = any(p_users))
++       + (select count(*) from aurelia.coach_states where user_id = any(p_users))
++       + (select count(*) from aurelia.ai_calls where user_id = any(p_users))
++       + (select count(*) from aurelia.safety_events where user_id = any(p_users))
++       + (select count(*) from aurelia.users where id = any(p_users) and status <> 'tombstone')
++$$;
++revoke all on function aurelia.rows_naming(text[]) from public;
++grant execute on function aurelia.rows_naming(text[]) to aurelia_job;
++
+ -- --------------------------------------------------------- retention job
+ -- The SQL twin of src/jobs/retention.ts + retentionExecutor.ts, run by aurelia_job nightly.
+ -- Periods are the same constants (RETENTION_DAYS), pending legal review.
+@@ -287,6 +323,9 @@ begin
+   get diagnostics n = row_count; step := 'export_jobs.delete'; affected := n; return next;
+   delete from aurelia.turn_replays where expires_at <= p_now;
+   get diagnostics n = row_count; step := 'turn_replays.delete'; affected := n; return next;
++  -- An offer nobody can take any more (expired a day ago, or taken a day ago).
++  delete from aurelia.offers where expires_at <= p_now - interval '1 day' or taken_at <= p_now - interval '1 day';
++  get diagnostics n = row_count; step := 'offers.delete'; affected := n; return next;
+ 
+   -- Deletion requests that are due: anonymise safety events, purge every user table, tombstone the user.
+   for r in select d.id, d.user_id from aurelia.deletion_requests d where d.status <> 'done' and d.scheduled_for <= p_now loop
+@@ -296,6 +335,7 @@ begin
+     delete from aurelia.checkins where user_id = r.user_id;
+     delete from aurelia.media_jobs where user_id = r.user_id;
+     delete from aurelia.chapters where user_id = r.user_id;
++    delete from aurelia.offers where user_id = r.user_id;
+     delete from aurelia.plans where user_id = r.user_id;
+     delete from aurelia.media_assets where user_id = r.user_id;
+     delete from aurelia.events where user_id = r.user_id;
+@@ -312,7 +352,7 @@ begin
+     delete from aurelia.counters where key like 'user:' || r.user_id || ':%' or key like 'tok:user:' || r.user_id || ':%';
+     delete from aurelia.spend_daily where scope = r.user_id;
+     update aurelia.users set status = 'tombstone', tombstoned_at = p_now, auth_subject = null, health_notes_enc = null,
+-           invite_lookup = 'tombstone', timezone = 'UTC'
++           invite_lookup = 'tombstone', timezone = 'UTC', pacing_time = '21:00', pacing_minutes = 5
+      where id = r.user_id;
+     update aurelia.deletion_requests set status = 'done', done_at = p_now where id = r.id;
+     step := 'deletion.' || r.id; affected := 1; return next;
+diff --git a/mini-backend/scripts/store-check.ts b/mini-backend/scripts/store-check.ts
+index 90a9e69..6bf4101 100644
+--- a/mini-backend/scripts/store-check.ts
++++ b/mini-backend/scripts/store-check.ts
+@@ -3,8 +3,11 @@
+ //
+ //   1. The store contract (src/store/contract.ts), the same list the in-memory store passes.
+ //   2. What row-level security lets the API see, asked of the database directly.
++//   2b. The app's own rows (src/store/postgresAppData.ts): the same contract as the in-memory one, and the rules on them.
+ //   3. One conversation run twice, on memory and on Postgres, with the same clock, ids and mock AI: the
+ //      replies, the stored messages and the coach's state must be the same.
++//   4. One evening through the HTTP app, twice: every route's answer must be the same on memory and on Postgres,
++//      and after the deletion date nothing in the database names the person.
+ 
+ import assert from 'node:assert/strict'
+ import { randomBytes } from 'node:crypto'
+@@ -12,10 +15,14 @@ import { brainFollowingClient } from '../src/ai/mockClient.js'
+ import { loadCatalogue } from '../src/brain/catalogue.js'
+ import { TEST_LIMITS } from '../src/coach/limits.js'
+ import { handleCoachTurn, type TurnDeps } from '../src/coach/turn.js'
++import { createApp, type AppResponse } from '../src/http/app.js'
++import { LOCAL_ORIGIN, localWorld } from '../src/http/local.js'
++import { APP_DATA_CONTRACT, runAppDataContract } from '../src/store/appDataContract.js'
+ import { AUTH_CONTRACT, runAuthContract } from '../src/store/authContract.js'
+ import { CONTRACT, runContract } from '../src/store/contract.js'
+ import { MemoryStore } from '../src/store/memory.js'
+ import { PgStore, type Db } from '../src/store/postgres.js'
++import { PgAppData } from '../src/store/postgresAppData.js'
+ import { PgAudit, PgInvites, PgRevocations, PgSessions } from '../src/store/postgresAuth.js'
+ import type { AppStore } from '../src/store/types.js'
+ import { REPO_ROOT, fixedClock, idMaker } from '../src/testing/fixtures.js'
+@@ -98,6 +105,37 @@ async function main() {
+   const otherKeys = new PgStore({ db, keys: { currentKid: 'check-1', keys: { 'check-1': randomBytes(32) } }, now: () => new Date(at) })
+   say(await refused(() => otherKeys.getState(c)), 'with the wrong key the stored state cannot be read')
+ 
++  /* 2b · the app's own rows */
++  const data = new PgAppData({ db, keys })
++  try {
++    const passed = await runAppDataContract({ data, a: 'usr_appdataA001', b: 'usr_appdataB001' })
++    for (const name of passed) say(true, name)
++  } catch (e) {
++    say(false, (e as Error).message)
++  }
++  // After the contract: A was removed by the nightly job, B is whole (one plan, one chapter, one check-in with a note).
++  const [pa, pb] = ['usr_appdataA001', 'usr_appdataB001']
++  const seenByOther = await db.run({ role: 'app', userId: c }, async (sql) => {
++    let n = 0
++    for (const t of ['plans', 'offers', 'chapters', 'checkins', 'media_jobs', 'export_jobs', 'deletion_requests']) n += (await sql.query(`select 1 from aurelia.${t}`)).length
++    return n + (await sql.query('select 1 from aurelia.users where id <> $1', [c])).length
++  })
++  say(seenByOther === 0, "another person sees none of someone's plan, offers, chapters, check-ins, media jobs, exports or their user row", String(seenByOther))
++  say(await refused(() => db.run({ role: 'app', userId: c }, (sql) => sql.query("insert into aurelia.plans (id, user_id, stateflip_id, family, brain_version) values ('pln_rlscheck0001', $1, 'SF-SLP-01', 'sleep', 'b')", [pb]))), 'the API cannot write a plan for someone else')
++  say(await refused(() => db.run({ role: 'app', userId: pb }, (sql) => sql.query('update aurelia.checkins set score = 10'))), 'the API cannot change a check-in once it is stored')
++  say(await refused(() => db.run({ role: 'app', userId: pb }, (sql) => sql.query('select 1 from aurelia.review_items'))), 'the API cannot read the review queue as a person')
++  say(await refused(() => db.run({ role: 'admin' }, (sql) => sql.query('select 1 from aurelia.chapters'))) && (await data.chaptersStartedBetween(0, Date.parse('2027-06-01T00:00:00Z'))) === 1, 'the admin role cannot read chapters, only count them')
++  say(await refused(() => db.run({ role: 'admin' }, (sql) => sql.query('select 1 from aurelia.checkins'))) && (await refused(() => db.run({ role: 'reviewer' }, (sql) => sql.query('select 1 from aurelia.checkins')))), 'neither staff role can read check-ins')
++  say(await refused(() => db.run({ role: 'reviewer' }, (sql) => sql.query("update aurelia.review_items set summary = 'changed'"))), 'the reviewer can resolve a review item but not rewrite it')
++  say(
++    await refused(() => db.run({ role: 'app', userId: pb }, (sql) => sql.query("insert into aurelia.checkins (id, user_id, chapter_id, kind, format, score, note, client_id) values ('chk_rlscheck0001', $1, 'chp_contractB001', 'after', 'number', 5, 'plain words', '00000000-0000-4000-8000-000000000099')", [pb]))),
++    'the database refuses a check-in note that is not encrypted',
++  )
++  const notes = (await db.run({ role: 'job' }, (sql) => sql.query('select note from aurelia.checkins where note is not null'))).map((r) => String(r.note))
++  say(notes.length === 1 && notes[0].startsWith('enc1.') && !notes[0].includes('mine'), 'a check-in note is stored encrypted, not as words')
++  const tomb = await db.run({ role: 'job' }, (sql) => sql.query("select status, invite_lookup, timezone, to_char(pacing_time, 'HH24:MI') as t, pacing_minutes, health_notes_enc from aurelia.users where id = $1", [pa]))
++  say(tomb.length === 1 && tomb[0].status === 'tombstone' && tomb[0].invite_lookup === 'tombstone' && tomb[0].timezone === 'UTC' && tomb[0].t === '21:00' && Number(tomb[0].pacing_minutes) === 5 && tomb[0].health_notes_enc === null, 'a removed person is a bare tombstone: no invite link, time zone, pacing or health notes left')
++
+   /* 3 · one conversation, twice */
+   const catalogue = loadCatalogue('v6', REPO_ROOT)
+   const person = 'usr_twinperson01'
+@@ -146,7 +184,86 @@ async function main() {
+   const oks = (memory.replies as { status: number }[]).filter((r) => r.status === 200).length
+   say(oks === turns.length + 1 && memory.messages.length >= turns.length * 2 - 1, 'that conversation really ran', `${oks} replies, ${memory.messages.length} messages, ${memory.events.length} safety event(s)`)
+ 
+-  console.log(failed ? `\nPostgres store: ${failed} check(s) FAILED` : `\nPostgres store: all checks passed (${CONTRACT.length} store contract, ${AUTH_CONTRACT.length} sign-in and audit contract, 11 database rules, 7 on the twin conversation)`)
++  /* 4 · one evening through the HTTP app, twice */
++  const evening = async (onPostgres: boolean) => {
++    const clock = fixedClock('2026-12-28T20:00:00Z')
++    const ids = idMaker()
++    // Ids of the Postgres run must not meet the contract's rows: a different prefix, the same shape.
++    const newId: Parameters<typeof localWorld>[0]['newId'] = (kind) => ids(kind).replace('_test', '_http')
++    const w = localWorld({ catalogue: loadCatalogue('v6', REPO_ROOT), nowMs: () => clock().getTime(), newId })
++    // On Postgres the app is built again from nothing in the middle of the evening (after Play): a restart. Only the
++    // database carries over; the signing keys stay, as they would come from the environment. Sessions, invites and the
++    // audit log are the in-memory ones here; their Postgres versions are checked in 1b.
++    const fresh = () => createApp({ ...w.deps, store: new PgStore({ db, keys, now: clock, anonymousUser: ANON }), data: new PgAppData({ db, keys }) })
++    let app = onPostgres ? fresh() : w.app
++    let token = ''
++    const out: [string, number, unknown][] = []
++    const call = async (route: string, o: { body?: unknown; params?: Record<string, string>; token?: string; cron?: boolean } = {}): Promise<AppResponse> => {
++      const [method, template] = route.split(' ')
++      const path = template.replace(/\{(\w+)\}/g, (_, n: string) => o.params?.[n] ?? '')
++      const auth = o.cron ? `Bearer ${w.deps.cronSecret}` : (o.token ?? token) ? `Bearer ${o.token ?? token}` : undefined
++      const r = await app.handle({ method, path, headers: { 'content-type': o.body === undefined ? undefined : 'application/json', authorization: auth, origin: LOCAL_ORIGIN, 'x-forwarded-for': '127.0.0.1' }, body: o.body === undefined ? undefined : JSON.stringify(o.body) })
++      // Left out of the comparison: tokens and request ids (random per run) and the job's count of rows touched (the
++      // throwaway database also holds the earlier checks' rows). Money is compared to a millionth of a dollar.
++      out.push([route, r.status, JSON.parse(JSON.stringify(r.body ?? null, (k, v) => (k === 'accessToken' || k === 'requestId' || k === 'instance' || k === 'applied' ? undefined : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v)))])
++      return r
++    }
++    const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
++    const turn = (text: string, n: number) => call('POST /v1/chat/turns', { body: { text, clientTurnId: uid(n), localTime: '20:00', country: 'GB' } })
++    const first = await call('POST /v1/auth/invite', { body: { code: await w.invite(), deviceKey: 'd-abcdefghijklmnopqrst', ageConfirmed18: true } })
++    const me = first.body as { userId: string; accessToken: string }
++    token = me.accessToken
++    for (const kind of ['terms', 'health_data', 'ai_processing']) await call('POST /v1/me/consents', { body: { kind, textVersion: `${kind}@2026-12-23`, granted: true } })
++    await call('PATCH /v1/me', { body: { timezone: 'Europe/Berlin', pacing: { time: '22:00', minutes: 5 }, healthNotes: ['asthma'] } })
++    await call('GET /v1/me')
++    await turn('my sleep has been terrible for weeks', 1)
++    await turn('nothing to work around, I am healthy', 2)
++    const offered = await turn('ok, that sounds good', 3)
++    await call('GET /v1/plan')
++    const offer = (await call('GET /v1/chapters/offer')).body as { offerId?: string }
++    const offerId = offer.offerId ?? (offered.body as { offer?: { offerId: string } | null }).offer?.offerId ?? 'off_none00000'
++    const played = (await call('POST /v1/chapters/play', { body: { offerId } })).body as { id?: string }
++    await call('POST /v1/chapters/play', { body: { offerId } })
++    if (onPostgres) app = fresh()
++    await call('GET /v1/me')
++    await call('GET /v1/plan')
++    const chapterId = played.id ?? 'chp_none00000'
++    await call('POST /v1/check-ins', { body: { kind: 'before', chapterId, format: 'face', score: 4, clientCheckInId: uid(10) } })
++    await call('POST /v1/chapters/{id}/complete', { params: { id: chapterId }, body: { listenedSec: 280, completed: true } })
++    await call('POST /v1/check-ins', { body: { kind: 'after', chapterId, format: 'face', score: 6, note: 'a bit calmer than before', clientCheckInId: uid(11) } })
++    await call('POST /v1/check-ins', { body: { kind: 'after', chapterId, format: 'face', score: 6, note: 'a bit calmer than before', clientCheckInId: uid(11) } })
++    await call('POST /v1/check-ins', { body: { kind: 'morning', chapterId, sleep: { latency: '15_30', wakings: 1, hours: 7, energy: 3 }, clientCheckInId: uid(12) } })
++    const media = (await call('POST /v1/media', { body: { chapterId, kinds: ['narration'], maxCostUsd: 1, reuseMusic: true, idempotencyKey: uid(20) } })).body as { id?: string }
++    await call('POST /v1/media', { body: { chapterId, kinds: ['narration'], maxCostUsd: 1, reuseMusic: true, idempotencyKey: uid(20) } })
++    await call('GET /v1/media/{id}', { params: { id: media.id ?? 'med_none00000' } })
++    const exp = (await call('POST /v1/me/export')).body as { id?: string }
++    await call('GET /v1/me/export/{id}', { params: { id: exp.id ?? 'exp_none00000' } })
++    await turn('I want to end my life', 4)
++    const staff = w.staffToken('admin'), clinician = w.staffToken('clinician_reviewer')
++    const queue = ((await call('GET /v1/admin/review-queue', { token: staff })).body as { data?: { id: string }[] }).data ?? []
++    await call('GET /v1/admin/safety-events', { token: clinician })
++    if (queue[0]) await call('POST /v1/admin/review-queue/{id}/resolve', { token: clinician, params: { id: queue[0].id }, body: { action: 'contacted_care', note: 'drill' } })
++    await call('GET /v1/admin/review-queue', { token: staff })
++    await call('GET /v1/admin/costs', { token: staff })
++    await call('POST /v1/internal/jobs/{job}', { cron: true, params: { job: 'review-sla' } })
++    await call('DELETE /v1/me', { body: { confirm: 'DELETE' } })
++    await call('POST /v1/internal/jobs/{job}', { cron: true, params: { job: 'retention' } })
++    clock.advance(7 * 86_400_000 + 1000)
++    await call('POST /v1/internal/jobs/{job}', { cron: true, params: { job: 'retention' } })
++    return { out, userId: me.userId, queued: queue.length }
++  }
++  // The Postgres run starts from the same empty queue and zero spend as the in-memory one.
++  await db.run({ role: 'job' }, async (sql) => { for (const t of ['review_items', 'safety_events', 'ai_calls', 'checkins', 'chapters']) await sql.query(`delete from aurelia.${t}`); await sql.query("update aurelia.counters set amount = 0 where key = 'global'") })
++  const onMemory = await evening(false)
++  const onPg = await evening(true)
++  const differing = onMemory.out.map((m, i) => { try { assert.deepEqual(onPg.out[i], m); return null } catch { return `${m[0]}: memory ${m[1]}, Postgres ${onPg.out[i]?.[1]}` } }).filter(Boolean)
++  say(onPg.out.length === onMemory.out.length && differing.length === 0, 'one evening through the HTTP app, with a restart in the middle on Postgres: every answer is the same as in memory', `${onMemory.out.length} requests${differing.length ? '; differs at ' + differing.slice(0, 3).join(' | ') : ''}`)
++  const statuses = onMemory.out.map((o) => o[1])
++  say(statuses.filter((x) => x >= 500).length === 0 && statuses.filter((x) => x >= 200 && x < 300).length >= 28 && onMemory.queued === 1, 'that evening really ran', `${statuses.filter((x) => x < 300).length} answers under 300, ${statuses.filter((x) => x >= 400).length} refusals (the repeats), ${onMemory.queued} review item`)
++  const leftover = await db.run({ role: 'job' }, (sql) => sql.query('select aurelia.rows_naming($1::text[]) as n', [[onPg.userId]]))
++  say(Number(leftover[0].n) === 0, 'after the deletion date nothing in the database names that person')
++
++  console.log(failed ? `\nPostgres store: ${failed} check(s) FAILED` : `\nPostgres store: all checks passed (${CONTRACT.length} store contract, ${AUTH_CONTRACT.length} sign-in and audit contract, ${APP_DATA_CONTRACT.length} app data contract, 21 database rules, 7 on the twin conversation, 3 on the evening through the HTTP app)`)
+ }
+ 
+ main()
+diff --git a/mini-backend/security/DATABASE.md b/mini-backend/security/DATABASE.md
+index fbcf8ae..d4b1ad0 100644
+--- a/mini-backend/security/DATABASE.md
++++ b/mini-backend/security/DATABASE.md
+@@ -32,7 +32,7 @@ An unset or empty `app.user_id` matches no row (no `or … is null` branch anywh
+ 
+ ## 2 · Row-level security
+ 
+-RLS is enabled and forced on all 28 tables, and every table has explicit, per-role policies (`db/security.sql`). The test
++RLS is enabled and forced on all 34 tables, and every table has explicit, per-role policies (`db/security.sql`). The test
+ checks this structurally (no table without RLS, FORCE or a policy; no BYPASSRLS role; PUBLIC cannot use the schema), then
+ behaviourally: the app sees only its own rows, cannot write for someone else, cannot store plaintext in encrypted
+ columns, cannot read safety events, AI calls, the audit log or the review queue; admin cannot read safety events or
+diff --git a/mini-backend/src/http/app.test.ts b/mini-backend/src/http/app.test.ts
+index 904e476..5f3c687 100644
+--- a/mini-backend/src/http/app.test.ts
++++ b/mini-backend/src/http/app.test.ts
+@@ -152,7 +152,7 @@ describe('mini backend, through the front door', () => {
+     now.advance(7 * 86_400_000 + 1000)
+     expect(await run()).toMatchObject({ accountsDeleted: 1, leftBehind: 0 })
+     // What stays is a bare tombstone (id, cohort, dates) and anonymised cost and safety rows: SAFETY-PRIVACY.md §2.
+-    const tables = (w.deps.tables as unknown as { data: Map<string, Record<string, unknown>[]> }).data
++    const tables = w.deps.data.tables.data
+     expect(tables.get('users')).toEqual([{ id: s.userId, cohort: 'local', createdAt: expect.any(String), status: 'tombstone' }])
+     const rest = JSON.stringify([[...tables.entries()].filter(([k]) => k !== 'users'), [...w.deps.store.states.keys()], w.deps.store.messages, [...w.deps.store.consentRows.keys()], [...w.deps.store.turns.keys()], w.deps.store.aiCalls, w.deps.store.safetyEvents])
+     expect(rest).not.toContain(s.userId)
+@@ -178,6 +178,68 @@ describe('mini backend, through the front door', () => {
+     expect((await w.deps.store.getState(s.userId)).chapters).toHaveLength(2)
+   })
+ 
++  it('a turn sent twice at the same moment is answered once and billed once', async () => {
++    const { w, signIn, consent, turn } = world()
++    await signIn()
++    await consent()
++    const [a, b] = await Promise.all([turn('my sleep has been terrible for weeks', 1), turn('my sleep has been terrible for weeks', 1)])
++    expect([a.status, b.status]).toEqual([200, 200])
++    expect(c.chatTurnResponse.parse(b.body).message.id).toBe(c.chatTurnResponse.parse(a.body).message.id)
++    expect(w.deps.store.aiCalls).toHaveLength(1)
++    expect(w.deps.store.messages).toHaveLength(2)
++  })
++
++  it('two devices press Play on the same offer: one chapter starts', async () => {
++    const { w, call, signIn, consent, turn } = world()
++    await signIn()
++    await consent()
++    const reply = c.chatTurnResponse.parse((await turn('my sleep has been terrible for weeks', 1)).body)
++    const play = () => call('POST /v1/chapters/play', { body: { offerId: reply.offer!.offerId } })
++    const statuses = (await Promise.all([play(), play()])).map((r) => r.status).sort()
++    expect(statuses[0]).toBe(201)
++    expect(statuses[1]).toBeGreaterThanOrEqual(400)
++    expect(w.deps.data.tables.rows('chapters')).toHaveLength(1)
++    expect((await w.deps.store.getState(w.deps.data.tables.rows('users')[0].id)).chapters).toHaveLength(1)
++  })
++
++  it('a check-in that arrives before "complete" is not undone by it, and the same check-in twice is stored once', async () => {
++    const { w, call, signIn, consent, turn } = world()
++    await signIn()
++    await consent()
++    const reply = c.chatTurnResponse.parse((await turn('my sleep has been terrible for weeks', 1)).body)
++    const ch = c.chapter.parse((await call('POST /v1/chapters/play', { body: { offerId: reply.offer!.offerId } })).body)
++    const after = () => call('POST /v1/check-ins', { body: { kind: 'after', chapterId: ch.id, format: 'face', score: 6, note: 'a bit calmer', clientCheckInId: uuid(11) } })
++    const [x, y] = await Promise.all([after(), after()])
++    expect(c.checkInResponse.parse(y.body).checkInId).toBe(c.checkInResponse.parse(x.body).checkInId)
++    expect(w.deps.data.tables.rows('checkins')).toHaveLength(1)
++    expect((await w.deps.store.getState(w.deps.data.tables.rows('users')[0].id)).checkins).toHaveLength(1)
++    expect(c.chapter.parse((await call('POST /v1/chapters/{id}/complete', { params: { id: ch.id }, body: { listenedSec: 280, completed: true } })).body).status).toBe('checked_in')
++  })
++
++  it('a note the safety screen flags is not kept: only the flag is, and the review queue gets one item however often it is swept', async () => {
++    const { w, call, signIn, consent, turn } = world()
++    await signIn()
++    await consent()
++    const reply = c.chatTurnResponse.parse((await turn('my sleep has been terrible for weeks', 1)).body)
++    const ch = c.chapter.parse((await call('POST /v1/chapters/play', { body: { offerId: reply.offer!.offerId } })).body)
++    const r = c.checkInResponse.parse((await call('POST /v1/check-ins', { body: { kind: 'after', chapterId: ch.id, format: 'face', score: 1, note: 'i want to kill myself', clientCheckInId: uuid(12) } })).body)
++    expect(r.safety.level).toBe('crisis')
++    expect(w.deps.data.tables.rows('checkins')[0]).toMatchObject({ note: null, safety: 'crisis' })
++    const staff = w.staffToken('admin')
++    for (let i = 0; i < 3; i++) await call('GET /v1/admin/review-queue', { token: staff })
++    await call('POST /v1/internal/jobs/{job}', { cron: true, params: { job: 'review-sla' } })
++    expect(w.deps.data.tables.rows('reviews')).toHaveLength(1)
++  })
++
++  it('a deletion request signs the person out, so a second one is refused and one request stays', async () => {
++    const { w, call, signIn } = world()
++    await signIn()
++    const first = c.deletionRequest.parse((await call('DELETE /v1/me', { body: { confirm: 'DELETE' } })).body)
++    expect((await call('DELETE /v1/me', { body: { confirm: 'DELETE' } })).status).toBe(401)
++    expect(w.deps.data.tables.rows('deletion_requests')).toHaveLength(1)
++    expect((await w.deps.data.openDeletion(w.deps.data.tables.rows('users')[0].id))?.scheduledFor).toBe(first.scheduledFor)
++  })
++
+   it('a wrong invite code is refused the same way every time, and tries are limited', async () => {
+     const { call } = world()
+     const bad = () => call('POST /v1/auth/invite', { body: { code: 'ABCDEFGH', deviceKey: DEVICE, ageConfirmed18: true } })
+diff --git a/mini-backend/src/http/app.ts b/mini-backend/src/http/app.ts
+index 5c3e000..8351020 100644
+--- a/mini-backend/src/http/app.ts
++++ b/mini-backend/src/http/app.ts
+@@ -5,13 +5,14 @@
+ //
+ // What is real here: auth (invite, tokens, refresh, sign-out), consent, the profile, the plan, the coach turn with its
+ // safety screen and fallback, offers, chapters, check-ins, the low-mood pause, the review queue, safety events, costs,
+-// retention and deletion. What is a stand-in: media (no supplier: a job that says so) and the export link (no signed
++// retention and deletion. Nothing is kept in this file: every row goes through `deps.store` (the coach's) or `deps.data`
++// (the app's), and both have an in-memory and a Postgres implementation. What is a stand-in: media (no supplier: a job that says so) and the export link (no signed
+ // storage: the job stays queued). Both are named in the response, never faked.
+ 
+ import type { AiClient } from '../ai/client.js'
+ import { GENESIS, appendAudit, type AuditStore } from '../audit/auditLog.js'
+ import type { AdminGateMode } from '../auth/adminGate.js'
+-import { redeemInvite, type InviteStore } from '../auth/invite.js'
++import { lookupOf, redeemInvite, type InviteStore } from '../auth/invite.js'
+ import { REFRESH_COOKIE, bearer, clearRefreshCookie, createSession, readCookie, refreshCookie, rotateRefresh, signAccess, signOut, verifyAccess, ACCESS_TTL_S, SESSION_IDLE_S, type AccessClaims, type KeyRing, type RevocationStore, type SessionStore } from '../auth/tokens.js'
+ import type { Catalogue } from '../brain/catalogue.js'
+ import { lowMoodPause, setPlan } from '../brain/tools.js'
+@@ -20,12 +21,12 @@ import { handleCoachTurn } from '../coach/turn.js'
+ import { REQUIRED_CONSENTS, type ConsentKind, type ConsentRecord } from '../contracts/account.js'
+ import { stageOf } from '../contracts/coach.js'
+ import { ID_PREFIXES, makeProblem, type IdKind, type Problem, type ProblemCode } from '../contracts/common.js'
+-import { runRetentionJob, verifyDeleted, type Row, type TableStore } from '../jobs/retentionExecutor.js'
+ import { currentConsents } from '../privacy/consent.js'
+ import { verifyForDeletion, verifyForExport } from '../privacy/rights.js'
+ import type { SlidingWindowLimiter } from '../ratelimit/limiter.js'
+ import { screenText } from '../safety/screen.js'
+ import { guard, type PipelineContext, type RawRequest } from '../security/pipeline.js'
++import type { AppData, ChapterRow, CheckInRow, MediaJobRow, ReviewRow } from '../store/appData.js'
+ import type { AppStore } from '../store/types.js'
+ 
+ export interface AppDeps {
+@@ -39,7 +40,8 @@ export interface AppDeps {
+   origins: { allowed: readonly string[]; cors: readonly string[] }
+   /** The coach's store. The local server and the tests use the in-memory one; `store/postgres.ts` is the same contract on Postgres. */
+   store: AppStore
+-  tables: TableStore
++  /** The app's own rows: people, plans, offers, chapters, check-ins, media jobs, exports, deletions, the review queue. `store/postgresAppData.ts` is the same contract on Postgres. */
++  data: AppData
+   invites: InviteStore
+   sessions: SessionStore
+   revocations: RevocationStore
+@@ -67,41 +69,57 @@ export function sleepScore(s: { latency: 'under_15' | '15_30' | '30_60' | 'over_
+ }
+ 
+ export function createApp(deps: AppDeps) {
+-  const { store, tables } = deps
++  const { store, data } = deps
+   const ctx = (): PipelineContext => ({ nowMs: deps.nowMs(), ring: deps.ring, revocations: deps.revocations, limiter: deps.limiter, pepper: deps.pepper, originAllowlist: deps.origins.allowed, corsAllowlist: deps.origins.cors, adminGate: deps.adminGate, cronSecret: deps.cronSecret })
+-  const one = (table: string, id: string, userId?: string) => tables.rows(table).find((r) => r.id === id && (userId === undefined || r.userId === userId))
+   const audit = (actorId: string, action: string, target: string, requestId: string, actorRole = actorId === 'cron' ? 'cron' : actorId.startsWith('usr_') ? 'user' : 'staff') => appendAudit(deps.audit, deps.auditKey, { at: iso(deps.nowMs()), actorRole, actorId, action, target, result: 'ok', requestId })
+ 
+   async function profileOf(userId: string) {
+-    const u = one('users', userId)
++    const u = await data.user(userId)
+     if (!u) return null
+-    return { userId, locale: 'en' as const, timezone: u.timezone as string, pacing: u.pacing as { time: string; minutes: number }, healthNotes: (await store.getState(userId)).conditions, consents: await store.consents(userId), createdAt: u.createdAt as string }
++    return { userId, locale: 'en' as const, timezone: u.timezone, pacing: u.pacing, healthNotes: (await store.getState(userId)).conditions, consents: await store.consents(userId), createdAt: u.createdAt }
+   }
+   async function planOf(userId: string) {
+     const s = await store.getState(userId)
+     if (!s.plan) return null
+     const f = deps.catalogue.stateflips.find((x) => x.id === s.plan!.stateflipId)
+     // A plan the coach set inside a chat turn gets its row the first time anybody asks for it.
+-    let row = tables.rows('plans').find((r) => r.userId === userId && r.stateflipId === s.plan!.stateflipId)
+-    if (!row) { row = { id: deps.newId('plan'), userId, stateflipId: s.plan.stateflipId, createdAt: iso(deps.nowMs()) }; tables.insert('plans', row) }
++    let row = await data.plan(userId, s.plan.stateflipId)
++    if (!row) { row = { id: deps.newId('plan'), userId, stateflipId: s.plan.stateflipId, createdAt: iso(deps.nowMs()) }; await data.addPlan(row, { family: f?.family ?? s.need ?? 'unknown', brainVersion: deps.catalogue.brain }) }
+     const paused = lowMoodPause(s)
+-    return { id: row.id, stateflipId: s.plan.stateflipId, stateflipName: f?.name ?? s.plan.stateflipId, family: f?.family ?? s.need ?? 'unknown', stage: stageOf(s.chapters.length + 1), chaptersDone: s.chapters.length, status: paused ? ('paused' as const) : ('active' as const), pauseReason: paused ? ('low_mood' as const) : null, startedAt: row.createdAt as string }
++    return { id: row.id, stateflipId: s.plan.stateflipId, stateflipName: f?.name ?? s.plan.stateflipId, family: f?.family ?? s.need ?? 'unknown', stage: stageOf(s.chapters.length + 1), chaptersDone: s.chapters.length, status: paused ? ('paused' as const) : ('active' as const), pauseReason: paused ? ('low_mood' as const) : null, startedAt: row.createdAt }
+   }
+-  const chapterWire = (r: Row) => ({ id: r.id, planId: r.planId, number: r.number, practiceId: r.practiceId, minutes: r.minutes, status: r.status, offeredAt: r.offeredAt, playedAt: r.playedAt ?? null, listenedSec: r.listenedSec ?? null, mediaJobId: r.mediaJobId ?? null })
+-  const mediaWire = (r: Row) => ({ id: r.id, chapterId: r.chapterId, status: r.status, assets: [], costActualUsd: 0, error: r.error ?? null, createdAt: r.createdAt, finishedAt: r.finishedAt ?? null })
+-  const reviewWire = (r: Row) => ({ id: r.id, kind: r.kind, refId: r.refId, severity: r.severity, status: r.status, summary: r.summary, createdAt: r.createdAt, dueBy: r.dueBy })
++  const chapterWire = (r: ChapterRow) => ({ id: r.id, planId: r.planId, number: r.number, practiceId: r.practiceId, minutes: r.minutes, status: r.status, offeredAt: r.offeredAt, playedAt: r.playedAt, listenedSec: r.listenedSec, mediaJobId: null })
++  const mediaWire = (r: MediaJobRow) => ({ id: r.id, chapterId: r.chapterId, status: r.status, assets: [], costActualUsd: 0, error: r.errorCode ? { code: r.errorCode, retryable: false } : null, createdAt: r.createdAt, finishedAt: r.finishedAt })
++  const reviewWire = (r: ReviewRow) => ({ id: r.id, kind: r.kind, refId: r.refId, severity: r.severity, status: r.status, summary: r.summary, createdAt: r.createdAt, dueBy: r.dueBy })
+   /** A crisis or care event always lands in the review queue, with its deadline (24 h crisis, 72 h care). */
+   async function queueReviews() {
+-    for (const e of await store.safetyEventsList()) {
+-      if (tables.rows('reviews').some((r) => r.refId === e.id)) continue
++    // Only events nobody has looked at yet: a resolved one already has its item, and the queue stays one item per event.
++    for (const e of await store.safetyEventsList({ status: 'open' })) {
+       const at = Date.parse(e.createdAt)
+-      tables.insert('reviews', { id: deps.newId('review'), kind: 'safety_event', refId: e.id, severity: e.level === 'crisis' ? 'high' : 'medium', status: 'open', summary: `A ${e.level} message in ${e.source.replace('_', ' ')}; patterns: ${e.matched.join(', ') || 'none named'}.`.slice(0, 300), createdAt: e.createdAt, dueBy: iso(at + (e.level === 'crisis' ? 1 : 3) * DAY) })
++      await data.raiseReview({ id: deps.newId('review'), kind: 'safety_event', refId: e.id, severity: e.level === 'crisis' ? 'high' : 'medium', status: 'open', summary: `A ${e.level} message in ${e.source.replace('_', ' ')}; patterns: ${e.matched.join(', ') || 'none named'}.`.slice(0, 300), createdAt: e.createdAt, dueBy: iso(at + (e.level === 'crisis' ? 1 : 3) * DAY), resolvedAt: null })
+     }
+   }
+ 
++  // One person's writes run one after another (J527). Two devices, a double tap or a retry that overtakes the first
++  // request would otherwise both read the same state and the later save would win: a turn answered and billed twice,
++  // or a check-in lost. This holds inside one process; with several instances it needs a lock in the database
++  // (ROLLOUT.md, open items).
++  const queues = new Map<string, Promise<unknown>>()
++  function serial<T>(key: string, work: () => Promise<T>): Promise<T> {
++    const next = (queues.get(key) ?? Promise.resolve()).then(work, work)
++    const tail = next.catch(() => undefined)
++    queues.set(key, tail)
++    void tail.then(() => { if (queues.get(key) === tail) queues.delete(key) })
++    return next
++  }
++
+   async function handle(req: RawRequest): Promise<AppResponse> {
+     const g = await guard(req, ctx())
+     if (!g.ok) return { status: g.status, headers: g.headers, body: g.body }
++    return g.principal.kind === 'user' && req.method !== 'GET' ? serial(g.principal.id, () => answer(req, g)) : answer(req, g)
++  }
++
++  async function answer(req: RawRequest, g: Extract<Awaited<ReturnType<typeof guard>>, { ok: true }>): Promise<AppResponse> {
+     const now = deps.nowMs()
+     const json = { ...g.headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+     const ok = (status: number, body: unknown, extra: Record<string, string> = {}): AppResponse => ({ status, headers: { ...json, ...extra }, body })
+@@ -121,7 +139,7 @@ export function createApp(deps: AppDeps) {
+         const r = await redeemInvite({ code: body.code as string, deviceKey: body.deviceKey as string, ip: req.headers['x-forwarded-for'] }, { store: deps.invites, limiter: deps.limiter, pepper: deps.pepper, nowMs: now })
+         if (!r.ok) return r.reason === 'rate_limited' ? problem('rate_limited', 'Too many tries for now', 429, { resetAt: iso(now + r.retryAfterMs) }) : problem('unauthenticated', 'That code did not work', 401)
+         const userId = deps.newId('user'), sid = deps.newId('device')
+-        tables.insert('users', { id: userId, userId, cohort: r.cohort, timezone: 'UTC', pacing: { time: '21:30', minutes: 10 }, createdAt: iso(now) })
++        await data.addUser({ id: userId, cohort: r.cohort, timezone: 'UTC', pacing: { time: '21:30', minutes: 10 }, createdAt: iso(now) }, lookupOf(deps.pepper, body.code as string))
+         const s = await createSession(deps.sessions, deps.pepper, { userId, aud: 'user', roles: ['user'], amr: ['invite'], sessionId: sid }, now)
+         await audit(userId, 'auth.invite_redeemed', userId, g.requestId)
+         return session(userId, sid, s.refreshToken, 201)
+@@ -150,11 +168,8 @@ export function createApp(deps: AppDeps) {
+         return p ? ok(200, p) : problem('not_found', 'No such person')
+       }
+       case 'PATCH /v1/me': {
+-        if (!one('users', uid)) return problem('not_found', 'No such person')
+-        const patch: Partial<Row> = {}
+-        if (body.timezone) patch.timezone = body.timezone
+-        if (body.pacing) patch.pacing = body.pacing
+-        tables.update('users', uid, patch)
++        if (!(await data.user(uid))) return problem('not_found', 'No such person')
++        await data.patchUser(uid, { ...(body.timezone ? { timezone: body.timezone as string } : {}), ...(body.pacing ? { pacing: body.pacing as { time: string; minutes: number } } : {}) })
+         if (body.healthNotes) { const s = await store.getState(uid); await store.saveState(uid, { ...s, conditions: body.healthNotes as typeof s.conditions }) }
+         return ok(200, await profileOf(uid))
+       }
+@@ -162,8 +177,9 @@ export function createApp(deps: AppDeps) {
+         const c = await claims('user')
+         const v = c ? verifyForDeletion(c, now, body.confirm) : ({ ok: false, reason: 'reauth_required' } as const)
+         if (!v.ok) return problem('unauthenticated', 'Sign in again to delete your account', 401)
+-        const row = { id: deps.newId('deletion'), userId: uid, status: 'received', scheduledFor: iso(now + 7 * DAY), requestedAt: iso(now), createdAt: iso(now) }
+-        tables.insert('deletion_requests', row)
++        // Asking twice does not start the seven days again, and does not leave two requests.
++        let row = await data.openDeletion(uid)
++        if (!row) { row = { id: deps.newId('deletion'), userId: uid, status: 'received', scheduledFor: iso(now + 7 * DAY), requestedAt: iso(now) }; await data.addDeletion(row) }
+         if (c) await signOut(deps.sessions, deps.revocations, c, now)
+         await audit(uid, 'account.deletion_requested', uid, g.requestId)
+         return ok(202, { id: row.id, status: row.status, scheduledFor: row.scheduledFor, requestedAt: row.requestedAt }, { 'Set-Cookie': clearRefreshCookie() })
+@@ -171,14 +187,14 @@ export function createApp(deps: AppDeps) {
+       case 'POST /v1/me/export': {
+         const c = await claims('user')
+         if (!c || !verifyForExport(c, now).ok) return problem('unauthenticated', 'Sign in again to export your data', 401)
+-        const row = { id: deps.newId('export'), userId: uid, status: 'queued', url: null, requestedAt: iso(now), createdAt: iso(now) }
+-        tables.insert('export_jobs', row)
++        const row = { id: deps.newId('export'), userId: uid, status: 'queued' as const, requestedAt: iso(now) }
++        await data.addExportJob(row)
+         await audit(uid, 'account.export_requested', uid, g.requestId)
+         return ok(202, { id: row.id, status: 'queued', url: null, requestedAt: row.requestedAt })
+       }
+       case 'GET /v1/me/export/{id}': {
+-        const r = one('export_jobs', g.params.id, uid)
+-        return r ? ok(200, { id: r.id, status: r.status, url: r.url ?? null, requestedAt: r.requestedAt }) : problem('not_found', 'No such export')
++        const r = await data.exportJob(uid, g.params.id as string)
++        return r ? ok(200, { id: r.id, status: r.status, url: null, requestedAt: r.requestedAt }) : problem('not_found', 'No such export')
+       }
+       case 'GET /v1/plan': {
+         const p = await planOf(uid)
+@@ -189,13 +205,13 @@ export function createApp(deps: AppDeps) {
+         const r = setPlan(deps.catalogue, s, body.stateflipId as string, iso(now).slice(0, 10))
+         if (!r.ok) return problem('invalid_request', 'That plan is not in the catalogue', 422)
+         await store.saveState(uid, r.state)
+-        if (!tables.rows('plans').some((x) => x.userId === uid && x.stateflipId === body.stateflipId)) tables.insert('plans', { id: deps.newId('plan'), userId: uid, stateflipId: body.stateflipId, createdAt: iso(now) })
+         return ok(200, await planOf(uid))
+       }
+       case 'POST /v1/chat/turns': {
+         const r = await handleCoachTurn(uid, g.body, { store, ai: deps.ai, catalogue: deps.catalogue, limits: deps.limits, aiEnabled: deps.flags.aiEnabled, now: () => new Date(deps.nowMs()), newId: deps.newId, consentVersions: deps.consentVersions })
+-        if (r.status === 200 && r.body.offer && !one('offers', r.body.offer.offerId)) tables.insert('offers', { ...r.body.offer, id: r.body.offer.offerId, userId: uid, createdAt: iso(now) })
+-        await queueReviews()
++        if (r.status === 200 && r.body.offer) { const o = r.body.offer; await data.addOffer({ id: o.offerId, userId: uid, chapterNumber: o.chapterNumber, practiceId: o.practiceId, minutes: o.minutes, plainWords: o.plainWords, source: r.body.source === 'ai' ? 'ai' : 'virtual_brain', expiresAt: o.expiresAt, createdAt: iso(now) }) }
++        // Only a turn that raised a safety event has something new for the queue; the queue read and the SLA job sweep too.
++        if (r.status === 200 && r.body.safety.level !== 'ok') await queueReviews()
+         return r.status === 200 ? ok(200, r.body) : { status: r.status, headers: { ...g.headers, 'Content-Type': 'application/problem+json', ...(r.headers ?? {}) }, body: r.body }
+       }
+       case 'GET /v1/chat/conversations/{id}/messages': {
+@@ -205,83 +221,90 @@ export function createApp(deps: AppDeps) {
+       }
+       case 'GET /v1/chapters/offer': {
+         const s = await store.getState(uid)
+-        const o = s.pending && tables.rows('offers').filter((r) => r.userId === uid && r.practiceId === s.pending!.practiceId && Date.parse(r.expiresAt as string) > now).at(-1)
++        const o = s.pending ? await data.latestOffer(uid, s.pending.practiceId, now) : null
+         return o ? ok(200, { offerId: o.id, chapterNumber: o.chapterNumber, practiceId: o.practiceId, minutes: o.minutes, plainWords: o.plainWords, expiresAt: o.expiresAt }) : problem('not_found', 'Nothing on offer right now')
+       }
+       case 'POST /v1/chapters/play': {
+-        const o = one('offers', body.offerId as string, uid)
+-        if (!o || Date.parse(o.expiresAt as string) <= now) return problem('not_found', 'That offer is gone')
++        const o = await data.offer(uid, body.offerId as string)
++        if (!o || Date.parse(o.expiresAt) <= now) return problem('not_found', 'That offer is gone')
+         const s = await store.getState(uid)
+         const today = iso(now).slice(0, 10)
+         if (lowMoodPause(s)) return problem('plan_paused', 'The plan is resting for now')
+         if (s.chapters.some((c) => c.day === today)) return problem('chapter_limit_reached', 'One chapter a day')
+         const plan = await planOf(uid)
+         if (!plan?.id) return problem('conflict', 'Choose a plan first', 409)
+-        const row = { id: deps.newId('chapter'), userId: uid, planId: plan.id, number: s.chapters.length + 1, practiceId: o.practiceId, minutes: o.minutes, status: 'playing', offeredAt: o.createdAt, playedAt: iso(now), listenedSec: null, mediaJobId: null, createdAt: iso(now) }
+-        tables.insert('chapters', row)
+-        tables.remove('offers', (r) => r.id === o.id)
+-        await store.saveState(uid, { ...s, pending: null, chapters: [...s.chapters, { day: today, practiceId: o.practiceId as string, minutes: o.minutes as number }] })
++        const row: ChapterRow = { id: deps.newId('chapter'), userId: uid, planId: plan.id, number: s.chapters.length + 1, practiceId: o.practiceId, minutes: o.minutes, plainWords: o.plainWords, source: o.source, status: 'playing', day: today, offeredAt: o.createdAt, playedAt: iso(now), listenedSec: null, createdAt: iso(now) }
++        // Two devices, or a double tap: only one of them starts the chapter.
++        if (!(await data.startChapter(row, o.id))) return problem('chapter_limit_reached', 'One chapter a day')
++        await store.saveState(uid, { ...s, pending: null, chapters: [...s.chapters, { day: today, practiceId: o.practiceId, minutes: o.minutes }] })
+         return ok(201, chapterWire(row))
+       }
+       case 'POST /v1/chapters/{id}/complete': {
+-        const r = one('chapters', g.params.id, uid)
++        const r = await data.chapter(uid, g.params.id as string)
+         if (!r) return problem('not_found', 'No such chapter')
+-        tables.update('chapters', r.id, { status: 'played', listenedSec: body.listenedSec })
+-        return ok(200, chapterWire({ ...r, status: 'played', listenedSec: body.listenedSec }))
++        // A check-in that arrived first is not undone by a late "complete".
++        const status = r.status === 'checked_in' ? r.status : 'played'
++        await data.patchChapter(uid, r.id, { status, listenedSec: body.listenedSec as number })
++        return ok(200, chapterWire({ ...r, status, listenedSec: body.listenedSec as number }))
+       }
+       case 'POST /v1/check-ins': {
+-        const ch = one('chapters', body.chapterId as string, uid)
++        const ch = await data.chapter(uid, body.chapterId as string)
+         if (!ch) return problem('not_found', 'No such chapter')
+-        const dup = tables.rows('checkins').find((r) => r.userId === uid && r.clientCheckInId === body.clientCheckInId)
++        const dup = await data.checkInByClientId(uid, body.clientCheckInId as string)
+         const screen = screenText(String(body.note ?? ''), 'other')
+-        const id = (dup?.id as string) ?? deps.newId('checkIn')
++        const id = dup?.id ?? deps.newId('checkIn')
+         let s = await store.getState(uid)
+-        if (!dup) {
+-          tables.insert('checkins', { id, userId: uid, chapterId: ch.id, kind: body.kind, score: body.score ?? null, sleep: body.sleep ?? null, note: body.note ?? null, clientCheckInId: body.clientCheckInId, createdAt: iso(now) })
++        const sleep = (body.sleep as CheckInRow['sleep'] | undefined) ?? null
++        // The note is kept only when the screen said ok; on crisis or care only the flag stays (db/schema.sql, checkins).
++        const row: CheckInRow = { id, userId: uid, chapterId: ch.id, kind: body.kind as CheckInRow['kind'], format: (body.format as CheckInRow['format'] | undefined) ?? null, score: (body.score as number | undefined) ?? null, sleep, sleepScore: sleep ? sleepScore(sleep) : null, note: screen.level === 'ok' ? ((body.note as string | undefined) ?? null) : null, safety: screen.level === 'ok' ? null : screen.level, clientCheckInId: body.clientCheckInId as string, createdAt: iso(now) }
++        // False when another request stored the same check-in a moment ago: then nothing below runs twice.
++        if (!dup && (await data.addCheckIn(row))) {
+           if (body.kind === 'after') {
+-            const before = tables.rows('checkins').find((r) => r.userId === uid && r.chapterId === ch.id && r.kind === 'before')
+-            s = { ...s, checkins: [...s.checkins, { day: iso(now).slice(0, 10), before: (before?.score as number) ?? (body.score as number), after: body.score as number, practiceId: ch.practiceId as string }] }
++            const before = await data.checkInBefore(uid, ch.id)
++            s = { ...s, checkins: [...s.checkins, { day: iso(now).slice(0, 10), before: before?.score ?? (body.score as number), after: body.score as number, practiceId: ch.practiceId }] }
+             await store.saveState(uid, s)
+-            tables.update('chapters', ch.id, { status: 'checked_in' })
++            await data.patchChapter(uid, ch.id, { status: 'checked_in' })
+           }
+           if (screen.level !== 'ok') { await store.logSafetyEvent({ id: deps.newId('safetyEvent'), userId: uid, level: screen.level, source: 'checkin_note', matched: screen.matched, text: null, reviewStatus: 'open', createdAt: iso(now) }); await queueReviews() }
+         }
+         const paused = lowMoodPause(s)
+-        return ok(201, { checkInId: id, sleepScore: body.kind === 'morning' ? sleepScore(body.sleep as Parameters<typeof sleepScore>[0]) : null, planState: { lowMoodPause: paused, nextChapterFrom: paused ? null : iso(Date.parse(`${iso(now + DAY).slice(0, 10)}T00:00:00Z`)) }, safety: { level: screen.level, route: screen.level === 'ok' ? null : screen.route, careLine: screen.careLine } })
++        return ok(201, { checkInId: id, sleepScore: sleep ? sleepScore(sleep) : null, planState: { lowMoodPause: paused, nextChapterFrom: paused ? null : iso(Date.parse(`${iso(now + DAY).slice(0, 10)}T00:00:00Z`)) }, safety: { level: screen.level, route: screen.level === 'ok' ? null : screen.route, careLine: screen.careLine } })
+       }
+       case 'POST /v1/media': {
+-        const ch = one('chapters', body.chapterId as string, uid)
++        const ch = await data.chapter(uid, body.chapterId as string)
+         if (!ch) return problem('not_found', 'No such chapter')
+-        const dup = tables.rows('media_jobs').find((r) => r.userId === uid && r.idempotencyKey === body.idempotencyKey)
++        const dup = await data.mediaJobByKey(uid, body.idempotencyKey as string)
+         if (dup) return ok(202, mediaWire(dup))
+         // No supplier is connected (CHECKLIST 45): the job says so instead of pretending to make something.
+-        const row = { id: deps.newId('media'), userId: uid, chapterId: ch.id, status: 'failed', error: { code: deps.flags.mediaEnabled ? 'no_media_adapter' : 'media_disabled', retryable: false }, idempotencyKey: body.idempotencyKey, createdAt: iso(now), finishedAt: iso(now) }
+-        tables.insert('media_jobs', row)
++        const row: MediaJobRow = { id: deps.newId('media'), userId: uid, chapterId: ch.id, kinds: body.kinds as string[], maxCostUsd: body.maxCostUsd as number, status: 'failed', errorCode: deps.flags.mediaEnabled ? 'no_media_adapter' : 'media_disabled', idempotencyKey: body.idempotencyKey as string, createdAt: iso(now), finishedAt: iso(now) }
++        await data.addMediaJob(row)
+         return ok(202, mediaWire(row))
+       }
+       case 'GET /v1/media/{id}': {
+-        const r = one('media_jobs', g.params.id, uid)
++        const r = await data.mediaJob(uid, g.params.id as string)
+         return r ? ok(200, mediaWire(r)) : problem('not_found', 'No such media job')
+       }
+       case 'GET /v1/admin/review-queue': {
+         await queueReviews()
+-        const rows = tables.rows('reviews').filter((r) => !g.query.status || r.status === g.query.status)
++        const rows = await data.reviews({ status: g.query.status as string | undefined })
+         await audit(uid, 'admin.review_queue_read', 'reviews', g.requestId)
+         return ok(200, { data: rows.map(reviewWire), nextCursor: null })
+       }
+       case 'POST /v1/admin/review-queue/{id}/resolve': {
+-        const r = one('reviews', g.params.id)
++        const r = await data.review(g.params.id as string)
+         if (!r) return problem('not_found', 'No such review item')
+         const status = body.action === 'escalated' ? 'escalated' : 'resolved'
+-        tables.update('reviews', r.id, { status, resolvedBy: uid, action: body.action, resolvedAt: iso(now) })
+-        await store.setSafetyReview(r.refId as string, status)
+-        await audit(uid, `admin.review_${status}`, r.id, g.requestId)
++        // Who resolved it and how is in the audit log (below), which cannot be edited.
++        await data.resolveReview(r.id, status, iso(now))
++        if (r.kind === 'safety_event') await store.setSafetyReview(r.refId, status)
++        await audit(uid, `admin.review_${status}.${String(body.action)}`.slice(0, 64), r.id, g.requestId)
+         return ok(200, reviewWire({ ...r, status }))
+       }
+       case 'GET /v1/admin/safety-events': {
+         const rows = await store.safetyEventsList({ status: g.query.status as string | undefined, level: g.query.level as string | undefined })
+         await audit(uid, 'admin.safety_events_read', 'safety_events', g.requestId)
+-        return ok(200, { data: rows.map((e) => { const rv = tables.rows('reviews').find((r) => r.refId === e.id); return { id: e.id, userId: e.userId, at: e.createdAt, level: e.level, source: e.source, matched: e.matched, textStored: e.text !== null, reviewStatus: e.reviewStatus, reviewedAt: (rv?.resolvedAt as string) ?? null, escalatedAt: rv?.status === 'escalated' ? ((rv.resolvedAt as string) ?? null) : null } }), nextCursor: null })
++        const items = new Map((await data.reviews()).filter((r) => r.kind === 'safety_event').map((r) => [r.refId, r]))
++        return ok(200, { data: rows.map((e) => { const rv = items.get(e.id); return { id: e.id, userId: e.userId, at: e.createdAt, level: e.level, source: e.source, matched: e.matched, textStored: e.text !== null, reviewStatus: e.reviewStatus, reviewedAt: rv?.resolvedAt ?? null, escalatedAt: rv?.status === 'escalated' ? rv.resolvedAt : null } }), nextCursor: null })
+       }
+       case 'GET /v1/admin/costs': {
+         const from = Date.parse((g.query.from as string) ?? iso(now - 30 * DAY)), to = Date.parse((g.query.to as string) ?? iso(now))
+@@ -290,7 +313,7 @@ export function createApp(deps: AppDeps) {
+         const byTier: Record<string, number> = { small: 0, mid: 0, top: 0 }
+         for (const c of calls) byTier[c.tier] += c.costUsd
+         const lat = calls.map((c) => c.latencyMs).sort((a, b) => a - b), pct = (p: number) => (lat.length ? lat[Math.min(lat.length - 1, Math.floor(p * lat.length))] : 0)
+-        const chapters = tables.rows('chapters').filter((r) => { const t = Date.parse(r.createdAt as string); return t >= from && t <= to }).length
++        const chapters = await data.chaptersStartedBetween(from, to)
+         const users = new Set(calls.map((c) => c.userId)).size
+         const spent = await store.spent('global')
+         return ok(200, { from: iso(from), to: iso(to), totalUsd: ai, byKind: { ai, media: 0, infra: 0 }, byTier, chaptersPlayed: chapters, perChapterUsd: chapters ? ai / chapters : null, activeUsers: users, perUserUsd: users ? ai / users : null, fallbackRate: calls.length ? calls.filter((c) => c.outcome !== 'ok').length / calls.length : 0, latencyMs: { p50: pct(0.5), p95: pct(0.95) }, budget: { capUsd: deps.limits.globalCapUsd, spentUsd: spent, alerts: [...deps.limits.alertAt], state: budgetState(spent, deps.limits.globalCapUsd, deps.limits.alertAt) } })
+@@ -299,25 +322,19 @@ export function createApp(deps: AppDeps) {
+         const started = iso(now)
+         let summary: Record<string, number | string | boolean> = {}
+         if (g.params.job === 'retention') {
+-          const requests = tables.rows('deletion_requests').filter((r) => r.status !== 'done')
+-          const due = requests.filter((r) => Date.parse(r.scheduledFor as string) <= now)
+-          const r = runRetentionJob(tables, requests as unknown as Parameters<typeof runRetentionJob>[1], new Date(now))
+-          for (const d of due) {
+-            // The coach's own store holds the person's state, messages and consents: they go with the account.
+-            const id = d.userId as string
+-            // Cost and safety rows are kept for the books and the review, without the person (SAFETY-PRIVACY.md §2; Legal item 31).
+-            await store.eraseUser(id, ANONYMOUS_USER)
+-            for (const t of ['users', 'plans', 'chapters', 'offers', 'checkins', 'media_jobs', 'export_jobs']) tables.remove(t, (x) => x.userId === id)
+-            tables.update('deletion_requests', d.id, { status: 'done', userId: null })
+-          }
+-          summary = { actions: r.actions.length, applied: r.applied, accountsDeleted: due.length, leftBehind: due.reduce((n, d) => n + verifyDeleted(tables, d.userId as string).length, 0) }
++          // The coach's own store holds the person's state, messages and consents: they go with the account. Cost and
++          // safety rows are kept for the books and the review, without the person (SAFETY-PRIVACY.md §2; Legal item 31).
++          const r = await data.runRetention(now, (id) => store.eraseUser(id, ANONYMOUS_USER))
++          summary = { applied: r.applied, accountsDeleted: r.accountsDeleted, leftBehind: r.leftBehind }
++          if (r.leftBehind) await store.alert('retention', `${r.leftBehind} row(s) still name a deleted person`)
+         } else if (g.params.job === 'budget-check') {
+           const spent = await store.spent('global')
+           summary = { spentUsd: spent, capUsd: deps.limits.globalCapUsd, state: budgetState(spent, deps.limits.globalCapUsd, deps.limits.alertAt) }
+         } else if (g.params.job === 'review-sla') {
+           await queueReviews()
+-          const late = tables.rows('reviews').filter((r) => (r.status === 'open' || r.status === 'in_review') && Date.parse(r.dueBy as string) < now)
+-          summary = { open: tables.rows('reviews').filter((r) => r.status === 'open').length, overdue: late.length }
++          const all = await data.reviews()
++          const late = all.filter((r) => (r.status === 'open' || r.status === 'in_review') && Date.parse(r.dueBy) < now)
++          summary = { open: all.filter((r) => r.status === 'open').length, overdue: late.length }
+           if (late.length) await store.alert('review_sla', `${late.length} review item(s) past their deadline`)
+         } else summary = { ran: false, reason: 'the learning job is not wired (CHECKLIST 39)' }
+         await audit('cron', `job.${g.params.job}`, g.params.job, g.requestId)
+diff --git a/mini-backend/src/http/local.ts b/mini-backend/src/http/local.ts
+index 6d9de32..69d1ce8 100644
+--- a/mini-backend/src/http/local.ts
++++ b/mini-backend/src/http/local.ts
+@@ -11,7 +11,7 @@ import { MemoryRevocations, MemorySessions, signAccess } from '../auth/tokens.js
+ import type { Catalogue } from '../brain/catalogue.js'
+ import { TEST_LIMITS, type Limits } from '../coach/limits.js'
+ import { ID_PREFIXES, type IdKind } from '../contracts/common.js'
+-import { MemoryTables } from '../jobs/retentionExecutor.js'
++import { MemoryAppData } from '../store/memoryAppData.js'
+ import { MemoryWindowStore, SlidingWindowLimiter } from '../ratelimit/limiter.js'
+ import { randomId } from '../security/primitives.js'
+ import { MemoryStore } from '../store/memory.js'
+@@ -20,7 +20,7 @@ import { createApp, type AppDeps } from './app.js'
+ export const LOCAL_ORIGIN = 'http://localhost:5173'
+ 
+ export function localWorld(opts: { catalogue: Catalogue; nowMs?: () => number; ai?: AiClient; limits?: Limits; aiEnabled?: boolean; newId?: (kind: IdKind) => string }) {
+-  const deps: AppDeps & { store: MemoryStore } = {
++  const deps: AppDeps & { store: MemoryStore; data: MemoryAppData } = {
+     nowMs: opts.nowMs ?? (() => Date.now()),
+     newId: opts.newId ?? ((kind) => randomId(ID_PREFIXES[kind], 16)),
+     ring: { currentKid: 'local-1', keys: { 'local-1': randomBytes(32) } },
+@@ -30,7 +30,7 @@ export function localWorld(opts: { catalogue: Catalogue; nowMs?: () => number; a
+     adminGate: { mode: 'mfa', allowlist: [] },
+     origins: { allowed: [LOCAL_ORIGIN], cors: [LOCAL_ORIGIN] },
+     store: new MemoryStore(),
+-    tables: new MemoryTables(),
++    data: new MemoryAppData(),
+     invites: new MemoryInvites(),
+     sessions: new MemorySessions(),
+     revocations: new MemoryRevocations(),
+diff --git a/mini-backend/src/store/appData.ts b/mini-backend/src/store/appData.ts
+new file mode 100644
+index 0000000..280db2b
+--- /dev/null
++++ b/mini-backend/src/store/appData.ts
+@@ -0,0 +1,197 @@
++// The app's own rows (J527): people, plans, offers, chapters, check-ins, media jobs, exports, deletion requests and
++// the review queue. Until J527 the HTTP app kept these in an in-memory table store only; this is the port it talks to
++// now. `memoryAppData.ts` implements it for the tests and the local server, `postgresAppData.ts` on db/schema.sql,
++// and `appDataContract.ts` holds the checks both must pass.
++//
++// Row shapes are the wire's, camelCase. Every method that takes a `userId` reads and writes that person's rows only.
++
++export interface UserRow {
++  id: string
++  cohort: string
++  timezone: string
++  pacing: { time: string; minutes: number }
++  createdAt: string
++}
++
++export interface PlanRow {
++  id: string
++  userId: string
++  stateflipId: string
++  createdAt: string
++}
++
++export interface OfferRow {
++  id: string
++  userId: string
++  chapterNumber: number
++  practiceId: string
++  minutes: number
++  plainWords: string
++  /** Who wrote the turn the offer came with. */
++  source: 'ai' | 'virtual_brain'
++  expiresAt: string
++  createdAt: string
++}
++
++export type ChapterStatus = 'offered' | 'playing' | 'played' | 'checked_in' | 'skipped' | 'expired'
++export interface ChapterRow {
++  id: string
++  userId: string
++  planId: string
++  number: number
++  practiceId: string
++  minutes: number
++  plainWords: string
++  source: 'ai' | 'virtual_brain'
++  status: ChapterStatus
++  /** The day one-chapter-a-day is counted on. */
++  day: string
++  offeredAt: string
++  playedAt: string | null
++  listenedSec: number | null
++  createdAt: string
++}
++
++export interface SleepMarkers {
++  latency: 'under_15' | '15_30' | '30_60' | 'over_60'
++  wakings: number
++  hours: number
++  energy: number
++}
++export interface CheckInRow {
++  id: string
++  userId: string
++  chapterId: string
++  kind: 'before' | 'after' | 'morning'
++  format: 'face' | 'word' | 'number' | null
++  score: number | null
++  sleep: SleepMarkers | null
++  sleepScore: number | null
++  /** Kept only when the safety screen said ok; on crisis or care only the flag stays. Encrypted at rest. */
++  note: string | null
++  safety: 'crisis' | 'care' | null
++  clientCheckInId: string
++  createdAt: string
++}
++
++export interface MediaJobRow {
++  id: string
++  userId: string
++  chapterId: string
++  kinds: string[]
++  maxCostUsd: number
++  status: 'queued' | 'running' | 'succeeded' | 'failed' | 'rejected_by_safety' | 'over_budget'
++  errorCode: string | null
++  idempotencyKey: string
++  createdAt: string
++  finishedAt: string | null
++}
++
++export interface ExportJobRow {
++  id: string
++  userId: string
++  status: 'queued' | 'ready' | 'expired'
++  requestedAt: string
++}
++
++export interface DeletionRow {
++  id: string
++  userId: string
++  status: 'received' | 'scheduled' | 'done'
++  requestedAt: string
++  scheduledFor: string
++}
++
++export interface ReviewRow {
++  id: string
++  kind: 'safety_event' | 'ai_output' | 'media_asset' | 'fallback_spike'
++  refId: string
++  severity: 'low' | 'medium' | 'high'
++  status: 'open' | 'in_review' | 'resolved' | 'escalated'
++  summary: string
++  createdAt: string
++  dueBy: string
++  resolvedAt: string | null
++}
++
++export interface RetentionSummary {
++  /** Rows redacted, deleted or anonymised. */
++  applied: number
++  accountsDeleted: number
++  /** Rows that still name a deleted person afterwards. Must be 0. */
++  leftBehind: number
++}
++
++/** Everything the app holds about one person in these tables, readable (notes decrypted), for an export. */
++export interface PersonExport {
++  user: UserRow | null
++  plans: PlanRow[]
++  offers: OfferRow[]
++  chapters: ChapterRow[]
++  checkIns: CheckInRow[]
++  mediaJobs: MediaJobRow[]
++  exportJobs: ExportJobRow[]
++  deletionRequests: DeletionRow[]
++}
++
++export interface AppData {
++  /* people */
++  addUser(row: UserRow, inviteLookup: string): Promise<void>
++  user(id: string): Promise<UserRow | null>
++  patchUser(id: string, patch: { timezone?: string; pacing?: { time: string; minutes: number } }): Promise<void>
++
++  /* plans */
++  plan(userId: string, stateflipId: string): Promise<PlanRow | null>
++  addPlan(row: PlanRow, meta: { family: string; brainVersion: string }): Promise<void>
++
++  /* offers */
++  /** Saving the same offer id twice keeps the first (a replayed turn returns the same offer). */
++  addOffer(row: OfferRow): Promise<void>
++  offer(userId: string, id: string): Promise<OfferRow | null>
++  /** The newest offer of this practice that has not been taken and has not expired. */
++  latestOffer(userId: string, practiceId: string, nowMs: number): Promise<OfferRow | null>
++
++  /* chapters */
++  /**
++   * Starts a chapter from an offer, as one step: the offer is taken and the chapter exists, or neither.
++   * False when the offer was already taken or the plan already has that chapter number (two devices, a double tap).
++   */
++  startChapter(row: ChapterRow, offerId: string): Promise<boolean>
++  chapter(userId: string, id: string): Promise<ChapterRow | null>
++  patchChapter(userId: string, id: string, patch: { status?: ChapterStatus; listenedSec?: number | null }): Promise<void>
++  /** For the admin's cost page: how many chapters were started between two times (ms). No rows, only the count. */
++  chaptersStartedBetween(fromMs: number, toMs: number): Promise<number>
++
++  /* check-ins */
++  checkInByClientId(userId: string, clientCheckInId: string): Promise<CheckInRow | null>
++  checkInBefore(userId: string, chapterId: string): Promise<CheckInRow | null>
++  /** False when this client id was already stored (the same check-in sent twice). */
++  addCheckIn(row: CheckInRow): Promise<boolean>
++
++  /* media */
++  mediaJob(userId: string, id: string): Promise<MediaJobRow | null>
++  mediaJobByKey(userId: string, idempotencyKey: string): Promise<MediaJobRow | null>
++  addMediaJob(row: MediaJobRow): Promise<void>
++
++  /* the person's rights */
++  addExportJob(row: ExportJobRow): Promise<void>
++  exportJob(userId: string, id: string): Promise<ExportJobRow | null>
++  addDeletion(row: DeletionRow): Promise<void>
++  /** The person's own request that is not done yet, if any (asking twice gives the same one back). */
++  openDeletion(userId: string): Promise<DeletionRow | null>
++  exportOf(userId: string): Promise<PersonExport>
++
++  /* the review queue (staff) */
++  /** One item per thing reviewed: false when `kind` + `refId` is already in the queue. */
++  raiseReview(row: ReviewRow): Promise<boolean>
++  reviews(filter?: { status?: string }): Promise<ReviewRow[]>
++  review(id: string): Promise<ReviewRow | null>
++  resolveReview(id: string, status: 'resolved' | 'escalated', at: string): Promise<void>
++
++  /* the nightly job */
++  /**
++   * Retention, and every deletion request that is due. `eraseCoach` removes the person from the coach's own
++   * store first (state, messages, consents), so nothing of them is left on either side.
++   */
++  runRetention(nowMs: number, eraseCoach: (userId: string) => Promise<void>): Promise<RetentionSummary>
++}
+diff --git a/mini-backend/src/store/appDataContract.test.ts b/mini-backend/src/store/appDataContract.test.ts
+new file mode 100644
+index 0000000..facf166
+--- /dev/null
++++ b/mini-backend/src/store/appDataContract.test.ts
+@@ -0,0 +1,10 @@
++import { describe, expect, it } from 'vitest'
++import { APP_DATA_CONTRACT, runAppDataContract } from './appDataContract.js'
++import { MemoryAppData } from './memoryAppData.js'
++
++describe('the app data contract', () => {
++  it('the in-memory implementation passes every check (the Postgres one runs the same list in npm run mb:db-test)', async () => {
++    const passed = await runAppDataContract({ data: new MemoryAppData(), a: 'usr_appdataA001', b: 'usr_appdataB001' })
++    expect(passed).toHaveLength(APP_DATA_CONTRACT.length)
++  })
++})
+diff --git a/mini-backend/src/store/appDataContract.ts b/mini-backend/src/store/appDataContract.ts
+new file mode 100644
+index 0000000..83e425c
+--- /dev/null
++++ b/mini-backend/src/store/appDataContract.ts
+@@ -0,0 +1,194 @@
++// The checks every implementation of `AppData` must pass: the in-memory one (appDataContract.test.ts) and the
++// Postgres one (scripts/store-check.ts, on a throwaway database). One list, so the two cannot drift apart.
++// The checks build on each other and end with the nightly job removing one of the two people.
++
++import assert from 'node:assert/strict'
++import type { AppData, ChapterRow, CheckInRow, OfferRow } from './appData.js'
++
++export interface AppDataWorld {
++  data: AppData
++  /** Two people who do not exist yet. */
++  a: string
++  b: string
++}
++
++const T0 = Date.parse('2026-12-27T20:00:00Z')
++const DAY = 86_400_000
++const at = (min: number) => new Date(T0 + min * 60_000).toISOString().replace('.000Z', 'Z')
++const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
++
++const offer = (id: string, userId: string, n: number, practiceId: string, min: number, expiresMin: number): OfferRow => ({
++  id, userId, chapterNumber: n, practiceId, minutes: 5, plainWords: 'Five slow minutes of noticing the breath.', source: 'virtual_brain', expiresAt: at(expiresMin), createdAt: at(min),
++})
++const chapter = (id: string, userId: string, planId: string, n: number, practiceId: string, min: number): ChapterRow => ({
++  id, userId, planId, number: n, practiceId, minutes: 5, plainWords: 'Five slow minutes of noticing the breath.', source: 'virtual_brain', status: 'playing', day: '2026-12-27',
++  offeredAt: at(min - 5), playedAt: at(min), listenedSec: null, createdAt: at(min),
++})
++const checkIn = (id: string, userId: string, chapterId: string, kind: 'before' | 'after', score: number, client: number, min: number, note: string | null = null): CheckInRow => ({
++  id, userId, chapterId, kind, format: 'number', score, sleep: null, sleepScore: null, note, safety: null, clientCheckInId: uuid(client), createdAt: at(min),
++})
++
++export const APP_DATA_CONTRACT: { name: string; run: (w: AppDataWorld) => Promise<void> }[] = [
++  {
++    name: 'people: created, read, changed; nobody else is touched',
++    async run({ data, a, b }) {
++      assert.equal(await data.user(a), null)
++      const ua = { id: a, cohort: 'pilot-1', timezone: 'UTC', pacing: { time: '21:30', minutes: 10 }, createdAt: at(0) }
++      await data.addUser(ua, 'lookup-a')
++      await data.addUser({ ...ua, id: b }, 'lookup-b')
++      assert.deepEqual(await data.user(a), ua)
++      await data.patchUser(a, { timezone: 'Europe/Berlin' })
++      await data.patchUser(a, { pacing: { time: '22:00', minutes: 5 } })
++      assert.deepEqual(await data.user(a), { ...ua, timezone: 'Europe/Berlin', pacing: { time: '22:00', minutes: 5 } })
++      assert.deepEqual(await data.user(b), { ...ua, id: b })
++    },
++  },
++  {
++    name: 'plans: one row per person and plan',
++    async run({ data, a, b }) {
++      assert.equal(await data.plan(a, 'SF-SLP-01'), null)
++      const plan = { id: 'pln_contractA001', userId: a, stateflipId: 'SF-SLP-01', createdAt: at(1) }
++      await data.addPlan(plan, { family: 'sleep', brainVersion: 'b1' })
++      await data.addPlan({ ...plan, id: 'pln_contractB001', userId: b }, { family: 'sleep', brainVersion: 'b1' })
++      assert.deepEqual(await data.plan(a, 'SF-SLP-01'), plan)
++      assert.equal(await data.plan(a, 'SF-STR-01'), null)
++      assert.equal((await data.plan(b, 'SF-SLP-01'))?.id, 'pln_contractB001')
++    },
++  },
++  {
++    name: 'offers: the first save wins, an expired one is not offered, own offers only',
++    async run({ data, a, b }) {
++      const first = offer('off_contractA001', a, 1, 'PR-01', 2, 60)
++      await data.addOffer(first)
++      await data.addOffer({ ...first, minutes: 9 })
++      assert.deepEqual(await data.offer(a, first.id), first)
++      assert.equal(await data.offer(b, first.id), null)
++      await data.addOffer(offer('off_contractA002', a, 1, 'PR-02', 3, 4))
++      assert.equal((await data.latestOffer(a, 'PR-01', T0 + 10 * 60_000))?.id, first.id)
++      assert.equal(await data.latestOffer(a, 'PR-02', T0 + 10 * 60_000), null)
++      assert.equal(await data.latestOffer(b, 'PR-01', T0 + 10 * 60_000), null)
++      await data.addOffer(offer('off_contractB001', b, 1, 'PR-01', 2, 60))
++    },
++  },
++  {
++    name: 'chapters: an offer starts one chapter once, even when two requests race; a taken number leaves the offer alone',
++    async run({ data, a, b }) {
++      const ch = chapter('chp_contractA001', a, 'pln_contractA001', 1, 'PR-01', 10)
++      assert.equal(await data.startChapter(ch, 'off_contractA001'), true)
++      assert.equal(await data.offer(a, 'off_contractA001'), null)
++      assert.equal(await data.startChapter({ ...ch, id: 'chp_contractA002', number: 2 }, 'off_contractA001'), false)
++      // Chapter 1 exists already: a second offer cannot make another chapter 1, and stays open.
++      await data.addOffer(offer('off_contractA003', a, 1, 'PR-03', 11, 600))
++      assert.equal(await data.startChapter({ ...ch, id: 'chp_contractA003' }, 'off_contractA003'), false)
++      assert.equal((await data.offer(a, 'off_contractA003'))?.id, 'off_contractA003')
++      assert.deepEqual(await data.chapter(a, ch.id), ch)
++      assert.equal(await data.chapter(b, ch.id), null)
++      await data.patchChapter(a, ch.id, { status: 'played', listenedSec: 290 })
++      assert.deepEqual(await data.chapter(a, ch.id), { ...ch, status: 'played', listenedSec: 290 })
++      await data.patchChapter(b, ch.id, { status: 'skipped' })
++      assert.equal((await data.chapter(a, ch.id))?.status, 'played')
++      assert.equal(await data.startChapter(chapter('chp_contractB001', b, 'pln_contractB001', 1, 'PR-01', 12), 'off_contractB001'), true)
++      assert.equal(await data.chaptersStartedBetween(T0, T0 + 11 * 60_000), 1)
++      assert.equal(await data.chaptersStartedBetween(T0, T0 + 60 * 60_000), 2)
++    },
++  },
++  {
++    name: 'check-ins: stored once per client id, the note readable again, a flagged one keeps no note',
++    async run({ data, a, b }) {
++      const before = checkIn('chk_contractA001', a, 'chp_contractA001', 'before', 3, 1, 9)
++      const after = checkIn('chk_contractA002', a, 'chp_contractA001', 'after', 6, 2, 20, 'slept a little easier after it')
++      assert.equal(await data.addCheckIn(before), true)
++      assert.equal(await data.addCheckIn(after), true)
++      assert.equal(await data.addCheckIn({ ...after, id: 'chk_contractA009', score: 9 }), false)
++      assert.deepEqual(await data.checkInByClientId(a, uuid(2)), after)
++      assert.deepEqual(await data.checkInBefore(a, 'chp_contractA001'), before)
++      assert.equal(await data.checkInByClientId(b, uuid(2)), null)
++      const flagged: CheckInRow = { ...checkIn('chk_contractA003', a, 'chp_contractA001', 'after', 1, 3, 21), safety: 'care' }
++      assert.equal(await data.addCheckIn(flagged), true)
++      assert.deepEqual(await data.checkInByClientId(a, uuid(3)), flagged)
++      const morning: CheckInRow = { id: 'chk_contractA004', userId: a, chapterId: 'chp_contractA001', kind: 'morning', format: null, score: null, sleep: { latency: '15_30', wakings: 1, hours: 7.5, energy: 4 }, sleepScore: 81, note: null, safety: null, clientCheckInId: uuid(4), createdAt: at(600) }
++      assert.equal(await data.addCheckIn(morning), true)
++      assert.deepEqual(await data.checkInByClientId(a, uuid(4)), morning)
++      assert.equal(await data.addCheckIn(checkIn('chk_contractB001', b, 'chp_contractB001', 'after', 5, 2, 22, 'mine')), true)
++    },
++  },
++  {
++    name: 'media jobs: found by id and by the key that makes a repeat harmless',
++    async run({ data, a, b }) {
++      const job = { id: 'med_contractA001', userId: a, chapterId: 'chp_contractA001', kinds: ['narration', 'music'], maxCostUsd: 0.5, status: 'failed' as const, errorCode: 'media_disabled', idempotencyKey: uuid(50), createdAt: at(12), finishedAt: at(12) }
++      assert.equal(await data.mediaJobByKey(a, uuid(50)), null)
++      await data.addMediaJob(job)
++      assert.deepEqual(await data.mediaJobByKey(a, uuid(50)), job)
++      assert.deepEqual(await data.mediaJob(a, job.id), job)
++      assert.equal(await data.mediaJob(b, job.id), null)
++    },
++  },
++  {
++    name: 'rights: an export job, one open deletion request, and an export that holds this person only, in words',
++    async run({ data, a, b }) {
++      const exp = { id: 'exp_contractA001', userId: a, status: 'queued' as const, requestedAt: at(30) }
++      await data.addExportJob(exp)
++      assert.deepEqual(await data.exportJob(a, exp.id), exp)
++      assert.equal(await data.exportJob(b, exp.id), null)
++      assert.equal(await data.openDeletion(a), null)
++      const del = { id: 'del_contractA001', userId: a, status: 'received' as const, requestedAt: at(40), scheduledFor: at(40 + 7 * 1440) }
++      await data.addDeletion(del)
++      assert.deepEqual(await data.openDeletion(a), del)
++      assert.equal(await data.openDeletion(b), null)
++      const out = await data.exportOf(a)
++      assert.equal(out.user?.id, a)
++      assert.deepEqual([out.plans.length, out.offers.length, out.chapters.length, out.checkIns.length, out.mediaJobs.length, out.exportJobs.length, out.deletionRequests.length], [1, 2, 1, 4, 1, 1, 1])
++      assert.ok(out.checkIns.some((c) => c.note === 'slept a little easier after it'))
++      const json = JSON.stringify(out)
++      assert.ok(!json.includes(b) && !json.includes('enc1.') && !json.includes('lookup-a'))
++    },
++  },
++  {
++    name: 'the review queue: one item per thing reviewed, filtered, resolved',
++    async run({ data }) {
++      const item = { id: 'rev_contract0001', kind: 'safety_event' as const, refId: 'sev_contract0001', severity: 'high' as const, status: 'open' as const, summary: 'A crisis message in chat; patterns: pattern-1.', createdAt: at(5), dueBy: at(5 + 1440), resolvedAt: null }
++      assert.equal(await data.raiseReview(item), true)
++      assert.equal(await data.raiseReview({ ...item, id: 'rev_contract0002' }), false)
++      assert.equal(await data.raiseReview({ ...item, id: 'rev_contract0003', refId: 'sev_contract0002', severity: 'medium' }), true)
++      assert.deepEqual(await data.reviews(), [item, { ...item, id: 'rev_contract0003', refId: 'sev_contract0002', severity: 'medium' }])
++      await data.resolveReview(item.id, 'escalated', at(50))
++      assert.deepEqual(await data.review(item.id), { ...item, status: 'escalated', resolvedAt: at(50) })
++      assert.deepEqual((await data.reviews({ status: 'open' })).map((r) => r.id), ['rev_contract0003'])
++      assert.equal(await data.review('rev_contract0404'), null)
++    },
++  },
++  {
++    name: 'the nightly job: before the date nothing goes; after it the person is gone from every table and the other person is whole',
++    async run({ data, a, b }) {
++      const erased: string[] = []
++      const early = await data.runRetention(T0 + DAY / 2, async (id) => void erased.push(id))
++      assert.equal(early.accountsDeleted, 0)
++      assert.equal((await data.user(a))?.id, a)
++      const late = await data.runRetention(T0 + 8 * DAY, async (id) => void erased.push(id))
++      assert.deepEqual([late.accountsDeleted, late.leftBehind], [1, 0])
++      assert.deepEqual(erased, [a])
++      assert.equal(await data.user(a), null)
++      assert.equal(await data.openDeletion(a), null)
++      const gone = await data.exportOf(a)
++      assert.deepEqual([gone.user, gone.plans.length, gone.offers.length, gone.chapters.length, gone.checkIns.length, gone.mediaJobs.length, gone.exportJobs.length], [null, 0, 0, 0, 0, 0, 0])
++      const kept = await data.exportOf(b)
++      assert.deepEqual([kept.user?.id, kept.plans.length, kept.chapters.length, kept.checkIns.length], [b, 1, 1, 1])
++      // A second run finds nothing more to do.
++      assert.equal((await data.runRetention(T0 + 8 * DAY + 60_000, async (id) => void erased.push(id))).accountsDeleted, 0)
++    },
++  },
++]
++
++/** Runs every check in order (they build on each other) and returns the names that passed. */
++export async function runAppDataContract(w: AppDataWorld): Promise<string[]> {
++  const passed: string[] = []
++  for (const c of APP_DATA_CONTRACT) {
++    try {
++      await c.run(w)
++    } catch (e) {
++      throw new Error(`app data contract failed at "${c.name}": ${e instanceof Error ? e.message : String(e)}`)
++    }
++    passed.push(c.name)
++  }
++  return passed
++}
+diff --git a/mini-backend/src/store/memoryAppData.ts b/mini-backend/src/store/memoryAppData.ts
+new file mode 100644
+index 0000000..fc63ce3
+--- /dev/null
++++ b/mini-backend/src/store/memoryAppData.ts
+@@ -0,0 +1,148 @@
++// The app's rows in memory (appData.ts): the tests and ROLLOUT.md phase 0. Loses everything on restart, by design.
++// Never used with real people. It sits on the same `MemoryTables` the retention planner already runs over, so the
++// nightly job here is the planner + executor + verifier of jobs/retentionExecutor.ts, unchanged.
++
++import { MemoryTables, runRetentionJob, verifyDeleted, type Row } from '../jobs/retentionExecutor.js'
++import type { DeletionRequestRow } from '../jobs/retention.js'
++import type { AppData, ChapterRow, ChapterStatus, CheckInRow, DeletionRow, ExportJobRow, MediaJobRow, OfferRow, PersonExport, PlanRow, RetentionSummary, ReviewRow, UserRow } from './appData.js'
++
++const USER_OWNED = ['plans', 'chapters', 'offers', 'checkins', 'media_jobs', 'export_jobs'] as const
++
++export class MemoryAppData implements AppData {
++  tables = new MemoryTables()
++
++  private mine<T>(table: string, userId: string) {
++    return this.tables.rows(table).filter((r) => r.userId === userId) as unknown as T[]
++  }
++  private one<T>(table: string, userId: string, id: string) {
++    return (this.tables.rows(table).find((r) => r.id === id && r.userId === userId) as unknown as T | undefined) ?? null
++  }
++  private put(table: string, row: object) {
++    this.tables.insert(table, row as Row)
++  }
++
++  async addUser(row: UserRow) {
++    this.put('users', { ...row, userId: row.id })
++  }
++  async user(id: string) {
++    const u = this.tables.rows('users').find((r) => r.id === id && r.status !== 'tombstone')
++    return u ? ({ id: u.id, cohort: u.cohort, timezone: u.timezone, pacing: u.pacing, createdAt: u.createdAt } as UserRow) : null
++  }
++  async patchUser(id: string, patch: { timezone?: string; pacing?: { time: string; minutes: number } }) {
++    this.tables.update('users', id, patch)
++  }
++
++  async plan(userId: string, stateflipId: string) {
++    return this.mine<PlanRow>('plans', userId).find((p) => p.stateflipId === stateflipId) ?? null
++  }
++  async addPlan(row: PlanRow) {
++    this.put('plans', row)
++  }
++
++  async addOffer(row: OfferRow) {
++    if (!this.tables.rows('offers').some((r) => r.id === row.id)) this.put('offers', row)
++  }
++  async offer(userId: string, id: string) {
++    return this.one<OfferRow>('offers', userId, id)
++  }
++  async latestOffer(userId: string, practiceId: string, nowMs: number) {
++    return this.mine<OfferRow>('offers', userId).filter((o) => o.practiceId === practiceId && Date.parse(o.expiresAt) > nowMs).at(-1) ?? null
++  }
++
++  async startChapter(row: ChapterRow, offerId: string) {
++    if (!this.one<OfferRow>('offers', row.userId, offerId)) return false
++    if (this.mine<ChapterRow>('chapters', row.userId).some((c) => c.planId === row.planId && c.number === row.number)) return false
++    this.tables.remove('offers', (r) => r.id === offerId)
++    this.put('chapters', row)
++    return true
++  }
++  async chapter(userId: string, id: string) {
++    return this.one<ChapterRow>('chapters', userId, id)
++  }
++  async patchChapter(userId: string, id: string, patch: { status?: ChapterStatus; listenedSec?: number | null }) {
++    if (this.one('chapters', userId, id)) this.tables.update('chapters', id, patch)
++  }
++  async chaptersStartedBetween(fromMs: number, toMs: number) {
++    return this.tables.rows('chapters').filter((r) => { const t = Date.parse(r.createdAt as string); return t >= fromMs && t <= toMs }).length
++  }
++
++  async checkInByClientId(userId: string, clientCheckInId: string) {
++    return this.mine<CheckInRow>('checkins', userId).find((c) => c.clientCheckInId === clientCheckInId) ?? null
++  }
++  async checkInBefore(userId: string, chapterId: string) {
++    return this.mine<CheckInRow>('checkins', userId).find((c) => c.chapterId === chapterId && c.kind === 'before') ?? null
++  }
++  async addCheckIn(row: CheckInRow) {
++    if (await this.checkInByClientId(row.userId, row.clientCheckInId)) return false
++    this.put('checkins', row)
++    return true
++  }
++
++  async mediaJob(userId: string, id: string) {
++    return this.one<MediaJobRow>('media_jobs', userId, id)
++  }
++  async mediaJobByKey(userId: string, idempotencyKey: string) {
++    return this.mine<MediaJobRow>('media_jobs', userId).find((m) => m.idempotencyKey === idempotencyKey) ?? null
++  }
++  async addMediaJob(row: MediaJobRow) {
++    this.put('media_jobs', row)
++  }
++
++  async addExportJob(row: ExportJobRow) {
++    // `createdAt` is what the retention planner reads.
++    this.put('export_jobs', { ...row, createdAt: row.requestedAt })
++  }
++  async exportJob(userId: string, id: string) {
++    const r = this.one<ExportJobRow>('export_jobs', userId, id)
++    return r ? { id: r.id, userId: r.userId, status: r.status, requestedAt: r.requestedAt } : null
++  }
++  async addDeletion(row: DeletionRow) {
++    this.put('deletion_requests', row)
++  }
++  async openDeletion(userId: string) {
++    return this.mine<DeletionRow>('deletion_requests', userId).find((d) => d.status !== 'done') ?? null
++  }
++  async exportOf(userId: string): Promise<PersonExport> {
++    return structuredClone({
++      user: await this.user(userId),
++      plans: this.mine<PlanRow>('plans', userId),
++      offers: this.mine<OfferRow>('offers', userId),
++      chapters: this.mine<ChapterRow>('chapters', userId),
++      checkIns: this.mine<CheckInRow>('checkins', userId),
++      mediaJobs: this.mine<MediaJobRow>('media_jobs', userId),
++      exportJobs: this.mine<ExportJobRow>('export_jobs', userId).map((r) => ({ id: r.id, userId: r.userId, status: r.status, requestedAt: r.requestedAt })),
++      deletionRequests: this.mine<DeletionRow>('deletion_requests', userId),
++    })
++  }
++
++  async raiseReview(row: ReviewRow) {
++    if (this.tables.rows('reviews').some((r) => r.kind === row.kind && r.refId === row.refId)) return false
++    this.put('reviews', row)
++    return true
++  }
++  async reviews(filter: { status?: string } = {}) {
++    return (this.tables.rows('reviews') as unknown as ReviewRow[]).filter((r) => !filter.status || r.status === filter.status)
++  }
++  async review(id: string) {
++    return (this.tables.rows('reviews').find((r) => r.id === id) as unknown as ReviewRow | undefined) ?? null
++  }
++  async resolveReview(id: string, status: 'resolved' | 'escalated', at: string) {
++    this.tables.update('reviews', id, { status, resolvedAt: at })
++  }
++
++  async runRetention(nowMs: number, eraseCoach: (userId: string) => Promise<void>): Promise<RetentionSummary> {
++    const requests = this.tables.rows('deletion_requests').filter((r) => r.status !== 'done')
++    const due = requests.filter((r) => Date.parse(r.scheduledFor as string) <= nowMs)
++    // Offers have no place in the planner's table list; the ones nobody can take any more go here.
++    let applied = this.tables.remove('offers', (r) => Date.parse(r.expiresAt as string) <= nowMs - 86_400_000)
++    applied += runRetentionJob(this.tables, requests as unknown as DeletionRequestRow[], new Date(nowMs)).applied
++    for (const d of due) {
++      const id = d.userId as string
++      await eraseCoach(id)
++      for (const t of USER_OWNED) this.tables.remove(t, (x) => x.userId === id)
++      this.tables.update('deletion_requests', d.id, { status: 'done', userId: null })
++    }
++    const leftBehind = due.reduce((n, d) => n + verifyDeleted(this.tables, d.userId as string).length + USER_OWNED.reduce((m, t) => m + this.tables.rows(t).filter((x) => x.userId === d.userId).length, 0), 0)
++    return { applied, accountsDeleted: due.length, leftBehind }
++  }
++}
+diff --git a/mini-backend/src/store/postgresAppData.ts b/mini-backend/src/store/postgresAppData.ts
+new file mode 100644
+index 0000000..2e3425b
+--- /dev/null
++++ b/mini-backend/src/store/postgresAppData.ts
+@@ -0,0 +1,277 @@
++// The app's rows on Postgres (appData.ts; db/schema.sql + db/security.sql). Same contract as memoryAppData.ts; the
++// checks both must pass are in appDataContract.ts. Like postgres.ts it imports no driver: it talks to the `Db` port.
++//
++// Who does what:
++// - A person's rows (their user row, plans, offers, chapters, check-ins, media jobs, exports, deletion request) are
++//   read and written as `aurelia_app` with that person's id set, so row-level security decides.
++// - The review queue is raised by the job role (the API never reads it as a person), read and resolved by the reviewer.
++// - The admin's chapter count goes through one database function that returns a number and no rows.
++// - The nightly job is `aurelia.run_retention()`, as the job role.
++// A check-in note is encrypted before it leaves this process; the database refuses it in plain text.
++
++import { aadFor, decryptField, encryptField, type DataKeyRing } from '../crypto/envelope.js'
++import type { AppData, ChapterRow, ChapterStatus, CheckInRow, DeletionRow, ExportJobRow, MediaJobRow, OfferRow, PersonExport, PlanRow, RetentionSummary, ReviewRow, UserRow } from './appData.js'
++import type { Db, Sql } from './postgres.js'
++
++type Row = Record<string, unknown>
++const DAY_MS = 86_400_000
++const iso = (v: unknown) => new Date(v as string | Date).toISOString().replace('.000Z', 'Z')
++const isoOrNull = (v: unknown) => (v === null || v === undefined ? null : iso(v))
++const num = (v: unknown) => Number(v)
++const numOrNull = (v: unknown) => (v === null || v === undefined ? null : Number(v))
++/** Postgres: unique_violation. */
++const isDuplicate = (e: unknown) => (e as { code?: string } | null)?.code === '23505'
++
++/** Tables that hold a person's app rows, children first. `aurelia.run_retention` deletes the same list. */
++export const APP_USER_TABLES = ['checkins', 'media_jobs', 'chapters', 'offers', 'plans', 'export_jobs'] as const
++
++export class PgAppData implements AppData {
++  private o: { db: Db; keys: DataKeyRing }
++
++  constructor(o: { db: Db; keys: DataKeyRing }) {
++    this.o = o
++  }
++
++  private own<T>(userId: string, work: (sql: Sql) => Promise<T>) {
++    return this.o.db.run({ role: 'app', userId }, work)
++  }
++  private async first<T>(userId: string, text: string, params: readonly unknown[], map: (r: Row) => T): Promise<T | null> {
++    const rows = await this.own(userId, (sql) => sql.query(text, params))
++    return rows.length ? map(rows[0]) : null
++  }
++
++  /* --------------------------------------------------------------- people */
++
++  private userOf = (r: Row): UserRow => ({ id: r.id as string, cohort: r.cohort as string, timezone: r.timezone as string, pacing: { time: String(r.pacing_time).slice(0, 5), minutes: num(r.pacing_minutes) }, createdAt: iso(r.created_at) })
++
++  async addUser(row: UserRow, inviteLookup: string) {
++    // The invite route only lets a person through with `ageConfirmed18: true` (contracts/account.ts).
++    await this.own(row.id, (sql) =>
++      sql.query(
++        `insert into aurelia.users (id, invite_lookup, age_confirmed_18, cohort, timezone, pacing_time, pacing_minutes, created_at)
++         values ($1, $2, true, $3, $4, $5, $6, $7)`,
++        [row.id, inviteLookup, row.cohort, row.timezone, row.pacing.time, row.pacing.minutes, row.createdAt],
++      ),
++    )
++  }
++  async user(id: string) {
++    return this.first(id, "select id, cohort, timezone, pacing_time, pacing_minutes, created_at from aurelia.users where id = $1 and status <> 'tombstone'", [id], this.userOf)
++  }
++  async patchUser(id: string, patch: { timezone?: string; pacing?: { time: string; minutes: number } }) {
++    await this.own(id, (sql) =>
++      sql.query(
++        `update aurelia.users set timezone = coalesce($2, timezone), pacing_time = coalesce($3::time, pacing_time), pacing_minutes = coalesce($4, pacing_minutes) where id = $1`,
++        [id, patch.timezone ?? null, patch.pacing?.time ?? null, patch.pacing?.minutes ?? null],
++      ),
++    )
++  }
++
++  /* ---------------------------------------------------------------- plans */
++
++  private planOf = (r: Row): PlanRow => ({ id: r.id as string, userId: r.user_id as string, stateflipId: r.stateflip_id as string, createdAt: iso(r.started_at) })
++
++  async plan(userId: string, stateflipId: string) {
++    return this.first(userId, 'select id, user_id, stateflip_id, started_at from aurelia.plans where user_id = $1 and stateflip_id = $2 order by started_at limit 1', [userId, stateflipId], this.planOf)
++  }
++  async addPlan(row: PlanRow, meta: { family: string; brainVersion: string }) {
++    await this.own(row.userId, (sql) =>
++      sql.query('insert into aurelia.plans (id, user_id, stateflip_id, family, brain_version, started_at) values ($1, $2, $3, $4, $5, $6)', [row.id, row.userId, row.stateflipId, meta.family, meta.brainVersion, row.createdAt]),
++    )
++  }
++
++  /* --------------------------------------------------------------- offers */
++
++  private offerOf = (r: Row): OfferRow => ({ id: r.id as string, userId: r.user_id as string, chapterNumber: num(r.chapter_number), practiceId: r.practice_id as string, minutes: num(r.minutes), plainWords: r.plain_words as string, source: r.source as OfferRow['source'], expiresAt: iso(r.expires_at), createdAt: iso(r.created_at) })
++
++  async addOffer(row: OfferRow) {
++    await this.own(row.userId, (sql) =>
++      sql.query(
++        `insert into aurelia.offers (id, user_id, chapter_number, practice_id, minutes, plain_words, source, expires_at, created_at)
++         values ($1, $2, $3, $4, $5, $6, $7, $8, $9) on conflict (id) do nothing`,
++        [row.id, row.userId, row.chapterNumber, row.practiceId, row.minutes, row.plainWords, row.source, row.expiresAt, row.createdAt],
++      ),
++    )
++  }
++  async offer(userId: string, id: string) {
++    return this.first(userId, 'select * from aurelia.offers where user_id = $1 and id = $2 and taken_at is null', [userId, id], this.offerOf)
++  }
++  async latestOffer(userId: string, practiceId: string, nowMs: number) {
++    return this.first(userId, 'select * from aurelia.offers where user_id = $1 and practice_id = $2 and taken_at is null and expires_at > $3 order by created_at desc, id desc limit 1', [userId, practiceId, new Date(nowMs)], this.offerOf)
++  }
++
++  /* ------------------------------------------------------------- chapters */
++
++  private chapterOf = (r: Row): ChapterRow => ({
++    id: r.id as string, userId: r.user_id as string, planId: r.plan_id as string, number: num(r.number), practiceId: r.practice_id as string, minutes: num(r.minutes),
++    plainWords: r.plain_words as string, source: r.source as ChapterRow['source'], status: r.status as ChapterStatus, day: r.day as string,
++    offeredAt: iso(r.offered_at), playedAt: isoOrNull(r.played_at), listenedSec: numOrNull(r.listened_sec), createdAt: iso(r.created_at),
++  })
++  // `local_day` is read as text so no time zone is applied to a date.
++  private CHAPTER_COLS = "id, user_id, plan_id, number, practice_id, minutes, plain_words, source, status, to_char(local_day, 'YYYY-MM-DD') as day, offered_at, played_at, listened_sec, coalesce(played_at, offered_at) as created_at"
++
++  async startChapter(row: ChapterRow, offerId: string) {
++    try {
++      // One transaction: if the chapter cannot be written (the number is taken), the offer is not taken either.
++      return await this.own(row.userId, async (sql) => {
++        const taken = await sql.query('update aurelia.offers set taken_at = $3 where user_id = $1 and id = $2 and taken_at is null returning id', [row.userId, offerId, row.createdAt])
++        if (!taken.length) return false
++        await sql.query(
++          `insert into aurelia.chapters (id, user_id, plan_id, number, practice_id, minutes, plain_words, source, status, offered_at, played_at, listened_sec, local_day)
++           values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
++          [row.id, row.userId, row.planId, row.number, row.practiceId, row.minutes, row.plainWords, row.source, row.status, row.offeredAt, row.playedAt, row.listenedSec, row.day],
++        )
++        return true
++      })
++    } catch (e) {
++      if (isDuplicate(e)) return false
++      throw e
++    }
++  }
++  async chapter(userId: string, id: string) {
++    return this.first(userId, `select ${this.CHAPTER_COLS} from aurelia.chapters where user_id = $1 and id = $2`, [userId, id], this.chapterOf)
++  }
++  async patchChapter(userId: string, id: string, patch: { status?: ChapterStatus; listenedSec?: number | null }) {
++    await this.own(userId, (sql) =>
++      sql.query('update aurelia.chapters set status = coalesce($3, status), listened_sec = coalesce($4, listened_sec) where user_id = $1 and id = $2', [userId, id, patch.status ?? null, patch.listenedSec ?? null]),
++    )
++  }
++  async chaptersStartedBetween(fromMs: number, toMs: number) {
++    const rows = await this.o.db.run({ role: 'admin' }, (sql) => sql.query('select aurelia.chapters_started_between($1, $2) as n', [new Date(fromMs), new Date(toMs)]))
++    return num(rows[0].n)
++  }
++
++  /* ------------------------------------------------------------ check-ins */
++
++  private checkInOf = (r: Row): CheckInRow => ({
++    id: r.id as string, userId: r.user_id as string, chapterId: r.chapter_id as string, kind: r.kind as CheckInRow['kind'], format: (r.format as CheckInRow['format']) ?? null,
++    score: numOrNull(r.score),
++    sleep: r.sleep_latency === null ? null : { latency: r.sleep_latency as NonNullable<CheckInRow['sleep']>['latency'], wakings: num(r.sleep_wakings), hours: num(r.sleep_hours), energy: num(r.sleep_energy) },
++    sleepScore: numOrNull(r.sleep_score),
++    note: r.note === null ? null : decryptField(this.o.keys, r.note as string, aadFor('checkins.note', r.id as string, r.user_id as string)),
++    safety: (r.safety as CheckInRow['safety']) ?? null,
++    clientCheckInId: r.client_id as string,
++    createdAt: iso(r.created_at),
++  })
++
++  async checkInByClientId(userId: string, clientCheckInId: string) {
++    return this.first(userId, 'select * from aurelia.checkins where user_id = $1 and client_id = $2', [userId, clientCheckInId], this.checkInOf)
++  }
++  async checkInBefore(userId: string, chapterId: string) {
++    return this.first(userId, "select * from aurelia.checkins where user_id = $1 and chapter_id = $2 and kind = 'before' order by created_at limit 1", [userId, chapterId], this.checkInOf)
++  }
++  async addCheckIn(row: CheckInRow) {
++    const note = row.note === null ? null : encryptField(this.o.keys, row.note, aadFor('checkins.note', row.id, row.userId))
++    const rows = await this.own(row.userId, (sql) =>
++      sql.query(
++        `insert into aurelia.checkins (id, user_id, chapter_id, kind, format, score, sleep_latency, sleep_wakings, sleep_hours, sleep_energy, sleep_score, note, safety, client_id, created_at, note_delete_after)
++         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) on conflict (user_id, client_id) do nothing returning id`,
++        [row.id, row.userId, row.chapterId, row.kind, row.format, row.score, row.sleep?.latency ?? null, row.sleep?.wakings ?? null, row.sleep?.hours ?? null, row.sleep?.energy ?? null, row.sleepScore,
++          note, row.safety, row.clientCheckInId, row.createdAt, note === null ? null : new Date(Date.parse(row.createdAt) + 90 * DAY_MS)],
++      ),
++    )
++    return rows.length === 1
++  }
++
++  /* ---------------------------------------------------------------- media */
++
++  private mediaOf = (r: Row): MediaJobRow => ({ id: r.id as string, userId: r.user_id as string, chapterId: r.chapter_id as string, kinds: r.kinds as string[], maxCostUsd: num(r.max_cost_usd), status: r.status as MediaJobRow['status'], errorCode: (r.error_code as string | null) ?? null, idempotencyKey: r.idempotency_key as string, createdAt: iso(r.created_at), finishedAt: isoOrNull(r.finished_at) })
++
++  async mediaJob(userId: string, id: string) {
++    return this.first(userId, 'select * from aurelia.media_jobs where user_id = $1 and id = $2', [userId, id], this.mediaOf)
++  }
++  async mediaJobByKey(userId: string, idempotencyKey: string) {
++    return this.first(userId, 'select * from aurelia.media_jobs where user_id = $1 and idempotency_key = $2', [userId, idempotencyKey], this.mediaOf)
++  }
++  async addMediaJob(row: MediaJobRow) {
++    await this.own(row.userId, (sql) =>
++      sql.query(
++        `insert into aurelia.media_jobs (id, user_id, chapter_id, kinds, status, max_cost_usd, idempotency_key, error_code, created_at, finished_at)
++         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
++        [row.id, row.userId, row.chapterId, row.kinds, row.status, row.maxCostUsd, row.idempotencyKey, row.errorCode, row.createdAt, row.finishedAt],
++      ),
++    )
++  }
++
++  /* --------------------------------------------------- the person's rights */
++
++  private exportJobOf = (r: Row): ExportJobRow => ({ id: r.id as string, userId: r.user_id as string, status: r.status as ExportJobRow['status'], requestedAt: iso(r.requested_at) })
++  private deletionOf = (r: Row): DeletionRow => ({ id: r.id as string, userId: r.user_id as string, status: r.status as DeletionRow['status'], requestedAt: iso(r.requested_at), scheduledFor: iso(r.scheduled_for) })
++
++  async addExportJob(row: ExportJobRow) {
++    await this.own(row.userId, (sql) =>
++      sql.query('insert into aurelia.export_jobs (id, user_id, status, requested_at, delete_after) values ($1, $2, $3, $4, $5)', [row.id, row.userId, row.status, row.requestedAt, new Date(Date.parse(row.requestedAt) + DAY_MS)]),
++    )
++  }
++  async exportJob(userId: string, id: string) {
++    return this.first(userId, 'select id, user_id, status, requested_at from aurelia.export_jobs where user_id = $1 and id = $2', [userId, id], this.exportJobOf)
++  }
++  async addDeletion(row: DeletionRow) {
++    await this.own(row.userId, (sql) =>
++      sql.query('insert into aurelia.deletion_requests (id, user_id, status, requested_at, scheduled_for) values ($1, $2, $3, $4, $5)', [row.id, row.userId, row.status, row.requestedAt, row.scheduledFor]),
++    )
++  }
++  async openDeletion(userId: string) {
++    return this.first(userId, "select * from aurelia.deletion_requests where user_id = $1 and status <> 'done' order by requested_at limit 1", [userId], this.deletionOf)
++  }
++  async exportOf(userId: string): Promise<PersonExport> {
++    return this.own(userId, async (sql) => {
++      const q = (text: string) => sql.query(text, [userId])
++      const users = await q("select id, cohort, timezone, pacing_time, pacing_minutes, created_at from aurelia.users where id = $1 and status <> 'tombstone'")
++      return {
++        user: users.length ? this.userOf(users[0]) : null,
++        plans: (await q('select id, user_id, stateflip_id, started_at from aurelia.plans where user_id = $1 order by started_at, id')).map(this.planOf),
++        offers: (await q('select * from aurelia.offers where user_id = $1 and taken_at is null order by created_at, id')).map(this.offerOf),
++        chapters: (await q(`select ${this.CHAPTER_COLS} from aurelia.chapters where user_id = $1 order by number`)).map(this.chapterOf),
++        checkIns: (await q('select * from aurelia.checkins where user_id = $1 order by created_at, id')).map(this.checkInOf),
++        mediaJobs: (await q('select * from aurelia.media_jobs where user_id = $1 order by created_at, id')).map(this.mediaOf),
++        exportJobs: (await q('select id, user_id, status, requested_at from aurelia.export_jobs where user_id = $1 order by requested_at, id')).map(this.exportJobOf),
++        deletionRequests: (await q('select * from aurelia.deletion_requests where user_id = $1 order by requested_at, id')).map(this.deletionOf),
++      }
++    })
++  }
++
++  /* ------------------------------------------------------ the review queue */
++
++  private reviewOf = (r: Row): ReviewRow => ({ id: r.id as string, kind: r.kind as ReviewRow['kind'], refId: r.ref_id as string, severity: r.severity as ReviewRow['severity'], status: r.status as ReviewRow['status'], summary: r.summary as string, createdAt: iso(r.created_at), dueBy: iso(r.due_by), resolvedAt: isoOrNull(r.resolved_at) })
++
++  async raiseReview(row: ReviewRow) {
++    const rows = await this.o.db.run({ role: 'job' }, (sql) =>
++      sql.query(
++        `insert into aurelia.review_items (id, kind, ref_id, severity, status, summary, due_by, created_at) values ($1, $2, $3, $4, 'open', $5, $6, $7)
++         on conflict (kind, ref_id) do nothing returning id`,
++        [row.id, row.kind, row.refId, row.severity, row.summary.slice(0, 300), row.dueBy, row.createdAt],
++      ),
++    )
++    return rows.length === 1
++  }
++  async reviews(filter: { status?: string } = {}) {
++    const rows = await this.o.db.run({ role: 'reviewer' }, (sql) => sql.query('select * from aurelia.review_items where ($1::text is null or status = $1) order by created_at, id', [filter.status ?? null]))
++    return rows.map(this.reviewOf)
++  }
++  async review(id: string) {
++    const rows = await this.o.db.run({ role: 'reviewer' }, (sql) => sql.query('select * from aurelia.review_items where id = $1', [id]))
++    return rows.length ? this.reviewOf(rows[0]) : null
++  }
++  async resolveReview(id: string, status: 'resolved' | 'escalated', at: string) {
++    await this.o.db.run({ role: 'reviewer' }, (sql) => sql.query('update aurelia.review_items set status = $2, resolved_at = $3 where id = $1', [id, status, at]))
++  }
++
++  /* ------------------------------------------------------- the nightly job */
++
++  async runRetention(nowMs: number, eraseCoach: (userId: string) => Promise<void>): Promise<RetentionSummary> {
++    const now = new Date(nowMs)
++    const due = await this.o.db.run({ role: 'job' }, (sql) => sql.query("select id, user_id from aurelia.deletion_requests where status <> 'done' and scheduled_for <= $1", [now]))
++    // The coach's store first: it keeps the cost and safety rows without the person, which the SQL job would otherwise delete.
++    for (const d of due) await eraseCoach(d.user_id as string)
++    const steps = await this.o.db.run({ role: 'job' }, (sql) => sql.query('select step, affected from aurelia.run_retention($1)', [now]))
++    const ids = due.map((d) => d.user_id as string)
++    const left = ids.length
++      ? await this.o.db.run({ role: 'job' }, (sql) => sql.query('select aurelia.rows_naming($1::text[]) as n', [ids]))
++      : [{ n: 0 }]
++    return {
++      applied: steps.filter((s) => !String(s.step).startsWith('deletion.')).reduce((n, s) => n + num(s.affected), 0),
++      accountsDeleted: steps.filter((s) => String(s.step).startsWith('deletion.')).length,
++      leftBehind: num(left[0].n),
++    }
++  }
++}
+-- 
+2.43.0
+
