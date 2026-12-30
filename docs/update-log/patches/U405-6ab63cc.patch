@@ -1,0 +1,59 @@
+commit 6ab63cc793d247368aaa133df8ebb430166917b0
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 16:10:08 2026 +0000
+
+    Design v24: less empty room above the tab bar, and Create's ground runs under it (U405)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 2d18dd3..df3bd78 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -441,7 +441,7 @@ function HomePageBefore17() {
+     // draws it.
+     <div
+       className={`-mt-[30px] overflow-x-hidden pt-[30px] lg:mt-0 lg:pt-0 ${
+-        v13 && signedIn ? '-mb-72 pb-[112px] lg:mb-0 lg:pb-48' : 'pb-48'
++        v13 && signedIn ? '-mb-72 pb-[112px] lg:mb-0 lg:pb-48' : v24 ? '-mb-96 pb-[144px] lg:mb-0 lg:pb-48' : 'pb-48'
+       }`}
+       style={{ background: 'linear-gradient(180deg, #FFFFFF 77%, #FFF1DB 100%)' }}
+     >
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index 2ebe809..dd8c82a 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -812,3 +812,11 @@ button.v17-light:active .v17-light-core {
+   mask-image: linear-gradient(to bottom, transparent, black 16%, black 84%, transparent);
+   scrollbar-width: none;
+ }
++
++/* Design v24 (J530): less empty room above the tab bar. The floating ask keeps 24px at the end of a page (it was 72):
++   with the page's own 48 and the bar's 8 that is 80px, still clear of the 56px button. Phones only. */
++@media (max-width: 1023.98px) {
++  :root[data-ui-version='24'] [data-ask-fab-space] {
++    height: 24px;
++  }
++}
+diff --git a/src/v24/j528.test.tsx b/src/v24/j528.test.tsx
+index 2f957c6..05c0acb 100644
+--- a/src/v24/j528.test.tsx
++++ b/src/v24/j528.test.tsx
+@@ -66,3 +66,16 @@ describe('v24 (J529): the chapter runs as lines, like lyrics', () => {
+     expect(src).toContain('<p data-v24-cue="" aria-live="polite" className="sr-only">')
+   })
+ })
++
++describe('v24 (J530): the room above the tab bar', () => {
++  it('keeps 24px for the floating ask on phones, on design 24 only', () => {
++    const css = read('src/styles/motion.css')
++    const at = css.indexOf("[data-ui-version='24'] [data-ask-fab-space]")
++    expect(at).toBeGreaterThan(0)
++    expect(css.slice(at, at + 90)).toContain('height: 24px')
++    expect(css.slice(css.lastIndexOf('@media', at), at)).toContain('max-width: 1023.98px')
++  })
++  it('lets Create’s own ground run under that room, so no strip of another colour shows', () => {
++    expect(read('src/pages/HomePage.tsx')).toContain("v24 ? '-mb-96 pb-[144px] lg:mb-0 lg:pb-48' : 'pb-48'")
++  })
++})

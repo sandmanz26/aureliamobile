@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-30 — AI brain review (J531) and design v24's room above the tab bar (U405, J530)
+
+- `web_app` and `admin_cms`: design 24 only for the spacing (phones); the review is a document, no code. `web_prod` and `mobile_app`: not touched.
+
 ### 2026-12-30 — Design v24: the chapter runs as lines, like lyrics (U404, J529)
 
 - `web_app` and `admin_cms`: design 24 only (staging). `web_prod` and `mobile_app`: not touched.
