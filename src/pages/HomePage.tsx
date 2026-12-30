@@ -13,7 +13,7 @@ import {
   Waves,
   Wind,
 } from 'lucide-react'
-import { lazy, Suspense, useDeferredValue, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { CSSProperties } from 'react'
 import { useAuth } from '../auth/AuthContext'
@@ -35,6 +35,7 @@ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
 import { useV23 } from '../v23/useV23'
+import { StartersV24 } from '../v24/StartersV24'
 import { useV24 } from '../v24/useV24'
 import { NextChapterV24 } from '../v24/NextChapterV24'
 import { HelpRowV24 } from '../v24/CareV24'
@@ -279,8 +280,8 @@ function HomePageBefore17() {
     setAutoAsk('')
   }
 
-  function submitAsk() {
-    const typed = ask.trim()
+  function submitAsk(given?: string) {
+    const typed = (given ?? ask).trim()
     const sentence = feelingSentence(feelings)
     const text = !sentence || typed === sentence ? typed : typed === '' || ask === autoAsk ? sentence : `${sentence} ${typed}`
     // v24 (J523): what was typed is read for risk before anything else happens; help comes first, with no sign-in asked.
@@ -305,6 +306,11 @@ function HomePageBefore17() {
     event.preventDefault()
     submitAsk()
   }
+
+  // v24 (J534): going to type on Create first offers the ready-made first messages, once a visit. The product
+  // owner asked for them where a chat starts; J528 had put them only in the chat's own field.
+  const [starters, setStarters] = useState<'ready' | 'open' | 'done'>('ready')
+  const askRef = useRef<HTMLInputElement>(null)
 
   // Ongoing Live Sessions and Quick Start are built once and placed by
   // version: v1 keeps them as a pair under the Ask field; v2 (staging) puts
@@ -588,12 +594,33 @@ function HomePageBefore17() {
             className="relative mt-24 rounded-24 border-[1.5px] bg-surface-default px-16 pb-10 pt-14 text-left"
             style={{ borderColor: '#EFA63C' }}
           >
+            {starters === 'open' && (
+              <StartersV24
+                onPick={(text) => {
+                  setStarters('done')
+                  setAsk(text)
+                  submitAsk(text)
+                }}
+                onClose={() => {
+                  setStarters('done')
+                  window.setTimeout(() => askRef.current?.focus({ preventScroll: true }), 0)
+                }}
+              />
+            )}
             <form onSubmit={askAurelia}>
               <input
                 value={ask}
                 onChange={(event) => setAsk(event.target.value)}
                 placeholder={askPlaceholder}
-                onFocus={() => setAskFocused(true)}
+                ref={askRef}
+                onFocus={() => {
+                  if (v24 && starters === 'ready' && !ask && feelings.length === 0) {
+                    askRef.current?.blur()
+                    setStarters('open')
+                    return
+                  }
+                  setAskFocused(true)
+                }}
                 onBlur={() => setAskFocused(false)}
                 aria-label="Ask Aurelia"
                 className={`text-style-body-light ${v24 ? 'h-44' : 'h-24'} w-full bg-transparent text-left text-text-primary outline-none placeholder:text-text-secondary`}
@@ -670,7 +697,7 @@ function HomePageBefore17() {
                 </span>
                 <button
                   type="button"
-                  onClick={submitAsk}
+                  onClick={() => submitAsk()}
                   className="u-press inline-flex h-44 items-center gap-8 rounded-full bg-[#331B04] px-24 text-[14px] font-semibold text-white shadow-sm"
                 >
                   <Sparkles size={15} aria-hidden="true" />
@@ -731,7 +758,7 @@ function HomePageBefore17() {
                 </div>
                 <button
                   type="button"
-                  onClick={submitAsk}
+                  onClick={() => submitAsk()}
                   className="u-press flex h-48 w-full items-center justify-center gap-8 rounded-16 bg-[#331B04] text-[15px] font-semibold text-white"
                 >
                   <Sparkles size={16} aria-hidden="true" />

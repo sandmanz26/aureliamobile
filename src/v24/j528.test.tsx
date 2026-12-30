@@ -103,3 +103,15 @@ describe('v24 (J533): rounder corners and tidied text', () => {
     for (const typed of [11, 13, 15, 34, 44]) expect(rules.some(([, sel]) => sel.includes(`text-\\[${typed}px\\]`)), `${typed}px`).toBe(true)
   })
 })
+
+describe('v24 (J534): the ready-made first messages are offered where a chat starts', () => {
+  it('on Create, in the floating ask and in the chat, once each, never over words already typed', () => {
+    const home = read('src/pages/HomePage.tsx')
+    expect(home).toContain("if (v24 && starters === 'ready' && !ask && feelings.length === 0) {")
+    expect(home).toContain('submitAsk(text)')
+    const fab = read('src/v15/AskFabV15.tsx')
+    expect(fab).toContain("if (!v24 || starters !== 'ready' || text) return")
+    expect(fab).toContain('navigate(askFabUrl(ctx, picked))')
+    expect(read('src/components/chat/ChatComposer.tsx')).toContain("offer !== 'ready'")
+  })
+})

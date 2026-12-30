@@ -3,6 +3,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useHelpFirst } from '../v18/useHelpFirst'
+import { StartersV24 } from '../v24/StartersV24'
+import { useV24 } from '../v24/useV24'
 import { recordEvent } from '../demo/insights/tracker'
 import { ASK_DOCK_OVERLAYS, askDockFor, askDockUrl } from '../v14/askDock'
 import { askFabUrl, askFabVisible, keyboardInset, liftClear } from './askFab'
@@ -29,6 +31,9 @@ export function AskFabV15() {
   const { pathname, state } = useLocation()
   const navigate = useNavigate()
   const helpFirst = useHelpFirst()
+  // v24 (J534): the first time the field is gone to, the ready-made first messages are offered.
+  const v24 = useV24()
+  const [starters, setStarters] = useState<'ready' | 'open' | 'done'>('ready')
   const ctx = askDockFor(pathname)
   const fromChat = !!(state as { returnToChat?: string } | null)?.returnToChat
   const [open, setOpen] = useState(false)
@@ -187,9 +192,27 @@ export function AskFabV15() {
           onKeyDown={open ? trap : undefined}
           style={{ '--ask-fab-lift': `${lift}px`, '--ask-fab-kb': `${kb}px` } as React.CSSProperties}
         >
+          {starters === 'open' && (
+            <StartersV24
+              onPick={(picked) => {
+                setStarters('done')
+                recordEvent(fmtEvent('feat.use', { f: 'ask.fab.send', m: ctx.from }))
+                navigate(askFabUrl(ctx, picked))
+              }}
+              onClose={() => {
+                setStarters('done')
+                window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 0)
+              }}
+            />
+          )}
           <form id={panelId} role="search" aria-label={`Ask Aurelia, from ${ctx.menu}`} onSubmit={send} className="u-ask-fab-pill" inert={!open}>
             <input
               ref={inputRef}
+              onFocus={() => {
+                if (!v24 || starters !== 'ready' || text) return
+                inputRef.current?.blur()
+                setStarters('open')
+              }}
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={ctx.placeholder}
