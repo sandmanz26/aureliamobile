@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-30 — AI brain audit (J526)
+
+- `web_app` and `admin_cms`: records only (`docs/requests/J526-ai-brain-audit-what-is-left.md`). No code. `web_prod` and `mobile_app`: not touched.
+
 ### 2026-12-29 — Features the simulations recommend, answered from the saved runs (J525)
 
 - `web_app` and `admin_cms`: records only (`docs/requests/J525-features-the-simulations-recommend.md`). No code, no screen changed. `web_prod` and `mobile_app`: not touched.
