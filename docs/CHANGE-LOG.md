@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-30 — Design v24: chats, plans and Progress as one story (U411, J537)
+
+- `web_app` and `admin_cms`: design 24 (staging); a new route `/chats`. `web_prod` and `mobile_app`: not touched.
+
 ### 2026-12-30 — Design v24: one text style for each kind of element, a step smaller (U410, J536)
 
 - `web_app` and `admin_cms`: design 24 on phones (staging). `web_prod` and `mobile_app`: not touched.

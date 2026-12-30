@@ -1,0 +1,665 @@
+commit c30b96f6c3b508e26c4196949938f64638637155
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 18:30:55 2026 +0000
+
+    Design v24: chats, plans and Progress as one story (U411)
+    
+    Chats are kept on the device and tagged with their need, listed on their own
+    page and linked from Me, Create, Progress and the chat; Progress opens on
+    every plan.
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 743ffdb..e05ae31 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -153,6 +153,7 @@ const V13BeforeAfterPage = lazy(() => import('./admin/pages/V13BeforeAfterPage')
+ const V13BeforeAfterPrintPage = lazy(() => import('./admin/pages/V13BeforeAfterPrintPage').then((m) => ({ default: m.V13BeforeAfterPrintPage })))
+ const HelpNowPageV10 = lazy(() => import('./v10/HelpNowPageV10'))
+ const HelpV24 = lazy(() => import('./v24/HelpV24'))
++const ChatsPageV24 = lazy(() => import('./v24/ChatsPageV24'))
+ const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
+ const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
+ const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
+@@ -889,6 +890,15 @@ export default function App() {
+                 </RequireAuth>
+               }
+             />
++            {/* J537: every chat the person has had (design 24 links here from Me, Create, Progress and the chat). */}
++            <Route
++              path="/chats"
++              element={
++                <RequireAuth>
++                  <ChatsPageV24 />
++                </RequireAuth>
++              }
++            />
+             <Route
+               path="/sessions"
+               element={
+diff --git a/src/chat/ChatSessionContext.tsx b/src/chat/ChatSessionContext.tsx
+index e155c07..d7b2761 100644
+--- a/src/chat/ChatSessionContext.tsx
++++ b/src/chat/ChatSessionContext.tsx
+@@ -1,4 +1,7 @@
+-import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { z } from 'zod'
++import { readJson, writeJson } from '../lib/storage'
++import { goalOfWords } from '../v24/plans'
+ import type { Dispatch, ReactNode, SetStateAction } from 'react'
+ import type { SessionRecord } from '../lib/sessions'
+ import { isPublished } from '../lib/sessions'
+@@ -78,6 +81,12 @@ export interface ChatSessionValue {
+    */
+   chats: ChatKept[]
+   openChat: (id: number) => void
++  /** J537: take one conversation off the list. */
++  removeChat: (id: number) => void
++  /** J537: every conversation, the open one first (if it is one yet). Lists and counts read this, not `chats`. */
++  allChats: ChatKept[]
++  /** The number of the conversation that is open. */
++  openChatId: number
+ }
+ 
+ /** A kept conversation, as the list shows it. */
+@@ -87,6 +96,8 @@ export interface ChatKept {
+   title: string
+   /** When its last message was written. */
+   at: number
++  /** J537: the need it is about (a goal id), read from the person's words, so Progress can show it with its plan. */
++  goal: string | null
+   snap: ChatSnap
+ }
+ interface ChatSnap {
+@@ -102,6 +113,22 @@ interface ChatSnap {
+   nextVersionNo: number
+ }
+ 
++/** A conversation is kept if it is one: the person wrote in it and it answered. The demo thread is not theirs. */
++function asKept(id: number, snap: ChatSnap): ChatKept | null {
++  if (snap.messages === OPENING_MESSAGES) return null
++  const first = snap.messages.find((m) => m.from === 'user' && m.text.trim())
++  if (!first || !snap.messages.some((m) => m.from === 'aurelia' && m.id > first.id)) return null
++  const said = snap.messages.filter((m) => m.from === 'user').map((m) => m.text)
++  return { id, title: first.text.trim().slice(0, 60), at: snap.messages[snap.messages.length - 1].at, goal: goalOfWords(said, null), snap }
++}
++
++const CHATS_KEY = 'aurelia.v24.chats'
++interface StoredChats { next: number; chats: ChatKept[]; open: ChatKept | null }
++const keptSchema = z.object({ id: z.number(), title: z.string(), at: z.number(), goal: z.string().nullable(), snap: z.object({ messages: z.array(z.object({ id: z.number(), from: z.enum(['aurelia', 'user']), text: z.string(), at: z.number() }).passthrough()) }).passthrough() })
++const chatsSchema = z.object({ next: z.number().int().min(1), chats: z.array(keptSchema).max(200), open: keptSchema.nullable() })
++const readChats = (): StoredChats => readJson<StoredChats>(CHATS_KEY, chatsSchema as unknown as z.ZodType<StoredChats>, { next: 1, chats: [], open: null })
++const writeChats = (v: StoredChats) => writeJson(CHATS_KEY, v)
++
+ /** Exported for the admin Simulation Board's read-only scripted provider (U294); the app uses ChatSessionProvider. */
+ export const ChatSessionContext = createContext<ChatSessionValue | null>(null)
+ 
+@@ -159,8 +186,11 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
+   const nextMessageId = useCallback(() => nextId.current++, [])
+ 
+   // J535: more than one conversation. The open one is the state above; the others wait here.
+-  const [chats, setChats] = useState<ChatKept[]>([])
+-  const chatNo = useRef(1)
++  // J537: kept on the device, with the one that was open when the page was left, so a reload loses none of them.
++  const [stored] = useState(readChats)
++  const [chats, setChats] = useState<ChatKept[]>(() => (stored.open ? [stored.open, ...stored.chats.filter((c) => c.id !== stored.open!.id)] : stored.chats))
++  const chatNo = useRef(stored.next)
++  const [openChatId, setOpenChatId] = useState(stored.next)
+   const live = useRef<ChatSnap | null>(null)
+   // A layout effect, so it is current before any screen's own effect starts a new conversation.
+   useLayoutEffect(() => {
+@@ -168,14 +198,14 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
+   })
+   /** Keep the open conversation, if it is one: the person wrote in it and it answered. The demo thread is not theirs. */
+   const keep = useCallback(() => {
+-    const snap = live.current
+-    if (!snap || snap.messages === OPENING_MESSAGES) return
+-    const first = snap.messages.find((m) => m.from === 'user' && m.text.trim())
+-    if (!first || !snap.messages.some((m) => m.from === 'aurelia' && m.id > first.id)) return
+-    const id = chatNo.current
+-    const kept: ChatKept = { id, title: first.text.trim().slice(0, 60), at: snap.messages[snap.messages.length - 1].at, snap }
+-    setChats((list) => [kept, ...list.filter((c) => c.id !== id)])
++    const kept = live.current && asKept(chatNo.current, live.current)
++    if (kept) setChats((list) => [kept, ...list.filter((c) => c.id !== kept.id)])
+   }, [])
++  const removeChat = useCallback((id: number) => setChats((list) => list.filter((c) => c.id !== id)), [])
++  useEffect(() => {
++    const open = asKept(chatNo.current, { messages, publishedVersionId, applied, deck, sessionSlug, draft, versions, currentVersionId, nextId: nextId.current, nextVersionNo: nextVersionNo.current })
++    writeChats({ next: Math.max(chatNo.current + 1, ...chats.map((c) => c.id + 1)), chats, open })
++  }, [chats, messages, publishedVersionId, applied, deck, sessionSlug, draft, versions, currentVersionId])
+ 
+   /**
+    * Records the cut a build is making.
+@@ -291,6 +321,7 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
+     // J535: the conversation that was open is kept, and the new one gets its own number.
+     keep()
+     chatNo.current += 1
++    setOpenChatId(chatNo.current)
+     // The cockpit's mini player names "the session running in this
+     // conversation", and it is driven by the audio player rather than by the
+     // thread — so a track loaded before this thread existed kept sitting in
+@@ -318,6 +349,11 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
+     nextId.current = opening.length + 1
+   }, [stop, keep])
+ 
++  const allChats = useMemo(() => {
++    const open = asKept(openChatId, { messages, publishedVersionId, applied, deck, sessionSlug, draft, versions, currentVersionId, nextId: 0, nextVersionNo: 0 })
++    return open ? [open, ...chats.filter((c) => c.id !== openChatId)] : chats
++  }, [openChatId, chats, messages, publishedVersionId, applied, deck, sessionSlug, draft, versions, currentVersionId])
++
+   const openChat = useCallback((id: number) => {
+     const target = chats.find((c) => c.id === id)
+     if (!target) return
+@@ -326,6 +362,7 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
+     const t = target.snap
+     setChats((list) => list.filter((c) => c.id !== id))
+     chatNo.current = id
++    setOpenChatId(id)
+     setMessages(t.messages)
+     setPublishedVersionId(t.publishedVersionId)
+     setApplied(t.applied)
+@@ -354,11 +391,11 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
+       versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession,
+       nextMessageId,
+       reset,
+-      chats, openChat,
++      chats, openChat, removeChat, allChats, openChatId,
+     }),
+     [
+       messages, applied, deck, replaceDeck, sessionState, progress, deckOpen, sessionSlug, openSession, draft,
+-      versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession, nextMessageId, reset, chats, openChat,
++      versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession, nextMessageId, reset, chats, openChat, removeChat, allChats, openChatId,
+     ],
+   )
+ 
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 86f8ae0..0eeb72f 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -1,18 +1,4 @@
+-import {
+-  ArrowRight,
+-  ArrowUp,
+-  Coins,
+-  Menu,
+-  Mic,
+-  Music,
+-  Pause,
+-  Play,
+-  Sparkles,
+-  TrendingUp,
+-  Users,
+-  Waves,
+-  Wind,
+-} from 'lucide-react'
++import { ArrowRight, ArrowUp, Coins, Menu, Mic, Music, Pause, Play, Sparkles, TrendingUp, Users, Waves, Wind, MessagesSquare, ChevronRight } from 'lucide-react'
+ import { lazy, Suspense, useDeferredValue, useState, useRef } from 'react'
+ import { createPortal } from 'react-dom'
+ import type { CSSProperties } from 'react'
+@@ -35,6 +21,7 @@ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
+ import { useV13 } from '../v13/useV13'
+ import { useV15 } from '../v15/useV15'
+ import { useV23 } from '../v23/useV23'
++import { useChatSession } from '../chat/ChatSessionContext'
+ import { StartersV24 } from '../v24/StartersV24'
+ import { useV24 } from '../v24/useV24'
+ import { NextChapterV24 } from '../v24/NextChapterV24'
+@@ -311,6 +298,7 @@ function HomePageBefore17() {
+   // v24 (J534): going to type on Create first offers the ready-made first messages, once a visit. The product
+   // owner asked for them where a chat starts; J528 had put them only in the chat's own field.
+   const [starters, setStarters] = useState<'ready' | 'open' | 'done'>('ready')
++  const chatCount = useChatSession().allChats.length
+   const askRef = useRef<HTMLInputElement>(null)
+ 
+   // Ongoing Live Sessions and Quick Start are built once and placed by
+@@ -655,6 +643,15 @@ function HomePageBefore17() {
+ 
+           {v10 && <BriefPlan ask={ask} onStart={() => gate('/chat', { ask: ask.trim() })} />}
+ 
++          {/* v24 (J537): the chats already had are one tap from where a new one starts. */}
++          {v24 && chatCount > 0 && (
++            <Link to="/chats" data-v24-create-chats="" data-v24-clear="" className="text-style-body-small u-press mx-auto mt-8 flex min-h-[44px] w-fit items-center gap-6 px-12 text-text-secondary">
++              <MessagesSquare size={16} aria-hidden="true" />
++              Your chats · {chatCount}
++              <ChevronRight size={16} aria-hidden="true" />
++            </Link>
++          )}
++
+           {/* "How are you feeling?" (U036) — for when the words are the hard
+               part. Scrolls sideways on a phone, wraps and centres on desktop. */}
+           <div data-pg-section="create.feelings" className={`relative mt-16 text-left lg:text-center ${v16 && v15New ? 'hidden' : ''}`}>
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index fdf99cc..c8befcf 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -2,7 +2,7 @@ import { Suspense, lazy, useState } from 'react'
+ import { useV17 } from '../v17/useV17'
+ import { useV19 } from '../v19/useV19'
+ import { useV20 } from '../v20/useV20'
+-import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker, Watch } from 'lucide-react'
++import { ArrowLeft, ChevronRight, LifeBuoy, Menu, MessagesSquare, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker, Watch } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+ import { PageMeta } from '../components/PageMeta'
+@@ -15,6 +15,7 @@ import { useV12 } from '../v12/useV12'
+ import { useV13 } from '../v13/useV13'
+ import { useV15 } from '../v15/useV15'
+ import { useV23 } from '../v23/useV23'
++import { useChatSession } from '../chat/ChatSessionContext'
+ import { useV24 } from '../v24/useV24'
+ import { HealthRowV24, HelpRowV24 } from '../v24/CareV24'
+ import { ReminderRowV24 } from '../v24/MoreV24'
+@@ -100,6 +101,8 @@ export function ProfilePage() {
+   // v23 (J522): design 8's Me with Sessions (not Library) and Data sources right under it.
+   const v23Me = useV23() && me
+   const v24Me = useV24() && me
++  // J537: the person's chats, found from Me.
++  const chatCount = useChatSession().allChats.length
+   const v24Journey = v24Me ? readJourney() : null
+   const v17 = useV17()
+   // v19 (U388): the health notes can be changed, in Me.
+@@ -252,6 +255,7 @@ export function ProfilePage() {
+         {/* v14 (U290): the journey prototype's way in. */}
+         <ProtoEntryV14 where="me" className="mt-20" />
+         <nav aria-label="Your account" data-pg-section="me.menu" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
++          {v24Me && <MeRow to="/chats" data="v24-me-chats" icon={<MessagesSquare size={24} strokeWidth={1.5} />} label="Chats" hint={chatCount ? `${chatCount} with Aurelia` : 'Your conversations with Aurelia'} />}
+           <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me || v23Me ? 'Sessions' : 'Library'} hint={v9 ? undefined : v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
+           {v23Me && (
+             <MeRow
+diff --git a/src/sim/scriptedSession.ts b/src/sim/scriptedSession.ts
+index 678583a..6c04f97 100644
+--- a/src/sim/scriptedSession.ts
++++ b/src/sim/scriptedSession.ts
+@@ -39,5 +39,8 @@ export function scriptedSession(messages: Message[]): ChatSessionValue {
+     reset: noop,
+     chats: [],
+     openChat: noop,
++    removeChat: noop,
++    allChats: [],
++    openChatId: 1,
+   }
+ }
+diff --git a/src/v23/ProgressHomeV23.tsx b/src/v23/ProgressHomeV23.tsx
+index bce01b6..66a79bf 100644
+--- a/src/v23/ProgressHomeV23.tsx
++++ b/src/v23/ProgressHomeV23.tsx
+@@ -1,16 +1,19 @@
+-import { ArrowRight, ChevronRight, Play } from 'lucide-react'
++import { ArrowRight, ChevronLeft, ChevronRight, Play } from 'lucide-react'
+ import { useMemo, useState } from 'react'
+ import { useNavigate } from 'react-router-dom'
+ import { readJourney } from '../lib/journey'
+ import { storyData } from '../lib/journeyStory'
+-import { onboardingAnswers } from '../lib/onboarding'
++import { findGoal, onboardingAnswers } from '../lib/onboarding'
+ import { COVER_PHOTOS, unsplash } from '../lib/photos'
+ import { CURRENT_USER } from '../lib/people'
+ import { SESSIONS, findSession, isPublished } from '../lib/sessions'
+ import { readSources } from '../lib/sourceSync'
+ import { impactFor } from '../v15/impact'
+ import { ImpactCardV23 } from './ImpactV23'
+-import { PlansV24 } from '../v24/PlansV24'
++import { useChatSession } from '../chat/ChatSessionContext'
++import { OverviewV24 } from '../v24/OverviewV24'
++import { planStartV24 } from '../v24/chapter'
++import { allPlans, openPlan, plansWithChats } from '../v24/plans'
+ import { useV24 } from '../v24/useV24'
+ import { NextChapterV24 } from '../v24/NextChapterV24'
+ import { HelpRowV24, NightV24, WeekV24 } from '../v24/CareV24'
+@@ -27,6 +30,11 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
+   const v24 = useV24()
+   // v24 (J533): Progress can go to another of the person's plans, so the plan read here can change.
+   const [journey, setJourney] = useState(readJourney)
++  // v24 (J537): with more than one plan, Progress opens on all of them; one plan's page is a tap inside.
++  const { allChats: chats } = useChatSession()
++  const plans = v24 ? plansWithChats(allPlans(), chats.map((c) => c.goal), (goal) => planStartV24(goal, findGoal(goal)?.label ?? goal)) : []
++  const [one, setOne] = useState(false)
++  const all = v24 && plans.length > 1 && !one
+   const story = useMemo(() => storyData(journey?.checkIns ?? []), [journey])
+   const p = useMemo(() => progressV23(journey, story), [journey, story])
+   const sources = useMemo(() => Object.values(readSources(onboardingAnswers()?.wearable)).filter((v) => v !== null).length, [])
+@@ -37,6 +45,14 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
+   const photo = unsplash(COVER_PHOTOS[findSession(journey?.slug)?.photo ?? 'sleep'] ?? '', 160, 160)
+   return (
+     <div data-v23-progress={p.first ? 'new' : 'plan'} className="mx-auto mt-24 w-full max-w-[560px]">
++      {all && <OverviewV24 plans={plans} chats={chats} onOpen={(plan) => { setJourney(openPlan(plan)); setOne(true); window.scrollTo(0, 0) }} />}
++      {v24 && plans.length > 1 && one && (
++        <button type="button" data-v24-all-plans="" onClick={() => { setOne(false); window.scrollTo(0, 0) }} className="text-style-body-small u-press -ml-8 mb-8 flex min-h-[44px] items-center gap-4 px-8 text-text-secondary">
++          <ChevronLeft size={16} aria-hidden="true" />
++          All plans
++        </button>
++      )}
++      {!all && <>
+       <section aria-labelledby="v23-you">
+         <h2 id="v23-you" className="text-style-label text-text-secondary">{v24 && journey ? `You · ${journey.name}` : 'You'}</h2>
+         <p data-v23-sentence="" className="text-style-headline mt-8 text-balance text-text-primary">{v24 && journey && p.first ? 'Your path starts here.' : p.sentence}</p>
+@@ -63,7 +79,6 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
+         </span>
+       </button>}
+       {v24 && journey && <WeekV24 journey={journey} />}
+-      {v24 && <PlansV24 onSwitch={(j) => { setJourney(j); window.scrollTo(0, 0) }} />}
+       <ul data-v23-rows="" className="mt-16">
+         {rowsV23(story.chaptersDone, p.first, sources).map((r, i) => (
+           <li key={r.view} className={i ? 'border-t border-border-subtle' : ''}>
+@@ -74,7 +89,17 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
+             </button>
+           </li>
+         ))}
++        {v24 && journey && (
++          <li className="border-t border-border-subtle">
++            <button type="button" data-v24-row-chats="" data-v24-clear="" onClick={() => navigate('/chats')} className="u-press flex min-h-[52px] w-full items-center gap-8 text-left">
++              <span className="text-style-body min-w-0 flex-1 text-text-primary">Chats in this plan</span>
++              <span className="text-style-body-small text-text-secondary">{chats.filter((c) => c.goal === journey.goal).length || 'None yet'}</span>
++              <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-gold-600" />
++            </button>
++          </li>
++        )}
+       </ul>
++      </>}
+       <section aria-labelledby="v23-others" className="mt-32">
+         <h2 id="v23-others" className="text-style-label text-text-secondary">Others</h2>
+         <div className="mt-8">
+diff --git a/src/v24/ChatsPageV24.tsx b/src/v24/ChatsPageV24.tsx
+new file mode 100644
+index 0000000..fb54d3e
+--- /dev/null
++++ b/src/v24/ChatsPageV24.tsx
+@@ -0,0 +1,58 @@
++import { ArrowLeft, ChevronRight, Plus, Trash2 } from 'lucide-react'
++import { useNavigate } from 'react-router-dom'
++import { PageMeta } from '../components/PageMeta'
++import { useChatSession } from '../chat/ChatSessionContext'
++import { planOf } from './overview'
++
++const when = (at: number, now = Date.now()) => {
++  const min = Math.floor((now - at) / 60_000)
++  if (min < 1) return 'Just now'
++  if (min < 60) return `${min} min ago`
++  const h = Math.floor(min / 60)
++  return h < 24 ? `${h} h ago` : `${Math.floor(h / 24)} d ago`
++}
++/**
++ * Design 24 (J537): every chat the person has had, in one place they can find: from Me, from Create and from
++ * Progress, not only from inside a chat. Each row says what it was about, which plan it belongs to and when; a tap
++ * opens it as it was left. Kept on the device. Design 8's rows and buttons.
++ */
++export default function ChatsPageV24() {
++  const navigate = useNavigate()
++  const { allChats, openChatId, openChat, removeChat, reset } = useChatSession()
++  const list = [...allChats].sort((a, b) => b.at - a.at)
++  return (
++    <div data-v24-chats-page="" className="mx-auto w-full max-w-[560px] px-20 pb-48 pt-16">
++      <PageMeta title="Chats" />
++      <div className="flex items-center gap-12">
++        <button type="button" aria-label="Back" onClick={() => navigate(-1)} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><ArrowLeft size={18} aria-hidden="true" /></button>
++        <h1 className="text-style-title-large text-text-primary">Chats</h1>
++      </div>
++      <p className="text-style-body-small mt-8 text-text-secondary">{list.length === 0 ? 'Nothing here yet. A chat is kept once Aurelia has answered in it.' : 'Kept on this phone. Only you see them.'}</p>
++      <button
++        type="button"
++        data-v24-chat-new=""
++        onClick={() => { reset([]); navigate('/chat?state=empty') }}
++        className="v8-cta text-style-body u-press mt-16 flex min-h-[52px] w-full items-center justify-center gap-8 rounded-full font-medium"
++      >
++        <Plus size={18} aria-hidden="true" />
++        New chat
++      </button>
++      {list.length > 0 && (
++        <ul className="mt-24">
++          {list.map((c, i) => (
++            <li key={c.id} className={`flex items-center gap-4 ${i ? 'border-t border-border-subtle' : ''}`}>
++              <button type="button" data-v24-chat-row="" onClick={() => { if (c.id !== openChatId) openChat(c.id); navigate('/chat') }} className="u-press flex min-h-[64px] min-w-0 flex-1 items-center gap-12 py-8 text-left">
++                <span className="min-w-0 flex-1">
++                  <span className="text-style-body block truncate text-text-primary">{c.title}</span>
++                  <span className="text-style-body-small block truncate text-text-secondary">{[planOf(c), c.id === openChatId ? 'Open now' : when(c.at)].filter(Boolean).join(' · ')}</span>
++                </span>
++                <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-gold-600" />
++              </button>
++              {c.id !== openChatId && <button type="button" aria-label={`Delete the chat “${c.title}”`} data-v24-chat-delete="" onClick={() => removeChat(c.id)} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full text-text-secondary"><Trash2 size={18} aria-hidden="true" /></button>}
++            </li>
++          ))}
++        </ul>
++      )}
++    </div>
++  )
++}
+diff --git a/src/v24/OverviewV24.tsx b/src/v24/OverviewV24.tsx
+new file mode 100644
+index 0000000..bf00ba3
+--- /dev/null
++++ b/src/v24/OverviewV24.tsx
+@@ -0,0 +1,49 @@
++import { ChevronRight, MessagesSquare } from 'lucide-react'
++import { Link } from 'react-router-dom'
++import type { ChatKept } from '../chat/ChatSessionContext'
++import type { Journey } from '../lib/journey'
++import { storyData } from '../lib/journeyStory'
++import { progressV23 } from '../v23/progress'
++import { count, overallV24 } from './overview'
++
++/**
++ * Design 24 (J537): Progress for a person with more than one need. Before, Progress told one plan's story even when
++ * the person had talked with Aurelia about several things. Now it opens on all of them: each plan with its own
++ * sentence (from its own check-ins), its chapters and the chats that belong to it; a tap opens that plan's own page.
++ * Design 8's cards and rows.
++ */
++export function OverviewV24({ plans, chats, onOpen }: { plans: Journey[]; chats: ChatKept[]; onOpen: (plan: Journey) => void }) {
++  const loose = chats.filter((c) => !plans.some((p) => p.goal === c.goal)).length
++  return (
++    <div data-v24-overview="">
++      <section aria-labelledby="v24-all">
++        <h2 id="v24-all" className="text-style-label text-text-secondary">You</h2>
++        <p data-v23-sentence="" className="text-style-headline mt-8 text-balance text-text-primary">{overallV24(plans)}</p>
++      </section>
++      <ul className="mt-24 flex flex-col gap-12">
++        {plans.map((plan, i) => {
++          const p = progressV23(plan, storyData(plan.checkIns))
++          const mine = chats.filter((c) => c.goal === plan.goal).length
++          return (
++            <li key={plan.goal ?? plan.name}>
++              <button type="button" data-v24-plan-card={i === 0 ? 'now' : 'kept'} data-v24-clear="" onClick={() => onOpen(plan)} className="u-press flex w-full items-center gap-12 rounded-24 border border-border-subtle bg-surface-default p-16 text-left">
++                <span className="min-w-0 flex-1">
++                  <span className="text-style-body block font-semibold text-text-primary">{plan.name}</span>
++                  <span className="text-style-body-small mt-2 block text-text-primary">{plan.checkIns.length ? p.sentence : 'Not started yet.'}</span>
++                  <span className="text-style-body-small mt-4 block text-text-secondary">{[count(plan.checkIns.length, 'chapter'), mine ? count(mine, 'chat') : null, i === 0 ? 'on this now' : null].filter(Boolean).join(' · ')}</span>
++                </span>
++                <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-gold-600" />
++              </button>
++            </li>
++          )
++        })}
++      </ul>
++      <Link to="/chats" data-v24-overview-chats="" data-v24-clear="" className="u-press mt-16 flex min-h-[52px] items-center gap-12 border-t border-border-subtle text-text-primary">
++        <MessagesSquare size={18} aria-hidden="true" className="shrink-0 text-gold-600" />
++        <span className="text-style-body min-w-0 flex-1">All chats</span>
++        <span className="text-style-body-small text-text-secondary">{chats.length ? `${chats.length}${loose ? `, ${loose} with no plan` : ''}` : 'None yet'}</span>
++        <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-gold-600" />
++      </Link>
++    </div>
++  )
++}
+diff --git a/src/v24/PlansV24.tsx b/src/v24/PlansV24.tsx
+deleted file mode 100644
+index 7d45814..0000000
+--- a/src/v24/PlansV24.tsx
++++ /dev/null
+@@ -1,38 +0,0 @@
+-import { ChevronRight } from 'lucide-react'
+-import type { Journey } from '../lib/journey'
+-import { allPlans, switchPlan } from './plans'
+-
+-const chapters = (n: number) => (n === 0 ? 'Not started' : n === 1 ? '1 chapter' : `${n} chapters`)
+-
+-/**
+- * Design 24 (J533): every plan the person has, one for each need. The one they are on is marked; a tap on another
+- * goes to it, with its own chapters and check-ins. Shown from the second plan on. Design 8's rows.
+- */
+-export function PlansV24({ onSwitch }: { onSwitch: (journey: Journey) => void }) {
+-  const plans = allPlans()
+-  if (plans.length < 2) return null
+-  return (
+-    <section data-v24-plans="" aria-labelledby="v24-plans" className="mt-24">
+-      <h2 id="v24-plans" className="text-style-label text-text-secondary">Your plans</h2>
+-      <ul className="mt-8">
+-        {plans.map((p, i) => (
+-          <li key={p.goal ?? p.name} className={i ? 'border-t border-border-subtle' : ''}>
+-            <button
+-              type="button"
+-              data-v24-plan={i === 0 ? 'now' : 'kept'}
+-              data-v24-clear=""
+-              aria-current={i === 0 ? 'true' : undefined}
+-              disabled={i === 0}
+-              onClick={() => { const j = switchPlan(p.goal); if (j) onSwitch(j) }}
+-              className="u-press flex min-h-[52px] w-full items-center gap-8 text-left"
+-            >
+-              <span className="text-style-body min-w-0 flex-1 text-text-primary">{p.name}</span>
+-              <span className="text-style-body-small text-text-secondary">{i === 0 ? `${chapters(p.checkIns.length)} · on this now` : chapters(p.checkIns.length)}</span>
+-              {i > 0 && <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-gold-600" />}
+-            </button>
+-          </li>
+-        ))}
+-      </ul>
+-    </section>
+-  )
+-}
+diff --git a/src/v24/chats.test.tsx b/src/v24/chats.test.tsx
+index 3015f0e..71c788c 100644
+--- a/src/v24/chats.test.tsx
++++ b/src/v24/chats.test.tsx
+@@ -1,7 +1,7 @@
+ // @vitest-environment jsdom
+ import { act, renderHook } from '@testing-library/react'
+ import type { ReactNode } from 'react'
+-import { describe, expect, it } from 'vitest'
++import { beforeEach, describe, expect, it } from 'vitest'
+ import { AudioPlayerProvider } from '../audio/AudioPlayerContext'
+ import { ChatSessionProvider, useChatSession } from '../chat/ChatSessionContext'
+ import type { Message } from '../chat/thread'
+@@ -9,6 +9,8 @@ import type { Message } from '../chat/thread'
+ const wrapper = ({ children }: { children: ReactNode }) => <AudioPlayerProvider><ChatSessionProvider>{children}</ChatSessionProvider></AudioPlayerProvider>
+ const say = (id: number, from: Message['from'], text: string): Message => ({ id, from, at: 1000 + id, text })
+ 
++beforeEach(() => localStorage.clear())
++
+ describe('J535: more than one chat', () => {
+   it('keeps the chat that was open when another starts, and goes back to it as it was left', () => {
+     const { result } = renderHook(() => useChatSession(), { wrapper })
+@@ -43,4 +45,21 @@ describe('J535: more than one chat', () => {
+     act(() => result.current.reset([]))
+     expect(result.current.chats.map((c) => c.id)).toEqual([id])
+   })
++  it('J537: tags a chat with the need it is about, keeps chats on the device, and can delete one', () => {
++    const first = renderHook(() => useChatSession(), { wrapper })
++    act(() => first.result.current.reset([]))
++    act(() => first.result.current.setMessages([say(1, 'user', 'I’m stressed.'), say(2, 'aurelia', 'Let us take the edge off.')]))
++    act(() => first.result.current.reset([]))
++    expect(first.result.current.chats[0]).toMatchObject({ title: 'I’m stressed.', goal: 'calm' })
++    // The chat that is open when the page is left is kept too.
++    act(() => first.result.current.setMessages([say(1, 'user', 'I can’t sleep well.'), say(2, 'aurelia', 'That is the pattern I would build against.')]))
++    first.unmount()
++    const again = renderHook(() => useChatSession(), { wrapper })
++    expect(again.result.current.chats.map((c) => [c.title, c.goal])).toEqual([['I can’t sleep well.', 'sleep'], ['I’m stressed.', 'calm']])
++    const id = again.result.current.chats[0].id
++    act(() => again.result.current.openChat(id))
++    expect(again.result.current.messages.map((m) => m.text)).toEqual(['I can’t sleep well.', 'That is the pattern I would build against.'])
++    act(() => again.result.current.removeChat(again.result.current.chats[0].id))
++    expect(again.result.current.chats).toHaveLength(0)
++  })
+ })
+diff --git a/src/v24/overview.test.ts b/src/v24/overview.test.ts
+new file mode 100644
+index 0000000..1711ddd
+--- /dev/null
++++ b/src/v24/overview.test.ts
+@@ -0,0 +1,14 @@
++import { describe, expect, it } from 'vitest'
++import type { Journey } from '../lib/journey'
++import { overallV24 } from './overview'
++
++const plan = (goal: string, moods: number[]): Journey => ({ goal, name: goal, slug: 's', href: '/play/s', checkIns: moods.map((mood, i) => ({ at: i + 1, mood })) })
++
++describe('v24 (J537): Progress speaks for every plan, not for one', () => {
++  it('counts the plans and says how many are under way, with no invented figure', () => {
++    expect(overallV24([plan('sleep', [])])).toBe('Your path starts here.')
++    expect(overallV24([plan('sleep', []), plan('calm', [])])).toBe('2 plans, none started yet.')
++    expect(overallV24([plan('sleep', [2, 3]), plan('calm', [])])).toBe('2 plans, 1 under way.')
++    expect(overallV24([plan('sleep', [2, 3]), plan('calm', [4]), plan('energy', [3])])).toBe('3 plans, all under way.')
++  })
++})
+diff --git a/src/v24/overview.ts b/src/v24/overview.ts
+new file mode 100644
+index 0000000..032a0e1
+--- /dev/null
++++ b/src/v24/overview.ts
+@@ -0,0 +1,14 @@
++import { findGoal } from '../lib/onboarding'
++import type { Journey } from '../lib/journey'
++
++export const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
++
++/** One line for everything: how many plans, and what the newest check-ins say. Words from the plans' own sentences. */
++export function overallV24(plans: Journey[]): string {
++  const started = plans.filter((p) => p.checkIns.length > 0)
++  if (!started.length) return plans.length > 1 ? `${count(plans.length, 'plan')}, none started yet.` : 'Your path starts here.'
++  return `${count(plans.length, 'plan')}, ${started.length === plans.length ? 'all' : started.length} under way.`
++}
++
++/** The plan a chat belongs to, in the person's words: "Sleep better". A chat about nothing the words name has none. */
++export const planOf = (c: { goal: string | null }) => findGoal(c.goal)?.label ?? null
+diff --git a/src/v24/plans.test.ts b/src/v24/plans.test.ts
+index 0188df9..b5e2c5c 100644
+--- a/src/v24/plans.test.ts
++++ b/src/v24/plans.test.ts
+@@ -2,7 +2,7 @@
+ import { beforeEach, describe, expect, it } from 'vitest'
+ import { addCheckIn, readJourney } from '../lib/journey'
+ import { planStartV24 } from './chapter'
+-import { allPlans, goalOfWords, keptPlans, openPlan, switchPlan } from './plans'
++import { allPlans, goalOfWords, keptPlans, openPlan, plansWithChats, switchPlan } from './plans'
+ 
+ beforeEach(() => localStorage.clear())
+ 
+@@ -41,4 +41,13 @@ describe('v24 (J533): one plan for each need', () => {
+     expect(goalOfWords(['make it longer'], 'sleep')).toBe('sleep')
+     expect(goalOfWords([], null)).toBeNull()
+   })
++  it('J537: shows a need the person only talked about as a plan not started, and writes nothing until it is opened', () => {
++    openPlan(planStartV24('sleep', 'Sleep better'))
++    const plans = plansWithChats(allPlans(), ['calm', 'sleep', null, 'calm', 'energy'], (g) => planStartV24(g, g))
++    expect(plans.map((p) => [p.goal, p.checkIns.length])).toEqual([['sleep', 0], ['calm', 0], ['energy', 0]])
++    expect(keptPlans()).toHaveLength(0)
++    openPlan(plans[1])
++    expect(readJourney()).toMatchObject({ goal: 'calm' })
++    expect(keptPlans().map((p) => p.goal)).toEqual(['sleep'])
++  })
+ })
+diff --git a/src/v24/plans.ts b/src/v24/plans.ts
+index e79d0f8..d7f4615 100644
+--- a/src/v24/plans.ts
++++ b/src/v24/plans.ts
+@@ -31,6 +31,22 @@ export function openPlan(start: Omit<Journey, 'checkIns'>): Journey {
+   return back ? restoreJourney(back) : startJourney(start)
+ }
+ 
++/**
++ * J537: every need the person has talked about is a plan on Progress, whether or not a chapter was built for it yet.
++ * A chat about stress shows "Feel calmer, not started yet" beside the sleep plan they are on; nothing is written
++ * until they open it. `start` makes the plan a goal would begin (design 24's `planStartV24`).
++ */
++export function plansWithChats(plans: Journey[], chatGoals: (string | null)[], start: (goal: string) => Omit<Journey, 'checkIns'>): Journey[] {
++  const have = new Set(plans.map((p) => p.goal))
++  const more: Journey[] = []
++  for (const goal of chatGoals) {
++    if (!goal || have.has(goal)) continue
++    have.add(goal)
++    more.push({ ...start(goal), checkIns: [] })
++  }
++  return [...plans, ...more]
++}
++
+ /** Go to a kept plan from Progress. */
+ export function switchPlan(goal: string | null): Journey | null {
+   const back = keptPlans().find((p) => p.goal === goal)
