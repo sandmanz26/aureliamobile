@@ -11,7 +11,7 @@ import { MemoryRevocations, MemorySessions, signAccess } from '../auth/tokens.js
 import type { Catalogue } from '../brain/catalogue.js'
 import { TEST_LIMITS, type Limits } from '../coach/limits.js'
 import { ID_PREFIXES, type IdKind } from '../contracts/common.js'
-import { MemoryTables } from '../jobs/retentionExecutor.js'
+import { MemoryAppData } from '../store/memoryAppData.js'
 import { MemoryWindowStore, SlidingWindowLimiter } from '../ratelimit/limiter.js'
 import { randomId } from '../security/primitives.js'
 import { MemoryStore } from '../store/memory.js'
@@ -20,7 +20,7 @@ import { createApp, type AppDeps } from './app.js'
 export const LOCAL_ORIGIN = 'http://localhost:5173'
 
 export function localWorld(opts: { catalogue: Catalogue; nowMs?: () => number; ai?: AiClient; limits?: Limits; aiEnabled?: boolean; newId?: (kind: IdKind) => string }) {
-  const deps: AppDeps & { store: MemoryStore } = {
+  const deps: AppDeps & { store: MemoryStore; data: MemoryAppData } = {
     nowMs: opts.nowMs ?? (() => Date.now()),
     newId: opts.newId ?? ((kind) => randomId(ID_PREFIXES[kind], 16)),
     ring: { currentKid: 'local-1', keys: { 'local-1': randomBytes(32) } },
@@ -30,7 +30,7 @@ export function localWorld(opts: { catalogue: Catalogue; nowMs?: () => number; a
     adminGate: { mode: 'mfa', allowlist: [] },
     origins: { allowed: [LOCAL_ORIGIN], cors: [LOCAL_ORIGIN] },
     store: new MemoryStore(),
-    tables: new MemoryTables(),
+    data: new MemoryAppData(),
     invites: new MemoryInvites(),
     sessions: new MemorySessions(),
     revocations: new MemoryRevocations(),

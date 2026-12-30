@@ -71,7 +71,7 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend 
 | 38c | A dress rehearsal with a real model in the AI's place (`npm run mb:rehearsal`, `REHEARSAL.md`) | Agent | Done locally (J515): through an isolated agent process, not the provider's API |
 | 39 | Learning job: stats, Thompson sampling on the allowed list, versions | Agent | Done (stage 1–2 logic; not wired) |
 | 40 | Retention and deletion planners | Agent | Done (executor not built) |
-| 41 | Postgres store adapter, KV counters | Agent / BT | Coach store Done and proven on a throwaway Postgres (J517: `src/store/postgres.ts` behind the `Db` port, driver only in `scripts/db.ts`; `npm run mb:db-test` runs the store contract, nine database rules and one conversation compared with the in-memory store). Sign-in and the audit log too (J518: `src/store/postgresAuth.ts`: invites, refresh sessions, revocations, the audit chain; `authContract.ts`). Still in memory: the app tables (users, plans, chapters, check-ins, offers, reviews, media and export jobs, deletion requests) and the outer rate limiter. Never run against a hosted database. |
+| 41 | Postgres store adapter, KV counters | Agent / BT | Coach store Done and proven on a throwaway Postgres (J517: `src/store/postgres.ts` behind the `Db` port, driver only in `scripts/db.ts`; `npm run mb:db-test` runs the store contract, nine database rules and one conversation compared with the in-memory store). Sign-in and the audit log too (J518: `src/store/postgresAuth.ts`: invites, refresh sessions, revocations, the audit chain; `authContract.ts`). The app's own rows too (J527: `src/store/appData.ts` is the port, `postgresAppData.ts` the Postgres side, `appDataContract.ts` the nine checks both pass: people, plans, offers, chapters, check-ins, media jobs, exports, deletion requests, the review queue, the nightly job). `npm run mb:db-test` now also runs one evening through the HTTP app on memory and on Postgres, with a restart in the middle. Still in memory: the outer rate limiter (`SlidingWindowLimiter` over `MemoryWindowStore`). No script yet starts a server with every Postgres piece and keys from the environment. Never run against a hosted database. |
 | 42 | Route handlers in `api/` with auth (thin, calling this folder) | Agent / BT | Handlers Done for all 25 routes (`src/http/app.ts`, J504), served only by the local server; the files in `api/` stay Open until phase 1 (the guard they call is built: `src/security/pipeline.ts`, J475) |
 | 43 | `/api/config` POST token; `/admin` auth | Agent | Open (the existing P0) |
 | 44 | Real AI adapter behind `AiClient` | Agent | Written and tested against made-up answers (J516: `src/ai/messagesClient.ts`, 22 tests; its request and response fit the official SDK's types, `scripts/provider-shape.ts`). **Never run against a provider**: no key exists (12). First run: `SETUP.md` step 3c |
@@ -90,7 +90,7 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend 
 | 52 | Virtual brain fallback copy through the naturalness gate | Agent | Open |
 | 53 | Monitoring and alerts (budget, fallback rate, safety SLA, latency, errors) | Agent | Open |
 | 54 | Rollback drill (`COACH_AI_ENABLED=false`) | Agent, PO | Done locally as a test and with `mb:dev -- --no-ai` (J504); on staging Blocked (42) |
-| 55 | Deletion drill | Agent | Done in memory as a test: seven days after the request only a bare tombstone and anonymised cost and safety rows stay (J504); against Postgres Blocked (41) |
+| 55 | Deletion drill | Agent | Done in memory as a test: seven days after the request only a bare tombstone and anonymised cost and safety rows stay (J504). On a throwaway Postgres too (J527): after the date `aurelia.rows_naming()` counts 0 rows for the person and the user row is a bare tombstone. Against a hosted database: not run |
 | 56 | Test user briefed: what it is, the help route, a team contact | PO | Open |
 | 57 | Go for phase 2 | PO | Blocked (all above) |
 
@@ -105,7 +105,7 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend 
 | 62 | AI boundary: fenced person text, marker neutralising, tool allowlist and schemas, call caps, turn deadline, output guard, offer-word check | Agent | Done |
 | 63 | Token caps per person and global with alerts; circuit breaker on the AI provider | Agent | Done |
 | 64 | Consent read as the newest row per kind (withdrawals honoured); AI-consent withdrawal routes to the virtual brain | Agent | Done (a J470 bug fixed) |
-| 65 | Roles, forced RLS and policies on all 28 tables, encrypted-column checks (`db/security.sql`), tested on a throwaway Postgres | Agent | Done (not applied to any hosted database) |
+| 65 | Roles, forced RLS and policies on all 34 tables, encrypted-column checks (`db/security.sql`), tested on a throwaway Postgres | Agent | Done (not applied to any hosted database) |
 | 66 | Column encryption library (AES-256-GCM envelope, key rotation) | Agent | Done (store-adapter wiring with item 41) |
 | 67 | Append-only, hash-chained audit log (code + SQL triggers) | Agent | Done (wiring in admin handlers with item 48) |
 | 68 | Retention and deletion executed and verified (TypeScript and SQL twins) | Agent | Done |

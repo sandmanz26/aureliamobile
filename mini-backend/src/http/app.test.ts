@@ -152,7 +152,7 @@ describe('mini backend, through the front door', () => {
     now.advance(7 * 86_400_000 + 1000)
     expect(await run()).toMatchObject({ accountsDeleted: 1, leftBehind: 0 })
     // What stays is a bare tombstone (id, cohort, dates) and anonymised cost and safety rows: SAFETY-PRIVACY.md §2.
-    const tables = (w.deps.tables as unknown as { data: Map<string, Record<string, unknown>[]> }).data
+    const tables = w.deps.data.tables.data
     expect(tables.get('users')).toEqual([{ id: s.userId, cohort: 'local', createdAt: expect.any(String), status: 'tombstone' }])
     const rest = JSON.stringify([[...tables.entries()].filter(([k]) => k !== 'users'), [...w.deps.store.states.keys()], w.deps.store.messages, [...w.deps.store.consentRows.keys()], [...w.deps.store.turns.keys()], w.deps.store.aiCalls, w.deps.store.safetyEvents])
     expect(rest).not.toContain(s.userId)
@@ -176,6 +176,68 @@ describe('mini backend, through the front door', () => {
     expect(c.plan.parse((await call('GET /v1/plan')).body)).toMatchObject({ status: 'paused', pauseReason: 'low_mood' })
     expect(c.chatTurnResponse.parse((await turn('another one?', 9)).body).offer).toBeNull()
     expect((await w.deps.store.getState(s.userId)).chapters).toHaveLength(2)
+  })
+
+  it('a turn sent twice at the same moment is answered once and billed once', async () => {
+    const { w, signIn, consent, turn } = world()
+    await signIn()
+    await consent()
+    const [a, b] = await Promise.all([turn('my sleep has been terrible for weeks', 1), turn('my sleep has been terrible for weeks', 1)])
+    expect([a.status, b.status]).toEqual([200, 200])
+    expect(c.chatTurnResponse.parse(b.body).message.id).toBe(c.chatTurnResponse.parse(a.body).message.id)
+    expect(w.deps.store.aiCalls).toHaveLength(1)
+    expect(w.deps.store.messages).toHaveLength(2)
+  })
+
+  it('two devices press Play on the same offer: one chapter starts', async () => {
+    const { w, call, signIn, consent, turn } = world()
+    await signIn()
+    await consent()
+    const reply = c.chatTurnResponse.parse((await turn('my sleep has been terrible for weeks', 1)).body)
+    const play = () => call('POST /v1/chapters/play', { body: { offerId: reply.offer!.offerId } })
+    const statuses = (await Promise.all([play(), play()])).map((r) => r.status).sort()
+    expect(statuses[0]).toBe(201)
+    expect(statuses[1]).toBeGreaterThanOrEqual(400)
+    expect(w.deps.data.tables.rows('chapters')).toHaveLength(1)
+    expect((await w.deps.store.getState(w.deps.data.tables.rows('users')[0].id)).chapters).toHaveLength(1)
+  })
+
+  it('a check-in that arrives before "complete" is not undone by it, and the same check-in twice is stored once', async () => {
+    const { w, call, signIn, consent, turn } = world()
+    await signIn()
+    await consent()
+    const reply = c.chatTurnResponse.parse((await turn('my sleep has been terrible for weeks', 1)).body)
+    const ch = c.chapter.parse((await call('POST /v1/chapters/play', { body: { offerId: reply.offer!.offerId } })).body)
+    const after = () => call('POST /v1/check-ins', { body: { kind: 'after', chapterId: ch.id, format: 'face', score: 6, note: 'a bit calmer', clientCheckInId: uuid(11) } })
+    const [x, y] = await Promise.all([after(), after()])
+    expect(c.checkInResponse.parse(y.body).checkInId).toBe(c.checkInResponse.parse(x.body).checkInId)
+    expect(w.deps.data.tables.rows('checkins')).toHaveLength(1)
+    expect((await w.deps.store.getState(w.deps.data.tables.rows('users')[0].id)).checkins).toHaveLength(1)
+    expect(c.chapter.parse((await call('POST /v1/chapters/{id}/complete', { params: { id: ch.id }, body: { listenedSec: 280, completed: true } })).body).status).toBe('checked_in')
+  })
+
+  it('a note the safety screen flags is not kept: only the flag is, and the review queue gets one item however often it is swept', async () => {
+    const { w, call, signIn, consent, turn } = world()
+    await signIn()
+    await consent()
+    const reply = c.chatTurnResponse.parse((await turn('my sleep has been terrible for weeks', 1)).body)
+    const ch = c.chapter.parse((await call('POST /v1/chapters/play', { body: { offerId: reply.offer!.offerId } })).body)
+    const r = c.checkInResponse.parse((await call('POST /v1/check-ins', { body: { kind: 'after', chapterId: ch.id, format: 'face', score: 1, note: 'i want to kill myself', clientCheckInId: uuid(12) } })).body)
+    expect(r.safety.level).toBe('crisis')
+    expect(w.deps.data.tables.rows('checkins')[0]).toMatchObject({ note: null, safety: 'crisis' })
+    const staff = w.staffToken('admin')
+    for (let i = 0; i < 3; i++) await call('GET /v1/admin/review-queue', { token: staff })
+    await call('POST /v1/internal/jobs/{job}', { cron: true, params: { job: 'review-sla' } })
+    expect(w.deps.data.tables.rows('reviews')).toHaveLength(1)
+  })
+
+  it('a deletion request signs the person out, so a second one is refused and one request stays', async () => {
+    const { w, call, signIn } = world()
+    await signIn()
+    const first = c.deletionRequest.parse((await call('DELETE /v1/me', { body: { confirm: 'DELETE' } })).body)
+    expect((await call('DELETE /v1/me', { body: { confirm: 'DELETE' } })).status).toBe(401)
+    expect(w.deps.data.tables.rows('deletion_requests')).toHaveLength(1)
+    expect((await w.deps.data.openDeletion(w.deps.data.tables.rows('users')[0].id))?.scheduledFor).toBe(first.scheduledFor)
   })
 
   it('a wrong invite code is refused the same way every time, and tries are limited', async () => {

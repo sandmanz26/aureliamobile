@@ -94,7 +94,9 @@ src/
   coach/       turn.ts (the handler), validate.ts (output rules), limits.ts (rate, budget, tier routing), prompt.ts (versioned)
   learning/    stats.ts (stage 1), bandit.ts (Thompson sampling, seeded), job.ts (versions, stage gates, ranker)
   jobs/        retention.ts (retention periods and deletion requests, as dry-runnable plans)
-  store/       types.ts (the storage seam), memory.ts (in-memory, tests and phase 0)
+  store/       types.ts + memory.ts + postgres.ts (the coach's store), postgresAuth.ts (sign-in, audit),
+               appData.ts + memoryAppData.ts + postgresAppData.ts (the app's own rows); *Contract.ts are the checks
+               the in-memory and the Postgres side both pass
   testing/     fixtures.ts (test helpers only)
   security/    primitives, normalize (Unicode, screen folds), redact (logs, PII), http (headers, CORS, CSRF, bodies),
                pipeline (the per-route guard table), redteam (the attack pack)

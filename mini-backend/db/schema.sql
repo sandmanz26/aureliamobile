@@ -162,6 +162,22 @@ create index chapters_user_idx on chapters(user_id, offered_at desc);
 
 -- ================================================================== check-ins
 
+-- A chapter the coach offered in a chat turn, until the person starts it or it expires (J527). Taking it and
+-- creating the chapter happen in one transaction (src/store/postgresAppData.ts), so two devices cannot both start it.
+create table offers (
+  id             text primary key check (id ~ '^off_'),
+  user_id        text not null references users(id) on delete cascade,
+  chapter_number smallint not null check (chapter_number >= 1),
+  practice_id    text not null,
+  minutes        smallint not null check (minutes between 1 and 10),
+  plain_words    text not null check (length(plain_words) <= 200),
+  source         text not null check (source in ('ai','virtual_brain')),
+  expires_at     timestamptz not null,
+  taken_at       timestamptz,
+  created_at     timestamptz not null default now()
+);
+create index offers_open_idx on offers(user_id, practice_id, created_at desc) where taken_at is null;
+
 create table checkins (
   id            text primary key check (id ~ '^chk_'),
   user_id       text not null references users(id) on delete cascade,
@@ -371,10 +387,11 @@ create table media_jobs (
   status           text not null default 'queued' check (status in ('queued','running','succeeded','failed','rejected_by_safety','over_budget')),
   max_cost_usd     numeric(12,6) not null,
   cost_actual_usd  numeric(12,6) not null default 0,
-  idempotency_key  uuid not null unique,
+  idempotency_key  uuid not null,                             -- unique per person, below: one person's key never meets another's
   error_code       text,
   created_at       timestamptz not null default now(),
-  finished_at      timestamptz
+  finished_at      timestamptz,
+  unique (user_id, idempotency_key)
 );
 
 create table media_assets (
@@ -510,6 +527,8 @@ create table deletion_requests (
   check (scheduled_for <= requested_at + interval '7 days')
 );
 create index deletion_requests_due_idx on deletion_requests(scheduled_for) where status <> 'done';
+-- One review item per thing reviewed (J527): raising the same safety event twice is a no-op, not a second item.
+create unique index review_items_ref_idx on review_items(kind, ref_id);
 
 -- =========================================================== row-level security
 
@@ -522,6 +541,7 @@ alter table consents           enable row level security;
 alter table plans              enable row level security;
 alter table chapters           enable row level security;
 alter table checkins           enable row level security;
+alter table offers             enable row level security;
 alter table conversations      enable row level security;
 alter table messages           enable row level security;
 alter table turn_replays       enable row level security;

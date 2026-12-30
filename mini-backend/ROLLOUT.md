@@ -23,7 +23,8 @@ Production (`web_prod`) is not part of any phase: it moves only on the product o
 - [x] Rollback and deletion drills pass in memory (`src/http/app.test.ts`).
 - [ ] D1 (hosting), D2 (database), D3 (auth) decided.
 - [ ] Database account (company-owned) and the staging database exist; `db/schema.sql` applied with RLS on.
-- [ ] Store adapter for Postgres implements `CoachStore`; the in-memory tests pass against it too.
+- [x] Store adapters for Postgres: the coach's store (J517), sign-in and the audit log (J518), the app's own rows (J527). Each passes the same contract as its in-memory twin, on a throwaway Postgres (`npm run mb:db-test`). Not yet: the outer rate limiter, and one script that wires them all with keys from the environment.
+- [ ] The open items of `FIRST-WEEK-REVIEW.md` read and decided.
 - [ ] Route handlers in `api/` for the phase-1 routes, each with auth; `/api/config` POST protected (`SECURITY.md` §3).
 
 ### Phase 1 → 2 (the first real person)

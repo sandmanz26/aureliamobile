@@ -32,7 +32,7 @@ An unset or empty `app.user_id` matches no row (no `or … is null` branch anywh
 
 ## 2 · Row-level security
 
-RLS is enabled and forced on all 28 tables, and every table has explicit, per-role policies (`db/security.sql`). The test
+RLS is enabled and forced on all 34 tables, and every table has explicit, per-role policies (`db/security.sql`). The test
 checks this structurally (no table without RLS, FORCE or a policy; no BYPASSRLS role; PUBLIC cannot use the schema), then
 behaviourally: the app sees only its own rows, cannot write for someone else, cannot store plaintext in encrypted
 columns, cannot read safety events, AI calls, the audit log or the review queue; admin cannot read safety events or

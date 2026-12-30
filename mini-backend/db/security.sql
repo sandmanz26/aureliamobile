@@ -86,7 +86,7 @@ end $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['devices','sessions','plans','chapters','conversations','turn_replays','media_jobs','export_jobs','coach_states'] loop
+  foreach t in array array['devices','sessions','plans','chapters','offers','conversations','turn_replays','media_jobs','export_jobs','coach_states'] loop
     execute format('grant select, insert, update on aurelia.%I to aurelia_app', t);
     execute format('create policy app_own on aurelia.%I for all to aurelia_app using (user_id = aurelia.current_user_id()) with check (user_id = aurelia.current_user_id())', t);
   end loop;
@@ -153,7 +153,7 @@ declare t text;
 begin
   foreach t in array array['users','devices','sessions','consents','plans','chapters','checkins','conversations','messages','turn_replays',
                            'events','ai_calls','safety_events','media_jobs','media_assets','practice_stats_user','bandit_state',
-                           'export_jobs','deletion_requests','review_items','invite_codes','coach_states','rate_hits','counters'] loop
+                           'export_jobs','deletion_requests','review_items','invite_codes','coach_states','rate_hits','counters','offers'] loop
     execute format('grant select, update, delete on aurelia.%I to aurelia_job', t);
     execute format('create policy job_all on aurelia.%I for all to aurelia_job using (true) with check (true)', t);
   end loop;
@@ -262,6 +262,42 @@ do $$ begin
   execute format('create policy owner_session_lookup on aurelia.sessions for select to %I using (true)', current_user);
 end $$;
 
+-- ------------------------------------------- the admin's chapter count
+-- The admin role may not read chapters (they are a person's rows). The cost page needs one number, so this
+-- function returns the count and nothing else (J527).
+create or replace function aurelia.chapters_started_between(p_from timestamptz, p_to timestamptz) returns bigint
+language sql stable security definer set search_path = '' as $$
+  select count(*) from aurelia.chapters where coalesce(played_at, offered_at) >= p_from and coalesce(played_at, offered_at) <= p_to
+$$;
+revoke all on function aurelia.chapters_started_between(timestamptz, timestamptz) from public;
+grant execute on function aurelia.chapters_started_between(timestamptz, timestamptz) to aurelia_admin;
+do $$ begin
+  execute format('create policy owner_chapter_count on aurelia.chapters for select to %I using (true)', current_user);
+end $$;
+
+-- How many rows still name these people: what the job checks after a deletion (expected: 0).
+create or replace function aurelia.rows_naming(p_users text[]) returns bigint
+language sql stable set search_path = '' as $$
+  select (select count(*) from aurelia.messages where user_id = any(p_users))
+       + (select count(*) from aurelia.conversations where user_id = any(p_users))
+       + (select count(*) from aurelia.checkins where user_id = any(p_users))
+       + (select count(*) from aurelia.media_jobs where user_id = any(p_users))
+       + (select count(*) from aurelia.chapters where user_id = any(p_users))
+       + (select count(*) from aurelia.offers where user_id = any(p_users))
+       + (select count(*) from aurelia.plans where user_id = any(p_users))
+       + (select count(*) from aurelia.consents where user_id = any(p_users))
+       + (select count(*) from aurelia.turn_replays where user_id = any(p_users))
+       + (select count(*) from aurelia.sessions where user_id = any(p_users))
+       + (select count(*) from aurelia.devices where user_id = any(p_users))
+       + (select count(*) from aurelia.export_jobs where user_id = any(p_users))
+       + (select count(*) from aurelia.coach_states where user_id = any(p_users))
+       + (select count(*) from aurelia.ai_calls where user_id = any(p_users))
+       + (select count(*) from aurelia.safety_events where user_id = any(p_users))
+       + (select count(*) from aurelia.users where id = any(p_users) and status <> 'tombstone')
+$$;
+revoke all on function aurelia.rows_naming(text[]) from public;
+grant execute on function aurelia.rows_naming(text[]) to aurelia_job;
+
 -- --------------------------------------------------------- retention job
 -- The SQL twin of src/jobs/retention.ts + retentionExecutor.ts, run by aurelia_job nightly.
 -- Periods are the same constants (RETENTION_DAYS), pending legal review.
@@ -287,6 +323,9 @@ begin
   get diagnostics n = row_count; step := 'export_jobs.delete'; affected := n; return next;
   delete from aurelia.turn_replays where expires_at <= p_now;
   get diagnostics n = row_count; step := 'turn_replays.delete'; affected := n; return next;
+  -- An offer nobody can take any more (expired a day ago, or taken a day ago).
+  delete from aurelia.offers where expires_at <= p_now - interval '1 day' or taken_at <= p_now - interval '1 day';
+  get diagnostics n = row_count; step := 'offers.delete'; affected := n; return next;
 
   -- Deletion requests that are due: anonymise safety events, purge every user table, tombstone the user.
   for r in select d.id, d.user_id from aurelia.deletion_requests d where d.status <> 'done' and d.scheduled_for <= p_now loop
@@ -296,6 +335,7 @@ begin
     delete from aurelia.checkins where user_id = r.user_id;
     delete from aurelia.media_jobs where user_id = r.user_id;
     delete from aurelia.chapters where user_id = r.user_id;
+    delete from aurelia.offers where user_id = r.user_id;
     delete from aurelia.plans where user_id = r.user_id;
     delete from aurelia.media_assets where user_id = r.user_id;
     delete from aurelia.events where user_id = r.user_id;
@@ -312,7 +352,7 @@ begin
     delete from aurelia.counters where key like 'user:' || r.user_id || ':%' or key like 'tok:user:' || r.user_id || ':%';
     delete from aurelia.spend_daily where scope = r.user_id;
     update aurelia.users set status = 'tombstone', tombstoned_at = p_now, auth_subject = null, health_notes_enc = null,
-           invite_lookup = 'tombstone', timezone = 'UTC'
+           invite_lookup = 'tombstone', timezone = 'UTC', pacing_time = '21:00', pacing_minutes = 5
      where id = r.user_id;
     update aurelia.deletion_requests set status = 'done', done_at = p_now where id = r.id;
     step := 'deletion.' || r.id; affected := 1; return next;
