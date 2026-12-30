@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-30 — Design v24: the ready-made first messages where a chat starts (U408, J534)
+
+- `web_app` and `admin_cms`: design 24 only (staging). `web_prod` and `mobile_app`: not touched.
+
 ### 2026-12-30 — Design v24: rounder corners, tidied text, one plan for each need (U407, J533)
 
 - `web_app` and `admin_cms`: design 24 only (staging); two radius tokens added to the snapshot for every branch's token file. `web_prod`: not touched. `mobile_app`: does not have the two tokens yet.

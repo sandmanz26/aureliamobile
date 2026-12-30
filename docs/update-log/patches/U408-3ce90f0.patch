@@ -1,0 +1,177 @@
+commit 3ce90f05e22940a37ff4b967512f4bad9deaeddb
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 17:32:20 2026 +0000
+
+    Design v24: the ready-made first messages where a chat starts, on Create and in the floating ask (U408)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index df3bd78..791fdc1 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -13,7 +13,7 @@ import {
+   Waves,
+   Wind,
+ } from 'lucide-react'
+-import { lazy, Suspense, useDeferredValue, useState } from 'react'
++import { lazy, Suspense, useDeferredValue, useState, useRef } from 'react'
+ import { createPortal } from 'react-dom'
+ import type { CSSProperties } from 'react'
+ import { useAuth } from '../auth/AuthContext'
+@@ -35,6 +35,7 @@ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
+ import { useV13 } from '../v13/useV13'
+ import { useV15 } from '../v15/useV15'
+ import { useV23 } from '../v23/useV23'
++import { StartersV24 } from '../v24/StartersV24'
+ import { useV24 } from '../v24/useV24'
+ import { NextChapterV24 } from '../v24/NextChapterV24'
+ import { HelpRowV24 } from '../v24/CareV24'
+@@ -279,8 +280,8 @@ function HomePageBefore17() {
+     setAutoAsk('')
+   }
+ 
+-  function submitAsk() {
+-    const typed = ask.trim()
++  function submitAsk(given?: string) {
++    const typed = (given ?? ask).trim()
+     const sentence = feelingSentence(feelings)
+     const text = !sentence || typed === sentence ? typed : typed === '' || ask === autoAsk ? sentence : `${sentence} ${typed}`
+     // v24 (J523): what was typed is read for risk before anything else happens; help comes first, with no sign-in asked.
+@@ -306,6 +307,11 @@ function HomePageBefore17() {
+     submitAsk()
+   }
+ 
++  // v24 (J534): going to type on Create first offers the ready-made first messages, once a visit. The product
++  // owner asked for them where a chat starts; J528 had put them only in the chat's own field.
++  const [starters, setStarters] = useState<'ready' | 'open' | 'done'>('ready')
++  const askRef = useRef<HTMLInputElement>(null)
++
+   // Ongoing Live Sessions and Quick Start are built once and placed by
+   // version: v1 keeps them as a pair under the Ask field; v2 (staging) puts
+   // Quick Start right under the Ask field and Live Sessions above Recreate
+@@ -588,12 +594,33 @@ function HomePageBefore17() {
+             className="relative mt-24 rounded-24 border-[1.5px] bg-surface-default px-16 pb-10 pt-14 text-left"
+             style={{ borderColor: '#EFA63C' }}
+           >
++            {starters === 'open' && (
++              <StartersV24
++                onPick={(text) => {
++                  setStarters('done')
++                  setAsk(text)
++                  submitAsk(text)
++                }}
++                onClose={() => {
++                  setStarters('done')
++                  window.setTimeout(() => askRef.current?.focus({ preventScroll: true }), 0)
++                }}
++              />
++            )}
+             <form onSubmit={askAurelia}>
+               <input
+                 value={ask}
+                 onChange={(event) => setAsk(event.target.value)}
+                 placeholder={askPlaceholder}
+-                onFocus={() => setAskFocused(true)}
++                ref={askRef}
++                onFocus={() => {
++                  if (v24 && starters === 'ready' && !ask && feelings.length === 0) {
++                    askRef.current?.blur()
++                    setStarters('open')
++                    return
++                  }
++                  setAskFocused(true)
++                }}
+                 onBlur={() => setAskFocused(false)}
+                 aria-label="Ask Aurelia"
+                 className={`text-style-body-light ${v24 ? 'h-44' : 'h-24'} w-full bg-transparent text-left text-text-primary outline-none placeholder:text-text-secondary`}
+@@ -670,7 +697,7 @@ function HomePageBefore17() {
+                 </span>
+                 <button
+                   type="button"
+-                  onClick={submitAsk}
++                  onClick={() => submitAsk()}
+                   className="u-press inline-flex h-44 items-center gap-8 rounded-full bg-[#331B04] px-24 text-[14px] font-semibold text-white shadow-sm"
+                 >
+                   <Sparkles size={15} aria-hidden="true" />
+@@ -731,7 +758,7 @@ function HomePageBefore17() {
+                 </div>
+                 <button
+                   type="button"
+-                  onClick={submitAsk}
++                  onClick={() => submitAsk()}
+                   className="u-press flex h-48 w-full items-center justify-center gap-8 rounded-16 bg-[#331B04] text-[15px] font-semibold text-white"
+                 >
+                   <Sparkles size={16} aria-hidden="true" />
+diff --git a/src/v15/AskFabV15.tsx b/src/v15/AskFabV15.tsx
+index 1a55df6..86c8306 100644
+--- a/src/v15/AskFabV15.tsx
++++ b/src/v15/AskFabV15.tsx
+@@ -3,6 +3,8 @@ import { useEffect, useId, useRef, useState } from 'react'
+ import { createPortal } from 'react-dom'
+ import { useLocation, useNavigate } from 'react-router-dom'
+ import { useHelpFirst } from '../v18/useHelpFirst'
++import { StartersV24 } from '../v24/StartersV24'
++import { useV24 } from '../v24/useV24'
+ import { recordEvent } from '../demo/insights/tracker'
+ import { ASK_DOCK_OVERLAYS, askDockFor, askDockUrl } from '../v14/askDock'
+ import { askFabUrl, askFabVisible, keyboardInset, liftClear } from './askFab'
+@@ -29,6 +31,9 @@ export function AskFabV15() {
+   const { pathname, state } = useLocation()
+   const navigate = useNavigate()
+   const helpFirst = useHelpFirst()
++  // v24 (J534): the first time the field is gone to, the ready-made first messages are offered.
++  const v24 = useV24()
++  const [starters, setStarters] = useState<'ready' | 'open' | 'done'>('ready')
+   const ctx = askDockFor(pathname)
+   const fromChat = !!(state as { returnToChat?: string } | null)?.returnToChat
+   const [open, setOpen] = useState(false)
+@@ -187,9 +192,27 @@ export function AskFabV15() {
+           onKeyDown={open ? trap : undefined}
+           style={{ '--ask-fab-lift': `${lift}px`, '--ask-fab-kb': `${kb}px` } as React.CSSProperties}
+         >
++          {starters === 'open' && (
++            <StartersV24
++              onPick={(picked) => {
++                setStarters('done')
++                recordEvent(fmtEvent('feat.use', { f: 'ask.fab.send', m: ctx.from }))
++                navigate(askFabUrl(ctx, picked))
++              }}
++              onClose={() => {
++                setStarters('done')
++                window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 0)
++              }}
++            />
++          )}
+           <form id={panelId} role="search" aria-label={`Ask Aurelia, from ${ctx.menu}`} onSubmit={send} className="u-ask-fab-pill" inert={!open}>
+             <input
+               ref={inputRef}
++              onFocus={() => {
++                if (!v24 || starters !== 'ready' || text) return
++                inputRef.current?.blur()
++                setStarters('open')
++              }}
+               value={text}
+               onChange={(e) => setText(e.target.value)}
+               placeholder={ctx.placeholder}
+diff --git a/src/v24/j528.test.tsx b/src/v24/j528.test.tsx
+index b08fe64..81ea7b8 100644
+--- a/src/v24/j528.test.tsx
++++ b/src/v24/j528.test.tsx
+@@ -103,3 +103,15 @@ describe('v24 (J533): rounder corners and tidied text', () => {
+     for (const typed of [11, 13, 15, 34, 44]) expect(rules.some(([, sel]) => sel.includes(`text-\\[${typed}px\\]`)), `${typed}px`).toBe(true)
+   })
+ })
++
++describe('v24 (J534): the ready-made first messages are offered where a chat starts', () => {
++  it('on Create, in the floating ask and in the chat, once each, never over words already typed', () => {
++    const home = read('src/pages/HomePage.tsx')
++    expect(home).toContain("if (v24 && starters === 'ready' && !ask && feelings.length === 0) {")
++    expect(home).toContain('submitAsk(text)')
++    const fab = read('src/v15/AskFabV15.tsx')
++    expect(fab).toContain("if (!v24 || starters !== 'ready' || text) return")
++    expect(fab).toContain('navigate(askFabUrl(ctx, picked))')
++    expect(read('src/components/chat/ChatComposer.tsx')).toContain("offer !== 'ready'")
++  })
++})

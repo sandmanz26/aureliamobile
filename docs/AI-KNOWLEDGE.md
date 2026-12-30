@@ -1,7 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J533** · updated 25 Dec 2026
+**Covers up to J534** · updated 25 Dec 2026
 
+- **J534 / U408 (check the path a person takes):** a feature is checked from where a person really starts, not by opening its page directly. A chat starts on Create or from the floating ask; `/chat` opened by hand is not that path.
 - **J533 / U407 (think as head of product):** question a recorded decision when the product has moved past it: “one journey” was right for five chapters in design 4 and wrong once a person can have many chats about different needs. A plan belongs to a need, not to the first chat. When a screen shows one number for a person, ask what happens with ten.
 - **J533 (look):** design 24’s radius and text are remapped in one place (`motion.css`, `:not([data-admin])`); do not type radii or sizes per component to match it. `radius/20` and `radius/40` must be added in Figma.
 - **J532 / U406 (brain, engineering fixes):** the pack is schema `aurelia.brain-v6/2` and is refused when it does not hold together, in the app (`readPack` in `src/v19/brain.ts`; a refused pack offers nothing and reports) and in the backend (`packSchema`). Its `version` is a hash of its own content. `plans.<plan>.evidence` holds each kind’s grade for that need. Backend ids are the kind’s name (`v6Id`); never make them positional again. A kind that is renamed or removed in a later pack goes into `TYPE_ALIASES` (`src/v19/brain.ts`), or stored history silently loses it. Minutes: use `minutesFor` / `minutesInScript`, never the number asked for. The backend’s `chapterFor` and the app’s `chapterFor19` are two hand-kept copies held equal by `mini-backend/src/brain/v6.test.ts`: change both. `src/v18/safetyKnownGaps.test.ts` lists lines the screen misses; when a rule change catches one, that test fails on purpose: move the line to a must-catch bank. Saved rehearsal runs still show the old positional ids.
