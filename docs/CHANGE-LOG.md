@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-30 — Design v24: the chapter runs as lines, like lyrics (U404, J529)
+
+- `web_app` and `admin_cms`: design 24 only (staging). `web_prod` and `mobile_app`: not touched.
+
 ### 2026-12-30 — Design v24: Finish now, ready-made first messages, Data sources with More (U403, J528)
 
 - `web_app` and `admin_cms`: design 24 only, behind `RELEASES.uiV24` (staging). Other designs unchanged. `web_prod` and `mobile_app`: not touched.

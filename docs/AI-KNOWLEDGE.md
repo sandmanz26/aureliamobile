@@ -1,7 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J528** · updated 25 Dec 2026
+**Covers up to J529** · updated 25 Dec 2026
 
+- **J529 / U404 (the player the business owner pictures):** a music-app player with an audiobook: picture as decoration, words running like lyrics. v24’s `ChapterV24` now shows every cue of `timeline()` that way. The words are the brain’s short lines; a narration script, its guard, a voice and audio are the missing parts (see J526).
 - **J528 / U403 (v24, from screenshots):** when the product owner asks “how do I …” about a screen, ask what they are trying to do before building (here “skip” meant “end a chapter to test the result”). `StartersV24` opens once from the composer’s focus when nothing was sent; `DataSourcesV6` takes `few` on v24; the chapter has Finish now. The chat is fixed rules (`lib/replies.ts`): say so when asked about its logic.
 - **J527 / U402 (mini backend, app rows on Postgres):** `src/http/app.ts` holds no rows: the coach’s go through `deps.store` (`AppStore`), the app’s through `deps.data` (`AppData`, `store/appData.ts`). A new kind of row gets a method on the port, both implementations, a check in `appDataContract.ts`, its table, rules and grants in `db/`, and its line in `aurelia.run_retention` and `aurelia.rows_naming`. `npm run mb:db-test` is the proof (needs the Postgres 16 binaries and the `pg` package; it skips, exit 0, without them: read its last line). One person’s writes are queued in `createApp` (one process only). What is still open is `mini-backend/FIRST-WEEK-REVIEW.md` O1 to O10; do not call the backend ready for real people while O1 to O4 are open.
 - **J526 (AI brain audit):** the one-page state of the brain is `docs/requests/J526-ai-brain-audit-what-is-left.md`. Numbers to quote come from `graph/brain-v6/harness.json`, J512 and J515, always as simulated. Not done: the 12th, a script layer for audio, the provider adapter, clinical review.
