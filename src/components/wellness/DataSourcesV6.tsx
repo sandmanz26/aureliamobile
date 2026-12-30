@@ -2,6 +2,7 @@ import { Check, ChevronRight, Plus, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { onboardingAnswers } from '../../lib/onboarding'
+import type { SignalSource } from '../../lib/signals'
 import { ASKS_FOR, FOUND, V6_SOURCES, joinNames, readSources, syncStatus, writeSources, type SourceState } from '../../lib/sourceSync'
 import { PermissionCard, type PermissionChoice } from './PermissionCard'
 import { SourceTile } from './SourceTile'
@@ -15,9 +16,14 @@ import { SourceTile } from './SourceTile'
  * `simple` (design v8, U222, J311): a headline and one sentence; the privacy
  * note folds into it. Same list, same connect flow.
  */
-export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () => void; simple?: boolean }) {
+/** How many apps not yet connected the page itself offers on design v24; the rest sit behind More. */
+export const FEW_SOURCES = 3
+
+export function DataSourcesV6({ onRequest, simple = false, few = false }: { onRequest: () => void; simple?: boolean; few?: boolean }) {
   const [state, setState] = useState<SourceState>(() => readSources(onboardingAnswers()?.wearable))
   const [connecting, setConnecting] = useState<string[] | null>(null)
+  // v24 (J528): a + on a row connects that app; More lists only the apps the page does not show.
+  const [direct, setDirect] = useState(false)
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -31,7 +37,9 @@ export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () => 
   }
 
   const connected = V6_SOURCES.filter((s) => state[s.id] != null)
-  const rows = [...connected, ...V6_SOURCES.filter((s) => state[s.id] == null)]
+  const open = V6_SOURCES.filter((s) => state[s.id] == null)
+  const rows = [...connected, ...(few ? open.slice(0, FEW_SOURCES) : open)]
+  const more = few ? open.slice(FEW_SOURCES) : open
 
   return (
     <div className="mt-24 flex flex-col gap-16">
@@ -44,13 +52,19 @@ export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () => 
             {simple ? 'Aurelia reads summaries only. Only you see them.' : `${connected.length} of ${V6_SOURCES.length} connected · only you see this`}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setConnecting([])}
-          className="u-press flex h-36 shrink-0 items-center gap-6 rounded-full border border-border-subtle bg-surface-default px-14 text-[14px] leading-[18px] text-text-primary"
-        >
-          <Plus size={16} aria-hidden="true" /> Connect
-        </button>
+        {(!few || more.length > 0) && (
+          <button
+            type="button"
+            data-sources-more={few ? '' : undefined}
+            onClick={() => {
+              setDirect(false)
+              setConnecting([])
+            }}
+            className={`u-press flex shrink-0 items-center gap-6 rounded-full border border-border-subtle bg-surface-default px-14 text-[14px] leading-[18px] text-text-primary ${few ? 'h-44' : 'h-36'}`}
+          >
+            <Plus size={16} aria-hidden="true" /> {few ? 'More' : 'Connect'}
+          </button>
+        )}
       </div>
 
       <ul className="flex flex-col overflow-hidden rounded-24 border border-border-subtle bg-surface-default lg:grid lg:grid-cols-2">
@@ -77,7 +91,10 @@ export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () => 
                 <button
                   type="button"
                   aria-label={`Connect ${s.name}`}
-                  onClick={() => setConnecting([s.id])}
+                  onClick={() => {
+                    setDirect(few)
+                    setConnecting([s.id])
+                  }}
                   className="u-press u-tap flex size-28 shrink-0 items-center justify-center rounded-full border border-[#D6D6D6] text-text-primary"
                 >
                   <Plus size={16} aria-hidden="true" />
@@ -109,6 +126,8 @@ export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () => 
       {connecting && (
         <ConnectSheet
           state={state}
+          list={few && !direct ? more : undefined}
+          direct={direct}
           preselected={connecting}
           onClose={() => setConnecting(null)}
           onDone={(ids) => {
@@ -125,18 +144,24 @@ export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () => 
 /** "Connect more accounts" → "<Source> synced", one sheet with two steps. */
 function ConnectSheet({
   state,
+  list,
+  direct = false,
   preselected,
   onClose,
   onDone,
 }: {
   state: SourceState
+  /** v24: only these are listed (the apps the page does not show). */
+  list?: SignalSource[]
+  /** v24: opened from one app's own +, so there is nothing to pick. */
+  direct?: boolean
   preselected: string[]
   onClose: () => void
   onDone: (ids: string[]) => void
 }) {
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string[]>(preselected)
-  const [step, setStep] = useState<'pick' | 'synced'>('pick')
+  const [step, setStep] = useState<'pick' | 'synced'>(direct ? 'synced' : 'pick')
   const [decided, setDecided] = useState<PermissionChoice | null>(null)
 
   useEffect(() => {
@@ -147,7 +172,7 @@ function ConnectSheet({
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const available = V6_SOURCES.filter((s) => state[s.id] == null)
+  const available = list ?? V6_SOURCES.filter((s) => state[s.id] == null)
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
     return q ? available.filter((s) => s.name.toLowerCase().includes(q) || s.reads.toLowerCase().includes(q)) : available
@@ -166,7 +191,7 @@ function ConnectSheet({
       >
         <div className="flex items-center justify-between gap-12 px-20 pb-12 pt-20">
           <h2 id="connect-title" className="text-[20px] font-medium leading-[26px] text-text-primary">
-            {step === 'pick' ? 'Connect more accounts' : `${joinNames(chosen.map((s) => s.name))} synced`}
+            {step === 'pick' ? (list ? 'More apps' : 'Connect more accounts') : `${joinNames(chosen.map((s) => s.name))} synced`}
           </h2>
           <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-32 shrink-0 items-center justify-center rounded-full text-icon-strong">
             <X size={20} />

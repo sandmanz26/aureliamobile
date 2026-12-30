@@ -14,6 +14,7 @@ import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
 import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
+import { useV24 } from '../v24/useV24'
 import { useV23 } from '../v23/useV23'
 import { useV17 } from '../v17/useV17'
 import { useV18 } from '../v18/useV18'
@@ -205,6 +206,7 @@ export function WellnessPage() {
   const v14 = useV14()
   const v15 = useV15()
   const v23 = useV23()
+  const v24 = useV24()
   // v17 (J484): the tab is Journey, so the page is too.
   const journeyName = useV18()
   const home = useV17() || journeyName ? 'Journey' : 'Progress'
@@ -503,7 +505,7 @@ export function WellnessPage() {
           </div>
         )}
 
-        {tab === 'Connect' && v6 && <DataSourcesV6 simple={v8} onRequest={() => setRequestOpen(true)} />}
+        {tab === 'Connect' && v6 && <DataSourcesV6 simple={v8} few={v24} onRequest={() => setRequestOpen(true)} />}
 
         {tab === 'Connect' && !v6 && (
           <>

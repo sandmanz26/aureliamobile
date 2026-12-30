@@ -116,6 +116,12 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
             </button>
           </div>
         )}
+        {/* J528: a chapter can be ended early; the check-in follows, as on design 23's player. */}
+        {!ended && (
+          <button type="button" data-v24-finish="" onClick={() => setEnded(true)} className="text-style-body-small u-press mx-auto mt-4 flex min-h-[44px] items-center px-16 text-text-secondary">
+            Finish now
+          </button>
+        )}
         {practice.stop && !ended && <p className="text-style-label-regular mt-12 text-text-secondary">{practice.stop}</p>}
       </div>
 

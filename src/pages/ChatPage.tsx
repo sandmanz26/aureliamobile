@@ -1414,6 +1414,7 @@ export function ChatPage() {
                     : undefined
                 }
                 onSend={sendTyped}
+                starters={v24 && !messages.some((m) => m.from === 'user')}
                 replyingTo={replyingTo}
                 onCancelReply={() => setReplyTarget(null)}
                 askedAs={v14 && chatQuery.state === 'empty' && !chatQuery.ask ? askPlaceholderFor(chatQuery.from) : null}

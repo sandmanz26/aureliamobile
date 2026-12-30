@@ -1,6 +1,7 @@
 import { ArrowUp, Plus, Reply, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Message } from '../../chat/thread'
+import { StartersV24 } from '../../v24/StartersV24'
 import { useV24 } from '../../v24/useV24'
 
 interface ChatComposerProps {
@@ -18,13 +19,17 @@ interface ChatComposerProps {
   initialValue?: string
   /** v14: the words of the ask bar it was opened from ("Ask about your progress"), with the caret in the field. */
   askedAs?: string | null
+  /** v24 (J528): nothing has been sent in this chat yet, so going to type first offers ready-made first messages. */
+  starters?: boolean
 }
 
 // Figma "Container" — 356x59, radius 70, surface/default on a 0.5px
 // #e4e4e4 hairline. Plus / field / voice orb / send. 75px since U056: 8px
 // more above and below, on request, so the box reads as the place to type.
-export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true, replyingTo, onCancelReply, initialValue, askedAs }: ChatComposerProps) {
+export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true, replyingTo, onCancelReply, initialValue, askedAs, starters = false }: ChatComposerProps) {
   const big = useV24()
+  // Offered once: after it is closed, the field is the person's own.
+  const [offer, setOffer] = useState<'ready' | 'open' | 'done'>('ready')
   const [value, setValue] = useState(() => initialValue ?? '')
   const input = useRef<HTMLInputElement>(null)
 
@@ -91,6 +96,11 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
         onChange={(event) => setValue(event.target.value)}
         placeholder={replyingTo ? 'Say what to change about this' : (askedAs ?? 'Type here')}
         disabled={disabled}
+        onFocus={() => {
+          if (!big || !starters || offer !== 'ready' || value || replyingTo) return
+          input.current?.blur()
+          setOffer('open')
+        }}
         className={`text-style-body min-w-0 flex-1 bg-transparent font-light text-text-primary outline-none placeholder:text-text-secondary ${big ? 'h-44' : ''}`}
       />
 
@@ -121,6 +131,18 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
         </button>
       </div>
     </form>
+      {offer === 'open' && (
+        <StartersV24
+          onPick={(text) => {
+            setOffer('done')
+            onSend(text)
+          }}
+          onClose={() => {
+            setOffer('done')
+            window.setTimeout(() => input.current?.focus({ preventScroll: true }), 0)
+          }}
+        />
+      )}
     </div>
   )
 }

@@ -1,0 +1,50 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it, vi } from 'vitest'
+import { FEELINGS, UNSURE_ASK, feelingSentence } from '../lib/feelings'
+import { replyTo, FALLBACK } from '../lib/replies'
+import { StartersV24 } from './StartersV24'
+
+const read = (f: string) => readFileSync(resolve(__dirname, '../..', f), 'utf8')
+
+describe('v24 (J528): ready-made first messages', () => {
+  it('offers every feeling, a person to talk to and typing your own', () => {
+    const pick = vi.fn()
+    const close = vi.fn()
+    render(<MemoryRouter><StartersV24 onPick={pick} onClose={close} /></MemoryRouter>)
+    for (const f of FEELINGS) expect(screen.getByText(f.label)).toBeTruthy()
+    expect(screen.getByText('Need someone now?')).toBeTruthy()
+    fireEvent.click(screen.getByText('Hard to sleep'))
+    expect(pick).toHaveBeenCalledWith(feelingSentence(['sleep']))
+    fireEvent.click(screen.getByText('Not sure'))
+    expect(pick).toHaveBeenCalledWith(UNSURE_ASK)
+    fireEvent.click(screen.getByText('Type my own'))
+    expect(close).toHaveBeenCalled()
+  })
+  it('sends only sentences the chat has an answer of its own for', () => {
+    for (const f of FEELINGS) expect(replyTo(f.id === 'unsure' ? UNSURE_ASK : feelingSentence([f.id])), f.id).not.toBe(FALLBACK)
+  })
+  it('is offered once, on design 24, before anything was sent', () => {
+    const composer = read('src/components/chat/ChatComposer.tsx')
+    expect(composer).toContain("if (!big || !starters || offer !== 'ready' || value || replyingTo) return")
+    expect(read('src/pages/ChatPage.tsx')).toContain("starters={v24 && !messages.some((m) => m.from === 'user')}")
+  })
+})
+
+describe('v24 (J528): a chapter can be ended early, and Data sources shows a few apps', () => {
+  it('has Finish now on the chapter screen, 44px', () => {
+    const src = read('src/v24/ChapterV24.tsx')
+    expect(src).toContain('data-v24-finish=""')
+    expect(src.slice(src.indexOf('data-v24-finish'), src.indexOf('Finish now'))).toContain('min-h-[44px]')
+  })
+  it('lists a few apps on the page and only the others behind More', () => {
+    const src = read('src/components/wellness/DataSourcesV6.tsx')
+    expect(src).toContain('const rows = [...connected, ...(few ? open.slice(0, FEW_SOURCES) : open)]')
+    expect(src).toContain('const more = few ? open.slice(FEW_SOURCES) : open')
+    expect(src).toContain('list={few && !direct ? more : undefined}')
+    expect(read('src/pages/WellnessPage.tsx')).toContain('few={v24}')
+  })
+})
