@@ -21,7 +21,7 @@ export function StartersV24({ onPick, onClose }: { onPick: (text: string) => voi
       <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/30" />
       <div role="dialog" aria-modal="true" aria-labelledby="v24-starters-title" className="relative flex max-h-[88dvh] w-full max-w-[520px] flex-col rounded-t-24 bg-surface-default px-20 pb-24 pt-16 text-text-primary lg:rounded-24">
         <div className="flex items-start justify-between gap-12">
-          <h2 id="v24-starters-title" className="text-style-title-large text-text-primary">Start from how you feel</h2>
+          <h2 id="v24-starters-title" className="text-style-title font-semibold text-text-primary">Start from how you feel</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><X size={18} aria-hidden="true" /></button>
         </div>
         <p className="text-style-body-small mt-4 text-text-secondary">Tap one, or type your own.</p>

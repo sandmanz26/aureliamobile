@@ -116,24 +116,34 @@ describe('v24 (J534): the ready-made first messages are offered where a chat sta
   })
 })
 
-describe('v24 (J535): type roles on a phone', () => {
+describe('v24 (J536): one text style for each kind of element, on a phone', () => {
   const css = read('src/styles/motion.css')
-  const at = css.indexOf('Design v24 (J535)')
+  const at = css.indexOf('Design v24 (J535')
   const block = css.slice(at)
+  const rule = (sel: string) => block.split('\n').find((l) => l.includes(`#root ${sel} {`)) ?? ''
   it('is for phones, the consumer app and design 24 only', () => {
     expect(at).toBeGreaterThan(0)
     expect(block).toContain('@media (max-width: 1023.98px)')
     const rules = block.split('\n').filter((l) => l.includes('{') && l.includes('font-'))
-    expect(rules.length).toBe(6)
-    for (const r of rules) expect(r).toContain(":root[data-ui-version='24']:not([data-admin]) .u-page ")
+    expect(rules.length).toBe(9)
+    for (const r of rules) expect(r).toContain(":root[data-ui-version='24']:not([data-admin]) #root ")
   })
-  it('keeps nothing under 12px, no light weight on small text, one title for every screen', () => {
-    expect(block).toMatch(/\.text-style-caption, \.text-style-caption-light, \.text-\\\[10px\\\]\) \{ font-size: var\(--text-12\)/)
+  it('gives every screen title, section heading, card heading and main button one style', () => {
+    // Important: Sessions' title carries `font-normal!`, which would otherwise keep it regular.
+    expect(rule('h1')).toContain('font-size: var(--text-24); line-height: var(--text-24--line-height); font-weight: 600 !important;')
+    expect(rule('h2:is(.text-style-body, .text-style-body-small, .text-style-title)')).toContain('font-size: var(--text-18); line-height: var(--text-18--line-height); font-weight: 600;')
+    expect(rule('h3')).toContain('font-size: var(--text-16); line-height: var(--text-16--line-height); font-weight: 600;')
+    expect(rule(':is(.v8-cta, .bg-button-primary-background)')).toContain('font-weight: 600;')
+    expect(rule('[data-v23-sentence]')).toContain('font-size: var(--text-20)')
+  })
+  it('keeps nothing under 12px and no light weight on small text', () => {
+    const small = block.split('\n').find((l) => l.includes('.text-style-caption, .text-style-caption-light')) ?? ''
+    expect(small).toContain('font-size: var(--text-12)')
+    expect(small, 'the staging bar keeps its own size').toContain(':not(.z-\\[90\\] *)')
     expect(block).toMatch(/\.font-light, [^)]*\) \{ font-weight: 400; \}/)
-    expect(block).toMatch(/h1:is\([^)]*\):not\(\[data-hero\]\) \{ font-size: var\(--text-28\); line-height: var\(--text-28--line-height\); font-weight: 600; \}/)
-    expect(block).toMatch(/h2\.text-style-label \{ font-size: var\(--text-14\)/)
   })
-  it('writes sentences and meta lines of design 24’s own parts at 14, not 12', () => {
+  it('writes design 24’s own parts in the same roles', () => {
     for (const f of ['NextChapterV24.tsx', 'ChapterV24.tsx', 'CareV24.tsx', 'MoreV24.tsx']) expect(read(`src/v24/${f}`), f).not.toMatch(/text-style-label-(regular|light)/)
+    for (const f of ['StartersV24.tsx', 'ChatsV24.tsx', 'MoreV24.tsx']) expect(read(`src/v24/${f}`), f).not.toContain('text-style-title-large')
   })
 })

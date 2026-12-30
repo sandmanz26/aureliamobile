@@ -566,7 +566,6 @@ function HomePageBefore17() {
           ) : (
           <h1
             data-v13-hero-headline={v13 ? '' : undefined}
-            data-hero=""
             className={`text-style-title-large relative text-text-primary ${
               v13 ? 'mt-10 line-clamp-2 min-h-[2lh]' : identityHints ? 'mt-10' : 'mt-26'
             }`}

@@ -114,7 +114,7 @@ export function NowLinkV24({ journey }: { journey: Journey }) {
           <div aria-hidden="true" onClick={close} className="absolute inset-0 bg-black/30" />
           <div role="dialog" aria-modal="true" aria-labelledby="v24-now-title" className="relative w-full max-w-[520px] rounded-t-24 bg-surface-default px-20 pb-32 pt-16 text-text-primary lg:rounded-24">
             <div className="flex items-start justify-between gap-12">
-              <h2 id="v24-now-title" className="text-style-title-large text-text-primary">What is it right now?</h2>
+              <h2 id="v24-now-title" className="text-style-title font-semibold text-text-primary">What is it right now?</h2>
               <button type="button" aria-label="Close" onClick={close} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><X size={18} aria-hidden="true" /></button>
             </div>
             <p className="text-style-body-small mt-4 text-text-secondary">{NOW_MINUTES} minutes, line by line. It does not count as a chapter.</p>
@@ -165,7 +165,7 @@ function NowPlayerV24({ type, onClose }: { type: string; onClose: () => void }) 
           <p className="text-style-label text-text-secondary">Right now · {NOW_MINUTES} min</p>
           <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><X size={18} aria-hidden="true" /></button>
         </header>
-        <h2 className="text-style-title-large mt-24 text-text-primary">{practice.name}</h2>
+        <h2 className="text-style-title mt-24 font-semibold text-text-primary">{practice.name}</h2>
         <p aria-live="polite" className="text-style-title mt-32 min-h-[84px] text-balance text-text-primary">{done ? 'That is it. Nothing more to do.' : cue.say}</p>
         <div className="mt-auto pt-24">
           <div role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={Math.round(total)} aria-valuenow={Math.round(t)} className="h-4 overflow-hidden rounded-full bg-neutral-200">

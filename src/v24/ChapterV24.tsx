@@ -130,7 +130,7 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
                 data-v24-line={i === at ? 'now' : i < at ? 'said' : 'next'}
                 aria-current={i === at ? 'step' : undefined}
                 onClick={() => clock.seek(c.at)}
-                className={`u-press block min-h-[44px] w-full text-balance text-left transition-colors ${i === at ? 'text-style-title-large text-text-primary' : `text-style-title ${i < at ? 'text-text-secondary opacity-60' : 'text-text-secondary'}`}`}
+                className={`u-press block min-h-[44px] w-full text-balance text-left transition-colors ${i === at ? 'text-style-title font-semibold text-text-primary' : `text-style-body-large ${i < at ? 'text-text-secondary opacity-60' : 'text-text-secondary'}`}`}
               >
                 {c.say}
               </button>
