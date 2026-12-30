@@ -1,0 +1,475 @@
+commit 80d478a69f61960038aeeabb3f91ad6b9703f053
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 18:58:31 2026 +0000
+
+    Design v24: a review panel on every page (Progress looks, spacing, depth, Discover) with Copy (U413)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index 542bf4c..ce01ac8 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -10,7 +10,8 @@ import { resolveIdentityAkpHints } from '../v13/identityAkp'
+ import { useV13 } from '../v13/useV13'
+ import { useV24 } from '../v24/useV24'
+ import { DiscoverSwitchV24 } from '../v24/DiscoverSwitchV24'
+-import { readLayout, writeLayout, type DiscoverLayout } from '../v24/discoverLab'
++import { asLayout } from '../v24/discoverLab'
++import { setLook, useLook } from '../v24/look'
+ import { useV23 } from '../v23/useV23'
+ import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
+ import { Link } from 'react-router-dom'
+@@ -253,7 +254,7 @@ export function ExplorePage() {
+   // v23 (J522): design 8 with the film in the hero card (the poster shows both eyes).
+   const v23 = useV23()
+   const v24 = useV24()
+-  const [layout, setLayout] = useState<DiscoverLayout>(readLayout)
++  const layout = asLayout(useLook().discover)
+   const lab = v24 && layout !== 'now' ? layout : null
+   const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20 || ui === 21 || ui === 22
+   const identityHints = v13 ? resolveIdentityAkpHints() : null
+@@ -389,10 +390,7 @@ export function ExplorePage() {
+         {v24 && (
+           <DiscoverSwitchV24
+             value={layout}
+-            onChange={(id) => {
+-              writeLayout(id)
+-              setLayout(id)
+-            }}
++            onChange={(id) => setLook({ discover: id })}
+           />
+         )}
+         {lab && (
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index 3ef3328..42ef2f3 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -882,3 +882,47 @@ button.v17-light:active .v17-light-core {
+     transform: none;
+   }
+ }
++
++/* J539: the review panel of design 24 (src/v24/look.ts). Each look is an attribute on the root; with none set the
++   app is as it was. Consumer app only. */
++:root[data-ui-version='24']:not([data-admin]) { --v24-gap: 16px; --v24-card-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 28px -14px rgb(0 0 0 / 0.22); }
++
++/* Spacing: the space over a section and between blocks, one step down or up. */
++:root[data-ui-version='24'][data-v24-space='tight']:not([data-admin]) { --v24-gap: 12px; }
++:root[data-ui-version='24'][data-v24-space='tight']:not([data-admin]) #root :is(.mt-32, .mt-40) { margin-top: 24px; }
++:root[data-ui-version='24'][data-v24-space='tight']:not([data-admin]) #root .mt-24 { margin-top: 16px; }
++:root[data-ui-version='24'][data-v24-space='tight']:not([data-admin]) #root .mt-48 { margin-top: 32px; }
++:root[data-ui-version='24'][data-v24-space='roomy']:not([data-admin]) { --v24-gap: 24px; }
++:root[data-ui-version='24'][data-v24-space='roomy']:not([data-admin]) #root .mt-32 { margin-top: 44px; }
++:root[data-ui-version='24'][data-v24-space='roomy']:not([data-admin]) #root .mt-24 { margin-top: 32px; }
++:root[data-ui-version='24'][data-v24-space='roomy']:not([data-admin]) #root .mt-16 { margin-top: 20px; }
++
++/* Depth: a shadow under everything card-shaped (a radius of 16 or more). */
++:root[data-ui-version='24'][data-v24-depth='soft']:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32, .rounded-\[20px\]):not(img, .overflow-x-auto) { box-shadow: var(--v24-card-shadow); }
++:root[data-ui-version='24'][data-v24-depth='lifted']:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32, .rounded-\[20px\]):not(img, .overflow-x-auto) { box-shadow: 0 2px 4px rgb(0 0 0 / 0.07), 0 22px 44px -18px rgb(0 0 0 / 0.34); }
++
++/* Progress A, B and C: every part on a surface, the same space between all of them. */
++:root[data-ui-version='24'][data-v24-progress]:not([data-admin]) #root [data-v23-progress] :is([data-v24-you], [data-v24-week], [data-v23-rows]) {
++  margin-top: var(--v24-gap);
++  border-radius: 24px;
++  background: var(--color-surface-default);
++  padding: 20px;
++  box-shadow: var(--v24-card-shadow);
++}
++:root[data-ui-version='24'][data-v24-progress]:not([data-admin]) #root [data-v23-progress] [data-v23-rows] { padding-block: 4px; }
++:root[data-ui-version='24'][data-v24-progress]:not([data-admin]) #root [data-v23-progress] [data-v24-next] { margin-top: var(--v24-gap); box-shadow: var(--v24-card-shadow); }
++:root[data-ui-version='24'][data-v24-progress]:not([data-admin]) #root [data-v23-progress] [data-v24-you] { margin-top: 0; }
++:root[data-ui-version='24'][data-v24-progress]:not([data-admin]) #root [data-v23-progress] [data-v23-impact] { box-shadow: var(--v24-card-shadow); }
++
++/* B · Warm: the line sits in a gold wash and has a filled area under it. */
++:root[data-ui-version='24']:is([data-v24-progress='warm'], [data-v24-progress='dark']):not([data-admin]) #root [data-v23-progress] [data-v24-area] { display: inline; }
++:root[data-ui-version='24'][data-v24-progress='warm']:not([data-admin]) #root [data-v23-progress] [data-v24-you] {
++  background: linear-gradient(180deg, var(--color-gold-100) 0%, var(--color-surface-default) 78%);
++}
++
++/* C · Dark top: the sentence and the line on espresso; the next chapter moves to a light card so only one is dark. */
++:root[data-ui-version='24'][data-v24-progress='dark']:not([data-admin]) #root [data-v23-progress] [data-v24-you] { background: var(--color-espresso-900); }
++:root[data-ui-version='24'][data-v24-progress='dark']:not([data-admin]) #root [data-v23-progress] [data-v24-you] [data-v23-sentence] { color: var(--color-text-inverse); }
++:root[data-ui-version='24'][data-v24-progress='dark']:not([data-admin]) #root [data-v23-progress] [data-v24-you] :is(h2, figcaption) { color: var(--color-gold-100); }
++:root[data-ui-version='24'][data-v24-progress='dark']:not([data-admin]) #root [data-v23-progress] [data-v24-next] { background: var(--color-surface-default); color: var(--color-text-primary); }
++:root[data-ui-version='24'][data-v24-progress='dark']:not([data-admin]) #root [data-v23-progress] [data-v24-next] :is([data-v24-why], [data-v24-chapter-is], [data-v24-shorter]) { color: var(--color-text-secondary); }
+diff --git a/src/v23/ProgressHomeV23.tsx b/src/v23/ProgressHomeV23.tsx
+index 66a79bf..5028f65 100644
+--- a/src/v23/ProgressHomeV23.tsx
++++ b/src/v23/ProgressHomeV23.tsx
+@@ -53,7 +53,7 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
+         </button>
+       )}
+       {!all && <>
+-      <section aria-labelledby="v23-you">
++      <section aria-labelledby="v23-you" data-v24-you="">
+         <h2 id="v23-you" className="text-style-label text-text-secondary">{v24 && journey ? `You · ${journey.name}` : 'You'}</h2>
+         <p data-v23-sentence="" className="text-style-headline mt-8 text-balance text-text-primary">{v24 && journey && p.first ? 'Your path starts here.' : p.sentence}</p>
+         <LineV23 p={p} />
+@@ -137,6 +137,7 @@ function LineV23({ p }: { p: ProgressV23 }) {
+             <stop offset="100%" style={{ stopColor: end }} />
+           </linearGradient>
+         </defs>
++        {!empty && <path data-v24-area="" d={`${d} L ${pts[pts.length - 1][0]} ${H} L ${pts[0][0]} ${H} Z`} className="hidden" opacity="0.16" style={{ fill: end }} />}
+         <path d={d} pathLength={empty ? undefined : 1} className={empty ? undefined : 'u-v14-draw'} fill="none" stroke="url(#v23-line)" strokeWidth="5" strokeLinecap="round" strokeDasharray={empty ? '1 12' : undefined} />
+         {glow && (
+           <g className="u-v14-now">
+diff --git a/src/v24/LookPanelV24.tsx b/src/v24/LookPanelV24.tsx
+new file mode 100644
+index 0000000..7b28616
+--- /dev/null
++++ b/src/v24/LookPanelV24.tsx
+@@ -0,0 +1,100 @@
++import { Check, Copy, X } from 'lucide-react'
++import { useState } from 'react'
++import { createPortal } from 'react-dom'
++import { useLocation } from 'react-router-dom'
++import { LOOK_CONTROLS, LOOK_NOW, lookText, setLook, useLook } from './look'
++
++/**
++ * The review panel (J539), opened from the bar at the top of any page. It has no backdrop on purpose: the page
++ * behind stays live, so a choice is seen the moment it is tapped. Copy puts the choices on the clipboard as text.
++ */
++const CHIP = 'text-style-label min-h-[44px] shrink-0 whitespace-nowrap rounded-full border px-16'
++
++async function copy(text: string): Promise<boolean> {
++  try {
++    await navigator.clipboard.writeText(text)
++    return true
++  } catch {
++    // Older browsers and pages without clipboard permission: select the text and ask the browser to copy it.
++    const box = document.createElement('textarea')
++    box.value = text
++    box.setAttribute('readonly', '')
++    box.style.position = 'fixed'
++    box.style.opacity = '0'
++    document.body.appendChild(box)
++    box.select()
++    let ok = false
++    try {
++      ok = document.execCommand('copy')
++    } catch {
++      ok = false
++    }
++    box.remove()
++    return ok
++  }
++}
++
++export default function LookPanelV24({ onClose }: { onClose: () => void }) {
++  const now = useLook()
++  const { pathname } = useLocation()
++  const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no')
++  const text = lookText(now, pathname, window.innerWidth, window.innerHeight)
++  return createPortal(
++    <section
++      role="dialog"
++      aria-label="Look"
++      data-v24-look=""
++      className="fixed inset-x-0 bottom-0 z-[95] max-h-[62vh] overflow-y-auto rounded-t-24 border border-border-default bg-surface-default p-16 pb-24 shadow-2xl lg:inset-x-auto lg:bottom-16 lg:right-16 lg:max-h-[80vh] lg:w-[380px] lg:rounded-24"
++    >
++      <div className="flex items-center justify-between gap-12">
++        <h2 className="text-style-title font-semibold text-text-primary">Look</h2>
++        <button type="button" aria-label="Close" onClick={onClose} className="-mr-8 flex size-44 items-center justify-center text-icon-default">
++          <X size={18} />
++        </button>
++      </div>
++      <p className="text-style-body-small text-text-secondary">Design 24, for review. The page behind changes as you tap.</p>
++      {LOOK_CONTROLS.map((c) => (
++        <div key={c.key} className="mt-16">
++          <p className="text-style-label text-text-primary">{c.label}</p>
++          <div role="group" aria-label={c.label} className="-mx-16 mt-8 flex gap-8 overflow-x-auto px-16">
++            {c.options.map((o) => (
++              <button
++                key={o.id}
++                type="button"
++                aria-pressed={now[c.key] === o.id}
++                data-v24-look-option={`${c.key}:${o.id}`}
++                onClick={() => {
++                  setLook({ [c.key]: o.id })
++                  setCopied('no')
++                }}
++                className={`${CHIP} ${now[c.key] === o.id ? 'border-interactive-primary bg-interactive-primary text-text-inverse' : 'border-border-default text-text-primary'}`}
++              >
++                {o.label}
++              </button>
++            ))}
++          </div>
++          <p className="text-style-caption mt-4 text-text-secondary">{c.options.find((o) => o.id === now[c.key])?.about}</p>
++        </div>
++      ))}
++      <pre data-v24-look-text="" className="text-style-caption mt-16 select-all whitespace-pre-wrap rounded-12 bg-surface-elevated p-12 font-mono text-text-primary">{text}</pre>
++      <div className="mt-12 flex gap-8">
++        <button
++          type="button"
++          data-v24-look-copy=""
++          onClick={async () => setCopied((await copy(text)) ? 'yes' : 'failed')}
++          className="v8-cta text-style-label flex min-h-[44px] flex-1 items-center justify-center gap-6 rounded-12 bg-button-primary-background px-16 text-button-primary-text"
++        >
++          {copied === 'yes' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
++          {copied === 'yes' ? 'Copied' : 'Copy'}
++        </button>
++        <button type="button" data-v24-look-reset="" onClick={() => setLook(LOOK_NOW)} className="text-style-label min-h-[44px] rounded-12 border border-border-default px-16 text-text-primary">
++          Reset
++        </button>
++      </div>
++      <p className="text-style-caption mt-8 text-text-secondary" aria-live="polite">
++        {copied === 'failed' ? 'Could not copy here. Press and hold the text above to select it.' : copied === 'yes' ? 'Paste it into the chat.' : ''}
++      </p>
++    </section>,
++    document.body,
++  )
++}
+diff --git a/src/v24/discoverLab.test.ts b/src/v24/discoverLab.test.ts
+index 867bdd7..a9bbb96 100644
+--- a/src/v24/discoverLab.test.ts
++++ b/src/v24/discoverLab.test.ts
+@@ -2,19 +2,15 @@ import { readFileSync } from 'node:fs'
+ import { resolve } from 'node:path'
+ import { describe, expect, it } from 'vitest'
+ import { PUBLISHED_SESSIONS, sessionsInCategory } from '../lib/sessions'
+-import { DISCOVER_LAYOUTS, NEEDS, forHour, matches, readLayout, writeLayout } from './discoverLab'
++import { DISCOVER_LAYOUTS, NEEDS, asLayout, forHour, matches } from './discoverLab'
+ 
+ const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
+ 
+ describe('Discover layouts on design 24 (J539)', () => {
+-  it('offers the page as it is and four others, and opens on the page as it is', () => {
++  it('offers the page as it is and four others, and reads anything unknown as the page as it is', () => {
+     expect(DISCOVER_LAYOUTS.map((l) => l.id)).toEqual(['now', 'need', 'feed', 'find', 'time'])
+-    localStorage.clear()
+-    expect(readLayout()).toBe('now')
+-    writeLayout('feed')
+-    expect(readLayout()).toBe('feed')
+-    localStorage.setItem('aurelia.v24.discover', 'nonsense')
+-    expect(readLayout()).toBe('now')
++    expect(asLayout('feed')).toBe('feed')
++    expect(asLayout('nonsense')).toBe('now')
+   })
+   it('has sessions behind every need', () => {
+     for (const n of NEEDS) expect(sessionsInCategory(n.category).length, n.label).toBeGreaterThan(0)
+diff --git a/src/v24/discoverLab.ts b/src/v24/discoverLab.ts
+index d8487db..dcef5e1 100644
+--- a/src/v24/discoverLab.ts
++++ b/src/v24/discoverLab.ts
+@@ -1,9 +1,8 @@
+ import type { Category, SessionRecord } from '../lib/sessions'
+-import { readString, writeString } from '../lib/storage'
+ 
+ /**
+  * Discover on design 24, four ways to lay it out, for review (J539). Pure rules here; the screens are in
+- * `DiscoverLabV24.tsx`. `now` is the page as it is. The choice is kept on the device; nothing else reads it.
++ * `DiscoverLabV24.tsx`. `now` is the page as it is.
+  */
+ export const DISCOVER_LAYOUTS = [
+   { id: 'now', label: 'Now', about: 'The page as it is.' },
+@@ -15,14 +14,8 @@ export const DISCOVER_LAYOUTS = [
+ 
+ export type DiscoverLayout = (typeof DISCOVER_LAYOUTS)[number]['id']
+ 
+-const KEY = 'aurelia.v24.discover'
+-
+-export function readLayout(): DiscoverLayout {
+-  const v = readString(KEY)
+-  return DISCOVER_LAYOUTS.some((l) => l.id === v) ? (v as DiscoverLayout) : 'now'
+-}
+-
+-export const writeLayout = (id: DiscoverLayout) => writeString(KEY, id)
++/** The stored choice is part of the review panel's choices (`look.ts`); anything unknown is the page as it is. */
++export const asLayout = (id: string): DiscoverLayout => (DISCOVER_LAYOUTS.some((l) => l.id === id) ? (id as DiscoverLayout) : 'now')
+ 
+ /** The five categories of the catalogue, said as a need. Words only; the categories are the data's own. */
+ export const NEEDS: { category: Category; label: string; line: string }[] = [
+diff --git a/src/v24/look.test.ts b/src/v24/look.test.ts
+new file mode 100644
+index 0000000..afb1b33
+--- /dev/null
++++ b/src/v24/look.test.ts
+@@ -0,0 +1,37 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { beforeEach, describe, expect, it } from 'vitest'
++import { LOOK_CONTROLS, LOOK_NOW, cleanLook, lookText, readLook, setLook } from './look'
++
++const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
++
++describe('the review panel of design 24 (J539)', () => {
++  beforeEach(() => setLook(LOOK_NOW))
++  it('offers the app as it is in every control, and that is where it starts', () => {
++    for (const c of LOOK_CONTROLS) expect(c.options.some((o) => o.id === 'now'), c.key).toBe(true)
++    expect(readLook()).toEqual(LOOK_NOW)
++  })
++  it('keeps a choice on the device and drops anything a control does not offer', () => {
++    setLook({ progress: 'warm', space: 'roomy' })
++    expect(readLook()).toMatchObject({ progress: 'warm', space: 'roomy', depth: 'now' })
++    expect(JSON.parse(localStorage.getItem('aurelia.v24.look') ?? '{}').progress).toBe('warm')
++    expect(cleanLook({ progress: 'nonsense', depth: 'soft' })).toEqual({ ...LOOK_NOW, depth: 'soft' })
++  })
++  it('copies the page, the screen and every choice as plain text', () => {
++    const text = lookText({ ...LOOK_NOW, progress: 'cards' }, '/wellness', 402, 874)
++    expect(text.split('\n')).toEqual(['Aurelia look · design 24', 'page: /wellness', 'screen: 402 x 874', 'progress: cards (A · Cards)', 'space: now', 'depth: now', 'discover: now'])
++  })
++  it('has a rule in the stylesheet for every look that is CSS only, on design 24 and outside the admin', () => {
++    const css = read('src/styles/motion.css')
++    for (const c of LOOK_CONTROLS) {
++      if (c.key === 'discover') continue
++      for (const o of c.options) if (o.id !== 'now' && o.id !== 'cards') expect(css, `${c.key}:${o.id}`).toContain(`[data-v24-${c.key}='${o.id}']`)
++    }
++    for (const m of css.matchAll(/^.*\[data-v24-(?:progress|space|depth)[^{]*\{/gm)) expect(m[0], m[0].slice(0, 60)).toMatch(/\[data-ui-version='24'\].*:not\(\[data-admin\]\)/)
++  })
++  it('is opened from the bar that is on every page, and only on design 24', () => {
++    const bar = read('src/versions/StagingBar.tsx')
++    expect(bar).toContain('data-v24-look-open')
++    expect(bar).toMatch(/const look = useV24\(\) && !pathname\.startsWith\('\/admin'\)/)
++  })
++})
+diff --git a/src/v24/look.ts b/src/v24/look.ts
+new file mode 100644
+index 0000000..51cd33a
+--- /dev/null
++++ b/src/v24/look.ts
+@@ -0,0 +1,99 @@
++import { useEffect, useSyncExternalStore } from 'react'
++import { z } from 'zod'
++import { readJson, writeJson } from '../lib/storage'
++import { DISCOVER_LAYOUTS } from './discoverLab'
++
++/**
++ * The review panel of design 24 (J539): a few looks to compare, switchable from any page, and a text of the
++ * choices to copy and send. A tool for choosing on staging; each control goes away when its choice is made.
++ * `now` is always the app as it is, so with every control on `now` nothing changes.
++ */
++export const LOOK_CONTROLS = [
++  {
++    key: 'progress',
++    label: 'Progress page',
++    options: [
++      { id: 'now', label: 'Now', about: 'Text and a line on the page ground.' },
++      { id: 'cards', label: 'A · Cards', about: 'Each part on its own white card with a soft shadow.' },
++      { id: 'warm', label: 'B · Warm', about: 'Cards, and the line in a gold wash with a filled area.' },
++      { id: 'dark', label: 'C · Dark top', about: 'The sentence and the line on espresso; the next chapter on a light card.' },
++    ],
++  },
++  {
++    key: 'space',
++    label: 'Spacing',
++    options: [
++      { id: 'tight', label: 'Tight', about: 'Sections 24 apart, blocks 12.' },
++      { id: 'now', label: 'Now', about: 'Sections 32 apart, blocks 16.' },
++      { id: 'roomy', label: 'Roomy', about: 'Sections 44 apart, blocks 24.' },
++    ],
++  },
++  {
++    key: 'depth',
++    label: 'Depth of cards',
++    options: [
++      { id: 'now', label: 'Flat (now)', about: 'No shadow.' },
++      { id: 'soft', label: 'Soft', about: 'A light shadow under every card.' },
++      { id: 'lifted', label: 'Lifted', about: 'A deeper shadow under every card.' },
++    ],
++  },
++  { key: 'discover', label: 'Discover page', options: DISCOVER_LAYOUTS },
++] as const
++
++export type LookKey = (typeof LOOK_CONTROLS)[number]['key']
++export type Look = Record<LookKey, string>
++
++export const LOOK_NOW: Look = { progress: 'now', space: 'now', depth: 'now', discover: 'now' }
++
++const KEY = 'aurelia.v24.look'
++const schema = z.record(z.string(), z.string())
++
++/** Only ids a control offers are kept; anything else is `now`. */
++export function cleanLook(raw: Record<string, string>): Look {
++  const out = { ...LOOK_NOW }
++  for (const c of LOOK_CONTROLS) if (c.options.some((o) => o.id === raw[c.key])) out[c.key] = raw[c.key]
++  return out
++}
++
++let look: Look = cleanLook(readJson(KEY, schema, {}))
++const heard = new Set<() => void>()
++
++export const readLook = (): Look => look
++
++export function setLook(next: Partial<Look>) {
++  look = cleanLook({ ...look, ...next })
++  writeJson(KEY, look)
++  heard.forEach((f) => f())
++}
++
++const listen = (f: () => void) => {
++  heard.add(f)
++  return () => void heard.delete(f)
++}
++
++export const useLook = (): Look => useSyncExternalStore(listen, readLook, readLook)
++
++/** The three looks that are CSS only are put on the root, so one rule set serves every page. */
++const ON_ROOT = ['progress', 'space', 'depth'] as const
++
++export function useApplyLook(on: boolean) {
++  const now = useLook()
++  useEffect(() => {
++    const root = document.documentElement
++    for (const k of ON_ROOT) {
++      if (on && now[k] !== 'now') root.setAttribute(`data-v24-${k}`, now[k])
++      else root.removeAttribute(`data-v24-${k}`)
++    }
++    return () => ON_ROOT.forEach((k) => root.removeAttribute(`data-v24-${k}`))
++  }, [on, now])
++}
++
++/** What Copy puts on the clipboard: the page, the screen and every choice, one a line, plain text. */
++export function lookText(now: Look, page: string, width: number, height: number): string {
++  return [
++    'Aurelia look · design 24',
++    `page: ${page}`,
++    `screen: ${width} x ${height}`,
++    ...LOOK_CONTROLS.map((c) => `${c.key}: ${now[c.key]}${now[c.key] === 'now' ? '' : ` (${c.options.find((o) => o.id === now[c.key])?.label})`}`),
++  ].join('\n')
++}
+diff --git a/src/versions/StagingBar.tsx b/src/versions/StagingBar.tsx
+index 66434fb..fee73b2 100644
+--- a/src/versions/StagingBar.tsx
++++ b/src/versions/StagingBar.tsx
+@@ -1,10 +1,15 @@
+-import { useEffect } from 'react'
++import { Suspense, lazy, useEffect, useState } from 'react'
+ import { useLocation } from 'react-router-dom'
+ import { RELEASES } from './releases'
+ import { BUILD, BUILD_VERSION } from '../lib/build'
+ import { IS_PRODUCTION } from './versions'
+ import { PLAYGROUND } from '../playground/mode'
+ import { VersionSwitcher } from './VersionSwitcher'
++import { useApplyLook } from '../v24/look'
++import { useV24 } from '../v24/useV24'
++
++// Design 24's review panel (J539): looks to compare, from any page.
++const LookPanelV24 = lazy(() => import('../v24/LookPanelV24'))
+ 
+ /**
+  * A thin bar fixed to the very top of every page, carrying the design-version
+@@ -24,6 +29,9 @@ function StagingBarInner() {
+   // U142 (J203): the consumer design versions mean nothing in the admin, so /admin shows the environment and build only.
+   const { pathname } = useLocation()
+   const hidePicker = RELEASES.adminNav2 && (pathname === '/admin' || pathname.startsWith('/admin/'))
++  const look = useV24() && !pathname.startsWith('/admin')
++  const [open, setOpen] = useState(false)
++  useApplyLook(look)
+   useEffect(() => {
+     document.documentElement.setAttribute('data-staging-bar', '')
+     return () => document.documentElement.removeAttribute('data-staging-bar')
+@@ -36,6 +44,12 @@ function StagingBarInner() {
+         <span className="truncate font-mono text-white/55">{BUILD_VERSION}</span>
+       </p>
+       {!hidePicker && <div className="flex shrink-0 items-center gap-6">
++        {look && (
++          <button type="button" data-v24-look-open="" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="text-style-caption rounded-full bg-brand-default px-8 py-1 leading-none text-[#1B1006]">
++            Look
++          </button>
++        )}
++        {look && open && <Suspense fallback={null}><LookPanelV24 onClose={() => setOpen(false)} /></Suspense>}
+         <span className="text-style-caption text-white/55">Design</span>
+         <VersionSwitcher dark />
+       </div>}
