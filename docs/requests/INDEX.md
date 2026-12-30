@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J528 | 2026-12-30 | [Design v24: three fixes from screenshots](J528-v24-three-screenshots.md) | The product owner | U403 |
 | J527 | 2026-12-30 | [Mini backend: the app’s rows on Postgres, and the first-week review](J527-mini-backend-app-rows-on-postgres.md) | The product owner | U402 |
 | J526 | 2026-12-30 | [AI brain audit: what is left](J526-ai-brain-audit-what-is-left.md) | The product owner | — |
 | J525 | 2026-12-29 | [Features the simulations recommend, from the saved runs](J525-features-the-simulations-recommend.md) | The product owner | — |

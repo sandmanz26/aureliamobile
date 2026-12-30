@@ -1,0 +1,369 @@
+commit 19452331763850a4a387502178a1c17f04fd3069
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 15:21:49 2026 +0000
+
+    Design v24: ready-made first messages in the chat, Finish now on a chapter, Data sources with More (U403)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/components/chat/ChatComposer.tsx b/src/components/chat/ChatComposer.tsx
+index 471adee..b94c46e 100644
+--- a/src/components/chat/ChatComposer.tsx
++++ b/src/components/chat/ChatComposer.tsx
+@@ -1,6 +1,7 @@
+ import { ArrowUp, Plus, Reply, X } from 'lucide-react'
+ import { useEffect, useRef, useState } from 'react'
+ import type { Message } from '../../chat/thread'
++import { StartersV24 } from '../../v24/StartersV24'
+ import { useV24 } from '../../v24/useV24'
+ 
+ interface ChatComposerProps {
+@@ -18,13 +19,17 @@ interface ChatComposerProps {
+   initialValue?: string
+   /** v14: the words of the ask bar it was opened from ("Ask about your progress"), with the caret in the field. */
+   askedAs?: string | null
++  /** v24 (J528): nothing has been sent in this chat yet, so going to type first offers ready-made first messages. */
++  starters?: boolean
+ }
+ 
+ // Figma "Container" — 356x59, radius 70, surface/default on a 0.5px
+ // #e4e4e4 hairline. Plus / field / voice orb / send. 75px since U056: 8px
+ // more above and below, on request, so the box reads as the place to type.
+-export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true, replyingTo, onCancelReply, initialValue, askedAs }: ChatComposerProps) {
++export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true, replyingTo, onCancelReply, initialValue, askedAs, starters = false }: ChatComposerProps) {
+   const big = useV24()
++  // Offered once: after it is closed, the field is the person's own.
++  const [offer, setOffer] = useState<'ready' | 'open' | 'done'>('ready')
+   const [value, setValue] = useState(() => initialValue ?? '')
+   const input = useRef<HTMLInputElement>(null)
+ 
+@@ -91,6 +96,11 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
+         onChange={(event) => setValue(event.target.value)}
+         placeholder={replyingTo ? 'Say what to change about this' : (askedAs ?? 'Type here')}
+         disabled={disabled}
++        onFocus={() => {
++          if (!big || !starters || offer !== 'ready' || value || replyingTo) return
++          input.current?.blur()
++          setOffer('open')
++        }}
+         className={`text-style-body min-w-0 flex-1 bg-transparent font-light text-text-primary outline-none placeholder:text-text-secondary ${big ? 'h-44' : ''}`}
+       />
+ 
+@@ -121,6 +131,18 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
+         </button>
+       </div>
+     </form>
++      {offer === 'open' && (
++        <StartersV24
++          onPick={(text) => {
++            setOffer('done')
++            onSend(text)
++          }}
++          onClose={() => {
++            setOffer('done')
++            window.setTimeout(() => input.current?.focus({ preventScroll: true }), 0)
++          }}
++        />
++      )}
+     </div>
+   )
+ }
+diff --git a/src/components/wellness/DataSourcesV6.tsx b/src/components/wellness/DataSourcesV6.tsx
+index 553759f..4ca1515 100644
+--- a/src/components/wellness/DataSourcesV6.tsx
++++ b/src/components/wellness/DataSourcesV6.tsx
+@@ -2,6 +2,7 @@ import { Check, ChevronRight, Plus, Search, X } from 'lucide-react'
+ import { useEffect, useMemo, useState } from 'react'
+ import { createPortal } from 'react-dom'
+ import { onboardingAnswers } from '../../lib/onboarding'
++import type { SignalSource } from '../../lib/signals'
+ import { ASKS_FOR, FOUND, V6_SOURCES, joinNames, readSources, syncStatus, writeSources, type SourceState } from '../../lib/sourceSync'
+ import { PermissionCard, type PermissionChoice } from './PermissionCard'
+ import { SourceTile } from './SourceTile'
+@@ -15,9 +16,14 @@ import { SourceTile } from './SourceTile'
+  * `simple` (design v8, U222, J311): a headline and one sentence; the privacy
+  * note folds into it. Same list, same connect flow.
+  */
+-export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () => void; simple?: boolean }) {
++/** How many apps not yet connected the page itself offers on design v24; the rest sit behind More. */
++export const FEW_SOURCES = 3
++
++export function DataSourcesV6({ onRequest, simple = false, few = false }: { onRequest: () => void; simple?: boolean; few?: boolean }) {
+   const [state, setState] = useState<SourceState>(() => readSources(onboardingAnswers()?.wearable))
+   const [connecting, setConnecting] = useState<string[] | null>(null)
++  // v24 (J528): a + on a row connects that app; More lists only the apps the page does not show.
++  const [direct, setDirect] = useState(false)
+   const [now, setNow] = useState(() => Date.now())
+ 
+   useEffect(() => {
+@@ -31,7 +37,9 @@ export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () =>
+   }
+ 
+   const connected = V6_SOURCES.filter((s) => state[s.id] != null)
+-  const rows = [...connected, ...V6_SOURCES.filter((s) => state[s.id] == null)]
++  const open = V6_SOURCES.filter((s) => state[s.id] == null)
++  const rows = [...connected, ...(few ? open.slice(0, FEW_SOURCES) : open)]
++  const more = few ? open.slice(FEW_SOURCES) : open
+ 
+   return (
+     <div className="mt-24 flex flex-col gap-16">
+@@ -44,13 +52,19 @@ export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () =>
+             {simple ? 'Aurelia reads summaries only. Only you see them.' : `${connected.length} of ${V6_SOURCES.length} connected · only you see this`}
+           </p>
+         </div>
+-        <button
+-          type="button"
+-          onClick={() => setConnecting([])}
+-          className="u-press flex h-36 shrink-0 items-center gap-6 rounded-full border border-border-subtle bg-surface-default px-14 text-[14px] leading-[18px] text-text-primary"
+-        >
+-          <Plus size={16} aria-hidden="true" /> Connect
+-        </button>
++        {(!few || more.length > 0) && (
++          <button
++            type="button"
++            data-sources-more={few ? '' : undefined}
++            onClick={() => {
++              setDirect(false)
++              setConnecting([])
++            }}
++            className={`u-press flex shrink-0 items-center gap-6 rounded-full border border-border-subtle bg-surface-default px-14 text-[14px] leading-[18px] text-text-primary ${few ? 'h-44' : 'h-36'}`}
++          >
++            <Plus size={16} aria-hidden="true" /> {few ? 'More' : 'Connect'}
++          </button>
++        )}
+       </div>
+ 
+       <ul className="flex flex-col overflow-hidden rounded-24 border border-border-subtle bg-surface-default lg:grid lg:grid-cols-2">
+@@ -77,7 +91,10 @@ export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () =>
+                 <button
+                   type="button"
+                   aria-label={`Connect ${s.name}`}
+-                  onClick={() => setConnecting([s.id])}
++                  onClick={() => {
++                    setDirect(few)
++                    setConnecting([s.id])
++                  }}
+                   className="u-press u-tap flex size-28 shrink-0 items-center justify-center rounded-full border border-[#D6D6D6] text-text-primary"
+                 >
+                   <Plus size={16} aria-hidden="true" />
+@@ -109,6 +126,8 @@ export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () =>
+       {connecting && (
+         <ConnectSheet
+           state={state}
++          list={few && !direct ? more : undefined}
++          direct={direct}
+           preselected={connecting}
+           onClose={() => setConnecting(null)}
+           onDone={(ids) => {
+@@ -125,18 +144,24 @@ export function DataSourcesV6({ onRequest, simple = false }: { onRequest: () =>
+ /** "Connect more accounts" → "<Source> synced", one sheet with two steps. */
+ function ConnectSheet({
+   state,
++  list,
++  direct = false,
+   preselected,
+   onClose,
+   onDone,
+ }: {
+   state: SourceState
++  /** v24: only these are listed (the apps the page does not show). */
++  list?: SignalSource[]
++  /** v24: opened from one app's own +, so there is nothing to pick. */
++  direct?: boolean
+   preselected: string[]
+   onClose: () => void
+   onDone: (ids: string[]) => void
+ }) {
+   const [query, setQuery] = useState('')
+   const [picked, setPicked] = useState<string[]>(preselected)
+-  const [step, setStep] = useState<'pick' | 'synced'>('pick')
++  const [step, setStep] = useState<'pick' | 'synced'>(direct ? 'synced' : 'pick')
+   const [decided, setDecided] = useState<PermissionChoice | null>(null)
+ 
+   useEffect(() => {
+@@ -147,7 +172,7 @@ function ConnectSheet({
+     return () => window.removeEventListener('keydown', onKey)
+   }, [onClose])
+ 
+-  const available = V6_SOURCES.filter((s) => state[s.id] == null)
++  const available = list ?? V6_SOURCES.filter((s) => state[s.id] == null)
+   const shown = useMemo(() => {
+     const q = query.trim().toLowerCase()
+     return q ? available.filter((s) => s.name.toLowerCase().includes(q) || s.reads.toLowerCase().includes(q)) : available
+@@ -166,7 +191,7 @@ function ConnectSheet({
+       >
+         <div className="flex items-center justify-between gap-12 px-20 pb-12 pt-20">
+           <h2 id="connect-title" className="text-[20px] font-medium leading-[26px] text-text-primary">
+-            {step === 'pick' ? 'Connect more accounts' : `${joinNames(chosen.map((s) => s.name))} synced`}
++            {step === 'pick' ? (list ? 'More apps' : 'Connect more accounts') : `${joinNames(chosen.map((s) => s.name))} synced`}
+           </h2>
+           <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-32 shrink-0 items-center justify-center rounded-full text-icon-strong">
+             <X size={20} />
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index f3bab28..aa97ed4 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -1414,6 +1414,7 @@ export function ChatPage() {
+                     : undefined
+                 }
+                 onSend={sendTyped}
++                starters={v24 && !messages.some((m) => m.from === 'user')}
+                 replyingTo={replyingTo}
+                 onCancelReply={() => setReplyTarget(null)}
+                 askedAs={v14 && chatQuery.state === 'empty' && !chatQuery.ask ? askPlaceholderFor(chatQuery.from) : null}
+diff --git a/src/pages/WellnessPage.tsx b/src/pages/WellnessPage.tsx
+index 1546d5a..cce0461 100644
+--- a/src/pages/WellnessPage.tsx
++++ b/src/pages/WellnessPage.tsx
+@@ -14,6 +14,7 @@ import { useV12 } from '../v12/useV12'
+ import { useV13 } from '../v13/useV13'
+ import { useV14 } from '../v14/useV14'
+ import { useV15 } from '../v15/useV15'
++import { useV24 } from '../v24/useV24'
+ import { useV23 } from '../v23/useV23'
+ import { useV17 } from '../v17/useV17'
+ import { useV18 } from '../v18/useV18'
+@@ -205,6 +206,7 @@ export function WellnessPage() {
+   const v14 = useV14()
+   const v15 = useV15()
+   const v23 = useV23()
++  const v24 = useV24()
+   // v17 (J484): the tab is Journey, so the page is too.
+   const journeyName = useV18()
+   const home = useV17() || journeyName ? 'Journey' : 'Progress'
+@@ -503,7 +505,7 @@ export function WellnessPage() {
+           </div>
+         )}
+ 
+-        {tab === 'Connect' && v6 && <DataSourcesV6 simple={v8} onRequest={() => setRequestOpen(true)} />}
++        {tab === 'Connect' && v6 && <DataSourcesV6 simple={v8} few={v24} onRequest={() => setRequestOpen(true)} />}
+ 
+         {tab === 'Connect' && !v6 && (
+           <>
+diff --git a/src/v24/ChapterV24.tsx b/src/v24/ChapterV24.tsx
+index 0c38482..1579a6a 100644
+--- a/src/v24/ChapterV24.tsx
++++ b/src/v24/ChapterV24.tsx
+@@ -116,6 +116,12 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
+             </button>
+           </div>
+         )}
++        {/* J528: a chapter can be ended early; the check-in follows, as on design 23's player. */}
++        {!ended && (
++          <button type="button" data-v24-finish="" onClick={() => setEnded(true)} className="text-style-body-small u-press mx-auto mt-4 flex min-h-[44px] items-center px-16 text-text-secondary">
++            Finish now
++          </button>
++        )}
+         {practice.stop && !ended && <p className="text-style-label-regular mt-12 text-text-secondary">{practice.stop}</p>}
+       </div>
+ 
+diff --git a/src/v24/StartersV24.tsx b/src/v24/StartersV24.tsx
+new file mode 100644
+index 0000000..a33c69c
+--- /dev/null
++++ b/src/v24/StartersV24.tsx
+@@ -0,0 +1,47 @@
++import { ChevronRight, X } from 'lucide-react'
++import { useEffect } from 'react'
++import { createPortal } from 'react-dom'
++import { FEELINGS, UNSURE_ASK, feelingSentence } from '../lib/feelings'
++import { HelpRowV24 } from './CareV24'
++
++/**
++ * Design v24 (J528): ready-made first messages. The chat answers from fixed rules, so a first message it does not
++ * recognise ("help me") was met with a whole first session. When the person goes to type their first message, this
++ * sheet offers the same feelings Create offers, each one a sentence the rules do answer; typing their own is one tap
++ * away, and so is a person to talk to. Through a portal: the page animates with a transform (CLAUDE.md).
++ */
++export function StartersV24({ onPick, onClose }: { onPick: (text: string) => void; onClose: () => void }) {
++  useEffect(() => {
++    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
++    document.addEventListener('keydown', key)
++    return () => document.removeEventListener('keydown', key)
++  }, [onClose])
++  return createPortal(
++    <div data-v24-starters="" className="fixed inset-0 z-50 flex items-end justify-center lg:items-center">
++      <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/30" />
++      <div role="dialog" aria-modal="true" aria-labelledby="v24-starters-title" className="relative flex max-h-[88dvh] w-full max-w-[520px] flex-col rounded-t-24 bg-surface-default px-20 pb-24 pt-16 text-text-primary lg:rounded-24">
++        <div className="flex items-start justify-between gap-12">
++          <h2 id="v24-starters-title" className="text-style-title-large text-text-primary">Start from how you feel</h2>
++          <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><X size={18} aria-hidden="true" /></button>
++        </div>
++        <p className="text-style-body-small mt-4 text-text-secondary">Tap one, or type your own.</p>
++        <ul className="mt-16 flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto">
++          {FEELINGS.map((f) => (
++            <li key={f.id}>
++              <button type="button" data-v24-starter={f.id} onClick={() => onPick(f.id === 'unsure' ? UNSURE_ASK : feelingSentence([f.id]))} className="text-style-body u-press flex min-h-[52px] w-full items-center gap-12 rounded-16 border border-border-subtle bg-surface-default px-16 text-left text-text-primary">
++                <f.icon size={18} aria-hidden="true" className="shrink-0 text-gold-600" />
++                <span className="min-w-0 flex-1">{f.label}</span>
++                <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-text-secondary" />
++              </button>
++            </li>
++          ))}
++        </ul>
++        <div className="mt-12 flex flex-col gap-8">
++          <HelpRowV24 at="chat" />
++          <button type="button" data-v24-starters-own="" onClick={onClose} className="text-style-body u-press flex min-h-[52px] w-full items-center justify-center rounded-full border border-border-subtle text-text-primary">Type my own</button>
++        </div>
++      </div>
++    </div>,
++    document.body,
++  )
++}
+diff --git a/src/v24/j528.test.tsx b/src/v24/j528.test.tsx
+new file mode 100644
+index 0000000..5033813
+--- /dev/null
++++ b/src/v24/j528.test.tsx
+@@ -0,0 +1,50 @@
++// @vitest-environment jsdom
++import { fireEvent, render, screen } from '@testing-library/react'
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { MemoryRouter } from 'react-router-dom'
++import { describe, expect, it, vi } from 'vitest'
++import { FEELINGS, UNSURE_ASK, feelingSentence } from '../lib/feelings'
++import { replyTo, FALLBACK } from '../lib/replies'
++import { StartersV24 } from './StartersV24'
++
++const read = (f: string) => readFileSync(resolve(__dirname, '../..', f), 'utf8')
++
++describe('v24 (J528): ready-made first messages', () => {
++  it('offers every feeling, a person to talk to and typing your own', () => {
++    const pick = vi.fn()
++    const close = vi.fn()
++    render(<MemoryRouter><StartersV24 onPick={pick} onClose={close} /></MemoryRouter>)
++    for (const f of FEELINGS) expect(screen.getByText(f.label)).toBeTruthy()
++    expect(screen.getByText('Need someone now?')).toBeTruthy()
++    fireEvent.click(screen.getByText('Hard to sleep'))
++    expect(pick).toHaveBeenCalledWith(feelingSentence(['sleep']))
++    fireEvent.click(screen.getByText('Not sure'))
++    expect(pick).toHaveBeenCalledWith(UNSURE_ASK)
++    fireEvent.click(screen.getByText('Type my own'))
++    expect(close).toHaveBeenCalled()
++  })
++  it('sends only sentences the chat has an answer of its own for', () => {
++    for (const f of FEELINGS) expect(replyTo(f.id === 'unsure' ? UNSURE_ASK : feelingSentence([f.id])), f.id).not.toBe(FALLBACK)
++  })
++  it('is offered once, on design 24, before anything was sent', () => {
++    const composer = read('src/components/chat/ChatComposer.tsx')
++    expect(composer).toContain("if (!big || !starters || offer !== 'ready' || value || replyingTo) return")
++    expect(read('src/pages/ChatPage.tsx')).toContain("starters={v24 && !messages.some((m) => m.from === 'user')}")
++  })
++})
++
++describe('v24 (J528): a chapter can be ended early, and Data sources shows a few apps', () => {
++  it('has Finish now on the chapter screen, 44px', () => {
++    const src = read('src/v24/ChapterV24.tsx')
++    expect(src).toContain('data-v24-finish=""')
++    expect(src.slice(src.indexOf('data-v24-finish'), src.indexOf('Finish now'))).toContain('min-h-[44px]')
++  })
++  it('lists a few apps on the page and only the others behind More', () => {
++    const src = read('src/components/wellness/DataSourcesV6.tsx')
++    expect(src).toContain('const rows = [...connected, ...(few ? open.slice(0, FEW_SOURCES) : open)]')
++    expect(src).toContain('const more = few ? open.slice(FEW_SOURCES) : open')
++    expect(src).toContain('list={few && !direct ? more : undefined}')
++    expect(read('src/pages/WellnessPage.tsx')).toContain('few={v24}')
++  })
++})
