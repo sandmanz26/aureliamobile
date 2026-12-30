@@ -914,6 +914,11 @@ function RailFooter({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function AdminLayout() {
+  // J533: design 24's rounder corners and tidied text are for the consumer app; the admin marks itself out of them.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-admin', '')
+    return () => document.documentElement.removeAttribute('data-admin')
+  }, [])
   const [open, setOpen] = useState(false)
   const { pathname, search } = useLocation()
   const nav2 = RELEASES.adminNav2

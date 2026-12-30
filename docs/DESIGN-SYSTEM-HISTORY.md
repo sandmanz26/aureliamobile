@@ -25,9 +25,9 @@ Audited against the live file on **2026-09-17**.
 | | Count |
 | --- | --- |
 | Variables in Figma | **251** across 5 collections |
-| Variables in the repo snapshot | **255** since 2026-12-28 (the four `dusk` colours, added in the repository first) |
+| Variables in the repo snapshot | **257** since 2026-12-30 (the four `dusk` colours and `radius/20`, `radius/40`, added in the repository first) |
 | Value mismatches | **0** |
-| Variables missing from either side | **4** missing from Figma: `dusk/ink`, `dusk/muted`, `dusk/line`, `dusk/sand` (to be added there) |
+| Variables missing from either side | **6** missing from Figma: `dusk/ink`, `dusk/muted`, `dusk/line`, `dusk/sand`, `radius/20`, `radius/40` (to be added there) |
 | Reaching CSS as a custom property | 231 |
 | Reachable through `--spacing: 1px` | 20 (`p-16`, `gap-24`, …) |
 | `Aurelia/*` text styles | **16**, all Mulish, all binding family + weight + size + leading |
@@ -39,12 +39,33 @@ The collections:
 | Aurelia Brand | 68 | The raw ramps — `gold`, `espresso`, `red`, `amber`, `blue`, `green`, plus `white`/`black` |
 | Aurelia Primitives | 68 | Aliases of Brand under role names — `primary`, `neutral`, `danger`, `warning`, `info`, `success`, `base` |
 | Aurelia Semantic | 33 | What components actually bind — `surface/default`, `text/primary`, `icon/inverse`, `button/*` |
-| Aurelia Numbers | 50 | `spacing` (20), `radius` (9), `size` (11), `padding` (5), `margin` (5) |
+| Aurelia Numbers | 52 | `spacing` (20), `radius` (11 since 2026-12-30: 20 and 40 added in the repository first), `size` (11), `padding` (5), `margin` (5) |
 | Aurelia Typography | 32 | One family, 4 weights, 3 letter-spacings, 12 size/line-height pairs |
 
 ---
 
 ## Log
+
+### 2026-12-30 — Two radius tokens, and design 24 one step rounder (U407, J533)
+
+The product owner asked for rounder corners on every part of design 24, by best practice, and chose new radius tokens
+over staying inside the closed scale.
+
+- **`radius/20` and `radius/40` are tokens now**, in `figma-export.json` first. **Figma does not have them yet**: the
+  next export from Figma would drop them, so they must be added there (collection Aurelia Numbers, `radius`). This
+  changes the standing decision below that 20 is a raw value: `rounded-[20px]` in older frames is still correct, and
+  new work may use `rounded-20`. 48 stays raw.
+- **Design 24 steps the scale up once** by re-pointing the scale's variables under
+  `:root[data-ui-version='24']:not([data-admin])` (`src/styles/motion.css`): 12 → 16, 16 → 20, 24 → 32, 32 → 40.
+  2, 4 and 8 stay (a larger radius turns a small square into a circle); pills stay pills. Nested corners keep their
+  relation: inner radius = outer radius - the padding between them (a 32 card with 12 of padding holds a 20 picture).
+  The values are written as numbers there because a variable that points at the next one chains to the top; a test
+  holds each number to a token.
+- **Text, from an audit of every screen:** sizes typed by hand in older parts (11, 13, 15, 34, 44) move to the nearest
+  step of the type scale on design 24, and every hand-typed size takes its step's line height. On the scale before →
+  after: Create 90 → 99%, Discover 98 → 100%, Progress 85 → 97%, Me 84 → 97%, Sessions 75 → 97%, Settings 71 → 94%,
+  Welcome 58 → 95%, Help 67 → 93%, Your journey 44 → 98%.
+- Other designs, the admin and production: unchanged.
 
 ### 2026-12-28 — Four dusk colours become tokens, in the repository first (U398, J521)
 

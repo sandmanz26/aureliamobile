@@ -820,3 +820,28 @@ button.v17-light:active .v17-light-core {
     height: 24px;
   }
 }
+
+/* Design v24 (J533): rounder corners and tidied text, asked for by the product owner. Consumer app only.
+   RADIUS. One step up the radius scale for every part at once, by re-pointing the scale's variables (the utilities
+   read them), so nothing is typed per component and nested corners keep their relation: a 32 card with 12 of padding
+   holds a 20 picture (32 - 12), a 32 card with 16 holds 16. Small radii (2, 4, 8) stay: on a 24px box a larger one
+   would turn a square into a circle. Pills stay pills. The values are the scale's own (16, 20, 32, 40), written as
+   numbers because a variable pointing at the next one would chain all the way up; a test holds them to the tokens. */
+:root[data-ui-version='24']:not([data-admin]) {
+  --radius-12: 16px;
+  --radius-16: 20px;
+  --radius-24: 32px;
+  --radius-32: 40px;
+}
+/* TEXT. From an audit of every screen: sizes typed by hand in older parts (11, 13, 15, 34, 44) move to the nearest
+   step of the type scale, and every hand-typed size takes its step's own line height. */
+:root[data-ui-version='24']:not([data-admin]) :is(.text-\[10px\]) { font-size: var(--text-10); line-height: var(--text-10--line-height); }
+:root[data-ui-version='24']:not([data-admin]) :is(.text-\[11px\], .text-\[12px\]) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
+:root[data-ui-version='24']:not([data-admin]) :is(.text-\[13px\], .text-\[14px\]) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
+:root[data-ui-version='24']:not([data-admin]) :is(.text-\[15px\], .text-\[16px\]) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
+:root[data-ui-version='24']:not([data-admin]) :is(.text-\[18px\]) { font-size: var(--text-18); line-height: var(--text-18--line-height); }
+:root[data-ui-version='24']:not([data-admin]) :is(.text-\[20px\]) { font-size: var(--text-20); line-height: var(--text-20--line-height); }
+:root[data-ui-version='24']:not([data-admin]) :is(.text-\[22px\], .text-\[24px\]) { font-size: var(--text-24); line-height: var(--text-24--line-height); }
+:root[data-ui-version='24']:not([data-admin]) :is(.text-\[26px\], .text-\[28px\]) { font-size: var(--text-28); line-height: var(--text-28--line-height); }
+:root[data-ui-version='24']:not([data-admin]) :is(.text-\[30px\], .text-\[32px\], .text-\[34px\]) { font-size: var(--text-32); line-height: var(--text-32--line-height); }
+:root[data-ui-version='24']:not([data-admin]) :is(.text-\[40px\], .text-\[44px\]) { font-size: var(--text-40); line-height: var(--text-40--line-height); }

@@ -53,7 +53,8 @@ export interface Journey {
 
 const KEY = 'aurelia.journey'
 
-const schema = z.object({
+/** Exported for design 24's plans (J533): the plans a person is not on are kept in the same shape. */
+export const journeySchema = z.object({
   goal: z.string().nullable(),
   name: z.string(),
   slug: z.string(),
@@ -64,7 +65,7 @@ const schema = z.object({
 })
 
 export function readJourney(): Journey | null {
-  return readJson<Journey | null>(KEY, schema.nullable(), null)
+  return readJson<Journey | null>(KEY, journeySchema.nullable(), null)
 }
 
 /**
@@ -74,6 +75,12 @@ export function readJourney(): Journey | null {
  */
 export function startJourney(start: Omit<Journey, 'checkIns'>): Journey {
   const journey: Journey = { ...start, checkIns: [] }
+  writeJson(KEY, journey)
+  return journey
+}
+
+/** Design 24 (J533): make a kept plan the current one again, with its own check-ins. */
+export function restoreJourney(journey: Journey): Journey {
   writeJson(KEY, journey)
   return journey
 }

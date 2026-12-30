@@ -18,6 +18,8 @@ import { useHelpFirst } from '../v18/useHelpFirst'
 import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
 import { useV23 } from '../v23/useV23'
+import { planStartV24 } from '../v24/chapter'
+import { goalOfWords, openPlan } from '../v24/plans'
 import { useV24 } from '../v24/useV24'
 import { lateShort } from '../v24/words'
 import type { ParsedChatSearch } from '../v13/chatParams'
@@ -864,7 +866,11 @@ export function ChatPage() {
     // v4 (U050): the first thing someone builds of their own — whichever door
     // they came in by — is chapter 1 of their journey. A catalogue session
     // being re-cut is somebody else's and does not start one.
-    if (v4 && !sessionSlug && !readJourney()) {
+    if (v24 && !sessionSlug) {
+      // v24 (J533): a chat about another need opens that need's own plan; Progress no longer reads every chat as one.
+      const goal = goalOfWords(messages.filter((m) => m.from === 'user').map((m) => m.text), answers?.goal ?? null) ?? 'sleep'
+      openPlan(planStartV24(goal, findGoal(goal)?.label ?? sessionNameOf(draft.title)))
+    } else if (v4 && !sessionSlug && !readJourney()) {
       startJourney({ goal: answers?.goal ?? null, name: sessionNameOf(draft.title), slug: draft.slug, href: `/play/${draft.slug}` })
     }
     setProgress(0)

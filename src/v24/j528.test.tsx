@@ -79,3 +79,27 @@ describe('v24 (J530): the room above the tab bar', () => {
     expect(read('src/pages/HomePage.tsx')).toContain("v24 ? '-mb-96 pb-[144px] lg:mb-0 lg:pb-48' : 'pb-48'")
   })
 })
+
+describe('v24 (J533): rounder corners and tidied text', () => {
+  const css = read('src/styles/motion.css')
+  const tokens = read('src/styles/tokens.css')
+  const block = css.slice(css.indexOf("--radius-12: 16px") - 80, css.indexOf("--radius-32: 40px") + 30)
+  it('steps the radius scale up with the scale’s own values, for the consumer app on design 24 only', () => {
+    expect(block).toContain(":root[data-ui-version='24']:not([data-admin])")
+    for (const [from, to] of [[12, 16], [16, 20], [24, 32], [32, 40]]) {
+      expect(block).toContain(`--radius-${from}: ${to}px;`)
+      expect(tokens, `radius ${to} is a token`).toContain(`--radius-${to}: ${to}px;`)
+    }
+    expect(block).not.toMatch(/--radius-(2|4|8):/)
+    expect(read('src/admin/AdminLayout.tsx')).toContain("setAttribute('data-admin', '')")
+  })
+  it('moves hand-typed text sizes to steps of the type scale, with the step’s line height', () => {
+    const rules = [...css.matchAll(/:root\[data-ui-version='24'\]:not\(\[data-admin\]\) :is\(([^)]*)\) \{ font-size: var\(--text-(\d+)\); line-height: var\(--text-(\d+)--line-height\); \}/g)]
+    expect(rules.length).toBe(10)
+    for (const [, , size, lh] of rules) {
+      expect(size).toBe(lh)
+      expect(tokens).toContain(`--text-${size}:`)
+    }
+    for (const typed of [11, 13, 15, 34, 44]) expect(rules.some(([, sel]) => sel.includes(`text-\\[${typed}px\\]`)), `${typed}px`).toBe(true)
+  })
+})

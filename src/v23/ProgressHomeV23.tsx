@@ -1,5 +1,5 @@
 import { ArrowRight, ChevronRight, Play } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { readJourney } from '../lib/journey'
 import { storyData } from '../lib/journeyStory'
@@ -10,6 +10,7 @@ import { SESSIONS, findSession, isPublished } from '../lib/sessions'
 import { readSources } from '../lib/sourceSync'
 import { impactFor } from '../v15/impact'
 import { ImpactCardV23 } from './ImpactV23'
+import { PlansV24 } from '../v24/PlansV24'
 import { useV24 } from '../v24/useV24'
 import { NextChapterV24 } from '../v24/NextChapterV24'
 import { HelpRowV24, NightV24, WeekV24 } from '../v24/CareV24'
@@ -24,7 +25,8 @@ import { progressV23, rowsV23, type ProgressV23, type RowV23 } from './progress'
 export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['view'] | 'Others') => void }) {
   const navigate = useNavigate()
   const v24 = useV24()
-  const journey = useMemo(() => readJourney(), [])
+  // v24 (J533): Progress can go to another of the person's plans, so the plan read here can change.
+  const [journey, setJourney] = useState(readJourney)
   const story = useMemo(() => storyData(journey?.checkIns ?? []), [journey])
   const p = useMemo(() => progressV23(journey, story), [journey, story])
   const sources = useMemo(() => Object.values(readSources(onboardingAnswers()?.wearable)).filter((v) => v !== null).length, [])
@@ -36,7 +38,7 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
   return (
     <div data-v23-progress={p.first ? 'new' : 'plan'} className="mx-auto mt-24 w-full max-w-[560px]">
       <section aria-labelledby="v23-you">
-        <h2 id="v23-you" className="text-style-label text-text-secondary">You</h2>
+        <h2 id="v23-you" className="text-style-label text-text-secondary">{v24 && journey ? `You · ${journey.name}` : 'You'}</h2>
         <p data-v23-sentence="" className="text-style-headline mt-8 text-balance text-text-primary">{v24 && journey && p.first ? 'Your path starts here.' : p.sentence}</p>
         <LineV23 p={p} />
       </section>
@@ -61,6 +63,7 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
         </span>
       </button>}
       {v24 && journey && <WeekV24 journey={journey} />}
+      {v24 && <PlansV24 onSwitch={(j) => { setJourney(j); window.scrollTo(0, 0) }} />}
       <ul data-v23-rows="" className="mt-16">
         {rowsV23(story.chaptersDone, p.first, sources).map((r, i) => (
           <li key={r.view} className={i ? 'border-t border-border-subtle' : ''}>
