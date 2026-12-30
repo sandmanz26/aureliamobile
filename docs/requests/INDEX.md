@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J538 | 2026-12-30 | [Design v24: four Discover layouts, hover fix](J538-v24-discover-four-layouts-hover-fix.md) | The product owner | U412 |
 | J537 | 2026-12-30 | [Design v24: chats, plans and Progress as one story](J537-v24-chats-plans-progress-one-story.md) | The product owner | U411 |
 | J536 | 2026-12-30 | [Design v24: text consistent by element](J536-v24-type-consistent-by-element.md) | The product owner | U410 |
 | J535 | 2026-12-30 | [Design v24: multi chat and type roles](J535-v24-multi-chat-and-type-roles.md) | The product owner | U409 |

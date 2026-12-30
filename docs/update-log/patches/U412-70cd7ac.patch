@@ -1,0 +1,499 @@
+commit 70cd7acd0d6f4cc99056aa8fab019ad2186e20a7
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 18:47:10 2026 +0000
+
+    Design v24: four Discover layouts behind a review switcher; hover no longer clips cards and chips (U412)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index 4b58134..542bf4c 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -9,6 +9,8 @@ import { DiscoverSearchBarV13 } from '../v13/DiscoverSearchBarV13'
+ import { resolveIdentityAkpHints } from '../v13/identityAkp'
+ import { useV13 } from '../v13/useV13'
+ import { useV24 } from '../v24/useV24'
++import { DiscoverSwitchV24 } from '../v24/DiscoverSwitchV24'
++import { readLayout, writeLayout, type DiscoverLayout } from '../v24/discoverLab'
+ import { useV23 } from '../v23/useV23'
+ import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
+ import { Link } from 'react-router-dom'
+@@ -52,6 +54,8 @@ const LIVE_DOTS: readonly [number, number][] = [
+ // v12 round six/seven: the composer that docks above the tab bar as the page scrolls, and the editorial Discover surface (lazy, staging only).
+ const ComposerV12 = lazy(() => import('../v12/ComposerV12'))
+ const DiscoverV12 = lazy(() => import('../v12/DiscoverV12'))
++// v24 (J539): four other layouts of this page, for review.
++const DiscoverLabV24 = lazy(() => import('../v24/DiscoverLabV24'))
+ 
+ /**
+  * Sessions in progress. The only shelf that carries a progress bar, because it
+@@ -249,6 +253,8 @@ export function ExplorePage() {
+   // v23 (J522): design 8 with the film in the hero card (the poster shows both eyes).
+   const v23 = useV23()
+   const v24 = useV24()
++  const [layout, setLayout] = useState<DiscoverLayout>(readLayout)
++  const lab = v24 && layout !== 'now' ? layout : null
+   const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20 || ui === 21 || ui === 22
+   const identityHints = v13 ? resolveIdentityAkpHints() : null
+ 
+@@ -380,6 +386,21 @@ export function ExplorePage() {
+       <div aria-hidden="true" style={{ height: gap }} />
+ 
+       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
++        {v24 && (
++          <DiscoverSwitchV24
++            value={layout}
++            onChange={(id) => {
++              writeLayout(id)
++              setLayout(id)
++            }}
++          />
++        )}
++        {lab && (
++          <Suspense fallback={<div className="min-h-[480px]" />}>
++            <DiscoverLabV24 layout={lab} />
++          </Suspense>
++        )}
++        {!lab && (<>
+         {v13 && <DiscoverSearchBarV13 />}
+ 
+         {/* Hero video banner — the one thing the app wants you to press today. */}
+@@ -554,7 +575,7 @@ export function ExplorePage() {
+               {CATEGORY_FILTERS.map((filter) => (
+                 <Chip
+                   key={filter}
+-                  label={categoryLabel(filter)}
++                  label={v24 ? filter : categoryLabel(filter)}
+                   active={filter === category}
+                   onClick={() => setCategory(filter)}
+                 />
+@@ -668,6 +689,7 @@ export function ExplorePage() {
+             <SessionShelf shelf="impact" inlinePreview={v13} />
+           </section>
+         )}
++        </>)}
+       </div>
+ 
+       {categoriesOpen && (
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index cb354ac..3ef3328 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -873,3 +873,12 @@ button.v17-light:active .v17-light-core {
+   :root[data-ui-version='24']:not([data-admin]) #root :is(.v8-cta, .bg-button-primary-background) { font-weight: 600; }
+   :root[data-ui-version='24']:not([data-admin]) #root [data-v23-sentence] { font-size: var(--text-20); line-height: var(--text-20--line-height); font-weight: 400; }
+ }
++
++/* J539: a row that scrolls sideways also clips up and down (overflow-x: auto makes overflow-y auto), so a card or
++   a chip that moved up on hover lost its top edge and its top corners. Inside such a row nothing moves on hover;
++   the shadow and the photo's slow zoom stay. Pointer devices only, so a phone is unchanged. */
++@media (hover: hover) {
++  :root:root .overflow-x-auto :is(.u-lift, .u-press):hover {
++    transform: none;
++  }
++}
+diff --git a/src/v24/DiscoverLabV24.tsx b/src/v24/DiscoverLabV24.tsx
+new file mode 100644
+index 0000000..e839327
+--- /dev/null
++++ b/src/v24/DiscoverLabV24.tsx
+@@ -0,0 +1,249 @@
++import { Play, Repeat2, Search, X } from 'lucide-react'
++import { useState } from 'react'
++import { Link } from 'react-router-dom'
++import { useRecreateTarget } from '../chat/recreate'
++import { Chip } from '../components/ui/Chip'
++import { CoverImage } from '../components/ui/CoverImage'
++import { PhotoCircle } from '../components/ui/PhotoCircle'
++import { SessionGridCard } from '../components/ui/SessionGridCard'
++import { trustedCreators } from '../lib/people'
++import type { CategoryFilter, SessionRecord } from '../lib/sessions'
++import { CATEGORY_FILTERS, PUBLISHED_SESSIONS, sessionsInCategory } from '../lib/sessions'
++import { NEEDS, SHORT_MINUTES, forHour, matches, type DiscoverLayout } from './discoverLab'
++
++/**
++ * Discover on design 24, four layouts for review (J539). Each uses the catalogue as it is and design 8's tokens,
++ * text styles and parts. Nothing invented is shown: no play or recreate counts (v24's rule).
++ */
++
++const RING = 'conic-gradient(from 200deg, var(--color-gold-300), var(--color-blue-300), var(--color-gold-300))'
++const SHELF = '-mx-20 mt-16 flex gap-12 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24'
++const row = 'min-h-[44px]'
++
++const Heading = ({ children }: { children: string }) => <h2 className="text-style-title text-text-primary">{children}</h2>
++
++function Chips({ value, onChange }: { value: CategoryFilter; onChange: (c: CategoryFilter) => void }) {
++  return (
++    <div className="-mx-20 flex gap-8 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
++      {CATEGORY_FILTERS.map((f) => (
++        <Chip key={f} roomy label={f} active={f === value} onClick={() => onChange(f)} />
++      ))}
++    </div>
++  )
++}
++
++function Shelf({ sessions }: { sessions: SessionRecord[] }) {
++  return (
++    <div className={SHELF}>
++      {sessions.map((s) => (
++        <SessionGridCard key={s.slug} session={s} className="aspect-[228/303] w-[228px] shrink-0" />
++      ))}
++    </div>
++  )
++}
++
++function Grid({ sessions }: { sessions: SessionRecord[] }) {
++  return (
++    <div className="mt-16 grid grid-cols-2 gap-12 lg:grid-cols-4">
++      {sessions.map((s) => (
++        <SessionGridCard key={s.slug} session={s} />
++      ))}
++    </div>
++  )
++}
++
++function Makers() {
++  return (
++    <section className="mt-32">
++      <Heading>People who make these</Heading>
++      <div className="-mx-20 mt-16 flex gap-16 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
++        {trustedCreators().map((c) => (
++          <Link key={c.slug} to={`/profile/${c.slug}`} className={`${row} flex w-[92px] shrink-0 flex-col items-center gap-6 text-center`}>
++            <PhotoCircle photo={c.photo} size={72} gradient={RING} alt={c.name} />
++            <span className="text-style-body-small block w-full truncate font-medium text-text-primary">{c.name}</span>
++          </Link>
++        ))}
++      </div>
++    </section>
++  )
++}
++
++/** Play and Recreate as two buttons with words, under the picture, not over it. */
++function Actions({ session }: { session: SessionRecord }) {
++  const recreate = useRecreateTarget(session)
++  return (
++    <div className="mt-12 flex gap-8">
++      <Link to={`/play/${session.slug}`} state={{ origin: 'community' }} className="v8-cta text-style-label flex min-h-[44px] flex-1 items-center justify-center gap-6 rounded-12 bg-button-primary-background px-16 text-button-primary-text">
++        <Play size={14} fill="currentColor" aria-hidden="true" /> Play
++      </Link>
++      <Link to={recreate.to} state={recreate.state} className="text-style-label flex min-h-[44px] flex-1 items-center justify-center gap-6 rounded-12 border border-border-default px-16 text-text-primary">
++        <Repeat2 size={14} aria-hidden="true" /> Recreate
++      </Link>
++    </div>
++  )
++}
++
++const meta = (s: SessionRecord) => `${s.author} · ${s.minutes} min · ${s.category}`
++
++/** 1 · By need: one question, five answers, then only what fits. */
++function ByNeed() {
++  const [need, setNeed] = useState<CategoryFilter>('All')
++  const picked = NEEDS.find((n) => n.category === need)
++  return (
++    <>
++      <p className="text-style-title-large text-text-primary">What do you need right now?</p>
++      <div className="mt-16 grid grid-cols-2 gap-12 lg:grid-cols-5">
++        {NEEDS.map((n, i) => {
++          const cover = sessionsInCategory(n.category)[0]
++          const on = n.category === need
++          return (
++            <button
++              key={n.category}
++              type="button"
++              aria-pressed={on}
++              data-v24-need={n.category}
++              onClick={() => setNeed(on ? 'All' : n.category)}
++              className={`relative flex min-h-[112px] flex-col justify-end overflow-hidden rounded-16 p-12 text-left text-text-inverse ${i === NEEDS.length - 1 ? 'col-span-2 lg:col-span-1 ' : ''}${on ? 'ring-2 ring-interactive-primary ring-offset-2' : ''}`}
++            >
++              {cover && <CoverImage photo={cover.photo} gradient={cover.gradient} width={360} height={240} />}
++              <span className="text-style-body relative font-semibold">{n.label}</span>
++              <span className="text-style-caption relative opacity-90">{n.line}</span>
++            </button>
++          )
++        })}
++      </div>
++      <section className="mt-32">
++        <Heading>{picked ? `For "${picked.label}"` : 'Or start with one of these'}</Heading>
++        {picked ? <Grid sessions={sessionsInCategory(picked.category)} /> : <Shelf sessions={PUBLISHED_SESSIONS.filter((s) => s.shelves.includes('picked'))} />}
++      </section>
++      <Makers />
++    </>
++  )
++}
++
++/** 2 · Feed: one large card at a time; what it is and who made it are read before anything is tapped. */
++function Feed() {
++  const [category, setCategory] = useState<CategoryFilter>('All')
++  return (
++    <>
++      <Chips value={category} onChange={setCategory} />
++      <div key={category} className="u-fade mt-16 grid gap-32 lg:grid-cols-2 lg:gap-24">
++        {sessionsInCategory(category).map((s) => (
++          <article key={s.slug} data-v24-feed-card="">
++            <Link to={`/session/${s.slug}`} aria-label={`Open ${s.title}`} className="relative block aspect-[16/10] min-h-[44px] overflow-hidden rounded-24">
++              <CoverImage photo={s.photo} gradient={s.gradient} width={760} height={480} scrim={false} />
++            </Link>
++            <h3 className="text-style-title mt-12 text-text-primary">{s.title}</h3>
++            <p className="text-style-body-small mt-4 line-clamp-2 text-text-secondary">{s.summary}</p>
++            <p className="text-style-caption mt-8 flex items-center gap-6 text-text-secondary">
++              <PhotoCircle photo={s.authorPhoto} size={20} gradient={RING} alt="" />
++              {meta(s)}
++            </p>
++            <Actions session={s} />
++          </article>
++        ))}
++      </div>
++    </>
++  )
++}
++
++/** 3 · Search: a field, the categories, and a tight list. The whole catalogue on about two screens. */
++function Find() {
++  const [typed, setTyped] = useState('')
++  const [category, setCategory] = useState<CategoryFilter>('All')
++  const found = sessionsInCategory(category).filter((s) => matches(s, typed))
++  return (
++    <>
++      <label className="flex min-h-[48px] items-center gap-8 rounded-16 border border-border-default bg-surface-default px-16">
++        <Search size={18} className="shrink-0 text-icon-default" aria-hidden="true" />
++        <input
++          value={typed}
++          onChange={(e) => setTyped(e.target.value)}
++          placeholder="A title, a person, a feeling"
++          aria-label="Search sessions"
++          data-v24-search=""
++          className="text-style-body min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-secondary"
++        />
++        {typed && (
++          <button type="button" aria-label="Clear" onClick={() => setTyped('')} className="-mr-12 flex size-44 items-center justify-center text-icon-default">
++            <X size={16} />
++          </button>
++        )}
++      </label>
++      <div className="mt-12">
++        <Chips value={category} onChange={setCategory} />
++      </div>
++      <p className="text-style-caption mt-16 text-text-secondary" aria-live="polite">
++        {found.length === 1 ? '1 session' : `${found.length} sessions`}
++      </p>
++      <ul className="mt-8 lg:grid lg:grid-cols-2 lg:gap-x-24">
++        {found.map((s) => (
++          <li key={s.slug} data-v24-find-row="" className="flex items-center gap-12 border-b border-border-default py-8">
++            <Link to={`/session/${s.slug}`} className={`${row} flex min-w-0 flex-1 items-center gap-12`}>
++              <span className="relative size-56 shrink-0 overflow-hidden rounded-12">
++                <CoverImage photo={s.photo} gradient={s.gradient} width={120} height={120} scrim={false} />
++              </span>
++              <span className="min-w-0">
++                <span className="text-style-body block truncate font-semibold text-text-primary">{s.title}</span>
++                <span className="text-style-caption block truncate text-text-secondary">{meta(s)}</span>
++              </span>
++            </Link>
++            <Link to={`/play/${s.slug}`} state={{ origin: 'community' }} aria-label={`Play ${s.title}`} className="flex size-44 shrink-0 items-center justify-center rounded-full bg-interactive-primary text-text-inverse">
++              <Play size={14} fill="currentColor" />
++            </Link>
++          </li>
++        ))}
++      </ul>
++      {found.length === 0 && <p className="text-style-body-small mt-16 text-text-secondary">Nothing matches. Try fewer words or another category.</p>}
++    </>
++  )
++}
++
++/** 4 · For this hour: one pick for the time of day, then by how long there is. */
++function ForThisHour() {
++  const [hour] = useState(() => new Date().getHours())
++  const { category, title } = forHour(hour)
++  const fits = sessionsInCategory(category)
++  const pick = fits[0]
++  const rest = PUBLISHED_SESSIONS.filter((s) => s.slug !== pick?.slug)
++  return (
++    <>
++      {pick && (
++        <article data-v24-hour-pick={category}>
++          <p className="text-style-label text-text-brand">{title}</p>
++          <Link to={`/session/${pick.slug}`} aria-label={`Open ${pick.title}`} className="relative mt-8 flex aspect-[362/244] min-h-[44px] flex-col justify-end overflow-hidden rounded-24 p-16 text-text-inverse lg:aspect-[960/360]">
++            <CoverImage photo={pick.photo} gradient={pick.gradient} width={960} height={520} />
++            <span className="text-style-title-large relative">{pick.title}</span>
++            <span className="text-style-body-small relative mt-4 line-clamp-2 opacity-90">{pick.summary}</span>
++            <span className="text-style-caption relative mt-8 opacity-90">{meta(pick)}</span>
++          </Link>
++          <Actions session={pick} />
++        </article>
++      )}
++      <section className="mt-32">
++        <Heading>{`More for ${category.toLowerCase()}`}</Heading>
++        <Shelf sessions={fits.slice(1)} />
++      </section>
++      <section className="mt-32">
++        <Heading>{`${SHORT_MINUTES} minutes or less`}</Heading>
++        <Shelf sessions={rest.filter((s) => s.minutes <= SHORT_MINUTES)} />
++      </section>
++      <section className="mt-32">
++        <Heading>When there is time</Heading>
++        <Shelf sessions={rest.filter((s) => s.minutes > SHORT_MINUTES && s.category !== category)} />
++      </section>
++      <Makers />
++    </>
++  )
++}
++
++export default function DiscoverLabV24({ layout }: { layout: Exclude<DiscoverLayout, 'now'> }) {
++  return (
++    <div data-v24-discover={layout}>
++      {layout === 'need' && <ByNeed />}
++      {layout === 'feed' && <Feed />}
++      {layout === 'find' && <Find />}
++      {layout === 'time' && <ForThisHour />}
++    </div>
++  )
++}
+diff --git a/src/v24/DiscoverSwitchV24.tsx b/src/v24/DiscoverSwitchV24.tsx
+new file mode 100644
+index 0000000..f717d37
+--- /dev/null
++++ b/src/v24/DiscoverSwitchV24.tsx
+@@ -0,0 +1,31 @@
++import { DISCOVER_LAYOUTS, type DiscoverLayout } from './discoverLab'
++
++/**
++ * The review switcher over Discover on design 24 (J539): the page as it is and four other layouts. A tool for
++ * choosing, on staging; it goes away when one layout is chosen.
++ */
++export function DiscoverSwitchV24({ value, onChange }: { value: DiscoverLayout; onChange: (id: DiscoverLayout) => void }) {
++  const about = DISCOVER_LAYOUTS.find((l) => l.id === value)?.about
++  return (
++    <div data-v24-discover-switch="" className="mb-24 rounded-16 border border-dashed border-border-default p-12">
++      <p className="text-style-caption text-text-secondary">Review · Discover layouts</p>
++      <div role="group" aria-label="Discover layout" className="-mx-12 mt-8 flex gap-8 overflow-x-auto px-12">
++        {DISCOVER_LAYOUTS.map((l) => (
++          <button
++            key={l.id}
++            type="button"
++            aria-pressed={l.id === value}
++            data-v24-layout={l.id}
++            onClick={() => onChange(l.id)}
++            className={`text-style-label min-h-[44px] shrink-0 whitespace-nowrap rounded-full border px-16 ${
++              l.id === value ? 'border-interactive-primary bg-interactive-primary text-text-inverse' : 'border-border-default text-text-primary'
++            }`}
++          >
++            {l.label}
++          </button>
++        ))}
++      </div>
++      <p className="text-style-body-small mt-8 text-text-secondary">{about}</p>
++    </div>
++  )
++}
+diff --git a/src/v24/discoverLab.test.ts b/src/v24/discoverLab.test.ts
+new file mode 100644
+index 0000000..867bdd7
+--- /dev/null
++++ b/src/v24/discoverLab.test.ts
+@@ -0,0 +1,43 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { PUBLISHED_SESSIONS, sessionsInCategory } from '../lib/sessions'
++import { DISCOVER_LAYOUTS, NEEDS, forHour, matches, readLayout, writeLayout } from './discoverLab'
++
++const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
++
++describe('Discover layouts on design 24 (J539)', () => {
++  it('offers the page as it is and four others, and opens on the page as it is', () => {
++    expect(DISCOVER_LAYOUTS.map((l) => l.id)).toEqual(['now', 'need', 'feed', 'find', 'time'])
++    localStorage.clear()
++    expect(readLayout()).toBe('now')
++    writeLayout('feed')
++    expect(readLayout()).toBe('feed')
++    localStorage.setItem('aurelia.v24.discover', 'nonsense')
++    expect(readLayout()).toBe('now')
++  })
++  it('has sessions behind every need', () => {
++    for (const n of NEEDS) expect(sessionsInCategory(n.category).length, n.label).toBeGreaterThan(0)
++  })
++  it('picks a category for every hour of the day', () => {
++    expect(forHour(7).category).toBe('Energy')
++    expect(forHour(13).category).toBe('Meditations')
++    expect(forHour(19).category).toBe('Calm')
++    expect(forHour(23).category).toBe('Sleep')
++    expect(forHour(2).category).toBe('Sleep')
++  })
++  it('searches the title, the maker, the category and the tags, every word', () => {
++    const s = PUBLISHED_SESSIONS[0]
++    expect(matches(s, '')).toBe(true)
++    expect(matches(s, s.title.toUpperCase())).toBe(true)
++    expect(matches(s, `${s.author.split(' ')[0]} ${s.category}`)).toBe(true)
++    expect(matches(s, 'zzzz')).toBe(false)
++  })
++  it('shows no invented count in the new layouts', () => {
++    expect(read('src/v24/DiscoverLabV24.tsx')).not.toMatch(/\.plays\b|\.recreated\b|categoryLabel|\.description\b/)
++    expect(read('src/pages/ExplorePage.tsx')).toContain('label={v24 ? filter : categoryLabel(filter)}')
++  })
++  it('keeps cards and chips still on hover inside a row that scrolls sideways', () => {
++    expect(read('src/styles/motion.css')).toMatch(/\.overflow-x-auto :is\(\.u-lift, \.u-press\):hover \{\s*transform: none/)
++  })
++})
+diff --git a/src/v24/discoverLab.ts b/src/v24/discoverLab.ts
+new file mode 100644
+index 0000000..d8487db
+--- /dev/null
++++ b/src/v24/discoverLab.ts
+@@ -0,0 +1,56 @@
++import type { Category, SessionRecord } from '../lib/sessions'
++import { readString, writeString } from '../lib/storage'
++
++/**
++ * Discover on design 24, four ways to lay it out, for review (J539). Pure rules here; the screens are in
++ * `DiscoverLabV24.tsx`. `now` is the page as it is. The choice is kept on the device; nothing else reads it.
++ */
++export const DISCOVER_LAYOUTS = [
++  { id: 'now', label: 'Now', about: 'The page as it is.' },
++  { id: 'need', label: '1 · By need', about: 'Start from what you need, then see only that.' },
++  { id: 'feed', label: '2 · Feed', about: 'One big card at a time, with what it is and who made it.' },
++  { id: 'find', label: '3 · Search', about: 'A search field and a tight list, like a music app.' },
++  { id: 'time', label: '4 · For this hour', about: 'One pick for the time of day, then short and long ones.' },
++] as const
++
++export type DiscoverLayout = (typeof DISCOVER_LAYOUTS)[number]['id']
++
++const KEY = 'aurelia.v24.discover'
++
++export function readLayout(): DiscoverLayout {
++  const v = readString(KEY)
++  return DISCOVER_LAYOUTS.some((l) => l.id === v) ? (v as DiscoverLayout) : 'now'
++}
++
++export const writeLayout = (id: DiscoverLayout) => writeString(KEY, id)
++
++/** The five categories of the catalogue, said as a need. Words only; the categories are the data's own. */
++export const NEEDS: { category: Category; label: string; line: string }[] = [
++  { category: 'Sleep', label: 'Sleep', line: 'Wind down and drift off' },
++  { category: 'Calm', label: 'Calm down', line: 'When it is all too much' },
++  { category: 'Energy', label: 'More energy', line: 'A lift without coffee' },
++  { category: 'Meditations', label: 'Meditate', line: 'Guided, eyes closed' },
++  { category: 'Music', label: 'Just music', line: 'Sound with no words' },
++]
++
++/**
++ * Which category fits the hour. A fixed rule, an assumption, not learned from anyone: morning energy, daytime
++ * meditation, evening calm, night sleep.
++ */
++export function forHour(hour: number): { category: Category; title: string } {
++  if (hour >= 5 && hour < 11) return { category: 'Energy', title: 'For this morning' }
++  if (hour >= 11 && hour < 17) return { category: 'Meditations', title: 'For this afternoon' }
++  if (hour >= 17 && hour < 21) return { category: 'Calm', title: 'For this evening' }
++  return { category: 'Sleep', title: 'For tonight' }
++}
++
++/** Short is ten minutes or less. */
++export const SHORT_MINUTES = 10
++
++/** Every word typed must be in the title, the maker, the category or a tag. Empty words match everything. */
++export function matches(session: SessionRecord, typed: string): boolean {
++  const words = typed.toLowerCase().split(/\s+/).filter(Boolean)
++  if (!words.length) return true
++  const hay = [session.title, session.author, session.category, ...session.tags].join(' ').toLowerCase()
++  return words.every((w) => hay.includes(w))
++}
