@@ -66,3 +66,16 @@ describe('v24 (J529): the chapter runs as lines, like lyrics', () => {
     expect(src).toContain('<p data-v24-cue="" aria-live="polite" className="sr-only">')
   })
 })
+
+describe('v24 (J530): the room above the tab bar', () => {
+  it('keeps 24px for the floating ask on phones, on design 24 only', () => {
+    const css = read('src/styles/motion.css')
+    const at = css.indexOf("[data-ui-version='24'] [data-ask-fab-space]")
+    expect(at).toBeGreaterThan(0)
+    expect(css.slice(at, at + 90)).toContain('height: 24px')
+    expect(css.slice(css.lastIndexOf('@media', at), at)).toContain('max-width: 1023.98px')
+  })
+  it('lets Create’s own ground run under that room, so no strip of another colour shows', () => {
+    expect(read('src/pages/HomePage.tsx')).toContain("v24 ? '-mb-96 pb-[144px] lg:mb-0 lg:pb-48' : 'pb-48'")
+  })
+})

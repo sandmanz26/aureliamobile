@@ -441,7 +441,7 @@ function HomePageBefore17() {
     // draws it.
     <div
       className={`-mt-[30px] overflow-x-hidden pt-[30px] lg:mt-0 lg:pt-0 ${
-        v13 && signedIn ? '-mb-72 pb-[112px] lg:mb-0 lg:pb-48' : 'pb-48'
+        v13 && signedIn ? '-mb-72 pb-[112px] lg:mb-0 lg:pb-48' : v24 ? '-mb-96 pb-[144px] lg:mb-0 lg:pb-48' : 'pb-48'
       }`}
       style={{ background: 'linear-gradient(180deg, #FFFFFF 77%, #FFF1DB 100%)' }}
     >

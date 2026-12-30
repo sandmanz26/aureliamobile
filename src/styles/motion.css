@@ -812,3 +812,11 @@ button.v17-light:active .v17-light-core {
   mask-image: linear-gradient(to bottom, transparent, black 16%, black 84%, transparent);
   scrollbar-width: none;
 }
+
+/* Design v24 (J530): less empty room above the tab bar. The floating ask keeps 24px at the end of a page (it was 72):
+   with the page's own 48 and the bar's 8 that is 80px, still clear of the 56px button. Phones only. */
+@media (max-width: 1023.98px) {
+  :root[data-ui-version='24'] [data-ask-fab-space] {
+    height: 24px;
+  }
+}
