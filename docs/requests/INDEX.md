@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J532 | 2026-12-30 | [AI brain: the engineering fixes](J532-ai-brain-engineering-fixes.md) | The product owner | U406 |
 | J531 | 2026-12-30 | [AI brain review: production grade?](J531-ai-brain-review-production-grade.md) | The product owner | — |
 | J530 | 2026-12-30 | [Design v24: the room above the tab bar](J530-v24-room-above-the-tab-bar.md) | The product owner | U405 |
 | J529 | 2026-12-30 | [Design v24: the chapter as running lines](J529-v24-chapter-as-running-lines.md) | The product owner | U404 |

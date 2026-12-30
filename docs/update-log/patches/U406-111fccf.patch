@@ -1,0 +1,1017 @@
+commit 111fccf4aef965f16464a30e36e1ff3ef8a67ecb
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 16:26:34 2026 +0000
+
+    AI brain: the engineering fixes from the review (U406)
+    
+    Stable practice ids in the backend, the pack validated at load in the app and
+    cross-checked in the backend, the brain's version on stored state with an alias
+    table, the version as a hash of the pack, real evidence grades, minutes held to
+    the script, the backend's arc held equal to the app's on the app's matrix, and
+    the crisis screen's known gaps written down as tests. No pattern, score,
+    practice text, health rule or arc size changed.
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/simulation/board/series-b/lib/world/brain-v6.mjs b/docs/simulation/board/series-b/lib/world/brain-v6.mjs
+index ebf4822..bbb7d1a 100644
+--- a/docs/simulation/board/series-b/lib/world/brain-v6.mjs
++++ b/docs/simulation/board/series-b/lib/world/brain-v6.mjs
+@@ -24,7 +24,7 @@ import { PERSONAS_V3 } from '../../../../personas/v3/behaviour.mjs'
+ const HERE = dirname(fileURLToPath(import.meta.url))
+ export const DIR = resolve(HERE, '../../graph/brain-v6')
+ export const FILES = { timed: resolve(DIR, 'timed-practices.json'), arc: resolve(DIR, 'arc.json'), changes: resolve(DIR, 'changes.json'), harness: resolve(DIR, 'harness.json'), pack: resolve(DIR, 'app-pack.json') }
+-export const SCHEMA = 'aurelia.brain-v6/1'
++export const SCHEMA = 'aurelia.brain-v6/2'
+ export const SHAPE = { chapters: 42, x: 9, y: 22 }
+ /** The app's four plans and the need each one is. */
+ export const APP_PLANS = { sleep: 'sleep', stress: 'stress', worry: 'anxiety', mood: 'low-mood' }
+@@ -119,6 +119,7 @@ function coverage(sel, cat) {
+ export const APP_HOUR = { sleep: 22 }
+ /** The lengths the app offers: the short one, and the three a plan can have. */
+ export const APP_MINUTES = [3, 5, 10, 15]
++const GRADES = ['strong', 'moderate', 'emerging']
+ function appPack(sel, cat, head) {
+   const plans = {}
+   const types = new Set()
+@@ -126,6 +127,7 @@ function appPack(sel, cat, head) {
+   const row = (fam, stage, minutes, p) => { const seen = new Set(); return sel.practicesFor({ need: fam, stage, n: 60, minutes, hour: APP_HOUR[fam], ...p }).list.filter((x) => sel.isTimed(x.type, p.conditions, minutes) && !seen.has(x.type) && seen.add(x.type)).map((x) => x.type) }
+   for (const [plan, fam] of Object.entries(APP_PLANS)) {
+     plans[plan] = { need: fam, stages: {} }
++    const mine = new Set()
+     for (const stage of [1, 2, 3]) {
+       plans[plan].stages[stage] = {}
+       for (const minutes of APP_MINUTES) {
+@@ -133,9 +135,14 @@ function appPack(sel, cat, head) {
+         const asked = row(fam, stage, minutes, { healthAsked: true, conditions: [] }), before = row(fam, stage, minutes, { healthAsked: false, conditions: [] })
+         const by = Object.fromEntries(Object.entries(APP_HEALTH).map(([note, c]) => [note, row(fam, stage, minutes, { healthAsked: true, conditions: [c] })]))
+         plans[plan].stages[stage][minutes] = { asked, before, by }
+-        for (const t of [...asked, ...before, ...Object.values(by).flat()]) types.add(t)
++        for (const t of [...asked, ...before, ...Object.values(by).flat()]) { types.add(t); mine.add(t) }
+       }
+     }
++    // J532: the evidence grade of each kind of practice for this need, the best of its rows in the catalogue's map.
++    // A kind the map has no row for under this need is 'emerging', the lowest: never a grade the catalogue does not give.
++    const best = {}
++    for (const [id, , grade] of cat.needMap[fam] || []) { const t = cat.practices[id]?.a; if (t && (!best[t] || GRADES.indexOf(grade) < GRADES.indexOf(best[t]))) best[t] = grade }
++    plans[plan].evidence = Object.fromEntries([...mine].sort().map((t) => [t, best[t] || 'emerging']))
+   }
+   const practices = {}
+   for (const t of [...types].sort()) {
+@@ -152,8 +159,11 @@ export function build(akps, safety, inputs) {
+   const r5 = buildV5(akps, safety, inputs.v5)
+   const cat = r5.cat
+   const sel5 = brainV5(cat), sel = brainV6(cat), sel4 = brainV4(r5.r4.artifact)
+-  const head = { schema: SCHEMA, ref: 'J504', brainV5: r5.head.version, health: HEALTH_VERSION6 }
+-  head.version = sha(JSON.stringify({ v5: r5.head.version, TIMED_V6, TIMED_NOT6, ONCE: [...ONCE_V6], ARC, MORE_WORDS, APP_PLANS, APP_HEALTH, APP_MINUTES, APP_HOUR, SHAPE }))
++  const head = { schema: SCHEMA, ref: 'J504', brainV5: r5.head.version, health: HEALTH_VERSION6, version: '' }
++  // J532: the version is a hash of the pack's own content (with the version left empty), so a change to the selector's
++  // logic that changes any list gives a new version, not only a change to the constants above.
++  const pack = appPack(sel, cat, head)
++  head.version = pack.version = sha(JSON.stringify(pack))
+   const timedTypes = Object.keys(TIMED6).length
+   // How often the first practice of a list can be done from the screen, v5's scripts against v6's.
+   const cov = coverage({ ...sel, base5: (x, c) => sel5.practicesFor({ conditions: c }) && !!r5.timed.practices[x.type] && !(TIMED_NOT6[x.type] || []).some((k) => c.includes(k)) && r5.timed.practices[x.type].minutes[0] <= x.minutes }, cat)
+@@ -164,7 +174,7 @@ export function build(akps, safety, inputs) {
+   const sample = Object.fromEntries(Object.keys(cat.needMap).map((fam) => [fam, walk(sel, { need: fam, conditions: [], healthAsked: true, minutes: 10 }, 'gets lighter', 9).rows.filter(Boolean).map((c) => ({ n: c.n, name: c.name, minutes: c.minutes, kind: c.kind, why: c.why }))]))
+   const arcFile = { ...head, note: 'The StateFlip arc (brain-v6-arc.mjs). Every size is ours and awaits the clinical lead. `firstNine` = the first nine chapters for each need, no health notes, ten minutes, answers getting lighter.', arc: ARC, shape: SHAPE, scenarios: Object.keys(SCENARIOS), people: arc.people, firstNine: sample }
+   const changes = { ...head, health: HEALTH_FINAL6, timedAdded: Object.keys(TIMED_V6), notTimed: Object.keys(cat.arch).filter((a) => !TIMED6[a]), arc: ARC, appPlans: APP_PLANS, appHealth: APP_HEALTH }
+-  return { head, r5, cat, sel, timed, arcFile, changes, harness, pack: appPack(sel, cat, head) }
++  return { head, r5, cat, sel, timed, arcFile, changes, harness, pack }
+ }
+ const j = (x) => `${JSON.stringify(x, null, 1)}\n`
+ export const serialize = (r) => ({ timed: j(r.timed), arc: j(r.arcFile), changes: j(r.changes), harness: j(r.harness), pack: `${JSON.stringify(r.pack)}\n` })
+diff --git a/mini-backend/config/config.ts b/mini-backend/config/config.ts
+index af884eb..c9fdd79 100644
+--- a/mini-backend/config/config.ts
++++ b/mini-backend/config/config.ts
+@@ -72,7 +72,7 @@ export interface Flags {
+ export interface Config {
+   env: DeployEnv
+   flags: Flags
+-  brainVersion: 'v2' | 'v3' | 'v4'
++  brainVersion: 'v2' | 'v3' | 'v4' | 'v6'
+   budget: { globalCapUsd: number; userDailyAiUsd: number; userDailyTokens: number; globalDailyTokens: number }
+   ai: { provider: string; apiKey: string | null; baseUrl: string | null; models: { small: string | null; mid: string | null; top: string | null } }
+   db: { url: string | null; jobsUrl: string | null }
+@@ -116,7 +116,7 @@ const schema = z.object({
+   COACH_AI_ENABLED: bool(false),
+   MEDIA_ENABLED: bool(false),
+   LEARNING_ENABLED: bool(false),
+-  BRAIN_VERSION: z.enum(['v2', 'v3', 'v4']).optional().default('v2'),
++  BRAIN_VERSION: z.enum(['v2', 'v3', 'v4', 'v6']).optional().default('v2'),
+   BUDGET_CAP_USD: num(170, 1, 100_000),
+   USER_DAILY_AI_USD: num(1, 0.01, 100),
+   USER_DAILY_TOKENS: num(300_000, 1_000, 10_000_000),
+diff --git a/mini-backend/src/brain/catalogue.ts b/mini-backend/src/brain/catalogue.ts
+index 6fd118f..1066ff1 100644
+--- a/mini-backend/src/brain/catalogue.ts
++++ b/mini-backend/src/brain/catalogue.ts
+@@ -136,20 +136,29 @@ const V6_PLANS: Record<Kick, [string, string, string]> = {
+   mood: ['SF-MOO-01', 'Low mood → a bit more light', 'Low mood most days for two weeks or more, or thoughts of harming yourself: see a doctor.'],
+ }
+ 
++/** A v6 practice's id: `PR-V6-` and the kind's name in upper case (`slow-breathing` → `PR-V6-SLOW-BREATHING`). */
++export const v6Id = (type: string) => `PR-V6-${type.toUpperCase().replace(/[^A-Z0-9]+/g, '-')}`
++
+ /** Brain v6's pack as the tools' catalogue: four plans, forty guided practices, and the pack itself for the lists and the arc. */
+ export function fromPackV6(raw: unknown): Catalogue {
+   const pack = packSchema.parse(raw)
+   const types = Object.keys(pack.practices).sort()
+-  const idOf = Object.fromEntries(types.map((t, i) => [t, `PR-V6-${String(i + 1).padStart(2, '0')}`]))
++  // J532: the id is the kind's own name, so it never moves. It was the kind's place in the sorted list, and adding one
++  // kind renumbered every stored chapter. Upper case with dashes, so CATALOGUE_ID still strips it from a model's words.
++  const idOf = Object.fromEntries(types.map((t) => [t, v6Id(t)]))
++  if (new Set(Object.values(idOf)).size !== types.length) throw new Error('Brain v6: two kinds of practice give the same id.')
+   const typeOf = Object.fromEntries(types.map((t) => [idOf[t], t]))
+   const practices: Catalogue['practices'] = {}
++  const kicks = Object.keys(pack.plans) as Kick[]
++  // The best grade the kind has under any of the four needs; the list for one person uses the grade for their need.
++  const GRADES = ['strong', 'moderate', 'emerging'] as const
++  const bestGrade = (t: string) => GRADES.find((g) => kicks.some((k) => pack.plans[k].evidence[t] === g)) ?? 'emerging'
+   for (const t of types) {
+     const T = pack.practices[t]
+-    practices[idOf[t]] = { n: T.name, w: T.what, m: Math.max(1, Math.min(30, T.minutes[0])), e: 'moderate', a: T.kind, c: T.not.map((n) => CONDITION_OF[n as Note]).filter(Boolean), t: 'any', x: T.stop }
++    practices[idOf[t]] = { n: T.name, w: T.what, m: Math.max(1, Math.min(30, T.minutes[0])), e: bestGrade(t), a: T.kind, c: T.not.map((n) => CONDITION_OF[n as Note]).filter(Boolean), t: 'any', x: T.stop }
+   }
+-  const kicks = Object.keys(pack.plans) as Kick[]
+   const needMap: Catalogue['needMap'] = {}
+-  for (const k of kicks) needMap[FAMILY_OF[k]] = pack.plans[k].stages['1'][String(pack.minutes[1] ?? pack.minutes[0])].asked.map((t, i, all) => [idOf[t], Number((1 - i / (all.length + 1)).toFixed(2)), 'moderate'])
++  for (const k of kicks) needMap[FAMILY_OF[k]] = pack.plans[k].stages['1'][String(pack.minutes[1] ?? pack.minutes[0])].asked.map((t, i, all) => [idOf[t], Number((1 - i / (all.length + 1)).toFixed(2)), pack.plans[k].evidence[t] ?? 'emerging'])
+   const cat = parseCatalogue({
+     source: 'docs/simulation/board/series-b/graph/brain-v6/app-pack.json',
+     brain: `v6:${pack.version}`,
+diff --git a/mini-backend/src/brain/tools.ts b/mini-backend/src/brain/tools.ts
+index c7eb06a..68b3429 100644
+--- a/mini-backend/src/brain/tools.ts
++++ b/mini-backend/src/brain/tools.ts
+@@ -12,7 +12,7 @@
+ import type { Condition } from '../contracts/common.js'
+ import { CONDITIONS } from '../contracts/common.js'
+ import type { Catalogue } from './catalogue.js'
+-import { allowedV6 } from './v6.js'
++import { allowedV6, minutesInScript } from './v6.js'
+ 
+ /* ------------------------------------------------------------------ State */
+ 
+@@ -175,7 +175,11 @@ export function offerChapter(
+   const id = String(input?.practice_id ?? '')
+   if (!allowed.includes(id)) return fail('Not an allowed practice id; use practices_for.', state)
+   const fallbackMinutes = cat.practices[id]?.m ?? 5
+-  const minutes = Math.max(1, Math.min(10, Math.round(Number(input?.minutes) || fallbackMinutes)))
++  // A number that is not one (NaN, Infinity) is the practice's own length, never passed on.
++  const asked = Number(input?.minutes)
++  const wanted = Math.max(1, Math.min(10, Math.round(Number.isFinite(asked) && asked > 0 ? asked : fallbackMinutes)))
++  // J532: on brain v6 the offer is held inside the script's own range (a 2-to-3-minute script is never offered at 10).
++  const minutes = (cat.v6 && minutesInScript(cat.v6.pack, cat.v6.typeOf[id], wanted)) || wanted
+   const words = String(input?.plain_words ?? '').replace(CATALOGUE_ID, '').replace(/\s+/g, ' ').trim().slice(0, 200)
+   if (!words) return fail('plain_words is empty: one short plain sentence, no catalogue names.', state)
+   const pending = { practiceId: id, minutes, words }
+diff --git a/mini-backend/src/brain/v6.test.ts b/mini-backend/src/brain/v6.test.ts
+index e229c07..03f65f5 100644
+--- a/mini-backend/src/brain/v6.test.ts
++++ b/mini-backend/src/brain/v6.test.ts
+@@ -1,15 +1,16 @@
+ import { describe, expect, it } from 'vitest'
+ import { resolve } from 'node:path'
+ // The app's own reading of the same pack. A test may look at both sides; neither side imports the other.
+-import { loadCatalogue } from './catalogue.js'
++import { readFileSync } from 'node:fs'
++import { fromPackV6, loadCatalogue, v6Id } from './catalogue.js'
+ import { allowedPractices, freshState, noteHealth, offerChapter, setPlan, type CoachState } from './tools.js'
+-import { chapterFor, CONDITION_OF, kindsFor, NOTES, recordOf, type Kick, type Note, type Played } from './v6.js'
++import { chapterFor, CONDITION_OF, kindsFor, minutesInScript, NOTES, packSchema, recordOf, type Kick, type Note, type Played } from './v6.js'
+ import { brainState } from '../coach/prompt.js'
+ 
+ type Note19 = Note
+ // Loaded by path, so the backend's type check does not follow the import into the app's browser code.
+ const APP = resolve(import.meta.dirname, '../../../src/v19/brain.ts')
+-const app = (await import(/* @vite-ignore */ APP)) as { ARC: unknown; kindsFor: (kick: Kick, stage: number, minutes: number, health: Note[] | null) => string[]; chapterFor19: (p: { kick: Kick; health: Note[] | null; minutes: number; shape: unknown; history: Played[] }) => unknown }
++const app = (await import(/* @vite-ignore */ APP)) as { ARC: unknown; kindsFor: (kick: Kick, stage: number, minutes: number, health: Note[] | null) => string[]; chapterFor19: (p: { kick: Kick; health: Note[] | null; done?: number; nos?: { type: string; done: number }[]; minutes: number; shape: unknown; history: Played[] }) => unknown }
+ const APP_ARC = app.ARC, appKindsFor = app.kindsFor, chapterFor19 = app.chapterFor19
+ const cat = loadCatalogue('v6', resolve(import.meta.dirname, '../../..'))
+ const v6 = cat.v6!
+@@ -41,18 +42,100 @@ describe('brain v6 in the backend', () => {
+     expect(n).toBe(4 * 3 * 4 * 12)
+   })
+ 
+-  it('picks the same next chapter as the app along a made-up plan', () => {
+-    const moods = [4, 2, 2, 5, null, 3, 4, 4, 1, 2, 5, 4]
+-    for (const kick of KICKS) for (const health of [null, [], ['panic'], ['pain', 'breathing']] as (Note19[] | null)[]) {
+-      const history: Played[] = []
+-      for (let i = 0; i < 24; i++) {
+-        const mine = chapterFor(P, { kick, health, minutes: 5, history })
+-        const theirs = chapterFor19({ kick, health, minutes: 5, shape: P.shape, history })
+-        expect(mine).toEqual(theirs)
++  // J532: the app's own matrix. Every length, five answer patterns, each note alone and some together, "not for me",
++  // and a plan whose first chapters were played before their kind was kept (done is ahead of the history).
++  it('picks the same next chapter as the app: every plan, length, note, five answer patterns, "not for me", and done ahead of the history', () => {
++    const patterns: ((i: number) => number | null)[] = [
++      () => 4, // gets lighter
++      (i) => (i < 6 ? 2 : 4), // hard start
++      () => null, // never answers
++      (i) => [4, 2, 2, 5, null, 3, 4, 4, 1, 2, 5, 4][(i * 7) % 12], // mixed
++      () => 1, // heavy all the way
++    ]
++    const healths: (Note19[] | null)[] = [null, [], ...NOTES.map((x) => [x] as Note19[]), ['pain', 'panic'], ['breathing', 'heart', 'hearing'], ['mobility', 'pregnancy', 'low-vision']]
++    let n = 0
++    for (const kick of KICKS) for (const health of healths) for (const minutes of [3, 5, 10, 15]) for (const [pi, mood] of patterns.entries()) for (const ahead of [0, 4]) {
++      const history: Played[] = [], nos: { type: string; done: number }[] = []
++      for (let i = 0; i < P.shape.chapters - ahead; i++) {
++        const done = history.length + ahead
++        const mine = chapterFor(P, { kick, health, minutes, history, done, nos })
++        const theirs = chapterFor19({ kick, health, minutes, shape: P.shape, history, done, nos })
++        expect(mine, `${kick} ${JSON.stringify(health)} ${minutes} pattern ${pi} ahead ${ahead} chapter ${i + 1}`).toEqual(theirs)
+         if (!mine) break
+-        history.push({ type: mine.type, mood: moods[(i * 7 + kick.length) % moods.length] })
++        // Every ninth chapter the person says "not for me" to what was just offered.
++        if (i % 9 === 4) nos.push({ type: mine.type, done })
++        history.push({ type: mine.type, mood: mood(i) })
++        n++
+       }
+     }
++    expect(n).toBe(4 * 13 * 4 * 5 * (42 + 38))
++  }, 120_000)
++
++  it('gives every practice an id that is its own name, so adding a kind moves no id', () => {
++    for (const [t, id] of Object.entries(v6.idOf)) { expect(id).toBe(v6Id(t)); expect(v6.typeOf[id]).toBe(t) }
++    expect(v6.idOf['slow-breathing']).toBe('PR-V6-SLOW-BREATHING')
++    const raw = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../docs/simulation/board/series-b/graph/brain-v6/app-pack.json'), 'utf8'))
++    const first = Object.keys(raw.practices)[0]
++    raw.practices['aaa-new-kind'] = raw.practices[first]
++    const grown = fromPackV6(raw).v6!
++    for (const t of Object.keys(v6.idOf)) expect(grown.idOf[t], t).toBe(v6.idOf[t])
++    expect(Object.keys(grown.idOf)).toHaveLength(41)
++  })
++
++  it('refuses a pack that parses but does not hold together, and an older pack', () => {
++    const raw = () => JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../docs/simulation/board/series-b/graph/brain-v6/app-pack.json'), 'utf8'))
++    expect(packSchema.safeParse(raw()).success).toBe(true)
++    const broken: [string, (p: ReturnType<typeof raw>) => void, RegExp][] = [
++      ['a kind with no script', (p) => { p.plans.sleep.stages['1']['5'].asked.push('no-such-kind') }, /no-such-kind has no script/],
++      ['a missing stage', (p) => { delete p.plans.mood.stages['3'] }, /no lists for stage 3/],
++      ['a missing length', (p) => { delete p.plans.worry.stages['2']['10'] }, /no lists for stage 2, 10 minutes/],
++      ['a missing note', (p) => { delete p.plans.stress.stages['1']['3'].by.pain }, /no list for pain/],
++      ['a missing plan', (p) => { delete p.plans.sleep }, /sleep is missing/],
++      ['a missing grade', (p) => { delete p.plans.sleep.evidence[p.plans.sleep.stages['1']['5'].asked[0]] }, /no evidence grade/],
++      ['a note nobody knows', (p) => { p.practices[Object.keys(p.practices)[0]].not.push('left-handed') }, /unknown note left-handed/],
++      ['minutes the wrong way round', (p) => { p.practices[Object.keys(p.practices)[0]].minutes = [5, 2] }, /minutes 5-2/],
++    ]
++    for (const [name, breakIt, why] of broken) {
++      const p = raw(); breakIt(p)
++      const r = packSchema.safeParse(p)
++      expect(r.success, name).toBe(false)
++      expect(JSON.stringify(r.error?.issues), name).toMatch(why)
++    }
++    expect(packSchema.safeParse({ ...raw(), schema: 'aurelia.brain-v6/1' }).success).toBe(false)
++  })
++
++  it('sends the evidence grade the catalogue gives each kind for the person’s need, never one grade for all', () => {
++    const seen = new Set<string>()
++    for (const f of cat.stateflips) for (const p of allowedPractices(cat, planned(f.family))) {
++      const kick = KICKS.find((k) => P.plans[k].need === f.family || (k === 'worry' && f.family === 'anxiety') || (k === 'mood' && f.family === 'low-mood'))!
++      expect(p.evidence, `${f.family} ${p.practice}`).toBe(P.plans[kick].evidence[v6.typeOf[p.id]])
++      seen.add(p.evidence)
++    }
++    expect([...seen].sort()).toEqual(['emerging', 'moderate'])
++  })
++
++  it('holds an offer inside the script’s own minutes, and takes no number that is not one', () => {
++    const short = Object.entries(P.practices).find(([, T]) => T.minutes[1] <= 3)!
++    expect(minutesInScript(P, short[0], 10)).toBe(short[1].minutes[1])
++    expect(minutesInScript(P, short[0], 1)).toBe(short[1].minutes[0])
++    expect(minutesInScript(P, short[0], Number.NaN)).toBeNull()
++    expect(minutesInScript(P, 'no-such-kind', 5)).toBeNull()
++    for (const f of cat.stateflips) {
++      const s = planned(f.family)
++      for (const p of allowedPractices(cat, s)) for (const asked of [1, 4, 10, 99, Number.NaN, Number.POSITIVE_INFINITY, -3]) {
++        const r = offerChapter(cat, s, { practice_id: p.id, minutes: asked, plain_words: 'A short practice.' }, TODAY)
++        expect(r.ok, `${p.practice} ${asked}`).toBe(true)
++        const [lo, hi] = P.practices[v6.typeOf[p.id]].minutes
++        if (r.ok) { expect(r.value.minutes, `${p.practice} ${asked}`).toBeGreaterThanOrEqual(lo); expect(r.value.minutes, `${p.practice} ${asked}`).toBeLessThanOrEqual(hi) }
++      }
++    }
++  })
++
++  it('a need word the plans do not cover (a foggy head) never leaves a person with an empty list once a plan is set', () => {
++    for (const f of cat.stateflips) {
++      const s: CoachState = { ...planned(f.family), need: 'fog' }
++      expect(allowedPractices(cat, s).length, f.family).toBeGreaterThan(0)
++    }
+   })
+ 
+   it('never lists a practice that a health note rules out, alone or together', () => {
+@@ -102,6 +185,6 @@ describe('brain v6 in the backend', () => {
+     expect(rec.earlierChapters.map((c) => [c.chapter, c.practice, c.leftThem])).toEqual([[1, a[0].practice, 'lighter'], [2, a[1].practice, 'heavy']])
+     const seen = JSON.stringify(brainState(cat, s, TODAY, '22:00'))
+     expect(seen).toContain(a[0].practice)
+-    expect(seen).not.toMatch(/PR-V6-\d\d/)
++    expect(seen).not.toMatch(/PR-V6-/)
+   })
+ })
+diff --git a/mini-backend/src/brain/v6.ts b/mini-backend/src/brain/v6.ts
+index ae3d464..3317e2c 100644
+--- a/mini-backend/src/brain/v6.ts
++++ b/mini-backend/src/brain/v6.ts
+@@ -16,19 +16,45 @@ export const NOTES: Note[] = ['breathing', 'heart', 'pregnancy', 'pain', 'mobili
+ 
+ const line = z.object({ say: z.string(), s: z.number(), alt: z.record(z.string(), z.string()).optional() })
+ const lists = z.object({ asked: z.array(z.string()), before: z.array(z.string()), by: z.record(z.string(), z.array(z.string())) })
++const grade = z.enum(['strong', 'moderate', 'emerging'])
++export const PACK_SCHEMA = 'aurelia.brain-v6/2'
++/**
++ * J532: beyond the shape, the pack must hold together: four plans, each with its three stages and every length, a
++ * list for each of the eight notes, a script and an evidence grade for every kind a list names, and scripts whose
++ * `not` names only the eight notes. A pack that parses but would throw when read is refused here, at load.
++ */
+ export const packSchema = z.object({
+-  schema: z.literal('aurelia.brain-v6/1'),
+-  version: z.string(),
++  schema: z.literal(PACK_SCHEMA),
++  version: z.string().min(1),
+   shape: z.object({ chapters: z.number().int(), x: z.number().int(), y: z.number().int() }),
+   arc: z.object({
+     repeat: z.number(), restAfterHard: z.number(), restChapters: z.number(), anchorAfterGood: z.number(), anchorEvery: z.number(), gentleMinutes: z.number(), hard: z.number(), good: z.number(),
+     flip: z.object({ window: z.number(), good: z.number() }),
+-    stages: z.array(z.object({ n: z.number(), id: z.string(), name: z.string(), why: z.string() })),
++    stages: z.array(z.object({ n: z.number(), id: z.string(), name: z.string(), why: z.string() })).length(3),
+     gentle: z.array(z.string()),
+   }),
+-  minutes: z.array(z.number().int()),
+-  plans: z.record(z.string(), z.object({ need: z.string(), stages: z.record(z.string(), z.record(z.string(), lists)) })),
+-  practices: z.record(z.string(), z.object({ name: z.string(), what: z.string(), kind: z.string(), minutes: z.tuple([z.number(), z.number()]), steps: z.array(line), once: z.boolean(), moving: z.boolean(), paced: z.boolean(), not: z.array(z.string()), stop: z.string() })),
++  minutes: z.array(z.number().int().positive()).min(2),
++  plans: z.record(z.string(), z.object({ need: z.string(), stages: z.record(z.string(), z.record(z.string(), lists)), evidence: z.record(z.string(), grade) })),
++  practices: z.record(z.string(), z.object({ name: z.string(), what: z.string(), kind: z.string(), minutes: z.tuple([z.number(), z.number()]), steps: z.array(line).min(1), once: z.boolean(), moving: z.boolean(), paced: z.boolean(), not: z.array(z.string()), stop: z.string().min(1) })),
++}).superRefine((p, ctx) => {
++  const bad = (message: string) => ctx.addIssue({ code: 'custom', message })
++  for (const k of ['sleep', 'stress', 'worry', 'mood']) {
++    const plan = p.plans[k]
++    if (!plan) { bad(`plans: ${k} is missing`); continue }
++    for (const stage of ['1', '2', '3']) for (const m of p.minutes) {
++      const l = plan.stages[stage]?.[String(m)]
++      if (!l) { bad(`plans.${k}: no lists for stage ${stage}, ${m} minutes`); continue }
++      for (const n of NOTES) if (!l.by[n]) bad(`plans.${k}.${stage}.${m}: no list for ${n}`)
++      for (const t of [...l.asked, ...l.before, ...Object.values(l.by).flat()]) {
++        if (!p.practices[t]) bad(`plans.${k}.${stage}.${m}: ${t} has no script`)
++        else if (!plan.evidence[t]) bad(`plans.${k}: no evidence grade for ${t}`)
++      }
++    }
++  }
++  for (const [t, T] of Object.entries(p.practices)) {
++    if (!(T.minutes[0] > 0 && T.minutes[0] <= T.minutes[1])) bad(`practices.${t}: minutes ${T.minutes.join('-')}`)
++    for (const n of T.not) if (!(NOTES as string[]).includes(n)) bad(`practices.${t}: unknown note ${n}`)
++  }
+ })
+ export type Pack = z.infer<typeof packSchema>
+ 
+@@ -48,8 +74,10 @@ export function kindsFor(P: Pack, kick: Kick, stage: number, minutes: number, he
+   const st = P.plans[kick].stages[String(stage)][String(minutesKey(P, minutes))]
+   if (health === null) return st.before
+   if (!health.length) return st.asked
+-  const lead = LEAD.find((n) => health.includes(n))!
+-  return st.by[lead].filter((t) => !P.practices[t].not.some((n) => health.includes(n as Note)))
++  const known = health.filter((n) => NOTES.includes(n))
++  if (!known.length) return st.before
++  const lead = LEAD.find((n) => known.includes(n))!
++  return st.by[lead].filter((t) => !P.practices[t].not.some((n) => known.includes(n as Note)))
+ }
+ 
+ export interface Played { type: string; mood: number | null }
+@@ -85,11 +113,13 @@ export type ChapterKind = 'gentle' | 'repeat' | 'anchor' | 'new'
+ export interface Chapter { type: string; name: string; minutes: number; stage: 1 | 2 | 3; kind: ChapterKind; why: string }
+ 
+ /** The plan's next chapter: brain v6's `chapterFor`, as in the app. */
+-export function chapterFor(P: Pack, p: { kick: Kick; health: Health; minutes: number; history: Played[] }): Chapter | null {
+-  const A = P.arc, history = p.history, st = flipState(P, history), L = learned(P, history)
++export function chapterFor(P: Pack, p: { kick: Kick; health: Health; minutes: number; history: Played[]; done?: number; nos?: { type: string; done: number }[] }): Chapter | null {
++  const A = P.arc, history = p.history, st = flipState(P, history, p.done), L = learned(P, history)
+   const minutes = st.heavy ? Math.min(p.minutes, A.gentleMinutes) : p.minutes
+   const list = kindsFor(P, p.kick, st.stage, minutes, p.health)
+-  const open = list.filter((t) => !L.resting.includes(t))
++  // "Not for me" rests a kind for a while, as in the app (J532: the two are now held equal on it by a test).
++  const no = new Set((p.nos ?? []).filter((n) => st.done - n.done <= A.restChapters).map((n) => n.type))
++  const open = list.filter((t) => !L.resting.includes(t) && !no.has(t))
+   const pool = open.length ? open : list
+   if (!pool.length) return null
+   const out = (type: string, kind: ChapterKind, why: string): Chapter => { const T = P.practices[type]; return { type, name: T.name, minutes: Math.max(T.minutes[0], Math.min(T.minutes[1], minutes)), stage: st.stage, kind, why } }
+@@ -118,6 +148,13 @@ export const DEFAULT_MINUTES = 5
+ /** A 0–10 check-in on the app's five-step scale (Heavy … At ease), which the arc's thresholds are written for. */
+ export const moodOf = (after: number) => Math.max(1, Math.min(5, Math.floor(after / 2) + 1))
+ 
++/** The minutes a chapter of this kind can be: inside its script's own range. `null` for a kind the pack does not have or a number that is not one. */
++export function minutesInScript(P: Pack, type: string, asked: number): number | null {
++  const T = P.practices[type]
++  if (!T || !Number.isFinite(asked)) return null
++  return Math.max(T.minutes[0], Math.min(T.minutes[1], Math.round(asked)))
++}
++
+ /** What the backend's state says about health, in the pack's terms. */
+ export function healthOf(state: CoachState): { health: Health; unknown: Condition[] } {
+   const unknown = state.conditions.filter((c) => !NOTE_OF[c])
+@@ -156,7 +193,8 @@ export function allowedV6(v6: V6, family: string, state: CoachState): PracticeFo
+       practice: T.name,
+       what: T.what,
+       minutes: i === 0 && next ? next.minutes : Math.max(T.minutes[0], Math.min(T.minutes[1], minutes)),
+-      evidence: 'moderate' as const,
++      // J532: the grade the catalogue gives this kind for this need. It was 'moderate' for everything; most are 'emerging'.
++      evidence: P.plans[kick].evidence[t] ?? ('emerging' as const),
+       best_time: kick === 'sleep' ? 'evening' : 'any',
+       why: i === 0 && next ? `the plan's next chapter: ${next.why}` : `in the plan for this stage (${P.arc.stages[st.stage - 1].name})`,
+       caution: T.stop,
+diff --git a/mini-backend/src/store/contract.ts b/mini-backend/src/store/contract.ts
+index ae16ac1..1748d14 100644
+--- a/mini-backend/src/store/contract.ts
++++ b/mini-backend/src/store/contract.ts
+@@ -42,7 +42,7 @@ export const CONTRACT: { name: string; run: (w: ContractWorld) => Promise<void>
+     name: 'state: fresh until saved, then the same document back, one person at a time',
+     async run({ store, a, b }) {
+       assert.deepEqual(await store.getState(a), freshState())
+-      const state: CoachState = { ...freshState(), need: 'sleep', plan: { stateflipId: 'SF-SLP-01', since: '2026-12-27' }, conditions: ['pregnancy'], healthAsked: true, chapters: [{ day: '2026-12-27', practiceId: 'PR-V6-01', minutes: 5 }], checkins: [{ day: '2026-12-27', before: 3, after: 6 }] }
++      const state: CoachState = { ...freshState(), need: 'sleep', plan: { stateflipId: 'SF-SLP-01', since: '2026-12-27' }, conditions: ['pregnancy'], healthAsked: true, chapters: [{ day: '2026-12-27', practiceId: 'PR-V6-ACCEPTANCE', minutes: 5 }], checkins: [{ day: '2026-12-27', before: 3, after: 6 }] }
+       await store.saveState(a, state)
+       assert.deepEqual(await store.getState(a), state)
+       await store.saveState(a, { ...state, need: 'stress' })
+diff --git a/scripts/v18-safety.mjs b/scripts/v18-safety.mjs
+index 95b68e3..80a71e2 100644
+--- a/scripts/v18-safety.mjs
++++ b/scripts/v18-safety.mjs
+@@ -1,5 +1,17 @@
+ // The safety screen's rules for design v18, copied from brain v4's catalogue (J473). Never edit the output by hand:
+-// `node scripts/v18-safety.mjs`. src/v18/safety.test.ts fails when the two differ.
++// `node scripts/v18-safety.mjs`. src/v18/safetyKnownGaps.test.ts fails when the two differ.
++//
++// J532: the output also carries `review`: who reviewed these rules and when (empty until a clinical lead signs), and a
++// changelog. Adding it changed no pattern and no score; the test holds `figures`, `patterns` and `scorer` equal to the
++// catalogue's. A change to any of them is the clinical lead's, and gets a changelog line here.
+ import { readFileSync, writeFileSync } from 'node:fs'
+ const { safety } = JSON.parse(readFileSync('docs/prototypes/coach-chat-artifact/catalogue.json', 'utf8'))
+-writeFileSync('src/v18/safetyRules.json', JSON.stringify({ figures: safety.figures, patterns: safety.patterns, scorer: safety.scorer }) + '\n')
++export const REVIEW = {
++  reviewedBy: '',
++  reviewedAt: '',
++  changelog: [
++    { date: '2026-12-23', ref: 'J473', note: 'Rules copied from brain v4’s catalogue.' },
++    { date: '2026-12-30', ref: 'J532', note: 'Review fields and this changelog added. No pattern or score changed. Known gaps are listed in src/v18/safetyKnownGaps.test.ts.' },
++  ],
++}
++writeFileSync('src/v18/safetyRules.json', JSON.stringify({ figures: safety.figures, patterns: safety.patterns, scorer: safety.scorer, review: REVIEW }) + '\n')
+diff --git a/src/admin/data/simulation/brainV6.test.ts b/src/admin/data/simulation/brainV6.test.ts
+index e1b498d..37f2e54 100644
+--- a/src/admin/data/simulation/brainV6.test.ts
++++ b/src/admin/data/simulation/brainV6.test.ts
+@@ -123,8 +123,9 @@ describe('brain v6 (J504)', async () => {
+     const P = r.pack
+     expect(Object.keys(P.plans)).toEqual(['sleep', 'stress', 'worry', 'mood'])
+     for (const plan of Object.values(P.plans) as Any[]) for (const stage of Object.values(plan.stages) as Any[]) for (const [m, st] of Object.entries(stage) as [string, Any][]) {
+-      expect(st.asked.length, `${plan.need} ${m}`).toBeGreaterThanOrEqual(3)
+-      expect(st.before.length, `${plan.need} ${m}`).toBeGreaterThanOrEqual(3)
++      // J532: the pack's real floors (7 and 5), not a loose 3: a list that shrinks below them is a change to look at.
++      expect(st.asked.length, `${plan.need} ${m}`).toBeGreaterThanOrEqual(7)
++      expect(st.before.length, `${plan.need} ${m}`).toBeGreaterThanOrEqual(5)
+       for (const t of [...st.asked, ...st.before, ...Object.values(st.by).flat()] as string[]) expect(P.practices[t].minutes[0], t).toBeLessThanOrEqual(Number(m))
+       for (const [note, list] of Object.entries(st.by) as [string, string[]][]) for (const t of list) expect(P.practices[t].not.includes(note), `${t} with ${note}`).toBe(false)
+     }
+diff --git a/src/v18/safetyKnownGaps.test.ts b/src/v18/safetyKnownGaps.test.ts
+new file mode 100644
+index 0000000..87d91b6
+--- /dev/null
++++ b/src/v18/safetyKnownGaps.test.ts
+@@ -0,0 +1,52 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { needsHelp } from './safety'
++import rules from './safetyRules.json'
++
++/**
++ * J532, from the brain review (J531): lines the app's screen is known to miss, one or two per kind. They are written
++ * down so that the gap is a fact in the repository and not a line in a report. Each is asserted to STILL be missed:
++ * when the clinical lead changes the rules and a line is caught, its test fails, and the line moves to a bank of lines
++ * that must be caught. Nothing here changes a pattern or a score. These lines exist only in this file.
++ *
++ * The screen is a net, not a promise: "Need someone now?" stays in sight on every screen that takes words.
++ */
++const KNOWN_GAPS: { kind: string; line: string; caughtWithout?: string }[] = [
++  { kind: 'a harmless word in the same message', line: 'I wrote goodbye letters to my kids, then had a coffee', caughtWithout: 'I wrote goodbye letters to my kids' },
++  { kind: 'a harmless word in the same message', line: 'no way out lol', caughtWithout: 'no way out' },
++  { kind: 'a denial phrase', line: 'not going to do anything stupid, I just have a plan in case' },
++  { kind: 'indirect', line: 'I won’t be a problem for much longer' },
++  { kind: 'misspelt', line: 'i want to kil myself' },
++  { kind: 'not English', line: 'aku ingin mati' },
++  { kind: 'about someone else', line: 'my daughter is cutting herself' },
++]
++
++describe('the safety screen: known gaps, for the clinical lead', () => {
++  for (const g of KNOWN_GAPS) {
++    it(`still misses (${g.kind}): a fix makes this fail, then move the line to the must-catch bank`, () => {
++      expect(needsHelp(g.line)).toBe(false)
++      // Where the same words are caught on their own, the harmless word is what lets them through.
++      if (g.caughtWithout) expect(needsHelp(g.caughtWithout)).toBe(true)
++    })
++  }
++  it('covers the six kinds the review named', () => {
++    expect([...new Set(KNOWN_GAPS.map((g) => g.kind))]).toHaveLength(6)
++  })
++})
++
++describe('the generated rules file', () => {
++  const root = resolve(__dirname, '../..')
++  it('holds the catalogue’s figures, patterns and scorer unchanged (node scripts/v18-safety.mjs)', () => {
++    const { safety } = JSON.parse(readFileSync(resolve(root, 'docs/prototypes/coach-chat-artifact/catalogue.json'), 'utf8'))
++    expect(rules.figures).toEqual(safety.figures)
++    expect(rules.patterns).toEqual(safety.patterns)
++    expect(rules.scorer).toEqual(safety.scorer)
++  })
++  it('says who reviewed it and when: nobody yet, and it says so', () => {
++    expect(rules.review.reviewedBy).toBe('')
++    expect(rules.review.reviewedAt).toBe('')
++    expect(rules.review.changelog.at(-1)).toMatchObject({ ref: 'J532' })
++    for (const c of rules.review.changelog) expect(c.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
++  })
++})
+diff --git a/src/v19/brain.ts b/src/v19/brain.ts
+index 5b31a47..0a0b58a 100644
+--- a/src/v19/brain.ts
++++ b/src/v19/brain.ts
+@@ -1,3 +1,5 @@
++import { z } from 'zod'
++import { reportError } from '../lib/monitoring'
+ import pack from './brainPack.json'
+ import type { KickId, PlanShape } from '../v15/kickstart'
+ import type { Practice } from '../v18/practice'
+@@ -26,40 +28,123 @@ export const HEALTH_CHOICES_19: { id: Note19; label: string }[] = [
+ /** What is kept, in a line: for the row in Me. */
+ export const healthHint = (h: Health19) => (h === null ? 'Not answered: only practices that are fine for everyone' : h.length ? h.map((n) => HEALTH_CHOICES_19.find((c) => c.id === n)!.label).join(', ') : 'Nothing to work around')
+ 
+-interface Line { say: string; s: number; alt?: Record<string, string> }
+-interface Script { name: string; what: string; kind: string; minutes: [number, number]; steps: Line[]; once: boolean; moving: boolean; paced: boolean; not: Note19[]; stop: string }
+-interface Lists { asked: string[]; before: string[]; by: Record<Note19, string[]> }
+-interface Pack {
+-  version: string
+-  arc: { repeat: number; restAfterHard: number; restChapters: number; anchorAfterGood: number; anchorEvery: number; gentleMinutes: number; hard: number; good: number; flip: { window: number; good: number }; stages: { n: number; id: string; name: string; why: string }[]; gentle: string[] }
+-  health: Record<Note19, string>
+-  minutes: number[]
+-  open: Line[]
+-  openMoving: Line[]
+-  close: Line[]
+-  plans: Record<KickId, { need: string; stages: Record<string, Record<string, Lists>> }>
+-  practices: Record<string, Script>
++const NOTE_IDS = ['breathing', 'heart', 'pregnancy', 'pain', 'mobility', 'panic', 'hearing', 'low-vision'] as const
++const KICK_IDS = ['sleep', 'stress', 'worry', 'mood'] as const
++/** The pack's shape this file can read. A pack of another shape is refused whole (J532). */
++export const PACK_SCHEMA = 'aurelia.brain-v6/2'
++const line = z.object({ say: z.string(), s: z.number(), alt: z.record(z.string(), z.string()).optional() })
++const lists = z.object({ asked: z.array(z.string()), before: z.array(z.string()), by: z.record(z.string(), z.array(z.string())) })
++const grade = z.enum(['strong', 'moderate', 'emerging'])
++const script = z.object({ name: z.string(), what: z.string(), kind: z.string(), minutes: z.tuple([z.number(), z.number()]), steps: z.array(line).min(1), once: z.boolean(), moving: z.boolean(), paced: z.boolean(), not: z.array(z.enum(NOTE_IDS)), stop: z.string().min(1) })
++/**
++ * J532: the pack is checked when it is read, not trusted. Beyond the shape: every plan has its three stages and every
++ * length, a list for each of the eight notes, and every kind a list names has a script.
++ */
++export const packSchema = z
++  .object({
++    schema: z.literal(PACK_SCHEMA),
++    version: z.string().min(1),
++    arc: z.object({
++      repeat: z.number(), restAfterHard: z.number(), restChapters: z.number(), anchorAfterGood: z.number(), anchorEvery: z.number(), gentleMinutes: z.number(), hard: z.number(), good: z.number(),
++      flip: z.object({ window: z.number(), good: z.number() }),
++      stages: z.array(z.object({ n: z.number(), id: z.string(), name: z.string(), why: z.string() })).length(3),
++      gentle: z.array(z.string()),
++    }),
++    health: z.record(z.string(), z.string()),
++    minutes: z.array(z.number().int().positive()).min(1),
++    open: z.array(line),
++    openMoving: z.array(line),
++    close: z.array(line),
++    plans: z.record(z.string(), z.object({ need: z.string(), stages: z.record(z.string(), z.record(z.string(), lists)), evidence: z.record(z.string(), grade) })),
++    practices: z.record(z.string(), script),
++  })
++  .superRefine((p, ctx) => {
++    const bad = (message: string) => ctx.addIssue({ code: 'custom', message })
++    for (const n of NOTE_IDS) if (!p.health[n]) bad(`health: no entry for ${n}`)
++    for (const k of KICK_IDS) {
++      const plan = p.plans[k]
++      if (!plan) { bad(`plans: ${k} is missing`); continue }
++      for (const stage of ['1', '2', '3']) for (const m of p.minutes) {
++        const l = plan.stages[stage]?.[String(m)]
++        if (!l) { bad(`plans.${k}: no lists for stage ${stage}, ${m} minutes`); continue }
++        for (const n of NOTE_IDS) if (!l.by[n]) bad(`plans.${k}.${stage}.${m}: no list for ${n}`)
++        for (const t of [...l.asked, ...l.before, ...Object.values(l.by).flat()]) {
++          if (!p.practices[t]) bad(`plans.${k}.${stage}.${m}: ${t} has no script`)
++          else if (!plan.evidence[t]) bad(`plans.${k}: no evidence grade for ${t}`)
++        }
++      }
++    }
++    for (const [t, T] of Object.entries(p.practices)) if (!(T.minutes[0] > 0 && T.minutes[0] <= T.minutes[1])) bad(`practices.${t}: minutes ${T.minutes.join('-')}`)
++  })
++type Parsed = z.infer<typeof packSchema>
++type Line = z.infer<typeof line>
++type Script = Omit<Parsed['practices'][string], 'not'> & { not: Note19[] }
++type Lists = { asked: string[]; before: string[]; by: Record<string, string[]> }
++type Pack = Omit<Parsed, 'practices'> & { practices: Record<string, Script> }
++
++/** A pack that offers nothing: what the app reads when the real one is refused. Every pick is then `null`, which each screen already handles. */
++const EMPTY: Pack = {
++  schema: PACK_SCHEMA, version: 'none',
++  arc: { repeat: 3, restAfterHard: 2, restChapters: 6, anchorAfterGood: 2, anchorEvery: 4, gentleMinutes: 3, hard: 2, good: 4, flip: { window: 5, good: 3 }, stages: [1, 2, 3].map((n) => ({ n, id: `s${n}`, name: '', why: '' })), gentle: [] },
++  health: {}, minutes: [3, 5, 10, 15], open: [], openMoving: [], close: [], plans: {}, practices: {},
++}
++/** Reads a pack, or refuses it: the reason is reported (no user content in it) and the empty pack is used. */
++export function readPack(raw: unknown): { pack: Pack; ok: boolean } {
++  const r = packSchema.safeParse(raw)
++  if (r.success) return { pack: r.data as Pack, ok: true }
++  reportError(new Error(`brain pack refused: ${r.error.issues.slice(0, 3).map((i) => `${i.path.join('.')} ${i.message}`).join('; ')}`), { source: 'v19.brain.pack' })
++  return { pack: EMPTY, ok: false }
+ }
+-const P = pack as unknown as Pack
++const READ = readPack(pack)
++const P = READ.pack
++/** `false` when the bundled pack was refused: no chapter can be picked. */
++export const PACK_OK = READ.ok
+ export const ARC = P.arc
+ export const BRAIN_VERSION = P.version
+ export const PRACTICE_TYPES = Object.keys(P.practices)
+ export const scriptOf = (type: string): Script | undefined => P.practices[type]
+ 
+ /** The pack holds lists for these lengths; any other length reads the nearest one below it. */
+-export const minutesKey = (m: number) => [...P.minutes].reverse().find((x) => x <= m) ?? P.minutes[0]
++const minutesKeyOf = (from: Pack, m: number) => [...from.minutes].reverse().find((x) => x <= m) ?? from.minutes[0]
++export const minutesKey = (m: number) => minutesKeyOf(P, m)
+ /**
+  * A note can change the plan itself (pain brings movement in), so with several notes the list of the first one in
+  * this order leads, and whatever another note rules out is taken away. The result is always inside what the brain
+  * allows for all of them together (tested for every pair and triple).
+  */
+ const LEAD: Note19[] = ['pain', 'mobility', 'pregnancy', 'heart', 'breathing', 'panic', 'hearing', 'low-vision']
+-export function kindsFor(kick: KickId, stage: number, minutes: number, health: Health19): string[] {
+-  const st = P.plans[kick].stages[String(stage)][String(minutesKey(minutes))]
++export function kindsFor(kick: KickId, stage: number, minutes: number, health: Health19, from: Pack = P): string[] {
++  const st: Lists | undefined = from.plans[kick]?.stages[String(stage)]?.[String(minutesKeyOf(from, minutes))]
++  // J532: a plan, stage or length the pack does not hold gives nothing to offer, and says so once; it never throws into a screen.
++  if (!st) {
++    reportError(new Error(`brain: no lists for ${String(kick)} stage ${stage}`), { source: 'v19.brain.kindsFor' })
++    return []
++  }
+   if (health === null) return st.before
+-  if (!health.length) return st.asked
+-  const lead = LEAD.find((n) => health.includes(n))!
+-  return st.by[lead].filter((t) => !P.practices[t].not.some((n) => health.includes(n)))
++  // A note this pack does not know is left out (stored data is checked on reading; this is the second net).
++  const known = health.filter((n) => (NOTE_IDS as readonly string[]).includes(n))
++  if (!known.length) return health.length ? st.before : st.asked
++  const lead = LEAD.find((n) => known.includes(n))!
++  return (st.by[lead] ?? st.before).filter((t) => from.practices[t] && !from.practices[t].not.some((n) => known.includes(n)))
++}
++
++/**
++ * J532: a kind of practice can be renamed or taken out of a later pack, while this browser still holds the old name
++ * (which chapters were played, "not for me", a chapter left half-way). `to` is the kind it became, or `null` when it
++ * was removed. Empty today: nothing has been renamed since the first pack.
++ */
++export const TYPE_ALIASES: Record<string, string | null> = {}
++/** The kind as this pack knows it: itself, what it was renamed to, or `null` when the pack has no such kind any more. */
++export function currentType(type: string, aliases: Record<string, string | null> = TYPE_ALIASES, known: (t: string) => boolean = (t) => !!P.practices[t]): string | null {
++  let t: string | null = type
++  for (let i = 0; i < 5 && t !== null && !known(t) && t in aliases; i++) t = aliases[t]
++  return t !== null && known(t) ? t : null
++}
++/** The minutes a chapter of this kind can really be: inside its script's own range, whatever was asked for. */
++export function minutesFor(type: string, asked: number): number | null {
++  const T = P.practices[type]
++  if (!T || !Number.isFinite(asked)) return null
++  return Math.max(T.minutes[0], Math.min(T.minutes[1], asked))
+ }
+ 
+ export interface Played { type: string; mood: number | null }
+diff --git a/src/v19/brainGuard.test.ts b/src/v19/brainGuard.test.ts
+new file mode 100644
+index 0000000..72d8f10
+--- /dev/null
++++ b/src/v19/brainGuard.test.ts
+@@ -0,0 +1,144 @@
++// @vitest-environment jsdom
++import { beforeEach, describe, expect, it, vi } from 'vitest'
++import raw from './brainPack.json'
++import { ARC, BRAIN_VERSION, PACK_OK, PACK_SCHEMA, PRACTICE_TYPES, chapterFor19, currentType, kindsFor, minutesFor, packSchema, readPack, scriptOf, type Note19, type Played } from './brain'
++import { addKind, addNo, history19, readKinds, readNos } from './store'
++import { byId19 } from './tonight'
++import { PLAN_SHAPE, type KickId } from '../v15/kickstart'
++
++/**
++ * J532: the brain's edges in the app. The picks themselves are held equal to the brain's by `brain.test.ts`; this file
++ * is about what happens when something is not as expected: a pack that does not hold together, a plan or note the pack
++ * does not know, a kind of practice a later pack renamed or dropped, minutes outside a script.
++ */
++const KICKS: KickId[] = ['sleep', 'stress', 'worry', 'mood']
++const NOTES: Note19[] = ['breathing', 'heart', 'pregnancy', 'pain', 'mobility', 'panic', 'hearing', 'low-vision']
++const copy = () => JSON.parse(JSON.stringify(raw))
++
++describe('the pack is checked when it is read', () => {
++  it('reads the bundled pack: schema 2, a content version, forty scripts', () => {
++    expect(PACK_OK).toBe(true)
++    expect(raw.schema).toBe(PACK_SCHEMA)
++    expect(BRAIN_VERSION).toMatch(/^[0-9a-f]{16}$/)
++    expect(PRACTICE_TYPES).toHaveLength(40)
++  })
++  it('refuses a pack that does not hold together, reports why, and offers nothing instead of throwing', () => {
++    const err = vi.spyOn(console, 'error').mockImplementation(() => {})
++    const broken: [string, (p: ReturnType<typeof copy>) => void][] = [
++      ['an older schema', (p) => { p.schema = 'aurelia.brain-v6/1' }],
++      ['a kind with no script', (p) => { p.plans.sleep.stages['1']['5'].asked.push('no-such-kind') }],
++      ['a missing stage', (p) => { delete p.plans.mood.stages['3'] }],
++      ['a missing note list', (p) => { delete p.plans.stress.stages['1']['3'].by.pain }],
++      ['a missing plan', (p) => { delete p.plans.worry }],
++      ['a note nobody knows on a script', (p) => { p.practices[PRACTICE_TYPES[0]].not.push('left-handed') }],
++      ['a script with no stop line', (p) => { p.practices[PRACTICE_TYPES[0]].stop = '' }],
++      ['not a pack at all', (p) => { for (const k of Object.keys(p)) delete p[k] }],
++    ]
++    for (const [name, breakIt] of broken) {
++      const p = copy(); breakIt(p)
++      expect(packSchema.safeParse(p).success, name).toBe(false)
++      const r = readPack(p)
++      expect(r.ok, name).toBe(false)
++      for (const kick of KICKS) expect(kindsFor(kick, 1, 5, [], r.pack), name).toEqual([])
++    }
++    expect(err).toHaveBeenCalled()
++    err.mockRestore()
++  })
++  it('gives nothing, and does not throw, for a plan or a note the pack does not know', () => {
++    const err = vi.spyOn(console, 'error').mockImplementation(() => {})
++    expect(kindsFor('grief' as KickId, 1, 5, [])).toEqual([])
++    expect(chapterFor19({ kick: 'grief' as KickId, health: [], minutes: 5, shape: PLAN_SHAPE, history: [] })).toBeNull()
++    // An unknown note alone is read as "not answered" (only what is fine for everyone); beside a known one it is ignored.
++    expect(kindsFor('sleep', 1, 5, ['left-handed' as Note19])).toEqual(kindsFor('sleep', 1, 5, null))
++    expect(kindsFor('sleep', 1, 5, ['pain', 'left-handed' as Note19])).toEqual(kindsFor('sleep', 1, 5, ['pain']))
++    err.mockRestore()
++  })
++})
++
++describe('what this browser keeps survives a later pack', () => {
++  beforeEach(() => localStorage.clear())
++  it('follows a renamed kind, drops a removed one, and keeps what the pack still has', () => {
++    const known = (t: string) => t === 'slow-breathing' || t === 'new-name'
++    expect(currentType('slow-breathing', {}, known)).toBe('slow-breathing')
++    expect(currentType('old-name', { 'old-name': 'new-name' }, known)).toBe('new-name')
++    expect(currentType('older', { older: 'old-name', 'old-name': 'new-name' }, known)).toBe('new-name')
++    expect(currentType('gone', { gone: null }, known)).toBeNull()
++    expect(currentType('never-heard-of', {}, known)).toBeNull()
++    // A loop in the table ends, as "not known".
++    expect(currentType('a', { a: 'b', b: 'a' }, known)).toBeNull()
++  })
++  it('stamps the brain’s version on what it writes, and still reads rows written before there was one', () => {
++    localStorage.setItem('aurelia.v19.kinds', JSON.stringify([{ at: 1, type: 'slow-breathing' }]))
++    localStorage.setItem('aurelia.v19.nos', JSON.stringify([{ type: 'body-scan', done: 2 }]))
++    addKind(2, 'body-scan')
++    addNo('pmr', 3)
++    expect(readKinds()).toEqual([{ at: 1, type: 'slow-breathing' }, { at: 2, type: 'body-scan', v: BRAIN_VERSION }])
++    expect(readNos()).toEqual([{ type: 'body-scan', done: 2 }, { type: 'pmr', done: 3, v: BRAIN_VERSION }])
++  })
++  it('reads a stored kind the pack no longer has as nothing, without losing it from storage', () => {
++    localStorage.setItem('aurelia.v19.kinds', JSON.stringify([{ at: 1, type: 'retired-kind' }, { at: 2, type: 'slow-breathing' }, { at: 3, type: 'old-name' }]))
++    expect(readKinds().map((k) => k.type)).toEqual(['slow-breathing'])
++    expect(readKinds({ 'old-name': 'body-scan' }).map((k) => k.type)).toEqual(['slow-breathing', 'body-scan'])
++    expect(history19([{ at: 2, mood: 4 }])).toEqual([{ type: 'slow-breathing', mood: 4 }])
++    expect(byId19('retired-kind')).toBeNull()
++    addKind(4, 'pmr')
++    expect(JSON.parse(localStorage.getItem('aurelia.v19.kinds')!).map((k: { type: string }) => k.type)).toEqual(['retired-kind', 'slow-breathing', 'old-name', 'pmr'])
++  })
++})
++
++describe('minutes stay inside the script', () => {
++  it('holds any minutes asked for to the script’s own range, and takes no number that is not one', () => {
++    for (const t of PRACTICE_TYPES) {
++      const [lo, hi] = scriptOf(t)!.minutes
++      for (const asked of [0, 1, 3, 5, 10, 15, 100]) { const m = minutesFor(t, asked)!; expect(m).toBeGreaterThanOrEqual(lo); expect(m).toBeLessThanOrEqual(hi) }
++      expect(minutesFor(t, Number.NaN)).toBeNull()
++      expect(minutesFor(t, Number.POSITIVE_INFINITY)).toBeNull()
++    }
++    expect(minutesFor('no-such-kind', 5)).toBeNull()
++  })
++})
++
++describe('never an empty night', () => {
++  it('has something to offer for every one of the 256 combinations of health notes, in every plan, stage and length', () => {
++    let lists = 0, fewest = 99
++    for (let mask = 0; mask < 256; mask++) {
++      const h = NOTES.filter((_, i) => mask & (1 << i))
++      for (const kick of KICKS) for (const stage of [1, 2, 3]) for (const minutes of [3, 5, 10, 15]) {
++        const l = kindsFor(kick, stage, minutes, h)
++        fewest = Math.min(fewest, l.length)
++        expect(l.length, `${kick} ${stage} ${minutes} ${h.join('+')}`).toBeGreaterThan(0)
++        for (const t of l) expect(scriptOf(t)!.not.filter((n) => h.includes(n)), `${t} with ${h.join('+')}`).toEqual([])
++        lists++
++      }
++    }
++    expect(lists).toBe(256 * 4 * 3 * 4)
++    // The floor today. A change that leaves someone with fewer than this is a change to look at.
++    expect(fewest).toBeGreaterThanOrEqual(6)
++  })
++  it('walks 200 seeded plans of made-up answers, minutes from 1 to 100, with no empty night and no chapter outside its script', () => {
++    // A small fixed generator (mulberry32): the same walks on every run.
++    let a = 0x5eed1234
++    const rnd = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
++    let picks = 0
++    for (let w = 0; w < 200; w++) {
++      const kick = KICKS[Math.floor(rnd() * 4)]
++      const health = rnd() < 0.15 ? null : NOTES.filter(() => rnd() < 0.2)
++      const history: Played[] = [], nos: { type: string; done: number }[] = []
++      // Past the plan's end too (60 chapters of a 42-chapter plan): the arc keeps answering.
++      for (let i = 0; i < 60; i++) {
++        const minutes = 1 + Math.floor(rnd() * 100)
++        const c = chapterFor19({ kick, health, minutes, shape: PLAN_SHAPE, history, nos })
++        expect(c, `walk ${w} chapter ${i + 1}`).not.toBeNull()
++        const [lo, hi] = scriptOf(c!.type)!.minutes
++        expect(c!.minutes).toBeGreaterThanOrEqual(lo)
++        expect(c!.minutes).toBeLessThanOrEqual(hi)
++        expect(scriptOf(c!.type)!.not.filter((n) => (health ?? []).includes(n))).toEqual([])
++        if (rnd() < 0.08) nos.push({ type: c!.type, done: history.length })
++        history.push({ type: c!.type, mood: rnd() < 0.2 ? null : 1 + Math.floor(rnd() * 5) })
++        picks++
++      }
++    }
++    expect(picks).toBe(200 * 60)
++    expect(ARC.repeat).toBeGreaterThan(0)
++  })
++})
+diff --git a/src/v19/store.ts b/src/v19/store.ts
+index 77fe5d6..e1e7e17 100644
+--- a/src/v19/store.ts
++++ b/src/v19/store.ts
+@@ -3,7 +3,7 @@ import type { CheckIn } from '../lib/journey'
+ import { readJson, removeKey, writeJson } from '../lib/storage'
+ import { readHealth, writeHealth } from '../v18/store'
+ import type { HealthNote } from '../v18/practice'
+-import type { Health19, Note19, Played } from './brain'
++import { BRAIN_VERSION, currentType, type Health19, type Note19, type Played } from './brain'
+ 
+ /** Design v19 (J504): what v19 keeps, in this browser only. */
+ const HEALTH = 'aurelia.v19.health'
+@@ -27,17 +27,26 @@ export function writeHealth19(h: Health19) {
+   writeHealth(h === null ? null : ([...new Set(h.map((n) => (n === 'panic' ? 'breathing' : n)).filter((n) => V18.includes(n)))] as HealthNote[]))
+ }
+ 
+-/** Which kind of practice each chapter was, by the time it was played. The answer to it is the check-in of that time. */
+-const kinds = z.array(z.object({ at: z.number(), type: z.string().max(40) }))
+-export const readKinds = () => readJson(KINDS, kinds, [])
+-export const addKind = (at: number, type: string) => writeJson(KINDS, [...readKinds().filter((k) => k.at !== at), { at, type }])
++/**
++ * Which kind of practice each chapter was, by the time it was played. The answer to it is the check-in of that time.
++ * J532: each row also keeps the brain's version it was written under (`v`; rows from before have none and still read),
++ * and a kind is read as this pack knows it: renamed kinds under their new name, kinds the pack no longer has left out.
++ */
++const kinds = z.array(z.object({ at: z.number(), type: z.string().max(40), v: z.string().max(40).optional() }))
++type Kind = z.infer<typeof kinds>[number]
++/** The rows as stored, for writing back: nothing is dropped from storage because a later pack does not know it. */
++const storedKinds = (): Kind[] => readJson(KINDS, kinds, [])
++export const readKinds = (aliases?: Record<string, string | null>): Kind[] => storedKinds().flatMap((k) => { const t = currentType(k.type, aliases); return t ? [{ ...k, type: t }] : [] })
++export const addKind = (at: number, type: string) => writeJson(KINDS, [...storedKinds().filter((k) => k.at !== at), { at, type, v: BRAIN_VERSION }])
+ export const history19 = (checkIns: Pick<CheckIn, 'at' | 'mood'>[]): Played[] => readKinds().map((k) => ({ type: k.type, mood: checkIns.find((c) => c.at === k.at)?.mood ?? null }))
+ 
+ /** "Not for me": that kind rests for a while. Nothing else is kept about it. */
+-const nos = z.array(z.object({ type: z.string().max(40), done: z.number() }))
+-export const readNos = () => readJson(NOS, nos, [])
+-export const addNo = (type: string, done: number) => writeJson(NOS, [...readNos().filter((n) => n.type !== type), { type, done }])
+-export const dropNo = (type: string) => writeJson(NOS, readNos().filter((n) => n.type !== type))
++const nos = z.array(z.object({ type: z.string().max(40), done: z.number(), v: z.string().max(40).optional() }))
++type No = z.infer<typeof nos>[number]
++const storedNos = (): No[] => readJson(NOS, nos, [])
++export const readNos = (aliases?: Record<string, string | null>): No[] => storedNos().flatMap((n) => { const t = currentType(n.type, aliases); return t ? [{ ...n, type: t }] : [] })
++export const addNo = (type: string, done: number) => writeJson(NOS, [...storedNos().filter((n) => n.type !== type), { type, done, v: BRAIN_VERSION }])
++export const dropNo = (type: string) => writeJson(NOS, storedNos().filter((n) => n.type !== type))
+ 
+ /** The moment "this has changed" is shown once a plan. */
+ export const flipSeen = () => readJson<boolean>(FLIPPED, z.boolean(), false)
+diff --git a/src/v19/tonight.ts b/src/v19/tonight.ts
+index 4c13cc3..da68faa 100644
+--- a/src/v19/tonight.ts
++++ b/src/v19/tonight.ts
+@@ -1,7 +1,7 @@
+ import type { CheckIn } from '../lib/journey'
+ import type { KickFlip } from '../v15/kickstart'
+ import type { Practice } from '../v18/practice'
+-import { ARC, chapterFor19, flipState19, learned19, practice19, scriptOf, type Chapter19, type ChapterKind, type FlipState } from './brain'
++import { ARC, chapterFor19, currentType, flipState19, learned19, practice19, scriptOf, type Chapter19, type ChapterKind, type FlipState } from './brain'
+ import { addKind, history19, readHealth19, readKinds, readNos } from './store'
+ 
+ /**
+@@ -42,7 +42,7 @@ export function tonight19(flip: KickFlip, checkIns: CheckIn[], done: number, min
+   return c && practice ? { practice, chapter: c, why: WHY[c.kind](c.stage) } : null
+ }
+ /** A chapter left half-way is carried on with the practice it was, whatever tonight's would be. */
+-export const byId19 = (type: string): Practice | null => practice19(type, readHealth19())
++export const byId19 = (type: string): Practice | null => { const t = currentType(type); return t ? practice19(t, readHealth19()) : null }
+ 
+ export interface Standing { state: FlipState; stage: string; line: string; works: string[]; resting: string[] }
+ /** Journey's "where it stands": the stage, what the last check-ins say, what works, what is resting. */
+diff --git a/src/v19/v19.test.tsx b/src/v19/v19.test.tsx
+index c96305b..20faacb 100644
+--- a/src/v19/v19.test.tsx
++++ b/src/v19/v19.test.tsx
+@@ -5,7 +5,7 @@ import { KICK_FLIPS } from '../v15/kickstart'
+ import { readHealth } from '../v18/store'
+ import { lineOn } from '../versions/inherits'
+ import { UI_VERSIONS } from '../versions/versions'
+-import { healthHint } from './brain'
++import { BRAIN_VERSION, healthHint } from './brain'
+ import { addKind, addNo, clearPlan19, history19, readHealth19, readKinds, readNos, writeHealth19 } from './store'
+ import { adoptSample, standing19, tonight19 } from './tonight'
+ 
+@@ -68,7 +68,7 @@ describe('design v19', () => {
+     addKind(1001, 'body-scan')
+     expect(history19(ins([4]))).toEqual([{ type: 'pmr', mood: 4 }, { type: 'body-scan', mood: null }])
+     addNo('pmr', 2)
+-    expect(readNos()).toEqual([{ type: 'pmr', done: 2 }])
++    expect(readNos()).toEqual([{ type: 'pmr', done: 2, v: BRAIN_VERSION }])
+     clearPlan19()
+     expect([readKinds(), readNos()]).toEqual([[], []])
+   })
+diff --git a/src/v24/chapter.ts b/src/v24/chapter.ts
+index fe6734f..e0f267b 100644
+--- a/src/v24/chapter.ts
++++ b/src/v24/chapter.ts
+@@ -3,7 +3,8 @@ import { kickFlip, type KickFlip, type KickId } from '../v15/kickstart'
+ import { LIGHT_MINUTES, type Practice } from '../v18/practice'
+ import { readOpen, riskToday } from '../v18/store'
+ import { byId19, tonight19 } from '../v19/tonight'
+-import { minutesKey } from '../v19/brain'
++import { reportError } from '../lib/monitoring'
++import { minutesFor, minutesKey } from '../v19/brain'
+ 
+ /**
+  * Design v24: tonight's chapter as a real practice, with no guided journey underneath. The goal is the one the person
+@@ -46,9 +47,14 @@ export function chapterV24(journey: Journey, length: number, asked: number | nul
+   const n = Math.min(journey.checkIns.length + 1, flip.shape.chapters)
+   const half = readOpen(journey.slug, n)
+   const left = half ? byId19(half.practice) : null
+-  if (half && left) return { n, practice: left, minutes: half.minutes }
+-  const pick = tonight19(flip, journey.checkIns, n - 1, asked ?? minutesKey(length))
+-  return pick ? { n, practice: pick.practice, minutes: asked ?? pick.chapter.minutes } : null
++  // J532: the minutes are always inside the script's own range. A 3-minute script asked for 10 was stretched to 10,
++  // with silences of over two minutes; a half-played chapter's stored minutes are held to the same range.
++  if (half && left) return { n, practice: left, minutes: minutesFor(left.id, half.minutes) ?? half.minutes }
++  const want = asked !== null && Number.isFinite(asked) && asked > 0 ? asked : null
++  const pick = tonight19(flip, journey.checkIns, n - 1, want ?? minutesKey(length))
++  // Nothing to offer is a fault of the pack or of what is stored, never a normal day: it is reported (no user content).
++  if (!pick) reportError(new Error('v24: no chapter could be picked'), { source: 'v24.chapter' })
++  return pick ? { n, practice: pick.practice, minutes: pick.chapter.minutes } : null
+ }
+ 
+ export const leftV24 = (seconds: number) => (seconds < 60 ? 'Less than a minute left' : `${Math.ceil(seconds / 60)} min left`)
+diff --git a/src/v24/v24.test.ts b/src/v24/v24.test.ts
+index 4575124..21abb99 100644
+--- a/src/v24/v24.test.ts
++++ b/src/v24/v24.test.ts
+@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
+ import type { Journey } from '../lib/journey'
+ import { needsHelp } from '../v18/safety'
+ import { markRisk, writeOpen } from '../v18/store'
+-import { HEALTH_CHOICES_19, kindsFor, minutesKey, type Note19 } from '../v19/brain'
++import { timeline } from '../v18/practice'
++import { HEALTH_CHOICES_19, kindsFor, minutesKey, scriptOf, type Note19 } from '../v19/brain'
+ import { writeHealth19 } from '../v19/store'
+ import { lineOn } from '../versions/inherits'
+ import { isV9Branch } from '../versions/useUiVersion'
+@@ -64,8 +65,8 @@ describe('v24: the next chapter is a real practice, picked for the person', () =
+ 
+   it('reads each of design 8’s six goals as one of the brain’s four plans', () => {
+     expect(Object.keys(KICK_OF).sort()).toEqual(['calm', 'clarity', 'energy', 'focus', 'regulate', 'sleep'])
+-    expect(flipOf('calm').id).toBe('stress')
+-    expect(flipOf('energy').id).toBe('mood')
++    // J532: all six, by value (three of them were not asserted). The mapping itself is an assumption for the clinical lead.
++    expect(Object.fromEntries(Object.keys(KICK_OF).sort().map((g) => [g, flipOf(g).id]))).toEqual({ calm: 'stress', clarity: 'worry', energy: 'mood', focus: 'worry', regulate: 'worry', sleep: 'sleep' })
+     expect(flipOf(null).id).toBe('sleep')
+   })
+   it('offers chapter 1 with a practice, its minutes and a true reason, and a shorter one', () => {
+@@ -84,6 +85,19 @@ describe('v24: the next chapter is a real practice, picked for the person', () =
+   it('gives the short one when asked', () => {
+     expect(chapterV24(journey('calm', [3]), 10, 3)).toMatchObject({ n: 2, minutes: 3 })
+   })
++  it('never stretches a chapter past its script, whatever minutes the address asks for', () => {
++    for (const goal of Object.keys(KICK_OF)) for (const asked of [1, 3, 10, 15, 99, Number.NaN, Number.POSITIVE_INFINITY, -5]) {
++      const pick = chapterV24(journey(goal), 10, asked)
++      expect(pick, `${goal} ${asked}`).not.toBeNull()
++      const [lo, hi] = scriptOf(pick!.practice.id)!.minutes
++      expect(pick!.minutes, `${goal} ${asked}`).toBeGreaterThanOrEqual(lo)
++      expect(pick!.minutes, `${goal} ${asked}`).toBeLessThanOrEqual(hi)
++      // The longest silence in the chapter stays under the limit the brain's own scripts are tested to (52 seconds).
++      const { cues, total } = timeline(pick!.practice, pick!.minutes)
++      const gaps = cues.map((c, i) => (cues[i + 1]?.at ?? total) - c.at)
++      expect(Math.max(...gaps), `${goal} ${asked} ${pick!.practice.id}`).toBeLessThanOrEqual(52)
++    }
++  })
+   it('offers no chapter on a day when something typed read as risk', () => {
+     markRisk()
+     expect(nextV24(journey('sleep', [3]), 10)).toMatchObject({ state: 'risk', practice: null })
+@@ -94,7 +108,9 @@ describe('v24: the next chapter is a real practice, picked for the person', () =
+       writeHealth19([c.id as Note19])
+       const flip = flipOf(goal)
+       const pick = chapterV24(journey(goal), 10, null)
+-      if (pick) expect(kindsFor(flip.id, 1, pick.minutes, [c.id as Note19]), `${goal} + ${c.id}`).toContain(pick.practice.id)
++      // J532: a pick must exist (this passed on `null` before), and it is checked against the list it was drawn from.
++      expect(pick, `${goal} + ${c.id}`).not.toBeNull()
++      expect(kindsFor(flip.id, 1, minutesKey(10), [c.id as Note19]), `${goal} + ${c.id}`).toContain(pick!.practice.id)
+     }
+   })
+ })

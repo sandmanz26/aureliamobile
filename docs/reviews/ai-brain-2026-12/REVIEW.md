@@ -24,6 +24,8 @@ guard and a thin source: for an audiobook it holds about 5% of the words needed 
 | After a crisis hit | the help page, and no chapter that day | read |
 | Tests | 17 (app and generator) and 24 (backend) pass | run |
 
+> **30 December, J532:** the engineering points E1 to E11 below are fixed (E10 was not reachable). See `docs/requests/J532-ai-brain-engineering-fixes.md`. The safety and content points S1 to S10 are unchanged.
+
 ## What blocks real people
 
 ### Safety and content (each needs the clinical lead; an engineer may only add failing tests)
