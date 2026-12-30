@@ -9,6 +9,8 @@ import { DiscoverSearchBarV13 } from '../v13/DiscoverSearchBarV13'
 import { resolveIdentityAkpHints } from '../v13/identityAkp'
 import { useV13 } from '../v13/useV13'
 import { useV24 } from '../v24/useV24'
+import { DiscoverSwitchV24 } from '../v24/DiscoverSwitchV24'
+import { readLayout, writeLayout, type DiscoverLayout } from '../v24/discoverLab'
 import { useV23 } from '../v23/useV23'
 import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
 import { Link } from 'react-router-dom'
@@ -52,6 +54,8 @@ const LIVE_DOTS: readonly [number, number][] = [
 // v12 round six/seven: the composer that docks above the tab bar as the page scrolls, and the editorial Discover surface (lazy, staging only).
 const ComposerV12 = lazy(() => import('../v12/ComposerV12'))
 const DiscoverV12 = lazy(() => import('../v12/DiscoverV12'))
+// v24 (J539): four other layouts of this page, for review.
+const DiscoverLabV24 = lazy(() => import('../v24/DiscoverLabV24'))
 
 /**
  * Sessions in progress. The only shelf that carries a progress bar, because it
@@ -249,6 +253,8 @@ export function ExplorePage() {
   // v23 (J522): design 8 with the film in the hero card (the poster shows both eyes).
   const v23 = useV23()
   const v24 = useV24()
+  const [layout, setLayout] = useState<DiscoverLayout>(readLayout)
+  const lab = v24 && layout !== 'now' ? layout : null
   const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20 || ui === 21 || ui === 22
   const identityHints = v13 ? resolveIdentityAkpHints() : null
 
@@ -380,6 +386,21 @@ export function ExplorePage() {
       <div aria-hidden="true" style={{ height: gap }} />
 
       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
+        {v24 && (
+          <DiscoverSwitchV24
+            value={layout}
+            onChange={(id) => {
+              writeLayout(id)
+              setLayout(id)
+            }}
+          />
+        )}
+        {lab && (
+          <Suspense fallback={<div className="min-h-[480px]" />}>
+            <DiscoverLabV24 layout={lab} />
+          </Suspense>
+        )}
+        {!lab && (<>
         {v13 && <DiscoverSearchBarV13 />}
 
         {/* Hero video banner — the one thing the app wants you to press today. */}
@@ -554,7 +575,7 @@ export function ExplorePage() {
               {CATEGORY_FILTERS.map((filter) => (
                 <Chip
                   key={filter}
-                  label={categoryLabel(filter)}
+                  label={v24 ? filter : categoryLabel(filter)}
                   active={filter === category}
                   onClick={() => setCategory(filter)}
                 />
@@ -668,6 +689,7 @@ export function ExplorePage() {
             <SessionShelf shelf="impact" inlinePreview={v13} />
           </section>
         )}
+        </>)}
       </div>
 
       {categoriesOpen && (

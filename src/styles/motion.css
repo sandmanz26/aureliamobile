@@ -873,3 +873,12 @@ button.v17-light:active .v17-light-core {
   :root[data-ui-version='24']:not([data-admin]) #root :is(.v8-cta, .bg-button-primary-background) { font-weight: 600; }
   :root[data-ui-version='24']:not([data-admin]) #root [data-v23-sentence] { font-size: var(--text-20); line-height: var(--text-20--line-height); font-weight: 400; }
 }
+
+/* J539: a row that scrolls sideways also clips up and down (overflow-x: auto makes overflow-y auto), so a card or
+   a chip that moved up on hover lost its top edge and its top corners. Inside such a row nothing moves on hover;
+   the shadow and the photo's slow zoom stay. Pointer devices only, so a phone is unchanged. */
+@media (hover: hover) {
+  :root:root .overflow-x-auto :is(.u-lift, .u-press):hover {
+    transform: none;
+  }
+}
