@@ -38,8 +38,8 @@ export function NextChapterV24({ journey, at }: { journey: Journey; at: 'progres
         <img src={photo} alt="" className="size-64 shrink-0 rounded-16 object-cover" />
         <div className="min-w-0 flex-1">
           <p className="text-style-body">Chapter {next.n} · {name}</p>
-          <p data-v24-why="" className="text-style-label-regular mt-2 text-gold-100">{carry ? leftV24(next.minutes * 60 - next.at) : [`${next.minutes} min`, next.why].filter(Boolean).join(' · ')}</p>
-          {next.n === 1 && !carry && <p data-v24-chapter-is="" className="text-style-label-regular mt-2 text-gold-100">{CHAPTER_IS}</p>}
+          <p data-v24-why="" className="text-style-body-small mt-2 text-gold-100">{carry ? leftV24(next.minutes * 60 - next.at) : [`${next.minutes} min`, next.why].filter(Boolean).join(' · ')}</p>
+          {next.n === 1 && !carry && <p data-v24-chapter-is="" className="text-style-body-small mt-2 text-gold-100">{CHAPTER_IS}</p>}
         </div>
       </div>
       <button type="button" data-v24-play="" data-v24-clear="" onClick={() => begin(carry ? next.minutes : undefined)} className="v8-cta text-style-body u-press mt-12 flex min-h-[52px] w-full items-center justify-center gap-8 rounded-full font-medium">

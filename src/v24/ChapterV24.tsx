@@ -117,7 +117,7 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
         </div>
         <div className="min-w-0 flex-1">
           <h1 className="text-style-title text-text-primary">{practice.name}</h1>
-          <p className="text-style-label-regular mt-2 text-text-secondary">{practice.what}</p>
+          <p className="text-style-body-small mt-2 text-text-secondary">{practice.what}</p>
         </div>
       </div>
 
@@ -159,7 +159,7 @@ function Running({ journey, n, practice, minutes, speed }: { journey: Journey; n
             Finish now
           </button>
         )}
-        {practice.stop && !ended && <p className="text-style-label-regular mt-12 text-text-secondary">{practice.stop}</p>}
+        {practice.stop && !ended && <p className="text-style-body-small mt-12 text-text-secondary">{practice.stop}</p>}
       </div>
 
       {ended &&

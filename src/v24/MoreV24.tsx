@@ -83,7 +83,7 @@ export function ReminderRowV24({ journey }: { journey: Journey }) {
             </button>
           ))}
           <button type="button" data-v24-time="none" data-v24-clear="" onClick={() => { writeReminder(null); setState(readReminder()) }} className="text-style-body-small u-press min-h-[44px] px-12 text-text-secondary">None</button>
-          <p className="text-style-label-regular w-full text-text-secondary">A new time gives a new calendar file. Remove the old one in your calendar.</p>
+          <p className="text-style-body-small w-full text-text-secondary">A new time gives a new calendar file. Remove the old one in your calendar.</p>
         </div>
       )}
     </div>

@@ -845,3 +845,23 @@ button.v17-light:active .v17-light-core {
 :root[data-ui-version='24']:not([data-admin]) :is(.text-\[26px\], .text-\[28px\]) { font-size: var(--text-28); line-height: var(--text-28--line-height); }
 :root[data-ui-version='24']:not([data-admin]) :is(.text-\[30px\], .text-\[32px\], .text-\[34px\]) { font-size: var(--text-32); line-height: var(--text-32--line-height); }
 :root[data-ui-version='24']:not([data-admin]) :is(.text-\[40px\], .text-\[44px\]) { font-size: var(--text-40); line-height: var(--text-40--line-height); }
+
+/* Design v24 (J535): the type roles on a phone, from a second audit by role (the first one, J533, only moved sizes
+   onto the scale, which nobody could see). The rules, each a common mobile convention (Apple's and Material's type
+   ramps agree on them):
+   1. Nothing to read is under 12px. 10px was used for content on several screens.
+   2. No light weight under 20px: thin letters at 12 to 16px read badly on a phone. Regular is the floor.
+   3. A sentence that describes something is 14px, not 12. 12 is for captions and tab labels only.
+   4. Every screen's title is the same: 28 / 36, semibold. They were 24, some regular and some semibold. Create's
+      line over its field is a greeting, not a title, and keeps its size so it stays on one line.
+   5. A section's label is 14 / 20 semibold, so it reads as a heading and not as a caption.
+   6. The sentence under a title is smaller than the title: 24 / 32 regular (it was 32 semibold, larger than the title).
+   The staging bar is not part of the app and keeps its own size. */
+@media (max-width: 1023.98px) {
+  :root[data-ui-version='24']:not([data-admin]) .u-page :is(.text-style-caption, .text-style-caption-light, .text-\[10px\]) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
+  :root[data-ui-version='24']:not([data-admin]) .u-page :is(.font-light, .text-style-body-light, .text-style-body-small-light, .text-style-label-light, .text-style-caption-light) { font-weight: 400; }
+  :root[data-ui-version='24']:not([data-admin]) .u-page :is(.text-style-label-light, .text-style-body-small-light) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
+  :root[data-ui-version='24']:not([data-admin]) .u-page h1:is(.text-style-title-large, .text-style-title-large-regular, .text-\[24px\]):not([data-hero]) { font-size: var(--text-28); line-height: var(--text-28--line-height); font-weight: 600; }
+  :root[data-ui-version='24']:not([data-admin]) .u-page h2.text-style-label { font-size: var(--text-14); line-height: var(--text-14--line-height); font-weight: 600; }
+  :root[data-ui-version='24']:not([data-admin]) .u-page [data-v23-sentence] { font-size: var(--text-24); line-height: var(--text-24--line-height); font-weight: 400; }
+}

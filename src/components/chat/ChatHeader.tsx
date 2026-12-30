@@ -1,4 +1,4 @@
-import { ArrowLeft, Menu, MoreHorizontal, Send, Phone } from 'lucide-react'
+import { ArrowLeft, Menu, MoreHorizontal, Send, Phone, MessagesSquare } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -60,6 +60,9 @@ interface ChatHeaderProps {
   onSummary?: () => void
   /** v24 (J524): help in the menu, the first row. */
   onHelp?: () => void
+  /** v24 (J535): opens the list of the person's chats; the number is how many are kept beside this one. */
+  onChats?: () => void
+  chatsKept?: number
 }
 
 // Figma "Top Header" — 44px circular surface buttons either side of a
@@ -81,6 +84,8 @@ export function ChatHeader({
   menuLabels = { insights: 'Insights', settings: 'Settings' },
   onSummary,
   onHelp,
+  onChats,
+  chatsKept = 0,
 }: ChatHeaderProps) {
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -144,6 +149,20 @@ export function ChatHeader({
             className="u-press flex h-44 items-center rounded-12 bg-surface-default px-14 text-[14px] font-medium text-text-primary shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]"
           >
             Summary
+          </button>
+        )}
+
+        {onChats && (
+          <button
+            type="button"
+            onClick={onChats}
+            aria-haspopup="dialog"
+            aria-label={chatsKept ? `Your chats, ${chatsKept + 1}` : 'Your chats'}
+            data-v24-chats-open=""
+            className="u-press flex h-44 items-center gap-6 rounded-12 bg-surface-default px-14 text-[14px] font-medium text-text-primary shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]"
+          >
+            <MessagesSquare size={18} aria-hidden="true" />
+            Chats{chatsKept ? ` · ${chatsKept + 1}` : ''}
           </button>
         )}
 

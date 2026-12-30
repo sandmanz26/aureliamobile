@@ -37,5 +37,7 @@ export function scriptedSession(messages: Message[]): ChatSessionValue {
     openSession: noop,
     nextMessageId: () => 0,
     reset: noop,
+    chats: [],
+    openChat: noop,
   }
 }

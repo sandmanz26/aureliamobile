@@ -19,6 +19,7 @@ import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
 import { useV23 } from '../v23/useV23'
 import { planStartV24 } from '../v24/chapter'
+import { ChatsV24 } from '../v24/ChatsV24'
 import { goalOfWords, openPlan } from '../v24/plans'
 import { useV24 } from '../v24/useV24'
 import { lateShort } from '../v24/words'
@@ -165,6 +166,7 @@ export function ChatPage() {
   // returns to the thread rather than a fresh one.
   const {
     messages, setMessages,
+    chats, openChat,
     applied, setApplied,
     deck, replaceDeck,
     sessionState, setSessionState,
@@ -192,6 +194,7 @@ export function ChatPage() {
   // v23 (J522): design 8 with the calm six-petal loading mark.
   const v23 = useV23()
   const v24 = useV24()
+  const [chatsOpen, setChatsOpen] = useState(false)
   const v5 = uiVersion >= 5
   // Shareable `/chat?state=empty|sent|session|proactive&ask=...&feelings=...` URL parameters
   // (v13 Home / Start from a feeling entry points + stakeholder demo links).
@@ -1092,6 +1095,8 @@ export function ChatPage() {
       )}
       <ChatHeader
         onHelp={v24 ? () => navigate('/help-now') : undefined}
+        onChats={v24 ? () => setChatsOpen(true) : undefined}
+        chatsKept={chats.length}
         points="1,323"
         /* Once a session is on the deck the card below carries the transport,
            so a second play glyph in the header would be two controls for one
@@ -1432,6 +1437,23 @@ export function ChatPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {v24 && chatsOpen && (
+        <ChatsV24
+          open={{ title: messages.find((m) => m.from === 'user' && m.text.trim())?.text ?? null }}
+          chats={chats}
+          onClose={() => setChatsOpen(false)}
+          onOpen={(id) => {
+            openChat(id)
+            setChatsOpen(false)
+          }}
+          onNew={() => {
+            reset([])
+            setChatsOpen(false)
+            navigate('/chat?state=empty', { replace: true })
+          }}
+        />
       )}
 
       {addOpen && (

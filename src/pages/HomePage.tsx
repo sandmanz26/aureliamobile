@@ -299,7 +299,8 @@ function HomePageBefore17() {
     }
     // An empty send still opens chat — there is nothing to carry, but the tap
     // clearly meant "take me there".
-    gate('/chat', text ? { ask: text } : undefined)
+    // v24 (J535): what is asked on Create starts a chat of its own; the one that was open is kept in Your chats.
+    gate('/chat', text ? (v24 ? { ask: text, fresh: true } : { ask: text }) : undefined)
   }
 
   function askAurelia(event: React.FormEvent) {
@@ -565,6 +566,7 @@ function HomePageBefore17() {
           ) : (
           <h1
             data-v13-hero-headline={v13 ? '' : undefined}
+            data-hero=""
             className={`text-style-title-large relative text-text-primary ${
               v13 ? 'mt-10 line-clamp-2 min-h-[2lh]' : identityHints ? 'mt-10' : 'mt-26'
             }`}

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import type { SessionRecord } from '../lib/sessions'
 import { isPublished } from '../lib/sessions'
@@ -71,6 +71,35 @@ export interface ChatSessionValue {
   nextMessageId: () => number
   /** Back to a starting thread — the demo conversation unless given one. */
   reset: (opening?: Message[]) => void
+  /**
+   * J535: the conversations kept beside the one that is open. Starting a new conversation (any door that calls
+   * `reset`) keeps the one that was open, if the person said something in it and got an answer; `openChat` goes back
+   * to one, with its thread, its session and its versions. In memory, like the thread itself: a reload starts clean.
+   */
+  chats: ChatKept[]
+  openChat: (id: number) => void
+}
+
+/** A kept conversation, as the list shows it. */
+export interface ChatKept {
+  id: number
+  /** The person's first words in it. */
+  title: string
+  /** When its last message was written. */
+  at: number
+  snap: ChatSnap
+}
+interface ChatSnap {
+  messages: Message[]
+  publishedVersionId: string | null
+  applied: string[]
+  deck: Recommendation[]
+  sessionSlug: string | null
+  draft: Draft
+  versions: DraftVersion[]
+  currentVersionId: string | null
+  nextId: number
+  nextVersionNo: number
 }
 
 /** Exported for the admin Simulation Board's read-only scripted provider (U294); the app uses ChatSessionProvider. */
@@ -128,6 +157,25 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
   const nextId = useRef(OPENING_MESSAGES.length + 1)
   const nextVersionNo = useRef(1)
   const nextMessageId = useCallback(() => nextId.current++, [])
+
+  // J535: more than one conversation. The open one is the state above; the others wait here.
+  const [chats, setChats] = useState<ChatKept[]>([])
+  const chatNo = useRef(1)
+  const live = useRef<ChatSnap | null>(null)
+  // A layout effect, so it is current before any screen's own effect starts a new conversation.
+  useLayoutEffect(() => {
+    live.current = { messages, publishedVersionId, applied, deck, sessionSlug, draft, versions, currentVersionId, nextId: nextId.current, nextVersionNo: nextVersionNo.current }
+  })
+  /** Keep the open conversation, if it is one: the person wrote in it and it answered. The demo thread is not theirs. */
+  const keep = useCallback(() => {
+    const snap = live.current
+    if (!snap || snap.messages === OPENING_MESSAGES) return
+    const first = snap.messages.find((m) => m.from === 'user' && m.text.trim())
+    if (!first || !snap.messages.some((m) => m.from === 'aurelia' && m.id > first.id)) return
+    const id = chatNo.current
+    const kept: ChatKept = { id, title: first.text.trim().slice(0, 60), at: snap.messages[snap.messages.length - 1].at, snap }
+    setChats((list) => [kept, ...list.filter((c) => c.id !== id)])
+  }, [])
 
   /**
    * Records the cut a build is making.
@@ -240,6 +288,9 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
    * thread never renders somebody else's conversation on the way to theirs.
    */
   const reset = useCallback((opening: Message[] = OPENING_MESSAGES) => {
+    // J535: the conversation that was open is kept, and the new one gets its own number.
+    keep()
+    chatNo.current += 1
     // The cockpit's mini player names "the session running in this
     // conversation", and it is driven by the audio player rather than by the
     // thread — so a track loaded before this thread existed kept sitting in
@@ -265,7 +316,30 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
     setCurrentVersionId(own ? null : 'v0')
     nextVersionNo.current = 1
     nextId.current = opening.length + 1
-  }, [stop])
+  }, [stop, keep])
+
+  const openChat = useCallback((id: number) => {
+    const target = chats.find((c) => c.id === id)
+    if (!target) return
+    keep()
+    stop()
+    const t = target.snap
+    setChats((list) => list.filter((c) => c.id !== id))
+    chatNo.current = id
+    setMessages(t.messages)
+    setPublishedVersionId(t.publishedVersionId)
+    setApplied(t.applied)
+    setDeck(t.deck)
+    setSessionState('idle')
+    setProgress(0)
+    setDeckOpen(false)
+    setSessionSlug(t.sessionSlug)
+    setDraft(t.draft)
+    setVersions(t.versions)
+    setCurrentVersionId(t.currentVersionId)
+    nextId.current = t.nextId
+    nextVersionNo.current = t.nextVersionNo
+  }, [chats, keep, stop])
 
   const value = useMemo<ChatSessionValue>(
     () => ({
@@ -280,10 +354,11 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
       versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession,
       nextMessageId,
       reset,
+      chats, openChat,
     }),
     [
       messages, applied, deck, replaceDeck, sessionState, progress, deckOpen, sessionSlug, openSession, draft,
-      versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession, nextMessageId, reset,
+      versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession, nextMessageId, reset, chats, openChat,
     ],
   )
 

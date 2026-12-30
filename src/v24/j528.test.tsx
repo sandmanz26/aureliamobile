@@ -115,3 +115,25 @@ describe('v24 (J534): the ready-made first messages are offered where a chat sta
     expect(read('src/components/chat/ChatComposer.tsx')).toContain("offer !== 'ready'")
   })
 })
+
+describe('v24 (J535): type roles on a phone', () => {
+  const css = read('src/styles/motion.css')
+  const at = css.indexOf('Design v24 (J535)')
+  const block = css.slice(at)
+  it('is for phones, the consumer app and design 24 only', () => {
+    expect(at).toBeGreaterThan(0)
+    expect(block).toContain('@media (max-width: 1023.98px)')
+    const rules = block.split('\n').filter((l) => l.includes('{') && l.includes('font-'))
+    expect(rules.length).toBe(6)
+    for (const r of rules) expect(r).toContain(":root[data-ui-version='24']:not([data-admin]) .u-page ")
+  })
+  it('keeps nothing under 12px, no light weight on small text, one title for every screen', () => {
+    expect(block).toMatch(/\.text-style-caption, \.text-style-caption-light, \.text-\\\[10px\\\]\) \{ font-size: var\(--text-12\)/)
+    expect(block).toMatch(/\.font-light, [^)]*\) \{ font-weight: 400; \}/)
+    expect(block).toMatch(/h1:is\([^)]*\):not\(\[data-hero\]\) \{ font-size: var\(--text-28\); line-height: var\(--text-28--line-height\); font-weight: 600; \}/)
+    expect(block).toMatch(/h2\.text-style-label \{ font-size: var\(--text-14\)/)
+  })
+  it('writes sentences and meta lines of design 24’s own parts at 14, not 12', () => {
+    for (const f of ['NextChapterV24.tsx', 'ChapterV24.tsx', 'CareV24.tsx', 'MoreV24.tsx']) expect(read(`src/v24/${f}`), f).not.toMatch(/text-style-label-(regular|light)/)
+  })
+})
