@@ -1,9 +1,8 @@
 import type { Category, SessionRecord } from '../lib/sessions'
-import { readString, writeString } from '../lib/storage'
 
 /**
  * Discover on design 24, four ways to lay it out, for review (J539). Pure rules here; the screens are in
- * `DiscoverLabV24.tsx`. `now` is the page as it is. The choice is kept on the device; nothing else reads it.
+ * `DiscoverLabV24.tsx`. `now` is the page as it is.
  */
 export const DISCOVER_LAYOUTS = [
   { id: 'now', label: 'Now', about: 'The page as it is.' },
@@ -15,14 +14,8 @@ export const DISCOVER_LAYOUTS = [
 
 export type DiscoverLayout = (typeof DISCOVER_LAYOUTS)[number]['id']
 
-const KEY = 'aurelia.v24.discover'
-
-export function readLayout(): DiscoverLayout {
-  const v = readString(KEY)
-  return DISCOVER_LAYOUTS.some((l) => l.id === v) ? (v as DiscoverLayout) : 'now'
-}
-
-export const writeLayout = (id: DiscoverLayout) => writeString(KEY, id)
+/** The stored choice is part of the review panel's choices (`look.ts`); anything unknown is the page as it is. */
+export const asLayout = (id: string): DiscoverLayout => (DISCOVER_LAYOUTS.some((l) => l.id === id) ? (id as DiscoverLayout) : 'now')
 
 /** The five categories of the catalogue, said as a need. Words only; the categories are the data's own. */
 export const NEEDS: { category: Category; label: string; line: string }[] = [

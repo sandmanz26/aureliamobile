@@ -882,3 +882,47 @@ button.v17-light:active .v17-light-core {
     transform: none;
   }
 }
+
+/* J539: the review panel of design 24 (src/v24/look.ts). Each look is an attribute on the root; with none set the
+   app is as it was. Consumer app only. */
+:root[data-ui-version='24']:not([data-admin]) { --v24-gap: 16px; --v24-card-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 28px -14px rgb(0 0 0 / 0.22); }
+
+/* Spacing: the space over a section and between blocks, one step down or up. */
+:root[data-ui-version='24'][data-v24-space='tight']:not([data-admin]) { --v24-gap: 12px; }
+:root[data-ui-version='24'][data-v24-space='tight']:not([data-admin]) #root :is(.mt-32, .mt-40) { margin-top: 24px; }
+:root[data-ui-version='24'][data-v24-space='tight']:not([data-admin]) #root .mt-24 { margin-top: 16px; }
+:root[data-ui-version='24'][data-v24-space='tight']:not([data-admin]) #root .mt-48 { margin-top: 32px; }
+:root[data-ui-version='24'][data-v24-space='roomy']:not([data-admin]) { --v24-gap: 24px; }
+:root[data-ui-version='24'][data-v24-space='roomy']:not([data-admin]) #root .mt-32 { margin-top: 44px; }
+:root[data-ui-version='24'][data-v24-space='roomy']:not([data-admin]) #root .mt-24 { margin-top: 32px; }
+:root[data-ui-version='24'][data-v24-space='roomy']:not([data-admin]) #root .mt-16 { margin-top: 20px; }
+
+/* Depth: a shadow under everything card-shaped (a radius of 16 or more). */
+:root[data-ui-version='24'][data-v24-depth='soft']:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32, .rounded-\[20px\]):not(img, .overflow-x-auto) { box-shadow: var(--v24-card-shadow); }
+:root[data-ui-version='24'][data-v24-depth='lifted']:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32, .rounded-\[20px\]):not(img, .overflow-x-auto) { box-shadow: 0 2px 4px rgb(0 0 0 / 0.07), 0 22px 44px -18px rgb(0 0 0 / 0.34); }
+
+/* Progress A, B and C: every part on a surface, the same space between all of them. */
+:root[data-ui-version='24'][data-v24-progress]:not([data-admin]) #root [data-v23-progress] :is([data-v24-you], [data-v24-week], [data-v23-rows]) {
+  margin-top: var(--v24-gap);
+  border-radius: 24px;
+  background: var(--color-surface-default);
+  padding: 20px;
+  box-shadow: var(--v24-card-shadow);
+}
+:root[data-ui-version='24'][data-v24-progress]:not([data-admin]) #root [data-v23-progress] [data-v23-rows] { padding-block: 4px; }
+:root[data-ui-version='24'][data-v24-progress]:not([data-admin]) #root [data-v23-progress] [data-v24-next] { margin-top: var(--v24-gap); box-shadow: var(--v24-card-shadow); }
+:root[data-ui-version='24'][data-v24-progress]:not([data-admin]) #root [data-v23-progress] [data-v24-you] { margin-top: 0; }
+:root[data-ui-version='24'][data-v24-progress]:not([data-admin]) #root [data-v23-progress] [data-v23-impact] { box-shadow: var(--v24-card-shadow); }
+
+/* B · Warm: the line sits in a gold wash and has a filled area under it. */
+:root[data-ui-version='24']:is([data-v24-progress='warm'], [data-v24-progress='dark']):not([data-admin]) #root [data-v23-progress] [data-v24-area] { display: inline; }
+:root[data-ui-version='24'][data-v24-progress='warm']:not([data-admin]) #root [data-v23-progress] [data-v24-you] {
+  background: linear-gradient(180deg, var(--color-gold-100) 0%, var(--color-surface-default) 78%);
+}
+
+/* C · Dark top: the sentence and the line on espresso; the next chapter moves to a light card so only one is dark. */
+:root[data-ui-version='24'][data-v24-progress='dark']:not([data-admin]) #root [data-v23-progress] [data-v24-you] { background: var(--color-espresso-900); }
+:root[data-ui-version='24'][data-v24-progress='dark']:not([data-admin]) #root [data-v23-progress] [data-v24-you] [data-v23-sentence] { color: var(--color-text-inverse); }
+:root[data-ui-version='24'][data-v24-progress='dark']:not([data-admin]) #root [data-v23-progress] [data-v24-you] :is(h2, figcaption) { color: var(--color-gold-100); }
+:root[data-ui-version='24'][data-v24-progress='dark']:not([data-admin]) #root [data-v23-progress] [data-v24-next] { background: var(--color-surface-default); color: var(--color-text-primary); }
+:root[data-ui-version='24'][data-v24-progress='dark']:not([data-admin]) #root [data-v23-progress] [data-v24-next] :is([data-v24-why], [data-v24-chapter-is], [data-v24-shorter]) { color: var(--color-text-secondary); }

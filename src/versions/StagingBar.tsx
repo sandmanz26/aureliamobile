@@ -1,10 +1,15 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { RELEASES } from './releases'
 import { BUILD, BUILD_VERSION } from '../lib/build'
 import { IS_PRODUCTION } from './versions'
 import { PLAYGROUND } from '../playground/mode'
 import { VersionSwitcher } from './VersionSwitcher'
+import { useApplyLook } from '../v24/look'
+import { useV24 } from '../v24/useV24'
+
+// Design 24's review panel (J539): looks to compare, from any page.
+const LookPanelV24 = lazy(() => import('../v24/LookPanelV24'))
 
 /**
  * A thin bar fixed to the very top of every page, carrying the design-version
@@ -24,6 +29,9 @@ function StagingBarInner() {
   // U142 (J203): the consumer design versions mean nothing in the admin, so /admin shows the environment and build only.
   const { pathname } = useLocation()
   const hidePicker = RELEASES.adminNav2 && (pathname === '/admin' || pathname.startsWith('/admin/'))
+  const look = useV24() && !pathname.startsWith('/admin')
+  const [open, setOpen] = useState(false)
+  useApplyLook(look)
   useEffect(() => {
     document.documentElement.setAttribute('data-staging-bar', '')
     return () => document.documentElement.removeAttribute('data-staging-bar')
@@ -36,6 +44,12 @@ function StagingBarInner() {
         <span className="truncate font-mono text-white/55">{BUILD_VERSION}</span>
       </p>
       {!hidePicker && <div className="flex shrink-0 items-center gap-6">
+        {look && (
+          <button type="button" data-v24-look-open="" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="text-style-caption rounded-full bg-brand-default px-8 py-1 leading-none text-[#1B1006]">
+            Look
+          </button>
+        )}
+        {look && open && <Suspense fallback={null}><LookPanelV24 onClose={() => setOpen(false)} /></Suspense>}
         <span className="text-style-caption text-white/55">Design</span>
         <VersionSwitcher dark />
       </div>}

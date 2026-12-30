@@ -53,7 +53,7 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
         </button>
       )}
       {!all && <>
-      <section aria-labelledby="v23-you">
+      <section aria-labelledby="v23-you" data-v24-you="">
         <h2 id="v23-you" className="text-style-label text-text-secondary">{v24 && journey ? `You · ${journey.name}` : 'You'}</h2>
         <p data-v23-sentence="" className="text-style-headline mt-8 text-balance text-text-primary">{v24 && journey && p.first ? 'Your path starts here.' : p.sentence}</p>
         <LineV23 p={p} />
@@ -137,6 +137,7 @@ function LineV23({ p }: { p: ProgressV23 }) {
             <stop offset="100%" style={{ stopColor: end }} />
           </linearGradient>
         </defs>
+        {!empty && <path data-v24-area="" d={`${d} L ${pts[pts.length - 1][0]} ${H} L ${pts[0][0]} ${H} Z`} className="hidden" opacity="0.16" style={{ fill: end }} />}
         <path d={d} pathLength={empty ? undefined : 1} className={empty ? undefined : 'u-v14-draw'} fill="none" stroke="url(#v23-line)" strokeWidth="5" strokeLinecap="round" strokeDasharray={empty ? '1 12' : undefined} />
         {glow && (
           <g className="u-v14-now">

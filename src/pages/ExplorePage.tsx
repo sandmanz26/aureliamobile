@@ -10,7 +10,8 @@ import { resolveIdentityAkpHints } from '../v13/identityAkp'
 import { useV13 } from '../v13/useV13'
 import { useV24 } from '../v24/useV24'
 import { DiscoverSwitchV24 } from '../v24/DiscoverSwitchV24'
-import { readLayout, writeLayout, type DiscoverLayout } from '../v24/discoverLab'
+import { asLayout } from '../v24/discoverLab'
+import { setLook, useLook } from '../v24/look'
 import { useV23 } from '../v23/useV23'
 import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
 import { Link } from 'react-router-dom'
@@ -253,7 +254,7 @@ export function ExplorePage() {
   // v23 (J522): design 8 with the film in the hero card (the poster shows both eyes).
   const v23 = useV23()
   const v24 = useV24()
-  const [layout, setLayout] = useState<DiscoverLayout>(readLayout)
+  const layout = asLayout(useLook().discover)
   const lab = v24 && layout !== 'now' ? layout : null
   const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20 || ui === 21 || ui === 22
   const identityHints = v13 ? resolveIdentityAkpHints() : null
@@ -389,10 +390,7 @@ export function ExplorePage() {
         {v24 && (
           <DiscoverSwitchV24
             value={layout}
-            onChange={(id) => {
-              writeLayout(id)
-              setLayout(id)
-            }}
+            onChange={(id) => setLook({ discover: id })}
           />
         )}
         {lab && (

@@ -2,19 +2,15 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PUBLISHED_SESSIONS, sessionsInCategory } from '../lib/sessions'
-import { DISCOVER_LAYOUTS, NEEDS, forHour, matches, readLayout, writeLayout } from './discoverLab'
+import { DISCOVER_LAYOUTS, NEEDS, asLayout, forHour, matches } from './discoverLab'
 
 const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
 
 describe('Discover layouts on design 24 (J539)', () => {
-  it('offers the page as it is and four others, and opens on the page as it is', () => {
+  it('offers the page as it is and four others, and reads anything unknown as the page as it is', () => {
     expect(DISCOVER_LAYOUTS.map((l) => l.id)).toEqual(['now', 'need', 'feed', 'find', 'time'])
-    localStorage.clear()
-    expect(readLayout()).toBe('now')
-    writeLayout('feed')
-    expect(readLayout()).toBe('feed')
-    localStorage.setItem('aurelia.v24.discover', 'nonsense')
-    expect(readLayout()).toBe('now')
+    expect(asLayout('feed')).toBe('feed')
+    expect(asLayout('nonsense')).toBe('now')
   })
   it('has sessions behind every need', () => {
     for (const n of NEEDS) expect(sessionsInCategory(n.category).length, n.label).toBeGreaterThan(0)
