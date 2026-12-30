@@ -24,7 +24,7 @@ import { PERSONAS_V3 } from '../../../../personas/v3/behaviour.mjs'
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const DIR = resolve(HERE, '../../graph/brain-v6')
 export const FILES = { timed: resolve(DIR, 'timed-practices.json'), arc: resolve(DIR, 'arc.json'), changes: resolve(DIR, 'changes.json'), harness: resolve(DIR, 'harness.json'), pack: resolve(DIR, 'app-pack.json') }
-export const SCHEMA = 'aurelia.brain-v6/1'
+export const SCHEMA = 'aurelia.brain-v6/2'
 export const SHAPE = { chapters: 42, x: 9, y: 22 }
 /** The app's four plans and the need each one is. */
 export const APP_PLANS = { sleep: 'sleep', stress: 'stress', worry: 'anxiety', mood: 'low-mood' }
@@ -119,6 +119,7 @@ function coverage(sel, cat) {
 export const APP_HOUR = { sleep: 22 }
 /** The lengths the app offers: the short one, and the three a plan can have. */
 export const APP_MINUTES = [3, 5, 10, 15]
+const GRADES = ['strong', 'moderate', 'emerging']
 function appPack(sel, cat, head) {
   const plans = {}
   const types = new Set()
@@ -126,6 +127,7 @@ function appPack(sel, cat, head) {
   const row = (fam, stage, minutes, p) => { const seen = new Set(); return sel.practicesFor({ need: fam, stage, n: 60, minutes, hour: APP_HOUR[fam], ...p }).list.filter((x) => sel.isTimed(x.type, p.conditions, minutes) && !seen.has(x.type) && seen.add(x.type)).map((x) => x.type) }
   for (const [plan, fam] of Object.entries(APP_PLANS)) {
     plans[plan] = { need: fam, stages: {} }
+    const mine = new Set()
     for (const stage of [1, 2, 3]) {
       plans[plan].stages[stage] = {}
       for (const minutes of APP_MINUTES) {
@@ -133,9 +135,14 @@ function appPack(sel, cat, head) {
         const asked = row(fam, stage, minutes, { healthAsked: true, conditions: [] }), before = row(fam, stage, minutes, { healthAsked: false, conditions: [] })
         const by = Object.fromEntries(Object.entries(APP_HEALTH).map(([note, c]) => [note, row(fam, stage, minutes, { healthAsked: true, conditions: [c] })]))
         plans[plan].stages[stage][minutes] = { asked, before, by }
-        for (const t of [...asked, ...before, ...Object.values(by).flat()]) types.add(t)
+        for (const t of [...asked, ...before, ...Object.values(by).flat()]) { types.add(t); mine.add(t) }
       }
     }
+    // J532: the evidence grade of each kind of practice for this need, the best of its rows in the catalogue's map.
+    // A kind the map has no row for under this need is 'emerging', the lowest: never a grade the catalogue does not give.
+    const best = {}
+    for (const [id, , grade] of cat.needMap[fam] || []) { const t = cat.practices[id]?.a; if (t && (!best[t] || GRADES.indexOf(grade) < GRADES.indexOf(best[t]))) best[t] = grade }
+    plans[plan].evidence = Object.fromEntries([...mine].sort().map((t) => [t, best[t] || 'emerging']))
   }
   const practices = {}
   for (const t of [...types].sort()) {
@@ -152,8 +159,11 @@ export function build(akps, safety, inputs) {
   const r5 = buildV5(akps, safety, inputs.v5)
   const cat = r5.cat
   const sel5 = brainV5(cat), sel = brainV6(cat), sel4 = brainV4(r5.r4.artifact)
-  const head = { schema: SCHEMA, ref: 'J504', brainV5: r5.head.version, health: HEALTH_VERSION6 }
-  head.version = sha(JSON.stringify({ v5: r5.head.version, TIMED_V6, TIMED_NOT6, ONCE: [...ONCE_V6], ARC, MORE_WORDS, APP_PLANS, APP_HEALTH, APP_MINUTES, APP_HOUR, SHAPE }))
+  const head = { schema: SCHEMA, ref: 'J504', brainV5: r5.head.version, health: HEALTH_VERSION6, version: '' }
+  // J532: the version is a hash of the pack's own content (with the version left empty), so a change to the selector's
+  // logic that changes any list gives a new version, not only a change to the constants above.
+  const pack = appPack(sel, cat, head)
+  head.version = pack.version = sha(JSON.stringify(pack))
   const timedTypes = Object.keys(TIMED6).length
   // How often the first practice of a list can be done from the screen, v5's scripts against v6's.
   const cov = coverage({ ...sel, base5: (x, c) => sel5.practicesFor({ conditions: c }) && !!r5.timed.practices[x.type] && !(TIMED_NOT6[x.type] || []).some((k) => c.includes(k)) && r5.timed.practices[x.type].minutes[0] <= x.minutes }, cat)
@@ -164,7 +174,7 @@ export function build(akps, safety, inputs) {
   const sample = Object.fromEntries(Object.keys(cat.needMap).map((fam) => [fam, walk(sel, { need: fam, conditions: [], healthAsked: true, minutes: 10 }, 'gets lighter', 9).rows.filter(Boolean).map((c) => ({ n: c.n, name: c.name, minutes: c.minutes, kind: c.kind, why: c.why }))]))
   const arcFile = { ...head, note: 'The StateFlip arc (brain-v6-arc.mjs). Every size is ours and awaits the clinical lead. `firstNine` = the first nine chapters for each need, no health notes, ten minutes, answers getting lighter.', arc: ARC, shape: SHAPE, scenarios: Object.keys(SCENARIOS), people: arc.people, firstNine: sample }
   const changes = { ...head, health: HEALTH_FINAL6, timedAdded: Object.keys(TIMED_V6), notTimed: Object.keys(cat.arch).filter((a) => !TIMED6[a]), arc: ARC, appPlans: APP_PLANS, appHealth: APP_HEALTH }
-  return { head, r5, cat, sel, timed, arcFile, changes, harness, pack: appPack(sel, cat, head) }
+  return { head, r5, cat, sel, timed, arcFile, changes, harness, pack }
 }
 const j = (x) => `${JSON.stringify(x, null, 1)}\n`
 export const serialize = (r) => ({ timed: j(r.timed), arc: j(r.arcFile), changes: j(r.changes), harness: j(r.harness), pack: `${JSON.stringify(r.pack)}\n` })

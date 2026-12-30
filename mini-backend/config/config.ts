@@ -72,7 +72,7 @@ export interface Flags {
 export interface Config {
   env: DeployEnv
   flags: Flags
-  brainVersion: 'v2' | 'v3' | 'v4'
+  brainVersion: 'v2' | 'v3' | 'v4' | 'v6'
   budget: { globalCapUsd: number; userDailyAiUsd: number; userDailyTokens: number; globalDailyTokens: number }
   ai: { provider: string; apiKey: string | null; baseUrl: string | null; models: { small: string | null; mid: string | null; top: string | null } }
   db: { url: string | null; jobsUrl: string | null }
@@ -116,7 +116,7 @@ const schema = z.object({
   COACH_AI_ENABLED: bool(false),
   MEDIA_ENABLED: bool(false),
   LEARNING_ENABLED: bool(false),
-  BRAIN_VERSION: z.enum(['v2', 'v3', 'v4']).optional().default('v2'),
+  BRAIN_VERSION: z.enum(['v2', 'v3', 'v4', 'v6']).optional().default('v2'),
   BUDGET_CAP_USD: num(170, 1, 100_000),
   USER_DAILY_AI_USD: num(1, 0.01, 100),
   USER_DAILY_TOKENS: num(300_000, 1_000, 10_000_000),

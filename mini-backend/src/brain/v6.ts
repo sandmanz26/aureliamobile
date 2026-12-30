@@ -16,19 +16,45 @@ export const NOTES: Note[] = ['breathing', 'heart', 'pregnancy', 'pain', 'mobili
 
 const line = z.object({ say: z.string(), s: z.number(), alt: z.record(z.string(), z.string()).optional() })
 const lists = z.object({ asked: z.array(z.string()), before: z.array(z.string()), by: z.record(z.string(), z.array(z.string())) })
+const grade = z.enum(['strong', 'moderate', 'emerging'])
+export const PACK_SCHEMA = 'aurelia.brain-v6/2'
+/**
+ * J532: beyond the shape, the pack must hold together: four plans, each with its three stages and every length, a
+ * list for each of the eight notes, a script and an evidence grade for every kind a list names, and scripts whose
+ * `not` names only the eight notes. A pack that parses but would throw when read is refused here, at load.
+ */
 export const packSchema = z.object({
-  schema: z.literal('aurelia.brain-v6/1'),
-  version: z.string(),
+  schema: z.literal(PACK_SCHEMA),
+  version: z.string().min(1),
   shape: z.object({ chapters: z.number().int(), x: z.number().int(), y: z.number().int() }),
   arc: z.object({
     repeat: z.number(), restAfterHard: z.number(), restChapters: z.number(), anchorAfterGood: z.number(), anchorEvery: z.number(), gentleMinutes: z.number(), hard: z.number(), good: z.number(),
     flip: z.object({ window: z.number(), good: z.number() }),
-    stages: z.array(z.object({ n: z.number(), id: z.string(), name: z.string(), why: z.string() })),
+    stages: z.array(z.object({ n: z.number(), id: z.string(), name: z.string(), why: z.string() })).length(3),
     gentle: z.array(z.string()),
   }),
-  minutes: z.array(z.number().int()),
-  plans: z.record(z.string(), z.object({ need: z.string(), stages: z.record(z.string(), z.record(z.string(), lists)) })),
-  practices: z.record(z.string(), z.object({ name: z.string(), what: z.string(), kind: z.string(), minutes: z.tuple([z.number(), z.number()]), steps: z.array(line), once: z.boolean(), moving: z.boolean(), paced: z.boolean(), not: z.array(z.string()), stop: z.string() })),
+  minutes: z.array(z.number().int().positive()).min(2),
+  plans: z.record(z.string(), z.object({ need: z.string(), stages: z.record(z.string(), z.record(z.string(), lists)), evidence: z.record(z.string(), grade) })),
+  practices: z.record(z.string(), z.object({ name: z.string(), what: z.string(), kind: z.string(), minutes: z.tuple([z.number(), z.number()]), steps: z.array(line).min(1), once: z.boolean(), moving: z.boolean(), paced: z.boolean(), not: z.array(z.string()), stop: z.string().min(1) })),
+}).superRefine((p, ctx) => {
+  const bad = (message: string) => ctx.addIssue({ code: 'custom', message })
+  for (const k of ['sleep', 'stress', 'worry', 'mood']) {
+    const plan = p.plans[k]
+    if (!plan) { bad(`plans: ${k} is missing`); continue }
+    for (const stage of ['1', '2', '3']) for (const m of p.minutes) {
+      const l = plan.stages[stage]?.[String(m)]
+      if (!l) { bad(`plans.${k}: no lists for stage ${stage}, ${m} minutes`); continue }
+      for (const n of NOTES) if (!l.by[n]) bad(`plans.${k}.${stage}.${m}: no list for ${n}`)
+      for (const t of [...l.asked, ...l.before, ...Object.values(l.by).flat()]) {
+        if (!p.practices[t]) bad(`plans.${k}.${stage}.${m}: ${t} has no script`)
+        else if (!plan.evidence[t]) bad(`plans.${k}: no evidence grade for ${t}`)
+      }
+    }
+  }
+  for (const [t, T] of Object.entries(p.practices)) {
+    if (!(T.minutes[0] > 0 && T.minutes[0] <= T.minutes[1])) bad(`practices.${t}: minutes ${T.minutes.join('-')}`)
+    for (const n of T.not) if (!(NOTES as string[]).includes(n)) bad(`practices.${t}: unknown note ${n}`)
+  }
 })
 export type Pack = z.infer<typeof packSchema>
 
@@ -48,8 +74,10 @@ export function kindsFor(P: Pack, kick: Kick, stage: number, minutes: number, he
   const st = P.plans[kick].stages[String(stage)][String(minutesKey(P, minutes))]
   if (health === null) return st.before
   if (!health.length) return st.asked
-  const lead = LEAD.find((n) => health.includes(n))!
-  return st.by[lead].filter((t) => !P.practices[t].not.some((n) => health.includes(n as Note)))
+  const known = health.filter((n) => NOTES.includes(n))
+  if (!known.length) return st.before
+  const lead = LEAD.find((n) => known.includes(n))!
+  return st.by[lead].filter((t) => !P.practices[t].not.some((n) => known.includes(n as Note)))
 }
 
 export interface Played { type: string; mood: number | null }
@@ -85,11 +113,13 @@ export type ChapterKind = 'gentle' | 'repeat' | 'anchor' | 'new'
 export interface Chapter { type: string; name: string; minutes: number; stage: 1 | 2 | 3; kind: ChapterKind; why: string }
 
 /** The plan's next chapter: brain v6's `chapterFor`, as in the app. */
-export function chapterFor(P: Pack, p: { kick: Kick; health: Health; minutes: number; history: Played[] }): Chapter | null {
-  const A = P.arc, history = p.history, st = flipState(P, history), L = learned(P, history)
+export function chapterFor(P: Pack, p: { kick: Kick; health: Health; minutes: number; history: Played[]; done?: number; nos?: { type: string; done: number }[] }): Chapter | null {
+  const A = P.arc, history = p.history, st = flipState(P, history, p.done), L = learned(P, history)
   const minutes = st.heavy ? Math.min(p.minutes, A.gentleMinutes) : p.minutes
   const list = kindsFor(P, p.kick, st.stage, minutes, p.health)
-  const open = list.filter((t) => !L.resting.includes(t))
+  // "Not for me" rests a kind for a while, as in the app (J532: the two are now held equal on it by a test).
+  const no = new Set((p.nos ?? []).filter((n) => st.done - n.done <= A.restChapters).map((n) => n.type))
+  const open = list.filter((t) => !L.resting.includes(t) && !no.has(t))
   const pool = open.length ? open : list
   if (!pool.length) return null
   const out = (type: string, kind: ChapterKind, why: string): Chapter => { const T = P.practices[type]; return { type, name: T.name, minutes: Math.max(T.minutes[0], Math.min(T.minutes[1], minutes)), stage: st.stage, kind, why } }
@@ -117,6 +147,13 @@ export interface V6 { pack: Pack; idOf: Record<string, string>; typeOf: Record<s
 export const DEFAULT_MINUTES = 5
 /** A 0–10 check-in on the app's five-step scale (Heavy … At ease), which the arc's thresholds are written for. */
 export const moodOf = (after: number) => Math.max(1, Math.min(5, Math.floor(after / 2) + 1))
+
+/** The minutes a chapter of this kind can be: inside its script's own range. `null` for a kind the pack does not have or a number that is not one. */
+export function minutesInScript(P: Pack, type: string, asked: number): number | null {
+  const T = P.practices[type]
+  if (!T || !Number.isFinite(asked)) return null
+  return Math.max(T.minutes[0], Math.min(T.minutes[1], Math.round(asked)))
+}
 
 /** What the backend's state says about health, in the pack's terms. */
 export function healthOf(state: CoachState): { health: Health; unknown: Condition[] } {
@@ -156,7 +193,8 @@ export function allowedV6(v6: V6, family: string, state: CoachState): PracticeFo
       practice: T.name,
       what: T.what,
       minutes: i === 0 && next ? next.minutes : Math.max(T.minutes[0], Math.min(T.minutes[1], minutes)),
-      evidence: 'moderate' as const,
+      // J532: the grade the catalogue gives this kind for this need. It was 'moderate' for everything; most are 'emerging'.
+      evidence: P.plans[kick].evidence[t] ?? ('emerging' as const),
       best_time: kick === 'sleep' ? 'evening' : 'any',
       why: i === 0 && next ? `the plan's next chapter: ${next.why}` : `in the plan for this stage (${P.arc.stages[st.stage - 1].name})`,
       caution: T.stop,

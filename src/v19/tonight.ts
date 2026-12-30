@@ -1,7 +1,7 @@
 import type { CheckIn } from '../lib/journey'
 import type { KickFlip } from '../v15/kickstart'
 import type { Practice } from '../v18/practice'
-import { ARC, chapterFor19, flipState19, learned19, practice19, scriptOf, type Chapter19, type ChapterKind, type FlipState } from './brain'
+import { ARC, chapterFor19, currentType, flipState19, learned19, practice19, scriptOf, type Chapter19, type ChapterKind, type FlipState } from './brain'
 import { addKind, history19, readHealth19, readKinds, readNos } from './store'
 
 /**
@@ -42,7 +42,7 @@ export function tonight19(flip: KickFlip, checkIns: CheckIn[], done: number, min
   return c && practice ? { practice, chapter: c, why: WHY[c.kind](c.stage) } : null
 }
 /** A chapter left half-way is carried on with the practice it was, whatever tonight's would be. */
-export const byId19 = (type: string): Practice | null => practice19(type, readHealth19())
+export const byId19 = (type: string): Practice | null => { const t = currentType(type); return t ? practice19(t, readHealth19()) : null }
 
 export interface Standing { state: FlipState; stage: string; line: string; works: string[]; resting: string[] }
 /** Journey's "where it stands": the stage, what the last check-ins say, what works, what is resting. */

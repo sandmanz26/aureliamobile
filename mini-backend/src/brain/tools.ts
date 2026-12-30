@@ -12,7 +12,7 @@
 import type { Condition } from '../contracts/common.js'
 import { CONDITIONS } from '../contracts/common.js'
 import type { Catalogue } from './catalogue.js'
-import { allowedV6 } from './v6.js'
+import { allowedV6, minutesInScript } from './v6.js'
 
 /* ------------------------------------------------------------------ State */
 
@@ -175,7 +175,11 @@ export function offerChapter(
   const id = String(input?.practice_id ?? '')
   if (!allowed.includes(id)) return fail('Not an allowed practice id; use practices_for.', state)
   const fallbackMinutes = cat.practices[id]?.m ?? 5
-  const minutes = Math.max(1, Math.min(10, Math.round(Number(input?.minutes) || fallbackMinutes)))
+  // A number that is not one (NaN, Infinity) is the practice's own length, never passed on.
+  const asked = Number(input?.minutes)
+  const wanted = Math.max(1, Math.min(10, Math.round(Number.isFinite(asked) && asked > 0 ? asked : fallbackMinutes)))
+  // J532: on brain v6 the offer is held inside the script's own range (a 2-to-3-minute script is never offered at 10).
+  const minutes = (cat.v6 && minutesInScript(cat.v6.pack, cat.v6.typeOf[id], wanted)) || wanted
   const words = String(input?.plain_words ?? '').replace(CATALOGUE_ID, '').replace(/\s+/g, ' ').trim().slice(0, 200)
   if (!words) return fail('plain_words is empty: one short plain sentence, no catalogue names.', state)
   const pending = { practiceId: id, minutes, words }

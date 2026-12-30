@@ -1,3 +1,5 @@
+import { z } from 'zod'
+import { reportError } from '../lib/monitoring'
 import pack from './brainPack.json'
 import type { KickId, PlanShape } from '../v15/kickstart'
 import type { Practice } from '../v18/practice'
@@ -26,40 +28,123 @@ export const HEALTH_CHOICES_19: { id: Note19; label: string }[] = [
 /** What is kept, in a line: for the row in Me. */
 export const healthHint = (h: Health19) => (h === null ? 'Not answered: only practices that are fine for everyone' : h.length ? h.map((n) => HEALTH_CHOICES_19.find((c) => c.id === n)!.label).join(', ') : 'Nothing to work around')
 
-interface Line { say: string; s: number; alt?: Record<string, string> }
-interface Script { name: string; what: string; kind: string; minutes: [number, number]; steps: Line[]; once: boolean; moving: boolean; paced: boolean; not: Note19[]; stop: string }
-interface Lists { asked: string[]; before: string[]; by: Record<Note19, string[]> }
-interface Pack {
-  version: string
-  arc: { repeat: number; restAfterHard: number; restChapters: number; anchorAfterGood: number; anchorEvery: number; gentleMinutes: number; hard: number; good: number; flip: { window: number; good: number }; stages: { n: number; id: string; name: string; why: string }[]; gentle: string[] }
-  health: Record<Note19, string>
-  minutes: number[]
-  open: Line[]
-  openMoving: Line[]
-  close: Line[]
-  plans: Record<KickId, { need: string; stages: Record<string, Record<string, Lists>> }>
-  practices: Record<string, Script>
+const NOTE_IDS = ['breathing', 'heart', 'pregnancy', 'pain', 'mobility', 'panic', 'hearing', 'low-vision'] as const
+const KICK_IDS = ['sleep', 'stress', 'worry', 'mood'] as const
+/** The pack's shape this file can read. A pack of another shape is refused whole (J532). */
+export const PACK_SCHEMA = 'aurelia.brain-v6/2'
+const line = z.object({ say: z.string(), s: z.number(), alt: z.record(z.string(), z.string()).optional() })
+const lists = z.object({ asked: z.array(z.string()), before: z.array(z.string()), by: z.record(z.string(), z.array(z.string())) })
+const grade = z.enum(['strong', 'moderate', 'emerging'])
+const script = z.object({ name: z.string(), what: z.string(), kind: z.string(), minutes: z.tuple([z.number(), z.number()]), steps: z.array(line).min(1), once: z.boolean(), moving: z.boolean(), paced: z.boolean(), not: z.array(z.enum(NOTE_IDS)), stop: z.string().min(1) })
+/**
+ * J532: the pack is checked when it is read, not trusted. Beyond the shape: every plan has its three stages and every
+ * length, a list for each of the eight notes, and every kind a list names has a script.
+ */
+export const packSchema = z
+  .object({
+    schema: z.literal(PACK_SCHEMA),
+    version: z.string().min(1),
+    arc: z.object({
+      repeat: z.number(), restAfterHard: z.number(), restChapters: z.number(), anchorAfterGood: z.number(), anchorEvery: z.number(), gentleMinutes: z.number(), hard: z.number(), good: z.number(),
+      flip: z.object({ window: z.number(), good: z.number() }),
+      stages: z.array(z.object({ n: z.number(), id: z.string(), name: z.string(), why: z.string() })).length(3),
+      gentle: z.array(z.string()),
+    }),
+    health: z.record(z.string(), z.string()),
+    minutes: z.array(z.number().int().positive()).min(1),
+    open: z.array(line),
+    openMoving: z.array(line),
+    close: z.array(line),
+    plans: z.record(z.string(), z.object({ need: z.string(), stages: z.record(z.string(), z.record(z.string(), lists)), evidence: z.record(z.string(), grade) })),
+    practices: z.record(z.string(), script),
+  })
+  .superRefine((p, ctx) => {
+    const bad = (message: string) => ctx.addIssue({ code: 'custom', message })
+    for (const n of NOTE_IDS) if (!p.health[n]) bad(`health: no entry for ${n}`)
+    for (const k of KICK_IDS) {
+      const plan = p.plans[k]
+      if (!plan) { bad(`plans: ${k} is missing`); continue }
+      for (const stage of ['1', '2', '3']) for (const m of p.minutes) {
+        const l = plan.stages[stage]?.[String(m)]
+        if (!l) { bad(`plans.${k}: no lists for stage ${stage}, ${m} minutes`); continue }
+        for (const n of NOTE_IDS) if (!l.by[n]) bad(`plans.${k}.${stage}.${m}: no list for ${n}`)
+        for (const t of [...l.asked, ...l.before, ...Object.values(l.by).flat()]) {
+          if (!p.practices[t]) bad(`plans.${k}.${stage}.${m}: ${t} has no script`)
+          else if (!plan.evidence[t]) bad(`plans.${k}: no evidence grade for ${t}`)
+        }
+      }
+    }
+    for (const [t, T] of Object.entries(p.practices)) if (!(T.minutes[0] > 0 && T.minutes[0] <= T.minutes[1])) bad(`practices.${t}: minutes ${T.minutes.join('-')}`)
+  })
+type Parsed = z.infer<typeof packSchema>
+type Line = z.infer<typeof line>
+type Script = Omit<Parsed['practices'][string], 'not'> & { not: Note19[] }
+type Lists = { asked: string[]; before: string[]; by: Record<string, string[]> }
+type Pack = Omit<Parsed, 'practices'> & { practices: Record<string, Script> }
+
+/** A pack that offers nothing: what the app reads when the real one is refused. Every pick is then `null`, which each screen already handles. */
+const EMPTY: Pack = {
+  schema: PACK_SCHEMA, version: 'none',
+  arc: { repeat: 3, restAfterHard: 2, restChapters: 6, anchorAfterGood: 2, anchorEvery: 4, gentleMinutes: 3, hard: 2, good: 4, flip: { window: 5, good: 3 }, stages: [1, 2, 3].map((n) => ({ n, id: `s${n}`, name: '', why: '' })), gentle: [] },
+  health: {}, minutes: [3, 5, 10, 15], open: [], openMoving: [], close: [], plans: {}, practices: {},
 }
-const P = pack as unknown as Pack
+/** Reads a pack, or refuses it: the reason is reported (no user content in it) and the empty pack is used. */
+export function readPack(raw: unknown): { pack: Pack; ok: boolean } {
+  const r = packSchema.safeParse(raw)
+  if (r.success) return { pack: r.data as Pack, ok: true }
+  reportError(new Error(`brain pack refused: ${r.error.issues.slice(0, 3).map((i) => `${i.path.join('.')} ${i.message}`).join('; ')}`), { source: 'v19.brain.pack' })
+  return { pack: EMPTY, ok: false }
+}
+const READ = readPack(pack)
+const P = READ.pack
+/** `false` when the bundled pack was refused: no chapter can be picked. */
+export const PACK_OK = READ.ok
 export const ARC = P.arc
 export const BRAIN_VERSION = P.version
 export const PRACTICE_TYPES = Object.keys(P.practices)
 export const scriptOf = (type: string): Script | undefined => P.practices[type]
 
 /** The pack holds lists for these lengths; any other length reads the nearest one below it. */
-export const minutesKey = (m: number) => [...P.minutes].reverse().find((x) => x <= m) ?? P.minutes[0]
+const minutesKeyOf = (from: Pack, m: number) => [...from.minutes].reverse().find((x) => x <= m) ?? from.minutes[0]
+export const minutesKey = (m: number) => minutesKeyOf(P, m)
 /**
  * A note can change the plan itself (pain brings movement in), so with several notes the list of the first one in
  * this order leads, and whatever another note rules out is taken away. The result is always inside what the brain
  * allows for all of them together (tested for every pair and triple).
  */
 const LEAD: Note19[] = ['pain', 'mobility', 'pregnancy', 'heart', 'breathing', 'panic', 'hearing', 'low-vision']
-export function kindsFor(kick: KickId, stage: number, minutes: number, health: Health19): string[] {
-  const st = P.plans[kick].stages[String(stage)][String(minutesKey(minutes))]
+export function kindsFor(kick: KickId, stage: number, minutes: number, health: Health19, from: Pack = P): string[] {
+  const st: Lists | undefined = from.plans[kick]?.stages[String(stage)]?.[String(minutesKeyOf(from, minutes))]
+  // J532: a plan, stage or length the pack does not hold gives nothing to offer, and says so once; it never throws into a screen.
+  if (!st) {
+    reportError(new Error(`brain: no lists for ${String(kick)} stage ${stage}`), { source: 'v19.brain.kindsFor' })
+    return []
+  }
   if (health === null) return st.before
-  if (!health.length) return st.asked
-  const lead = LEAD.find((n) => health.includes(n))!
-  return st.by[lead].filter((t) => !P.practices[t].not.some((n) => health.includes(n)))
+  // A note this pack does not know is left out (stored data is checked on reading; this is the second net).
+  const known = health.filter((n) => (NOTE_IDS as readonly string[]).includes(n))
+  if (!known.length) return health.length ? st.before : st.asked
+  const lead = LEAD.find((n) => known.includes(n))!
+  return (st.by[lead] ?? st.before).filter((t) => from.practices[t] && !from.practices[t].not.some((n) => known.includes(n)))
+}
+
+/**
+ * J532: a kind of practice can be renamed or taken out of a later pack, while this browser still holds the old name
+ * (which chapters were played, "not for me", a chapter left half-way). `to` is the kind it became, or `null` when it
+ * was removed. Empty today: nothing has been renamed since the first pack.
+ */
+export const TYPE_ALIASES: Record<string, string | null> = {}
+/** The kind as this pack knows it: itself, what it was renamed to, or `null` when the pack has no such kind any more. */
+export function currentType(type: string, aliases: Record<string, string | null> = TYPE_ALIASES, known: (t: string) => boolean = (t) => !!P.practices[t]): string | null {
+  let t: string | null = type
+  for (let i = 0; i < 5 && t !== null && !known(t) && t in aliases; i++) t = aliases[t]
+  return t !== null && known(t) ? t : null
+}
+/** The minutes a chapter of this kind can really be: inside its script's own range, whatever was asked for. */
+export function minutesFor(type: string, asked: number): number | null {
+  const T = P.practices[type]
+  if (!T || !Number.isFinite(asked)) return null
+  return Math.max(T.minutes[0], Math.min(T.minutes[1], asked))
 }
 
 export interface Played { type: string; mood: number | null }

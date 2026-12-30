@@ -5,7 +5,7 @@ import { KICK_FLIPS } from '../v15/kickstart'
 import { readHealth } from '../v18/store'
 import { lineOn } from '../versions/inherits'
 import { UI_VERSIONS } from '../versions/versions'
-import { healthHint } from './brain'
+import { BRAIN_VERSION, healthHint } from './brain'
 import { addKind, addNo, clearPlan19, history19, readHealth19, readKinds, readNos, writeHealth19 } from './store'
 import { adoptSample, standing19, tonight19 } from './tonight'
 
@@ -68,7 +68,7 @@ describe('design v19', () => {
     addKind(1001, 'body-scan')
     expect(history19(ins([4]))).toEqual([{ type: 'pmr', mood: 4 }, { type: 'body-scan', mood: null }])
     addNo('pmr', 2)
-    expect(readNos()).toEqual([{ type: 'pmr', done: 2 }])
+    expect(readNos()).toEqual([{ type: 'pmr', done: 2, v: BRAIN_VERSION }])
     clearPlan19()
     expect([readKinds(), readNos()]).toEqual([[], []])
   })

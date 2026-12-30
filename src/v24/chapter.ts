@@ -3,7 +3,8 @@ import { kickFlip, type KickFlip, type KickId } from '../v15/kickstart'
 import { LIGHT_MINUTES, type Practice } from '../v18/practice'
 import { readOpen, riskToday } from '../v18/store'
 import { byId19, tonight19 } from '../v19/tonight'
-import { minutesKey } from '../v19/brain'
+import { reportError } from '../lib/monitoring'
+import { minutesFor, minutesKey } from '../v19/brain'
 
 /**
  * Design v24: tonight's chapter as a real practice, with no guided journey underneath. The goal is the one the person
@@ -46,9 +47,14 @@ export function chapterV24(journey: Journey, length: number, asked: number | nul
   const n = Math.min(journey.checkIns.length + 1, flip.shape.chapters)
   const half = readOpen(journey.slug, n)
   const left = half ? byId19(half.practice) : null
-  if (half && left) return { n, practice: left, minutes: half.minutes }
-  const pick = tonight19(flip, journey.checkIns, n - 1, asked ?? minutesKey(length))
-  return pick ? { n, practice: pick.practice, minutes: asked ?? pick.chapter.minutes } : null
+  // J532: the minutes are always inside the script's own range. A 3-minute script asked for 10 was stretched to 10,
+  // with silences of over two minutes; a half-played chapter's stored minutes are held to the same range.
+  if (half && left) return { n, practice: left, minutes: minutesFor(left.id, half.minutes) ?? half.minutes }
+  const want = asked !== null && Number.isFinite(asked) && asked > 0 ? asked : null
+  const pick = tonight19(flip, journey.checkIns, n - 1, want ?? minutesKey(length))
+  // Nothing to offer is a fault of the pack or of what is stored, never a normal day: it is reported (no user content).
+  if (!pick) reportError(new Error('v24: no chapter could be picked'), { source: 'v24.chapter' })
+  return pick ? { n, practice: pick.practice, minutes: pick.chapter.minutes } : null
 }
 
 export const leftV24 = (seconds: number) => (seconds < 60 ? 'Less than a minute left' : `${Math.ceil(seconds / 60)} min left`)

@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { Journey } from '../lib/journey'
 import { needsHelp } from '../v18/safety'
 import { markRisk, writeOpen } from '../v18/store'
-import { HEALTH_CHOICES_19, kindsFor, minutesKey, type Note19 } from '../v19/brain'
+import { timeline } from '../v18/practice'
+import { HEALTH_CHOICES_19, kindsFor, minutesKey, scriptOf, type Note19 } from '../v19/brain'
 import { writeHealth19 } from '../v19/store'
 import { lineOn } from '../versions/inherits'
 import { isV9Branch } from '../versions/useUiVersion'
@@ -64,8 +65,8 @@ describe('v24: the next chapter is a real practice, picked for the person', () =
 
   it('reads each of design 8’s six goals as one of the brain’s four plans', () => {
     expect(Object.keys(KICK_OF).sort()).toEqual(['calm', 'clarity', 'energy', 'focus', 'regulate', 'sleep'])
-    expect(flipOf('calm').id).toBe('stress')
-    expect(flipOf('energy').id).toBe('mood')
+    // J532: all six, by value (three of them were not asserted). The mapping itself is an assumption for the clinical lead.
+    expect(Object.fromEntries(Object.keys(KICK_OF).sort().map((g) => [g, flipOf(g).id]))).toEqual({ calm: 'stress', clarity: 'worry', energy: 'mood', focus: 'worry', regulate: 'worry', sleep: 'sleep' })
     expect(flipOf(null).id).toBe('sleep')
   })
   it('offers chapter 1 with a practice, its minutes and a true reason, and a shorter one', () => {
@@ -84,6 +85,19 @@ describe('v24: the next chapter is a real practice, picked for the person', () =
   it('gives the short one when asked', () => {
     expect(chapterV24(journey('calm', [3]), 10, 3)).toMatchObject({ n: 2, minutes: 3 })
   })
+  it('never stretches a chapter past its script, whatever minutes the address asks for', () => {
+    for (const goal of Object.keys(KICK_OF)) for (const asked of [1, 3, 10, 15, 99, Number.NaN, Number.POSITIVE_INFINITY, -5]) {
+      const pick = chapterV24(journey(goal), 10, asked)
+      expect(pick, `${goal} ${asked}`).not.toBeNull()
+      const [lo, hi] = scriptOf(pick!.practice.id)!.minutes
+      expect(pick!.minutes, `${goal} ${asked}`).toBeGreaterThanOrEqual(lo)
+      expect(pick!.minutes, `${goal} ${asked}`).toBeLessThanOrEqual(hi)
+      // The longest silence in the chapter stays under the limit the brain's own scripts are tested to (52 seconds).
+      const { cues, total } = timeline(pick!.practice, pick!.minutes)
+      const gaps = cues.map((c, i) => (cues[i + 1]?.at ?? total) - c.at)
+      expect(Math.max(...gaps), `${goal} ${asked} ${pick!.practice.id}`).toBeLessThanOrEqual(52)
+    }
+  })
   it('offers no chapter on a day when something typed read as risk', () => {
     markRisk()
     expect(nextV24(journey('sleep', [3]), 10)).toMatchObject({ state: 'risk', practice: null })
@@ -94,7 +108,9 @@ describe('v24: the next chapter is a real practice, picked for the person', () =
       writeHealth19([c.id as Note19])
       const flip = flipOf(goal)
       const pick = chapterV24(journey(goal), 10, null)
-      if (pick) expect(kindsFor(flip.id, 1, pick.minutes, [c.id as Note19]), `${goal} + ${c.id}`).toContain(pick.practice.id)
+      // J532: a pick must exist (this passed on `null` before), and it is checked against the list it was drawn from.
+      expect(pick, `${goal} + ${c.id}`).not.toBeNull()
+      expect(kindsFor(flip.id, 1, minutesKey(10), [c.id as Note19]), `${goal} + ${c.id}`).toContain(pick!.practice.id)
     }
   })
 })

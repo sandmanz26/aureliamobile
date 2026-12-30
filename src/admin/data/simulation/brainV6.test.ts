@@ -123,8 +123,9 @@ describe('brain v6 (J504)', async () => {
     const P = r.pack
     expect(Object.keys(P.plans)).toEqual(['sleep', 'stress', 'worry', 'mood'])
     for (const plan of Object.values(P.plans) as Any[]) for (const stage of Object.values(plan.stages) as Any[]) for (const [m, st] of Object.entries(stage) as [string, Any][]) {
-      expect(st.asked.length, `${plan.need} ${m}`).toBeGreaterThanOrEqual(3)
-      expect(st.before.length, `${plan.need} ${m}`).toBeGreaterThanOrEqual(3)
+      // J532: the pack's real floors (7 and 5), not a loose 3: a list that shrinks below them is a change to look at.
+      expect(st.asked.length, `${plan.need} ${m}`).toBeGreaterThanOrEqual(7)
+      expect(st.before.length, `${plan.need} ${m}`).toBeGreaterThanOrEqual(5)
       for (const t of [...st.asked, ...st.before, ...Object.values(st.by).flat()] as string[]) expect(P.practices[t].minutes[0], t).toBeLessThanOrEqual(Number(m))
       for (const [note, list] of Object.entries(st.by) as [string, string[]][]) for (const t of list) expect(P.practices[t].not.includes(note), `${t} with ${note}`).toBe(false)
     }

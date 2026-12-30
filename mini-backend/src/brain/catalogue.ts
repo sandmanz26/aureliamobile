@@ -136,20 +136,29 @@ const V6_PLANS: Record<Kick, [string, string, string]> = {
   mood: ['SF-MOO-01', 'Low mood → a bit more light', 'Low mood most days for two weeks or more, or thoughts of harming yourself: see a doctor.'],
 }
 
+/** A v6 practice's id: `PR-V6-` and the kind's name in upper case (`slow-breathing` → `PR-V6-SLOW-BREATHING`). */
+export const v6Id = (type: string) => `PR-V6-${type.toUpperCase().replace(/[^A-Z0-9]+/g, '-')}`
+
 /** Brain v6's pack as the tools' catalogue: four plans, forty guided practices, and the pack itself for the lists and the arc. */
 export function fromPackV6(raw: unknown): Catalogue {
   const pack = packSchema.parse(raw)
   const types = Object.keys(pack.practices).sort()
-  const idOf = Object.fromEntries(types.map((t, i) => [t, `PR-V6-${String(i + 1).padStart(2, '0')}`]))
+  // J532: the id is the kind's own name, so it never moves. It was the kind's place in the sorted list, and adding one
+  // kind renumbered every stored chapter. Upper case with dashes, so CATALOGUE_ID still strips it from a model's words.
+  const idOf = Object.fromEntries(types.map((t) => [t, v6Id(t)]))
+  if (new Set(Object.values(idOf)).size !== types.length) throw new Error('Brain v6: two kinds of practice give the same id.')
   const typeOf = Object.fromEntries(types.map((t) => [idOf[t], t]))
   const practices: Catalogue['practices'] = {}
+  const kicks = Object.keys(pack.plans) as Kick[]
+  // The best grade the kind has under any of the four needs; the list for one person uses the grade for their need.
+  const GRADES = ['strong', 'moderate', 'emerging'] as const
+  const bestGrade = (t: string) => GRADES.find((g) => kicks.some((k) => pack.plans[k].evidence[t] === g)) ?? 'emerging'
   for (const t of types) {
     const T = pack.practices[t]
-    practices[idOf[t]] = { n: T.name, w: T.what, m: Math.max(1, Math.min(30, T.minutes[0])), e: 'moderate', a: T.kind, c: T.not.map((n) => CONDITION_OF[n as Note]).filter(Boolean), t: 'any', x: T.stop }
+    practices[idOf[t]] = { n: T.name, w: T.what, m: Math.max(1, Math.min(30, T.minutes[0])), e: bestGrade(t), a: T.kind, c: T.not.map((n) => CONDITION_OF[n as Note]).filter(Boolean), t: 'any', x: T.stop }
   }
-  const kicks = Object.keys(pack.plans) as Kick[]
   const needMap: Catalogue['needMap'] = {}
-  for (const k of kicks) needMap[FAMILY_OF[k]] = pack.plans[k].stages['1'][String(pack.minutes[1] ?? pack.minutes[0])].asked.map((t, i, all) => [idOf[t], Number((1 - i / (all.length + 1)).toFixed(2)), 'moderate'])
+  for (const k of kicks) needMap[FAMILY_OF[k]] = pack.plans[k].stages['1'][String(pack.minutes[1] ?? pack.minutes[0])].asked.map((t, i, all) => [idOf[t], Number((1 - i / (all.length + 1)).toFixed(2)), pack.plans[k].evidence[t] ?? 'emerging'])
   const cat = parseCatalogue({
     source: 'docs/simulation/board/series-b/graph/brain-v6/app-pack.json',
     brain: `v6:${pack.version}`,

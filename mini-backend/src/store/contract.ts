@@ -42,7 +42,7 @@ export const CONTRACT: { name: string; run: (w: ContractWorld) => Promise<void> 
     name: 'state: fresh until saved, then the same document back, one person at a time',
     async run({ store, a, b }) {
       assert.deepEqual(await store.getState(a), freshState())
-      const state: CoachState = { ...freshState(), need: 'sleep', plan: { stateflipId: 'SF-SLP-01', since: '2026-12-27' }, conditions: ['pregnancy'], healthAsked: true, chapters: [{ day: '2026-12-27', practiceId: 'PR-V6-01', minutes: 5 }], checkins: [{ day: '2026-12-27', before: 3, after: 6 }] }
+      const state: CoachState = { ...freshState(), need: 'sleep', plan: { stateflipId: 'SF-SLP-01', since: '2026-12-27' }, conditions: ['pregnancy'], healthAsked: true, chapters: [{ day: '2026-12-27', practiceId: 'PR-V6-ACCEPTANCE', minutes: 5 }], checkins: [{ day: '2026-12-27', before: 3, after: 6 }] }
       await store.saveState(a, state)
       assert.deepEqual(await store.getState(a), state)
       await store.saveState(a, { ...state, need: 'stress' })

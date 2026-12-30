@@ -3,7 +3,7 @@ import type { CheckIn } from '../lib/journey'
 import { readJson, removeKey, writeJson } from '../lib/storage'
 import { readHealth, writeHealth } from '../v18/store'
 import type { HealthNote } from '../v18/practice'
-import type { Health19, Note19, Played } from './brain'
+import { BRAIN_VERSION, currentType, type Health19, type Note19, type Played } from './brain'
 
 /** Design v19 (J504): what v19 keeps, in this browser only. */
 const HEALTH = 'aurelia.v19.health'
@@ -27,17 +27,26 @@ export function writeHealth19(h: Health19) {
   writeHealth(h === null ? null : ([...new Set(h.map((n) => (n === 'panic' ? 'breathing' : n)).filter((n) => V18.includes(n)))] as HealthNote[]))
 }
 
-/** Which kind of practice each chapter was, by the time it was played. The answer to it is the check-in of that time. */
-const kinds = z.array(z.object({ at: z.number(), type: z.string().max(40) }))
-export const readKinds = () => readJson(KINDS, kinds, [])
-export const addKind = (at: number, type: string) => writeJson(KINDS, [...readKinds().filter((k) => k.at !== at), { at, type }])
+/**
+ * Which kind of practice each chapter was, by the time it was played. The answer to it is the check-in of that time.
+ * J532: each row also keeps the brain's version it was written under (`v`; rows from before have none and still read),
+ * and a kind is read as this pack knows it: renamed kinds under their new name, kinds the pack no longer has left out.
+ */
+const kinds = z.array(z.object({ at: z.number(), type: z.string().max(40), v: z.string().max(40).optional() }))
+type Kind = z.infer<typeof kinds>[number]
+/** The rows as stored, for writing back: nothing is dropped from storage because a later pack does not know it. */
+const storedKinds = (): Kind[] => readJson(KINDS, kinds, [])
+export const readKinds = (aliases?: Record<string, string | null>): Kind[] => storedKinds().flatMap((k) => { const t = currentType(k.type, aliases); return t ? [{ ...k, type: t }] : [] })
+export const addKind = (at: number, type: string) => writeJson(KINDS, [...storedKinds().filter((k) => k.at !== at), { at, type, v: BRAIN_VERSION }])
 export const history19 = (checkIns: Pick<CheckIn, 'at' | 'mood'>[]): Played[] => readKinds().map((k) => ({ type: k.type, mood: checkIns.find((c) => c.at === k.at)?.mood ?? null }))
 
 /** "Not for me": that kind rests for a while. Nothing else is kept about it. */
-const nos = z.array(z.object({ type: z.string().max(40), done: z.number() }))
-export const readNos = () => readJson(NOS, nos, [])
-export const addNo = (type: string, done: number) => writeJson(NOS, [...readNos().filter((n) => n.type !== type), { type, done }])
-export const dropNo = (type: string) => writeJson(NOS, readNos().filter((n) => n.type !== type))
+const nos = z.array(z.object({ type: z.string().max(40), done: z.number(), v: z.string().max(40).optional() }))
+type No = z.infer<typeof nos>[number]
+const storedNos = (): No[] => readJson(NOS, nos, [])
+export const readNos = (aliases?: Record<string, string | null>): No[] => storedNos().flatMap((n) => { const t = currentType(n.type, aliases); return t ? [{ ...n, type: t }] : [] })
+export const addNo = (type: string, done: number) => writeJson(NOS, [...storedNos().filter((n) => n.type !== type), { type, done, v: BRAIN_VERSION }])
+export const dropNo = (type: string) => writeJson(NOS, storedNos().filter((n) => n.type !== type))
 
 /** The moment "this has changed" is shown once a plan. */
 export const flipSeen = () => readJson<boolean>(FLIPPED, z.boolean(), false)

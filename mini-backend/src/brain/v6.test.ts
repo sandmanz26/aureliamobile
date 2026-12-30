@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { resolve } from 'node:path'
 // The app's own reading of the same pack. A test may look at both sides; neither side imports the other.
-import { loadCatalogue } from './catalogue.js'
+import { readFileSync } from 'node:fs'
+import { fromPackV6, loadCatalogue, v6Id } from './catalogue.js'
 import { allowedPractices, freshState, noteHealth, offerChapter, setPlan, type CoachState } from './tools.js'
-import { chapterFor, CONDITION_OF, kindsFor, NOTES, recordOf, type Kick, type Note, type Played } from './v6.js'
+import { chapterFor, CONDITION_OF, kindsFor, minutesInScript, NOTES, packSchema, recordOf, type Kick, type Note, type Played } from './v6.js'
 import { brainState } from '../coach/prompt.js'
 
 type Note19 = Note
 // Loaded by path, so the backend's type check does not follow the import into the app's browser code.
 const APP = resolve(import.meta.dirname, '../../../src/v19/brain.ts')
-const app = (await import(/* @vite-ignore */ APP)) as { ARC: unknown; kindsFor: (kick: Kick, stage: number, minutes: number, health: Note[] | null) => string[]; chapterFor19: (p: { kick: Kick; health: Note[] | null; minutes: number; shape: unknown; history: Played[] }) => unknown }
+const app = (await import(/* @vite-ignore */ APP)) as { ARC: unknown; kindsFor: (kick: Kick, stage: number, minutes: number, health: Note[] | null) => string[]; chapterFor19: (p: { kick: Kick; health: Note[] | null; done?: number; nos?: { type: string; done: number }[]; minutes: number; shape: unknown; history: Played[] }) => unknown }
 const APP_ARC = app.ARC, appKindsFor = app.kindsFor, chapterFor19 = app.chapterFor19
 const cat = loadCatalogue('v6', resolve(import.meta.dirname, '../../..'))
 const v6 = cat.v6!
@@ -41,17 +42,99 @@ describe('brain v6 in the backend', () => {
     expect(n).toBe(4 * 3 * 4 * 12)
   })
 
-  it('picks the same next chapter as the app along a made-up plan', () => {
-    const moods = [4, 2, 2, 5, null, 3, 4, 4, 1, 2, 5, 4]
-    for (const kick of KICKS) for (const health of [null, [], ['panic'], ['pain', 'breathing']] as (Note19[] | null)[]) {
-      const history: Played[] = []
-      for (let i = 0; i < 24; i++) {
-        const mine = chapterFor(P, { kick, health, minutes: 5, history })
-        const theirs = chapterFor19({ kick, health, minutes: 5, shape: P.shape, history })
-        expect(mine).toEqual(theirs)
+  // J532: the app's own matrix. Every length, five answer patterns, each note alone and some together, "not for me",
+  // and a plan whose first chapters were played before their kind was kept (done is ahead of the history).
+  it('picks the same next chapter as the app: every plan, length, note, five answer patterns, "not for me", and done ahead of the history', () => {
+    const patterns: ((i: number) => number | null)[] = [
+      () => 4, // gets lighter
+      (i) => (i < 6 ? 2 : 4), // hard start
+      () => null, // never answers
+      (i) => [4, 2, 2, 5, null, 3, 4, 4, 1, 2, 5, 4][(i * 7) % 12], // mixed
+      () => 1, // heavy all the way
+    ]
+    const healths: (Note19[] | null)[] = [null, [], ...NOTES.map((x) => [x] as Note19[]), ['pain', 'panic'], ['breathing', 'heart', 'hearing'], ['mobility', 'pregnancy', 'low-vision']]
+    let n = 0
+    for (const kick of KICKS) for (const health of healths) for (const minutes of [3, 5, 10, 15]) for (const [pi, mood] of patterns.entries()) for (const ahead of [0, 4]) {
+      const history: Played[] = [], nos: { type: string; done: number }[] = []
+      for (let i = 0; i < P.shape.chapters - ahead; i++) {
+        const done = history.length + ahead
+        const mine = chapterFor(P, { kick, health, minutes, history, done, nos })
+        const theirs = chapterFor19({ kick, health, minutes, shape: P.shape, history, done, nos })
+        expect(mine, `${kick} ${JSON.stringify(health)} ${minutes} pattern ${pi} ahead ${ahead} chapter ${i + 1}`).toEqual(theirs)
         if (!mine) break
-        history.push({ type: mine.type, mood: moods[(i * 7 + kick.length) % moods.length] })
+        // Every ninth chapter the person says "not for me" to what was just offered.
+        if (i % 9 === 4) nos.push({ type: mine.type, done })
+        history.push({ type: mine.type, mood: mood(i) })
+        n++
       }
+    }
+    expect(n).toBe(4 * 13 * 4 * 5 * (42 + 38))
+  }, 120_000)
+
+  it('gives every practice an id that is its own name, so adding a kind moves no id', () => {
+    for (const [t, id] of Object.entries(v6.idOf)) { expect(id).toBe(v6Id(t)); expect(v6.typeOf[id]).toBe(t) }
+    expect(v6.idOf['slow-breathing']).toBe('PR-V6-SLOW-BREATHING')
+    const raw = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../docs/simulation/board/series-b/graph/brain-v6/app-pack.json'), 'utf8'))
+    const first = Object.keys(raw.practices)[0]
+    raw.practices['aaa-new-kind'] = raw.practices[first]
+    const grown = fromPackV6(raw).v6!
+    for (const t of Object.keys(v6.idOf)) expect(grown.idOf[t], t).toBe(v6.idOf[t])
+    expect(Object.keys(grown.idOf)).toHaveLength(41)
+  })
+
+  it('refuses a pack that parses but does not hold together, and an older pack', () => {
+    const raw = () => JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../docs/simulation/board/series-b/graph/brain-v6/app-pack.json'), 'utf8'))
+    expect(packSchema.safeParse(raw()).success).toBe(true)
+    const broken: [string, (p: ReturnType<typeof raw>) => void, RegExp][] = [
+      ['a kind with no script', (p) => { p.plans.sleep.stages['1']['5'].asked.push('no-such-kind') }, /no-such-kind has no script/],
+      ['a missing stage', (p) => { delete p.plans.mood.stages['3'] }, /no lists for stage 3/],
+      ['a missing length', (p) => { delete p.plans.worry.stages['2']['10'] }, /no lists for stage 2, 10 minutes/],
+      ['a missing note', (p) => { delete p.plans.stress.stages['1']['3'].by.pain }, /no list for pain/],
+      ['a missing plan', (p) => { delete p.plans.sleep }, /sleep is missing/],
+      ['a missing grade', (p) => { delete p.plans.sleep.evidence[p.plans.sleep.stages['1']['5'].asked[0]] }, /no evidence grade/],
+      ['a note nobody knows', (p) => { p.practices[Object.keys(p.practices)[0]].not.push('left-handed') }, /unknown note left-handed/],
+      ['minutes the wrong way round', (p) => { p.practices[Object.keys(p.practices)[0]].minutes = [5, 2] }, /minutes 5-2/],
+    ]
+    for (const [name, breakIt, why] of broken) {
+      const p = raw(); breakIt(p)
+      const r = packSchema.safeParse(p)
+      expect(r.success, name).toBe(false)
+      expect(JSON.stringify(r.error?.issues), name).toMatch(why)
+    }
+    expect(packSchema.safeParse({ ...raw(), schema: 'aurelia.brain-v6/1' }).success).toBe(false)
+  })
+
+  it('sends the evidence grade the catalogue gives each kind for the person’s need, never one grade for all', () => {
+    const seen = new Set<string>()
+    for (const f of cat.stateflips) for (const p of allowedPractices(cat, planned(f.family))) {
+      const kick = KICKS.find((k) => P.plans[k].need === f.family || (k === 'worry' && f.family === 'anxiety') || (k === 'mood' && f.family === 'low-mood'))!
+      expect(p.evidence, `${f.family} ${p.practice}`).toBe(P.plans[kick].evidence[v6.typeOf[p.id]])
+      seen.add(p.evidence)
+    }
+    expect([...seen].sort()).toEqual(['emerging', 'moderate'])
+  })
+
+  it('holds an offer inside the script’s own minutes, and takes no number that is not one', () => {
+    const short = Object.entries(P.practices).find(([, T]) => T.minutes[1] <= 3)!
+    expect(minutesInScript(P, short[0], 10)).toBe(short[1].minutes[1])
+    expect(minutesInScript(P, short[0], 1)).toBe(short[1].minutes[0])
+    expect(minutesInScript(P, short[0], Number.NaN)).toBeNull()
+    expect(minutesInScript(P, 'no-such-kind', 5)).toBeNull()
+    for (const f of cat.stateflips) {
+      const s = planned(f.family)
+      for (const p of allowedPractices(cat, s)) for (const asked of [1, 4, 10, 99, Number.NaN, Number.POSITIVE_INFINITY, -3]) {
+        const r = offerChapter(cat, s, { practice_id: p.id, minutes: asked, plain_words: 'A short practice.' }, TODAY)
+        expect(r.ok, `${p.practice} ${asked}`).toBe(true)
+        const [lo, hi] = P.practices[v6.typeOf[p.id]].minutes
+        if (r.ok) { expect(r.value.minutes, `${p.practice} ${asked}`).toBeGreaterThanOrEqual(lo); expect(r.value.minutes, `${p.practice} ${asked}`).toBeLessThanOrEqual(hi) }
+      }
+    }
+  })
+
+  it('a need word the plans do not cover (a foggy head) never leaves a person with an empty list once a plan is set', () => {
+    for (const f of cat.stateflips) {
+      const s: CoachState = { ...planned(f.family), need: 'fog' }
+      expect(allowedPractices(cat, s).length, f.family).toBeGreaterThan(0)
     }
   })
 
@@ -102,6 +185,6 @@ describe('brain v6 in the backend', () => {
     expect(rec.earlierChapters.map((c) => [c.chapter, c.practice, c.leftThem])).toEqual([[1, a[0].practice, 'lighter'], [2, a[1].practice, 'heavy']])
     const seen = JSON.stringify(brainState(cat, s, TODAY, '22:00'))
     expect(seen).toContain(a[0].practice)
-    expect(seen).not.toMatch(/PR-V6-\d\d/)
+    expect(seen).not.toMatch(/PR-V6-/)
   })
 })
