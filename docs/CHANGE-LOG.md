@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-31 — Design v24: five new looks for Progress in the review panel (U414, J540)
+
+- `web_app` and `admin_cms`: design 24 (staging). `web_prod` and `mobile_app`: not touched.
+
 ### 2026-12-30 — Design v24: a review panel on every page, with Copy (U413, J539)
 
 - `web_app` and `admin_cms`: design 24 (staging), consumer app only. `web_prod` and `mobile_app`: not touched.
