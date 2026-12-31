@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J546 | 2026-12-31 | [Design v24: Progress as chats list; spacing and type presets](J546-v24-progress-chats-list-spacing-type-presets.md) | The product owner | U420 |
 | J545 | 2026-12-31 | [Design v24: Discover from studied fundamentals](J545-v24-discover-from-fundamentals.md) | The product owner | U419 |
 | J544 | 2026-12-31 | [Design v24: ask before disconnecting a data source](J544-v24-data-sources-confirm-disconnect.md) | The product owner | U418 |
 | J543 | 2026-12-31 | [Design v24: six Discover variants, free structure](J543-v24-discover-six-variants-free-structure.md) | The product owner | U417 |

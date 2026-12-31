@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-31 — Design v24: Progress as the plan and the chats; spacing and type presets (U420, J546)
+
+- `web_app` and `admin_cms`: design 24 (staging), phones. `web_prod` and `mobile_app`: not touched.
+
 ### 2026-12-31 — Design v24: Discover rebuilt from studied fundamentals (U419, J545)
 
 - `web_app` and `admin_cms`: design 24 (staging); a new study in `docs/design/`. `web_prod` and `mobile_app`: not touched.
