@@ -1,0 +1,1478 @@
+commit 832d6704d48177fbd163128f8b242c6bfed67634
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 31 02:43:43 2026 +0000
+
+    Design v24: Progress and the presets after an independent critique (U421)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index 4a48727..08b1d26 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -22,6 +22,7 @@ import { planStartV24 } from '../v24/chapter'
+ import { ChatsV24 } from '../v24/ChatsV24'
+ import { goalOfWords, openPlan } from '../v24/plans'
+ import { useV24 } from '../v24/useV24'
++import { ChatPlanLineV24 } from '../v24/ChatPlanLineV24'
+ import { lateShort } from '../v24/words'
+ import type { ParsedChatSearch } from '../v13/chatParams'
+ import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
+@@ -1163,6 +1164,8 @@ export function ChatPage() {
+         canPublish={isEnabled('chat.publish')}
+         onSettings={isEnabled('sessionSettings') ? () => navigate('/session-settings') : undefined}
+       />
++      {/* J547: which plan this chat belongs to, and where that plan stands. */}
++      {v24 && <ChatPlanLineV24 />}
+ 
+       {track && (
+         <div className="px-20 pb-12">
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 0eeb72f..e95723d 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -550,9 +550,10 @@ function HomePageBefore17() {
+               answers why v5 had dropped the line (Olivia read "space" as a
+               co-working space, U053): no word in the cycle is "space". */}
+           {v9 ? (
+-            <h1 className="text-style-title-large v9-title relative mt-26 text-text-primary">How do you want to feel?</h1>
++            <h1 data-v24-greeting={v24 ? '' : undefined} className="text-style-title-large v9-title relative mt-26 text-text-primary">How do you want to feel?</h1>
+           ) : (
+           <h1
++            data-v24-greeting={v24 ? '' : undefined}
+             data-v13-hero-headline={v13 ? '' : undefined}
+             className={`text-style-title-large relative text-text-primary ${
+               v13 ? 'mt-10 line-clamp-2 min-h-[2lh]' : identityHints ? 'mt-10' : 'mt-26'
+diff --git a/src/pages/SessionsPage.tsx b/src/pages/SessionsPage.tsx
+index cd97df9..e539e05 100644
+--- a/src/pages/SessionsPage.tsx
++++ b/src/pages/SessionsPage.tsx
+@@ -99,7 +99,9 @@ function SessionRow({
+ 
+   return (
+     <article
+-      className={`flex flex-col gap-16 overflow-hidden rounded-[20px] px-16 py-18 transition-colors ${CARD_SHADOW} ${
++      // v24 (J546): the status sits under the words it belongs to, so the card has no empty band, and is 12 from its edges.
++      data-v24-session-card={honest ? '' : undefined}
++      className={`flex flex-col ${honest ? 'gap-8 py-12' : 'gap-16 py-18'} overflow-hidden rounded-[20px] px-16 transition-colors ${CARD_SHADOW} ${
+         isPlaying ? 'bg-[#FFFBF2] ring-1 ring-[#EFA63C]/45' : 'bg-surface-default'
+       }`}
+     >
+@@ -142,8 +144,10 @@ function SessionRow({
+             14, so each line overflows its box by a pixel or two exactly as
+             Figma draws it. Sizing to content adds 6 and nothing looks wrong,
+             which is why it went unnoticed. */}
+-        <Link to={`/chat/${session.slug}`} className="flex h-32 min-w-0 flex-1 flex-col gap-4">
+-          <p className={`h-16 truncate text-[14px] leading-[20px] ${isPlaying ? 'font-medium text-[#A8620B]' : 'text-text-primary'}`}>
++        {/* v24 (J546): the frame's 16px box under 20 of leading cut the letters that go below the line (g, p, y),
++            because the title also clips for its ellipsis. On design 24 the box is as tall as its line. */}
++        <Link to={`/chat/${session.slug}`} className={`flex ${honest ? '' : 'h-32'} min-w-0 flex-1 flex-col ${honest ? 'gap-2' : 'gap-4'}`}>
++          <p className={`${honest ? 'h-20' : 'h-16'} truncate text-[14px] leading-[20px] ${isPlaying ? 'font-medium text-[#A8620B]' : 'text-text-primary'}`}>
+             {session.title}
+           </p>
+           <MetaLine session={session} />
+@@ -178,8 +182,8 @@ function SessionRow({
+       </div>
+ 
+       {/* Row 2 — the two facts about the session rather than about its author. */}
+-      <div className="flex items-center gap-12">
+-        <div className="flex min-w-0 flex-1">
++      <div className={`flex items-center gap-12 ${honest ? 'pl-44' : ''}`}>
++        <div className={honest ? 'hidden' : 'flex min-w-0 flex-1'}>
+           {outcome && (
+             /* #ECFBED has no variable in the Figma file — see
+                DESIGN-SYSTEM-HISTORY.md. The figure is black in the frame, not
+diff --git a/src/pages/WellnessPage.tsx b/src/pages/WellnessPage.tsx
+index ed6a497..b2e3caa 100644
+--- a/src/pages/WellnessPage.tsx
++++ b/src/pages/WellnessPage.tsx
+@@ -275,7 +275,7 @@ export function WellnessPage() {
+             ? fromChat
+               ? 'u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-10 lg:px-24'
+               : 'u-sticky-top z-20 flex flex-col items-start gap-10 px-20 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-24'
+-            : `u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24${v24 ? ' bg-background-default!' : ''}`
++            : `u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24${v24 ? ' bg-background-default!' : ''}${v24 && tab === 'Overview' ? ' lg:mx-auto lg:w-full lg:max-w-[608px]' : ''}`
+         }
+       >
+         <div className="flex min-w-0 items-center gap-8">
+@@ -362,6 +362,8 @@ export function WellnessPage() {
+         ) : (
+           <CoinPill points="1,323" className="shadow-sm" />
+         )}
++        {/* J547: a soft edge under the stuck title, so a card cut by it reads as scrolled, not broken. */}
++        {v24 && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full h-12 bg-gradient-to-b from-background-default to-transparent" />}
+       </header>
+ 
+       <div className="relative z-10 mx-auto w-full max-w-[402px] px-20 lg:max-w-[960px] lg:px-24">
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index 61098d8..815bdee 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -896,77 +896,128 @@ button.v17-light:active .v17-light-core {
+    with none set the app is as it was. Consumer app only. */
+ :root[data-ui-version='24']:not([data-admin]) { --v24-gap: 16px; --v24-card-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 28px -14px rgb(0 0 0 / 0.22); }
+ 
+-/* SPACING (J546). A scan of fourteen screens at 402px found: 30px of nothing over every page (the old status-bar
+-   band), a title band of 46 to 52 above and 30 to 57 below, section gaps of 24, 28, 32, 37, 40, 44 and 48, heading
+-   gaps of 2 to 25, and three to sixteen different gaps on one screen. A preset replaces that with one gap for each
+-   job, on a 4px grid, and keeps the rule "more space above a heading than under it" (section >= 2 x head):
+-     --v24-s-top      over the page, above the title band
++/* SPACING (J546). A scan of fifteen screens at 402px found: 30px of nothing over every page (the old status-bar
++   band), 46 to 52 over a title and 14 to 57 under it depending on the screen, section gaps of 24 to 70, heading gaps
++   of 2 to 31, and up to sixteen different gaps on one screen. A preset replaces that with one number for each job,
++   on a 4px grid, the same on every screen, with more space above a heading than under it (section >= 2 x head):
++     --v24-s-top      over the page (the wrapper's own padding)
++     --v24-s-above    from the top bar to a screen's title
+      --v24-s-title    from the title to the first content
+      --v24-s-section  above a section
+      --v24-s-head     from a section's heading to its content
+      --v24-s-block    between sibling blocks inside a section
+      --v24-s-card     padding inside a card
+      --v24-s-bottom   under the last content, before the floating ask's room and the tab bar
+-   Phones only (the band over the page and these margins are the phone layout; desktop is not changed). */
+-:root[data-ui-version='24'][data-v24-space='compact']:not([data-admin]) { --v24-s-top: 4px; --v24-s-title: 8px; --v24-s-section: 24px; --v24-s-head: 8px; --v24-s-block: 12px; --v24-s-card: 12px; --v24-s-bottom: 16px; --v24-gap: 12px; }
+-:root[data-ui-version='24'][data-v24-space='balanced']:not([data-admin]) { --v24-s-top: 12px; --v24-s-title: 16px; --v24-s-section: 32px; --v24-s-head: 12px; --v24-s-block: 16px; --v24-s-card: 16px; --v24-s-bottom: 24px; --v24-gap: 16px; }
+-:root[data-ui-version='24'][data-v24-space='airy']:not([data-admin]) { --v24-s-top: 24px; --v24-s-title: 24px; --v24-s-section: 48px; --v24-s-head: 16px; --v24-s-block: 24px; --v24-s-card: 20px; --v24-s-bottom: 40px; --v24-gap: 24px; }
++   Two presets: Tidy (the fix) and Dense (a step closer, and lower rows). Phones only: the band over the page and
++   these margins are the phone layout; desktop is not changed.
++   A title is not the same height on every screen (alone it is as tall as its line; beside tools it sits in a 44px
++   row), so the rules below take the title's line height, which a type preset changes, into account:
++   --v24-title-off is how far a title's box is from the edges of a 44px row. */
++:root[data-ui-version='24']:not([data-admin]) { --v24-title-lh: 32px; --v24-title-off: calc((44px - var(--v24-title-lh)) / 2); }
++:root[data-ui-version='24'][data-v24-space='tidy']:not([data-admin]) { --v24-s-top: 8px; --v24-s-above: 24px; --v24-s-title: 16px; --v24-s-section: 32px; --v24-s-head: 12px; --v24-s-block: 16px; --v24-s-card: 16px; --v24-s-bottom: 24px; --v24-gap: 16px; }
++:root[data-ui-version='24'][data-v24-space='dense']:not([data-admin]) { --v24-s-top: 4px; --v24-s-above: 12px; --v24-s-title: 12px; --v24-s-section: 24px; --v24-s-head: 8px; --v24-s-block: 12px; --v24-s-card: 12px; --v24-s-bottom: 16px; --v24-gap: 12px; }
+ @media (max-width: 1023.98px) {
+   /* Over the page: AppLayout's wrapper (`u-page pt-[30px]`). Not on the screens that fill the viewport themselves
+      (the chat, the chapter, the player, onboarding): their height is worked out with that band in it. */
+   :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page:not(:has([data-v24-chapter], [data-onboarding], .h-dvh, [class*='100dvh'])) { padding-top: var(--v24-s-top); }
+-  /* Between blocks: the app's medium margins (mt-16, mt-20, mt-24) become the one block gap. */
+-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(.mt-16, .mt-20, .mt-24):not(section, [data-pg-section], h1, h2, h3) { margin-top: var(--v24-s-block); }
+-  /* Above a section: every section's own margin, the app's large margins (mt-32, mt-40, mt-48) and the columns that
+-     space their sections with a gap (Sessions' gap-32, Discover's gap-40). */
+-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(section, [data-pg-section]):is(.mt-16, .mt-24, .mt-32, .mt-40, .mt-48),
+-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(.mt-32, .mt-40, .mt-48):not(h1, h2, h3, p, span, a, button) { margin-top: var(--v24-s-section); }
+-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(.flex-col.gap-32, .flex-col.gap-40) { gap: var(--v24-s-section); }
+-  /* Under a section's heading: whatever follows the heading (or the row that holds it), and in the Discover designs the
+-     block after the row that holds a heading. */
++  /* The general rules below are written with :where(), so they weigh no more than `.u-page`, and every rule for one
++     named place (a title band, a heading's gap, Me's list) wins over them. */
++  /* None of the rules on margins and cards reach inside a screen that fills the viewport (the chat, the chapter):
++     the chat's thread keeps its own rhythm, and tightening it pushed its first line under the header. */
++  /* Margins are sorted by their size, not by what carries them. Small ones off the grid are snapped onto it
++     (10 to 8, 14 to 12, 18 to 16, 26 and 28 to 24). */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.mt-10):where(:not([class*='100dvh'] *)) { margin-top: 8px; }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.mt-14):where(:not([class*='100dvh'] *)) { margin-top: 12px; }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.mt-18):where(:not([class*='100dvh'] *)) { margin-top: 16px; }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.mt-26, .mt-28):where(:not(h1, h2, h3)):where(:not([class*='100dvh'] *)) { margin-top: 24px; }
++  /* Between blocks: the medium margins (mt-16, mt-20, mt-24) become the one block gap, whatever the element. */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.mt-16, .mt-20, .mt-24):where(:not(h1, h2, h3)):where(:not([class*='100dvh'] *)) { margin-top: var(--v24-s-block); }
++  /* Above a section: a section's own mt-24, every large margin (mt-32, mt-40, mt-48) and the columns that space
++     their sections with a gap (Sessions' gap-32, Discover's gap-40). */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(section, [data-pg-section]):where(.mt-24):where(:not([class*='100dvh'] *)),
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.mt-32, .mt-40, .mt-48):where(:not(h1, h2, h3, p, span, a, button)):where(:not([class*='100dvh'] *)) { margin-top: var(--v24-s-section); }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.flex-col.gap-32, .flex-col.gap-40):where(:not([class*='100dvh'] *)) { gap: var(--v24-s-section); }
++  /* A row that scrolls sideways keeps 4px under its cards for their shadow; that 4 was being added to whatever gap
++     came next (36 where 32 was meant, 20 where 16 was). It is taken back. */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.overflow-x-auto.pb-4):where(:not([class*='100dvh'] *)) { margin-bottom: -4px; }
++  /* Under a section's heading: whatever follows the heading (or the row that holds it), and in the Discover designs
++     the block after the row that holds a heading. */
+   :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(section, [data-pg-section]) > :is(h2, div:has(> h2)):first-child + * { margin-top: var(--v24-s-head); }
+   :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :has(> [data-v24-head]) + * { margin-top: var(--v24-s-head); }
+-  /* From the title to the first content. Each screen builds its title band differently, so each is brought to the
+-     same distance: Discover has 16 under the title in its header and then a spacer; Me and Settings have 6 under the
+-     title in a 44px row; Sessions has 18 under it in a 68px bar and then 20 of padding. */
+-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk='library'] > div[aria-hidden='true'][style*='height'] { height: max(0px, calc(var(--v24-s-title) - 16px)) !important; }
+-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page header.u-sticky-top + :is(section, div, ul, nav):not(.p-20) { margin-top: max(0px, calc(var(--v24-s-title) - 6px)); }
+-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page header.u-sticky-top.h-68 + .p-20 { padding-top: max(0px, calc(var(--v24-s-title) - 18px)); }
+-  /* Inside a card: the bordered or filled cards with 16 or 20 of padding. */
+-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32):is(.p-16, .p-20):is(.border, .bg-surface-default) { padding: var(--v24-s-card); }
++
++  /* THE TITLE BAND, one rule for every screen: --v24-s-above over the title's box, --v24-s-title under it. Each
++     screen builds its band differently, so each is brought to the same two numbers:
++     Discover: a bar with 16 over and under a bare title, then a spacer. */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk='library'] > .u-sticky-top { padding-top: calc(var(--v24-s-above) - var(--v24-s-top)); padding-bottom: var(--v24-s-title); }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk='library'] > div[aria-hidden='true'][style*='height'] { height: 0 !important; }
++  /* Progress, Your journey, Data sources: a bar with 16 over and under a 44px row that holds the title and tools. */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk] > header.u-sticky-top.py-16 { padding-top: calc(var(--v24-s-above) - var(--v24-s-top) - var(--v24-title-off)); padding-bottom: calc(var(--v24-s-title) - var(--v24-title-off)); }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk] > header.u-sticky-top.py-16 { margin-bottom: 0; }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk] > header.u-sticky-top.py-16 + * { margin-top: 0; padding-top: 0; }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk] > header.u-sticky-top.py-16 + * > :first-child { margin-top: 0; }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk] > header.u-sticky-top.py-16 + * > .hidden:first-child + * { margin-top: 0; }
++  /* Me, Settings: 16 of page padding, then a 44px row with the title, then the first block's own margin. */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk].py-16:has(> header.u-sticky-top) { padding-top: calc(var(--v24-s-above) - var(--v24-s-top) - var(--v24-title-off)); }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk].py-16 > header.u-sticky-top + * { margin-top: calc(var(--v24-s-title) - var(--v24-title-off)); }
++  /* Sessions: a 68px bar with the title in its middle, then 20 of padding. */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page header.u-sticky-top.h-68 { height: auto; padding-top: calc(var(--v24-s-above) - var(--v24-s-top)); padding-bottom: var(--v24-s-title); }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page header.u-sticky-top.h-68 + .p-20 { padding-top: 0; }
++  /* Chats: 16 of page padding, then a 44px row with Back and the title, then a line under it. */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-v24-chats-page] { padding-top: calc(var(--v24-s-above) - var(--v24-s-top) - var(--v24-title-off)); }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-v24-chats-page] > :first-child + * { margin-top: calc(var(--v24-s-title) - var(--v24-title-off)); }
++  /* Create has no screen title: its first block (the next chapter, or the Sign in row) starts where a title would. */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page section[data-v24-at='create'][data-v24-next] { margin-top: calc(var(--v24-s-above) - var(--v24-s-top)); }
++
++  /* INSIDE cards and rows.
++     Cards with 16 or 20 of padding (bordered or white), and Sessions' cards. */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.rounded-16, .rounded-20, .rounded-24, .rounded-32):where(.p-16, .p-20):where(.border, .bg-surface-default):where(:not([class*='100dvh'] *)) { padding: var(--v24-s-card); }
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-v24-session-card] { padding: var(--v24-s-card); gap: 8px; }
++  /* Me: the profile block is the title's own content (title gap over it); the list after it is the next section. */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-pg-section='me.menu'] { margin-top: var(--v24-s-section); }
++  /* Settings: its first row put the label 16 from the icon and the other rows 12, so the labels did not line up. */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page section > button.h-56.gap-16 { gap: 12px; }
++
+   /* Under the last content: the page's own bottom padding (48 or 40), Create's ground (144 with 96 taken back) and
+      the Chats page. */
+   :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is([data-desk], [data-v24-chats-page], .bg-background-default):is(.pb-48, .pb-40) { padding-bottom: var(--v24-s-bottom); }
+   :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page .-mb-96.pb-\[144px\] { padding-bottom: calc(var(--v24-s-bottom) + 96px); }
++  /* Create's docked Play floats over the page, so whatever scrolls behind it used to show half cut off around the
++     button. A band of the page's ground behind the dock lets that content fade out under it. The dock is drawn
++     outside the app's root. */
++  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) .u-play-dock::before { content: ''; position: absolute; z-index: -1; inset: -20px -92px -12px -20px; background: linear-gradient(to bottom, transparent 0, var(--color-background-default) 20px); pointer-events: none; }
++
++  /* Dense only: lower rows. Settings' rows (64 and 56) and the list rows with a 52 or 56 floor come down a step; a
++     row stays at least 44 so it is still easy to tap. */
++  :root[data-ui-version='24'][data-v24-space='dense']:not([data-admin]) #root .u-page :is(button, a).h-64 { height: 52px; }
++  :root[data-ui-version='24'][data-v24-space='dense']:not([data-admin]) #root .u-page :is(button, a).h-56 { height: 48px; }
++  :root[data-ui-version='24'][data-v24-space='dense']:not([data-admin]) #root .u-page :is(button, a, li):is(.min-h-\[52px\], .min-h-\[56px\]) { min-height: 44px; }
+ }
+ 
+ /* TYPOGRAPHY (J546). The roles are J536's (title, section heading, small label, card title, text, secondary,
+-   caption); a preset gives each role a step of the type scale and a weight token. Nothing is under 12px in any
+-   preset. Phones only, like the roles themselves.
+-     compact    title 20  heading 16  label 12  card title 14  text 14  secondary 12   one step down, for density
+-     clear      title 28  heading 20  label 14  card title 16  text 16  secondary 14   bigger jumps between roles
+-     editorial  title 32  heading 20  label 12 in capitals  card title 16  text 16  secondary 14   contrast by size */
++   caption); a preset gives each role a step of the type scale and a weight token. Nothing is under 12px in either.
++     tidy    title 20  heading 16  label 12  card title 14  text 14  secondary 12   a step smaller; two weights only
++     large   title 28  heading 20  label 14  card title 16  text 16  secondary 14   a step larger for titles and headings
++   Two weights: medium (500) on small labels becomes regular in Tidy, so order comes from semibold against regular
++   and from space. Not touched by either preset: the chapter screen (its title sits beside a small label and its
++   lines have their own sizes), and in Large the Create greeting (at 28 it breaks onto two lines on a phone).
++   Phones only, like the roles themselves. --v24-title-lh tells the spacing rules how tall a title's line is. */
++:root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) { --v24-title-lh: 28px; }
++:root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) { --v24-title-lh: 36px; }
+ @media (max-width: 1023.98px) {
+-  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root h1 { font-size: var(--text-20); line-height: var(--text-20--line-height); }
+-  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
+-  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
+-  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root h3 { font-size: var(--text-14); line-height: var(--text-14--line-height); }
+-  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root :is(.text-style-body, .text-style-body-large, .text-style-body-light):not(h1, h2, h3) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
+-  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
+-
+-  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root h1 { font-size: var(--text-28); line-height: var(--text-28--line-height); font-weight: var(--font-weight-semibold) !important; }
+-  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large) { font-size: var(--text-20); line-height: var(--text-20--line-height); font-weight: var(--font-weight-semibold); }
+-  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]) { font-size: var(--text-14); line-height: var(--text-14--line-height); font-weight: var(--font-weight-semibold); }
+-  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root h3 { font-size: var(--text-16); line-height: var(--text-16--line-height); font-weight: var(--font-weight-semibold); }
+-  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root :is(.text-style-body, .text-style-body-light):not(h1, h2, h3) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
+-  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3) { font-size: var(--text-14); line-height: var(--text-14--line-height); font-weight: var(--font-weight-regular); }
+-
+-  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root h1 { font-size: var(--text-32); line-height: var(--text-32--line-height); font-weight: var(--font-weight-semibold) !important; letter-spacing: -0.01em; }
+-  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large) { font-size: var(--text-20); line-height: var(--text-20--line-height); font-weight: var(--font-weight-semibold); }
+-  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]) { font-size: var(--text-12); line-height: var(--text-12--line-height); font-weight: var(--font-weight-semibold); letter-spacing: 0.08em; text-transform: uppercase; }
+-  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root h3 { font-size: var(--text-16); line-height: var(--text-16--line-height); font-weight: var(--font-weight-semibold); }
+-  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root :is(.text-style-body, .text-style-body-light):not(h1, h2, h3) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
+-  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
++  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root h1:not([data-v24-chapter] *) { font-size: var(--text-20); line-height: var(--text-20--line-height); }
++  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large):not([data-v24-chapter] *) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
++  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]):not([data-v24-chapter] *) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
++  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root h3:not([data-v24-chapter] *) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
++  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root :is(.text-style-body, .text-style-body-large, .text-style-body-light):not(h1, h2, h3):not([data-v24-chapter] *) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
++  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3):not([data-v24-chapter] *) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
++  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root :is(.font-medium, .text-style-label, .text-style-caption):not(h1, h2, h3, .v8-cta, .bg-button-primary-background):not([data-v24-chapter] *) { font-weight: var(--font-weight-regular); }
++
++  :root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) #root h1:not([data-v24-greeting]):not([data-v24-chapter] *) { font-size: var(--text-28); line-height: var(--text-28--line-height); }
++  :root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large):not([data-v24-chapter] *) { font-size: var(--text-20); line-height: var(--text-20--line-height); font-weight: var(--font-weight-semibold); }
++  :root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]):not([data-v24-chapter] *) { font-size: var(--text-14); line-height: var(--text-14--line-height); font-weight: var(--font-weight-semibold); }
++  :root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) #root h3:not([data-v24-chapter] *) { font-size: var(--text-16); line-height: var(--text-16--line-height); font-weight: var(--font-weight-semibold); }
++  :root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) #root :is(.text-style-body, .text-style-body-light):not(h1, h2, h3):not([data-v24-chapter] *) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
++  :root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3):not([data-v24-chapter] *) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
+ }
+ 
+ /* Depth: a shadow under everything card-shaped (a radius of 16 or more). */
+diff --git a/src/v23/LineV23.tsx b/src/v23/LineV23.tsx
+index 73125dc..b6572bf 100644
+--- a/src/v23/LineV23.tsx
++++ b/src/v23/LineV23.tsx
+@@ -1,7 +1,7 @@
+ import type { ProgressV23 } from './progress'
+ 
+ /** The person's own check-ins as one line that draws itself and ends in a glowing dot. Colours are design-system tokens. */
+-export function LineV23({ p, height = 120, caption = 'text-style-label-regular' }: { p: ProgressV23; height?: number; caption?: string }) {
++export function LineV23({ p, height = 120, caption = 'text-style-label-regular', ink = false }: { p: ProgressV23; height?: number; caption?: string; ink?: boolean }) {
+   const W = 362
+   const H = height
+   const empty = p.curve.length < 2
+@@ -15,18 +15,21 @@ export function LineV23({ p, height = 120, caption = 'text-style-label-regular'
+     return `${acc} C ${mx} ${py}, ${mx} ${y}, ${x} ${y}`
+   }, `M ${pts[0][0]} ${pts[0][1]}`)
+   const [ex, ey] = empty && p.start ? [pts[0][0] + 8, pts[0][1]] : pts[pts.length - 1]
+-  const end = p.dip ? 'var(--color-amber-700)' : 'var(--color-amber-500)'
++  // `ink` (design 24): the line is the person's data, drawn in the text colour, so gold stays on the one action.
++  const end = ink ? 'var(--color-espresso-900)' : p.dip ? 'var(--color-amber-700)' : 'var(--color-amber-500)'
++  const from = ink ? 'var(--color-espresso-200)' : 'var(--color-gold-100)'
++  const id = ink ? 'v23-line-ink' : 'v23-line'
+   const glow = !empty || p.start
+   return (
+     <figure data-v23-line={empty ? (p.start ? 'start' : 'empty') : p.dip ? 'dip' : 'up'} className="mt-12">
+       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={p.label} className="block h-auto w-full overflow-visible">
+         <defs>
+-          <linearGradient id="v23-line" gradientUnits="userSpaceOnUse" x1="0" x2={W} y1="0" y2="0">
+-            <stop offset="0%" style={{ stopColor: 'var(--color-gold-100)' }} />
++          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" x2={W} y1="0" y2="0">
++            <stop offset="0%" style={{ stopColor: from }} />
+             <stop offset="100%" style={{ stopColor: end }} />
+           </linearGradient>
+         </defs>
+-        <path d={d} pathLength={empty ? undefined : 1} className={empty ? undefined : 'u-v14-draw'} fill="none" stroke="url(#v23-line)" strokeWidth="5" strokeLinecap="round" strokeDasharray={empty ? '1 12' : undefined} />
++        <path d={d} pathLength={empty ? undefined : 1} className={empty ? undefined : 'u-v14-draw'} fill="none" stroke={`url(#${id})`} strokeWidth="5" strokeLinecap="round" strokeDasharray={empty ? '1 12' : undefined} />
+         {glow && (
+           <g className="u-v14-now">
+             <circle className="u-v14-glow" cx={ex} cy={ey} r="16" opacity="0.2" style={{ fill: end }} />
+diff --git a/src/v24/ChatPlanLineV24.tsx b/src/v24/ChatPlanLineV24.tsx
+new file mode 100644
+index 0000000..35bfaea
+--- /dev/null
++++ b/src/v24/ChatPlanLineV24.tsx
+@@ -0,0 +1,26 @@
++import { ChevronRight } from 'lucide-react'
++import { Link } from 'react-router-dom'
++import { useChatSession } from '../chat/ChatSessionContext'
++import { findGoal } from '../lib/onboarding'
++import { allPlans } from './plans'
++import { planState } from './progressV24'
++
++/**
++ * Design 24 (J547): inside a chat, which plan it belongs to and where that plan stands, one quiet line under the
++ * header that goes to that plan on Progress. A chat that named no need shows nothing.
++ */
++export function ChatPlanLineV24() {
++  const { allChats, openChatId } = useChatSession()
++  const goal = allChats.find((c) => c.id === openChatId)?.goal
++  const name = goal ? findGoal(goal)?.label : undefined
++  if (!goal || !name) return null
++  const plan = allPlans().find((p) => p.goal === goal)
++  return (
++    <Link to={`/wellness?plan=${goal}`} data-v24-chat-plan={goal} className="text-style-body-small u-press mx-20 flex min-h-[44px] items-center gap-4 text-text-secondary">
++      <span className="min-w-0 truncate">
++        <span className="text-text-primary">{plan?.name ?? name}</span> · {plan ? planState(plan) : 'not started'}
++      </span>
++      <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-icon-secondary" />
++    </Link>
++  )
++}
+diff --git a/src/v24/ChatRowV24.tsx b/src/v24/ChatRowV24.tsx
+new file mode 100644
+index 0000000..4f0ea12
+--- /dev/null
++++ b/src/v24/ChatRowV24.tsx
+@@ -0,0 +1,15 @@
++/**
++ * Design 24: one chat, wherever chats are listed (Progress and the Chats page, J547). Its first words and when, then
++ * one line the caller gives: its plan and where the plan stands, and its session if one was built. One tap opens it.
++ */
++export function ChatRowV24({ id, title, when, line, onOpen }: { id: number; title: string; when: string; line: string; onOpen: () => void }) {
++  return (
++    <button type="button" data-v24-chat-card={id} data-v24-chat-row="" data-v24-clear="" onClick={onOpen} className="u-press flex min-h-[64px] w-full min-w-0 flex-col justify-center gap-2 rounded-16 border border-border-subtle bg-surface-default px-16 py-10 text-left">
++      <span className="flex w-full items-baseline gap-12">
++        <span data-v24-chat-title="" className="text-style-body min-w-0 flex-1 truncate text-text-primary">{title}</span>
++        <span className="text-style-body-small shrink-0 text-text-secondary">{when}</span>
++      </span>
++      {line && <span data-v24-chat-line="" className="text-style-body-small block w-full truncate text-text-secondary">{line}</span>}
++    </button>
++  )
++}
+diff --git a/src/v24/ChatsPageV24.tsx b/src/v24/ChatsPageV24.tsx
+index fb54d3e..f56e725 100644
+--- a/src/v24/ChatsPageV24.tsx
++++ b/src/v24/ChatsPageV24.tsx
+@@ -1,57 +1,51 @@
+-import { ArrowLeft, ChevronRight, Plus, Trash2 } from 'lucide-react'
++import { ArrowLeft, Trash2 } from 'lucide-react'
++import { useState } from 'react'
+ import { useNavigate } from 'react-router-dom'
+ import { PageMeta } from '../components/PageMeta'
+ import { useChatSession } from '../chat/ChatSessionContext'
+-import { planOf } from './overview'
++import { findGoal } from '../lib/onboarding'
++import { ChatRowV24 } from './ChatRowV24'
++import { NewChatV24 } from './ProgressToolsV24'
++import { planStartV24 } from './chapter'
++import { allPlans, plansWithChats } from './plans'
++import { chatLine, listV24, whenV24 } from './progressV24'
+ 
+-const when = (at: number, now = Date.now()) => {
+-  const min = Math.floor((now - at) / 60_000)
+-  if (min < 1) return 'Just now'
+-  if (min < 60) return `${min} min ago`
+-  const h = Math.floor(min / 60)
+-  return h < 24 ? `${h} h ago` : `${Math.floor(h / 24)} d ago`
+-}
+ /**
+  * Design 24 (J537): every chat the person has had, in one place they can find: from Me, from Create and from
+  * Progress, not only from inside a chat. Each row says what it was about, which plan it belongs to and when; a tap
+- * opens it as it was left. Kept on the device. Design 8's rows and buttons.
++ * opens it as it was left. Kept on the device. The row and the New chat pill are the ones Progress uses (J547).
+  */
+ export default function ChatsPageV24() {
+   const navigate = useNavigate()
+   const { allChats, openChatId, openChat, removeChat, reset } = useChatSession()
+-  const list = [...allChats].sort((a, b) => b.at - a.at)
++  const list = listV24(allChats, null)
++  const [now] = useState(() => Date.now())
++  const plans = plansWithChats(allPlans(), allChats.map((c) => c.goal), (goal) => planStartV24(goal, findGoal(goal)?.label ?? goal))
+   return (
+     <div data-v24-chats-page="" className="mx-auto w-full max-w-[560px] px-20 pb-48 pt-16">
+       <PageMeta title="Chats" />
+       <div className="flex items-center gap-12">
+         <button type="button" aria-label="Back" onClick={() => navigate(-1)} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><ArrowLeft size={18} aria-hidden="true" /></button>
+-        <h1 className="text-style-title-large text-text-primary">Chats</h1>
++        <h1 className="text-style-title-large min-w-0 flex-1 text-text-primary">Chats</h1>
++        <NewChatV24 />
+       </div>
+       <p className="text-style-body-small mt-8 text-text-secondary">{list.length === 0 ? 'Nothing here yet. A chat is kept once Aurelia has answered in it.' : 'Kept on this phone. Only you see them.'}</p>
+-      <button
+-        type="button"
+-        data-v24-chat-new=""
+-        onClick={() => { reset([]); navigate('/chat?state=empty') }}
+-        className="v8-cta text-style-body u-press mt-16 flex min-h-[52px] w-full items-center justify-center gap-8 rounded-full font-medium"
+-      >
+-        <Plus size={18} aria-hidden="true" />
+-        New chat
+-      </button>
++      {list.length === 0 && (
++        <button type="button" data-v24-chat-first="" onClick={() => { reset([]); navigate('/chat?state=empty') }} className="v8-cta text-style-body u-press mt-16 flex min-h-[52px] w-full items-center justify-center rounded-full font-medium">
++          Start a chat
++        </button>
++      )}
+       {list.length > 0 && (
+-        <ul className="mt-24">
+-          {list.map((c, i) => (
+-            <li key={c.id} className={`flex items-center gap-4 ${i ? 'border-t border-border-subtle' : ''}`}>
+-              <button type="button" data-v24-chat-row="" onClick={() => { if (c.id !== openChatId) openChat(c.id); navigate('/chat') }} className="u-press flex min-h-[64px] min-w-0 flex-1 items-center gap-12 py-8 text-left">
+-                <span className="min-w-0 flex-1">
+-                  <span className="text-style-body block truncate text-text-primary">{c.title}</span>
+-                  <span className="text-style-body-small block truncate text-text-secondary">{[planOf(c), c.id === openChatId ? 'Open now' : when(c.at)].filter(Boolean).join(' · ')}</span>
+-                </span>
+-                <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-gold-600" />
+-              </button>
+-              {c.id !== openChatId && <button type="button" aria-label={`Delete the chat “${c.title}”`} data-v24-chat-delete="" onClick={() => removeChat(c.id)} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full text-text-secondary"><Trash2 size={18} aria-hidden="true" /></button>}
+-            </li>
++        <div role="list" className="mt-16 flex flex-col gap-8">
++          {list.map((c) => (
++            <div role="listitem" key={c.id} className="flex items-center gap-4">
++              <div className="min-w-0 flex-1">
++                <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, false)} onOpen={() => { if (c.id !== openChatId) openChat(c.id); navigate('/chat') }} />
++              </div>
++              {c.id !== openChatId && <button type="button" aria-label={`Delete the chat “${c.title}”`} data-v24-chat-delete="" onClick={() => removeChat(c.id)} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full text-text-secondary"><Trash2 size={16} aria-hidden="true" /></button>}
++            </div>
+           ))}
+-        </ul>
++        </div>
+       )}
+     </div>
+   )
+diff --git a/src/v24/ProgressToolsV24.tsx b/src/v24/ProgressToolsV24.tsx
+index c9ff939..af6c460 100644
+--- a/src/v24/ProgressToolsV24.tsx
++++ b/src/v24/ProgressToolsV24.tsx
+@@ -1,36 +1,34 @@
+-import { MessagesSquare, Plus } from 'lucide-react'
++import { Plus } from 'lucide-react'
+ import { useState } from 'react'
+-import { Link, useNavigate } from 'react-router-dom'
++import { useNavigate } from 'react-router-dom'
+ import { useChatSession } from '../chat/ChatSessionContext'
+ import { readJourney } from '../lib/journey'
+ 
+ /**
+- * Design 24's Progress (J547): the page's tools, beside its title. Two things a person does from here: start another
+- * chat, and open the page where chats are managed (opened, deleted). Both 44px.
++ * Design 24 (J547): "New chat", the same outline pill beside the title on Progress and on the Chats page. Not gold:
++ * the gold action of Progress is the next chapter. A person with no plan and no chat has one thing to do, and the
++ * page says it once, in gold, so the pill is not shown then.
+  */
+-export function ProgressToolsV24() {
++export function NewChatV24({ back }: { back?: 'progress' }) {
+   const navigate = useNavigate()
+   const { reset, allChats } = useChatSession()
+-  // A person with no plan and no chat has one thing to do, and the page says it once, in gold.
+   const [started] = useState(() => readJourney() !== null)
+-  const some = started || allChats.length > 0
++  if (!started && allChats.length === 0) return null
+   return (
+-    <div data-v24-progress-tools="" className="flex shrink-0 items-center gap-8">
+-      <Link to="/chats" aria-label="All chats" className="u-press flex size-44 items-center justify-center rounded-full border border-border-subtle bg-surface-default text-text-primary">
+-        <MessagesSquare size={18} aria-hidden="true" />
+-      </Link>
+-      {some && <button
+-        type="button"
+-        data-v24-progress-new=""
+-        onClick={() => {
+-          reset([])
+-          navigate('/chat?state=empty&from=progress')
+-        }}
+-        className="u-press text-style-body-small flex min-h-[44px] items-center gap-6 rounded-full border border-border-default bg-surface-default px-16 text-text-primary"
+-      >
+-        <Plus size={16} aria-hidden="true" />
+-        New chat
+-      </button>}
+-    </div>
++    <button
++      type="button"
++      data-v24-chat-new=""
++      onClick={() => {
++        reset([])
++        navigate(`/chat?state=empty${back ? `&from=${back}` : ''}`)
++      }}
++      className="u-press text-style-body-small flex min-h-[44px] shrink-0 items-center gap-6 rounded-full border border-border-default bg-surface-default px-16 text-text-primary"
++    >
++      <Plus size={16} aria-hidden="true" />
++      New chat
++    </button>
+   )
+ }
++
++/** The tools beside Progress's title. */
++export const ProgressToolsV24 = () => <NewChatV24 back="progress" />
+diff --git a/src/v24/ProgressV24.test.tsx b/src/v24/ProgressV24.test.tsx
+index 5f789e7..3b659ab 100644
+--- a/src/v24/ProgressV24.test.tsx
++++ b/src/v24/ProgressV24.test.tsx
+@@ -1,28 +1,32 @@
+ // @vitest-environment jsdom
+-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
++import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+ import { AudioPlayerProvider } from '../audio/AudioPlayerContext'
+ import { ChatSessionProvider } from '../chat/ChatSessionContext'
+ import ProgressHomeV23 from '../v23/ProgressHomeV23'
++import { ChatPlanLineV24 } from './ChatPlanLineV24'
++import ChatsPageV24 from './ChatsPageV24'
+ import { ProgressToolsV24 } from './ProgressToolsV24'
+ 
+ const NOW = Date.now()
+-const msgs = (text: string, at: number) => [{ id: 1, from: 'user', text, at }, { id: 2, from: 'aurelia', text: 'Noted.', at }]
+-const kept = (id: number, text: string, goal: string | null, minAgo: number, versions: unknown[] = []) => ({ id, title: text, at: NOW - minAgo * 60_000, goal, snap: { messages: msgs(text, NOW - minAgo * 60_000), publishedVersionId: null, applied: [], deck: [], sessionSlug: null, draft: { title: 'Draft', slug: 'deep-sleep' }, versions, currentVersionId: null, nextId: 3, nextVersionNo: 1 } })
++const msgs = (text: string, at: number) => [{ id: 1, from: 'user', text, at }, { id: 2, from: 'aurelia', text: `About “${text}”: noted.`, at }]
++const kept = (id: number, text: string, goal: string | null, minAgo: number, built?: string) => ({ id, title: text, at: NOW - minAgo * 60_000, goal, snap: { messages: msgs(text, NOW - minAgo * 60_000), publishedVersionId: null, applied: [], deck: [], sessionSlug: null, draft: { title: built ?? 'Draft', slug: 'deep-sleep' }, versions: built ? [{ id: 'v1', label: 'v1', change: text, at: 1, slug: 'deep-sleep' }] : [], currentVersionId: null, nextId: 3, nextVersionNo: 1 } })
+ const journey = (goal: string, name: string, moods: number[]) => ({ goal, name, slug: 'deep-sleep', href: '/play/deep-sleep?v=1', checkIns: moods.map((mood, i) => ({ at: NOW - (moods.length - i) * 86_400_000, mood })) })
+ 
+ const Where = () => <p data-testid="where">{useLocation().pathname + useLocation().search}</p>
+ const seen: string[] = []
+-function show(version: number) {
++function show(version: number, at = '/wellness') {
+   localStorage.setItem('aurelia.ui.version', String(version))
+   seen.length = 0
+   return render(
+     <AudioPlayerProvider>
+       <ChatSessionProvider>
+-        <MemoryRouter initialEntries={['/wellness']}>
++        <MemoryRouter initialEntries={[at]}>
+           <Routes>
+             <Route path="/wellness" element={<><ProgressToolsV24 /><ProgressHomeV23 onOpen={(v) => seen.push(v)} /></>} />
++            <Route path="/chats" element={<ChatsPageV24 />} />
++            <Route path="/chat" element={<><ChatPlanLineV24 /><Where /></>} />
+             <Route path="*" element={<Where />} />
+           </Routes>
+         </MemoryRouter>
+@@ -30,88 +34,130 @@ function show(version: number) {
+     </AudioPlayerProvider>,
+   )
+ }
+-const cards = () => [...document.querySelectorAll('[data-v24-chat-card]')].map((e) => e.textContent)
++const q = (s: string) => document.querySelector(s)
++const all = (s: string) => [...document.querySelectorAll(s)]
++const cards = () => all('[data-v24-chat-card]').map((e) => [e.querySelector('[data-v24-chat-title]')?.textContent, e.querySelector('[data-v24-chat-line]')?.textContent ?? ''])
++const three = () => {
++  localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [2, 3, 4])))
++  localStorage.setItem('aurelia.v24.plans', JSON.stringify([journey('calm', 'Feel calmer', [3])]))
++  localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 6, open: null, chats: [kept(1, 'I can’t sleep well.', 'sleep', 600, 'Deep Sleep Descent'), kept(2, 'I’m stressed.', 'calm', 30), kept(3, 'Just saying hello', null, 5), kept(4, 'Awake at night again', 'sleep', 90), kept(5, 'I have no energy', 'energy', 200)] }))
++}
+ 
+ beforeEach(() => localStorage.clear())
+ afterEach(cleanup)
+ 
+ describe('design 24, Progress as the plan and the chats (J547)', () => {
+-  it('a new person: one sentence, one action, no chats yet, and help', () => {
++  it('a new person: one sentence and one action, said once; nothing that means nothing yet; help in reach', () => {
+     show(24)
+-    expect(document.querySelector('[data-v23-sentence]')?.textContent).toBe('It starts with one chat.')
+-    expect(document.querySelector('[data-v24-start]')?.getAttribute('href')).toBe('/chat')
+-    expect(screen.getByText(/No chats yet/)).toBeTruthy()
+-    expect(document.querySelector('[data-v24-plan-picker]')).toBeNull()
+-    expect(document.querySelector('[data-v24-help="progress"]')).toBeTruthy()
+-    expect(document.querySelector('[data-v24-look-switch]')).toBeNull()
+-    // One thing to do, said once: the tools do not repeat it.
+-    expect(document.querySelector('[data-v24-progress-new]')).toBeNull()
++    expect(q('[data-v23-sentence]')?.textContent).toBe('It starts with one chat.')
++    expect(q('[data-v24-start]')?.getAttribute('href')).toBe('/chat')
++    for (const gone of ['[data-v24-chatlist]', '[data-v24-chats-empty]', '[data-v24-plan-picker]', '[data-v24-chat-new]', '[data-v23-row="Analytics"]', '[data-v24-row-others]', '[data-v24-look-switch]', '[data-v24-summary-label]']) expect(q(gone), gone).toBeNull()
++    expect(q('[data-v23-row="Connect"]')).toBeTruthy()
++    expect(q('[data-v24-help="progress"]')?.getAttribute('href')).toBe('/help-now')
+   })
+-  it('lists every chat under its plan, with the plan’s chapters said once', () => {
+-    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [2, 3, 4])))
+-    localStorage.setItem('aurelia.v24.plans', JSON.stringify([journey('calm', 'Feel calmer', [])]))
+-    localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 6, open: null, chats: [kept(1, 'I can’t sleep well.', 'sleep', 600, [{ id: 'v1', label: 'v1', change: 'x', at: 1, slug: 'deep-sleep' }]), kept(2, 'I’m stressed.', 'calm', 30), kept(3, 'Just saying hello', null, 5), kept(4, 'Awake again at three', 'sleep', 90), kept(5, 'I have no energy', 'energy', 200)] }))
++  it('lists every chat, newest first, each with its plan, where the plan stands, and its own session', () => {
++    three()
+     show(24)
+-    expect(cards()).toHaveLength(5)
+-    const groups = [...document.querySelectorAll('[data-v24-group]')].map((g) => g.getAttribute('data-v24-group'))
+-    // Plans by their newest chat; chats with no plan last. Energy was only talked about: a plan not started yet.
+-    expect(groups).toEqual(['calm', 'sleep', 'energy', 'none'])
+-    const sleep = document.querySelector('[data-v24-group="sleep"]') as HTMLElement
+-    expect(within(sleep).getByText(/3 chapters done · chapter 4 is next/)).toBeTruthy()
+-    expect(within(sleep).getAllByText(/chapter 4 is next/)).toHaveLength(1)
+-    expect([...sleep.querySelectorAll('[data-v24-chat-card]')].map((e) => e.textContent)).toEqual(['Awake again at three1 h ago', 'I can’t sleep well.10 h ago · Session built here'])
+-    expect(within(document.querySelector('[data-v24-group="energy"]') as HTMLElement).getByText(/Not started yet/)).toBeTruthy()
+-    expect(within(document.querySelector('[data-v24-group="none"]') as HTMLElement).getByText('No plan yet')).toBeTruthy()
+-    // The summary is the plan the person is on.
+-    expect(document.querySelector('[data-v24-summary]')?.textContent).toContain('Your plan · Sleep better')
+-    expect(document.querySelector('[data-v24-next]')).toBeTruthy()
++    expect(cards()).toEqual([
++      ['Just saying hello', 'No plan yet'],
++      ['I’m stressed.', 'Feel calmer · chapter 2 next'],
++      ['Awake at night again', 'Sleep better · chapter 4 next'],
++      ['I have no energy', 'More energy · not started'],
++      ['I can’t sleep well.', 'Sleep better · chapter 4 next · Session: Deep Sleep Descent'],
++    ])
++    // The summary says which plan and why this one.
++    expect(q('[data-v24-summary-label]')?.textContent).toBe('The plan you are on · Sleep better')
++    expect(q('[data-v24-play]')?.getAttribute('aria-label')).toBe('Play chapter 4')
++    // The picker and the rule: the plan the person is on, then by latest chat.
++    expect(all('[data-v24-plan-tab]').map((e) => e.textContent)).toEqual(['All', 'Sleep better', 'Feel calmer', 'More energy'])
++    expect(q('[data-v24-not-mine]')).toBeNull()
+   })
+-  it('picking a plan in the header row shows that plan and only its chats; All brings the rest back', () => {
+-    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [2, 3])))
+-    localStorage.setItem('aurelia.v24.plans', JSON.stringify([journey('calm', 'Feel calmer', [4])]))
+-    localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 4, open: null, chats: [kept(1, 'I can’t sleep well.', 'sleep', 600), kept(2, 'I’m stressed.', 'calm', 30), kept(3, 'Too much pressure', 'calm', 10)] }))
++  it('picking a plan shows it without making it the plan the person is on; playing its chapter does', () => {
++    three()
+     show(24)
+-    expect([...document.querySelectorAll('[data-v24-plan-tab]')].map((e) => e.textContent)).toEqual(['All', 'Sleep better', 'Feel calmer'])
+-    fireEvent.click(document.querySelector('[data-v24-plan-tab="calm"]')!)
+-    expect(cards()).toEqual(['Too much pressure10 min ago', 'I’m stressed.30 min ago'])
+-    expect(document.querySelector('[data-v24-summary]')?.textContent).toContain('Your plan · Feel calmer')
++    fireEvent.click(q('[data-v24-plan-tab="calm"]')!)
++    expect(q('[data-v24-summary-label]')?.textContent).toBe('Feel calmer · not the plan you are on')
++    expect(q('[data-v23-sentence]')?.textContent).toBe('Chapter 1 done. It’s a start.')
++    // One check-in: a statement, not a flat line.
++    expect(q('[data-v23-line]')).toBeNull()
++    expect(cards()).toEqual([['I’m stressed.', '']])
+     expect(screen.getByText('Chats in this plan')).toBeTruthy()
+-    expect(JSON.parse(localStorage.getItem('aurelia.journey') ?? '{}').goal).toBe('calm')
+-    // The plan left is kept, with its check-ins.
+-    expect(JSON.parse(localStorage.getItem('aurelia.v24.plans') ?? '[]').find((p: { goal: string }) => p.goal === 'sleep').checkIns).toHaveLength(2)
++    expect(q('[data-v24-not-mine]')?.textContent).toBe('Playing it makes this your plan.')
++    expect(JSON.parse(localStorage.getItem('aurelia.journey') ?? '{}').goal).toBe('sleep')
+     // The words in the picker stay where they were.
+-    expect([...document.querySelectorAll('[data-v24-plan-tab]')].map((e) => e.textContent)).toEqual(['All', 'Sleep better', 'Feel calmer'])
+-    fireEvent.click(document.querySelector('[data-v24-plan-tab="all"]')!)
+-    expect(cards()).toHaveLength(3)
++    expect(all('[data-v24-plan-tab]').map((e) => e.textContent)).toEqual(['All', 'Sleep better', 'Feel calmer', 'More energy'])
++    fireEvent.click(q('[data-v24-play]')!)
++    expect(JSON.parse(localStorage.getItem('aurelia.journey') ?? '{}').goal).toBe('calm')
++    expect(JSON.parse(localStorage.getItem('aurelia.v24.plans') ?? '[]').find((p: { goal: string }) => p.goal === 'sleep').checkIns).toHaveLength(3)
++    expect(screen.getByTestId('where').textContent).toBe('/play/deep-sleep')
+   })
+-  it('a card opens its chat and says where to come back to; the tools start a chat and open the chats page', () => {
+-    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [3])))
++  it('a plan with no chat says so once; All brings every chat back', () => {
++    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [2, 3])))
++    localStorage.setItem('aurelia.v24.plans', JSON.stringify([journey('calm', 'Feel calmer', [])]))
+     localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 2, open: null, chats: [kept(1, 'I can’t sleep well.', 'sleep', 60)] }))
+-    const first = show(24)
+-    expect(document.querySelector('a[aria-label="All chats"]')?.getAttribute('href')).toBe('/chats')
+-    fireEvent.click(document.querySelector('[data-v24-chat-card="1"]')!)
++    show(24)
++    expect(q('[data-v23-line]')).toBeTruthy()
++    fireEvent.click(q('[data-v24-plan-tab="calm"]')!)
++    expect(q('[data-v24-chats-empty]')?.textContent).toBe('No chats in this plan yet.')
++    expect(q('[data-v23-sentence]')?.textContent).toBe('It begins with chapter 1.')
++    fireEvent.click(q('[data-v24-plan-tab="all"]')!)
++    expect(cards()).toHaveLength(1)
++  })
++  it('shows a few chats and a way to all of them, in place', () => {
++    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [3])))
++    localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 9, open: null, chats: Array.from({ length: 8 }, (_, i) => kept(i + 1, `Sleep question ${i + 1}`, 'sleep', 10 * (i + 1))) }))
++    show(24)
++    expect(cards()).toHaveLength(6)
++    expect(q('[data-v24-show-all]')?.textContent).toBe('Show all 8 chats')
++    fireEvent.click(q('[data-v24-show-all]')!)
++    expect(cards()).toHaveLength(8)
++    expect(q('[data-v24-show-all]')).toBeNull()
++    expect(q('[data-v24-manage]')?.getAttribute('href')).toBe('/chats')
++  })
++  it('a card opens its chat, which says its plan and leads back to it on Progress', () => {
++    three()
++    show(24)
++    fireEvent.click(q('[data-v24-chat-card="4"]')!)
+     expect(screen.getByTestId('where').textContent).toBe('/chat?from=progress')
+-    first.unmount()
++    expect(q('[data-v24-chat-plan]')?.textContent).toBe('Sleep better · chapter 4 next')
++    expect(q('[data-v24-chat-plan]')?.getAttribute('href')).toBe('/wellness?plan=sleep')
++    fireEvent.click(q('[data-v24-chat-plan]')!)
++    expect(q('[data-v24-plan-tab="sleep"]')?.getAttribute('aria-pressed')).toBe('true')
++    expect(cards().map((c) => c[0])).toEqual(['Awake at night again', 'I can’t sleep well.'])
++  })
++  it('a chat that named no need shows no plan line', () => {
++    three()
+     show(24)
+-    fireEvent.click(document.querySelector('[data-v24-progress-new]')!)
++    fireEvent.click(q('[data-v24-chat-card="3"]')!)
++    expect(q('[data-v24-chat-plan]')).toBeNull()
++  })
++  it('New chat starts one and comes back here; the Chats page uses the same row and the same pill', () => {
++    three()
++    const first = show(24)
++    fireEvent.click(q('[data-v24-chat-new]')!)
+     expect(screen.getByTestId('where').textContent).toBe('/chat?state=empty&from=progress')
++    first.unmount()
++    show(24, '/chats')
++    expect(all('[data-v24-chat-row]')).toHaveLength(5)
++    expect(cards()[1]).toEqual(['I’m stressed.', 'Feel calmer · chapter 2 next'])
++    expect(q('[data-v24-chat-new]')?.className).not.toContain('v8-cta')
++    expect(all('[data-v24-chat-delete]')).toHaveLength(5)
+   })
+-  it('keeps the journey, the data sources, others and help one tap away', () => {
++  it('keeps the journey, the data sources, others and help one tap away for a person with a plan', () => {
+     localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [3, 4])))
+     show(24)
+-    for (const sel of ['[data-v23-row="Analytics"]', '[data-v23-row="Connect"]', '[data-v24-row-others]']) fireEvent.click(document.querySelector(sel)!)
++    for (const sel of ['[data-v23-row="Analytics"]', '[data-v23-row="Connect"]', '[data-v24-row-others]']) fireEvent.click(q(sel)!)
+     expect(seen).toEqual(['Analytics', 'Connect', 'Others'])
+-    expect(document.querySelectorAll('[data-v24-help="progress"]')).toHaveLength(1)
++    expect(all('[data-v24-help="progress"]')).toHaveLength(1)
+   })
+   it('on design 23 the page is the one it was', () => {
+-    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [2, 3])))
+-    localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 2, open: null, chats: [kept(1, 'I can’t sleep well.', 'sleep', 60)] }))
++    three()
+     show(23)
+-    expect(document.querySelector('[data-v24-progress-page]')).toBeNull()
+-    expect(document.querySelector('[data-v24-chatlist]')).toBeNull()
+-    expect(document.querySelector('[data-v23-next]')).toBeTruthy()
+-    expect(document.querySelector('[data-v23-rows]')?.querySelectorAll('li')).toHaveLength(2)
+-    expect(document.querySelector('#v23-you')?.textContent).toBe('You')
+-    expect(document.querySelector('[data-v23-impact]')).toBeTruthy()
++    for (const gone of ['[data-v24-progress-page]', '[data-v24-chatlist]']) expect(q(gone), gone).toBeNull()
++    expect(q('[data-v23-next]')).toBeTruthy()
++    expect(q('[data-v23-rows]')?.querySelectorAll('li')).toHaveLength(2)
++    expect(q('#v23-you')?.textContent).toBe('You')
++    expect(q('[data-v23-impact]')).toBeTruthy()
++    expect(q('#v23-line')).toBeTruthy()
+   })
+ })
+diff --git a/src/v24/ProgressV24.tsx b/src/v24/ProgressV24.tsx
+index 866d23a..056fb95 100644
+--- a/src/v24/ProgressV24.tsx
++++ b/src/v24/ProgressV24.tsx
+@@ -1,64 +1,132 @@
+-import { ChevronRight } from 'lucide-react'
++import { ChevronRight, Play } from 'lucide-react'
+ import { useMemo, useState } from 'react'
+-import { Link, useNavigate } from 'react-router-dom'
++import { Link, useLocation, useNavigate } from 'react-router-dom'
++import { useAudioPlayerIfAny } from '../audio/AudioPlayerContext'
+ import { useChatSession } from '../chat/ChatSessionContext'
+-import { readJourney } from '../lib/journey'
++import { readJourney, type Journey } from '../lib/journey'
+ import { storyData } from '../lib/journeyStory'
+ import { findGoal, onboardingAnswers } from '../lib/onboarding'
++import { COVER_PHOTOS, unsplash } from '../lib/photos'
++import { findSession } from '../lib/sessions'
+ import { readSources } from '../lib/sourceSync'
+-import { riskToday } from '../v18/store'
++import { LIGHT_MINUTES } from '../v18/practice'
++import { readPlays } from '../v18/store'
++import { readKinds } from '../v19/store'
++import { thisWeek } from '../v20/care'
++import { readNights, readWords } from '../v20/store'
+ import { LineV23 } from '../v23/LineV23'
+ import { progressV23, rowsV23, type RowV23 } from '../v23/progress'
+-import { HelpRowV24, NightV24, WeekV24 } from './CareV24'
+-import { NextChapterV24 } from './NextChapterV24'
+-import { planStartV24 } from './chapter'
++import { NightV24 } from './CareV24'
++import { ChatRowV24 } from './ChatRowV24'
++import { armChapter, leftV24, nextV24, planStartV24 } from './chapter'
+ import { allPlans, openPlan, plansWithChats } from './plans'
+-import { GROUP_SHOWS, chatMeta, groupsV24 } from './progressV24'
++import { LIST_SHOWS, chatLine, listV24, pickerOrder, whenV24 } from './progressV24'
+ 
+ /**
+- * Design 24's Progress (J547). One question first: where am I, and what is next? Then the thing the person came to
+- * find: their chats, each under the plan it belongs to, with that plan's chapters said once.
++ * Design 24's Progress (J547). One question first: where am I, and what is next? Then what the person came to find:
++ * their chats, each saying which plan it belongs to and where that plan stands.
+  *
+- * Top to bottom: the plan picker (only with more than one plan), the plan the person is on (its sentence, its line,
+- * the next chapter with the page's one gold action), the chats under their plans, the week in words, and a quiet
+- * group for the rest (the journey, the data sources, others, help). Every card is one tap; a chat opened from here
+- * comes back here.
++ * Top to bottom: the plan picker (only with more than one plan), a short summary of one plan (its sentence, the week
++ * in words, a small line of its check-ins, the next chapter as one row with the page's one gold action), the chats,
++ * and a quiet group for the rest (the journey, the data sources, others, help). Picking a plan shows it; it becomes
++ * the plan the person is on only when they play its chapter. A chat opened from here comes back here.
+  */
+ const TAB = 'text-style-body u-press flex min-h-[44px] shrink-0 items-center whitespace-nowrap border-b-2'
+ const ROW = 'u-press flex min-h-[52px] w-full items-center gap-8 text-left'
+ const HEAD = 'text-style-title text-text-primary'
++const LINK = 'text-style-body-small u-press flex min-h-[44px] items-center gap-4'
++const QUIET = `${LINK} text-text-secondary`
++
++/** The next chapter as one row: what it is, how long, and Play. On a day when something read as risk, nothing. */
++function NextRowV24({ plan, mine, onStart }: { plan: Journey; mine: boolean; onStart: () => void }) {
++  const navigate = useNavigate()
++  const audio = useAudioPlayerIfAny()
++  const next = useMemo(() => nextV24(plan, onboardingAnswers()?.length ?? 10), [plan])
++  const session = findSession(plan.slug)
++  if (next.state === 'risk') return null
++  const begin = (minutes?: number) => {
++    // Playing a plan's chapter is what makes it the plan the person is on.
++    onStart()
++    armChapter()
++    if (session) audio?.playTrack?.({ slug: `${plan.slug}#ch${next.n}`, href: `/play/${plan.slug}`, title: `Chapter ${next.n} · ${plan.name}`, author: 'Aurelia', photo: session.photo, gradient: session.gradient })
++    navigate(`/play/${plan.slug}${minutes ? `?min=${minutes}` : ''}`)
++  }
++  const carry = next.state === 'carry'
++  const label = carry ? `Carry on with chapter ${next.n}` : `Play chapter ${next.n}`
++  return (
++    <>
++      <div data-v24-next={next.state} data-v24-clear="" className="mt-12 flex items-center gap-12 rounded-20 bg-espresso-900 p-12 text-text-inverse">
++        <img src={unsplash(COVER_PHOTOS[session?.photo ?? 'sleep'] ?? '', 160, 160)} alt="" className="size-52 shrink-0 rounded-12 object-cover" />
++        <div className="min-w-0 flex-1">
++          <p className="text-style-body truncate">{next.practice?.name ?? plan.name}</p>
++          <p data-v24-why="" className="text-style-body-small truncate text-text-inverse/80">Chapter {next.n} · {carry ? leftV24(next.minutes * 60 - next.at) : `${next.minutes} min`}</p>
++        </div>
++        <button type="button" data-v24-play="" aria-label={label} onClick={() => begin(carry ? next.minutes : undefined)} className="v8-cta u-press flex size-52 shrink-0 items-center justify-center rounded-full">
++          <Play size={18} fill="currentColor" strokeWidth={0} aria-hidden="true" />
++        </button>
++      </div>
++      <div className="flex items-center justify-between gap-12">
++        {next.shorter ? (
++          <button type="button" data-v24-shorter="" data-v24-clear="" onClick={() => begin(LIGHT_MINUTES)} className={QUIET}>
++            Shorter · {LIGHT_MINUTES} min
++          </button>
++        ) : (
++          <span />
++        )}
++        {!mine && <p data-v24-not-mine="" className="text-style-body-small text-right text-text-secondary">Playing it makes this your plan.</p>}
++      </div>
++    </>
++  )
++}
+ 
+ export default function ProgressV24({ onOpen }: { onOpen: (view: RowV23['view'] | 'Others') => void }) {
+   const navigate = useNavigate()
++  const { search } = useLocation()
+   const { allChats, openChatId, openChat } = useChatSession()
+   const [journey, setJourney] = useState(readJourney)
+-  const [picked, setPicked] = useState<string | null>(null)
+   const [now] = useState(() => Date.now())
+-  const [risk] = useState(() => riskToday())
+   const found = plansWithChats(allPlans(), allChats.map((c) => c.goal), (goal) => planStartV24(goal, findGoal(goal)?.label ?? goal))
+-  // The picker keeps the order it opened with: going to a plan must not move the words under the finger.
+-  const [order] = useState(() => found.map((x) => x.goal))
++  // One rule for the order, kept as the page opened: going to a plan must not move the words under the finger.
++  const [order] = useState(() => pickerOrder(found, allChats, journey?.goal ?? null).map((x) => x.goal))
+   const place = (goal: string | null) => (order.indexOf(goal) < 0 ? order.length : order.indexOf(goal))
+   const plans = [...found].sort((a, b) => place(a.goal) - place(b.goal))
+-  const story = useMemo(() => storyData(journey?.checkIns ?? []), [journey])
+-  const p = useMemo(() => progressV23(journey, story), [journey, story])
++  const [picked, setPicked] = useState<string | null>(() => {
++    const asked = new URLSearchParams(search).get('plan')
++    return found.some((x) => x.goal === asked) ? asked : null
++  })
++  const [all, setAll] = useState(false)
++  // The plan the summary is about: the picked one, else the one the person is on.
++  const shown = (picked ? plans.find((x) => x.goal === picked) : undefined) ?? journey
++  const mine = !!shown && shown.goal === journey?.goal
++  const p = progressV23(shown ?? null, storyData(shown?.checkIns ?? []))
++  const mineStory = useMemo(() => storyData(journey?.checkIns ?? []), [journey])
++  const week = useMemo(
++    () => (journey ? thisWeek({ now, checkIns: journey.checkIns, unanswered: readPlays().map((x) => x.at), words: readWords(), nights: readNights(), kinds: readKinds() }) : null),
++    [journey, now],
++  )
+   const sources = useMemo(() => Object.values(readSources(onboardingAnswers()?.wearable)).filter((v) => v !== null).length, [])
+-  const groups = groupsV24(allChats, plans, picked)
++  const list = listV24(allChats, picked)
++  const visible = all || picked ? list : list.slice(0, LIST_SHOWS)
+ 
+-  // Picking a plan goes to it: it becomes the plan the person is on, so the summary and the next chapter are its own.
+   const pick = (goal: string | null) => {
+-    const plan = goal ? plans.find((x) => x.goal === goal) : undefined
+-    if (plan) setJourney(openPlan(plan))
+-    setPicked(plan ? goal : null)
++    setPicked(goal)
++    setAll(false)
+     window.scrollTo(0, 0)
+   }
+   const open = (id: number) => {
+     if (id !== openChatId) openChat(id)
+     navigate('/chat?from=progress')
+   }
++  const help = (
++    <Link to="/help-now" data-v24-help="progress" data-v24-clear="" className={ROW}>
++      <span className="text-style-body min-w-0 flex-1 text-text-primary">Need someone now?</span>
++      <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-icon-secondary" />
++    </Link>
++  )
++  const risk = !!shown && nextV24(shown, 10, now).state === 'risk'
+ 
+   return (
+-    <div data-v23-progress={p.first ? 'new' : 'plan'} data-v24-progress-page="" className="mx-auto w-full max-w-[560px]">
++    <div data-v23-progress={p.first ? 'new' : 'plan'} data-v24-progress-page="" className="mx-auto w-full max-w-[560px] pb-24">
+       {plans.length > 1 && (
+         <div role="group" aria-label="Plan" data-v24-plan-picker="" className="-mx-20 flex gap-24 overflow-x-auto border-b border-border-subtle px-20 lg:mx-0 lg:px-0">
+           {[{ goal: null as string | null, name: 'All' }, ...plans.map((x) => ({ goal: x.goal, name: x.name }))].map((t) => (
+@@ -76,104 +144,82 @@ export default function ProgressV24({ onOpen }: { onOpen: (view: RowV23['view']
+         </div>
+       )}
+ 
+-      <section data-v24-summary="" aria-label={journey ? `Your plan, ${journey.name}` : 'Your plan'} className={plans.length > 1 ? 'mt-24' : 'mt-8'}>
+-        <p className="text-style-body-small text-text-secondary">{journey ? `Your plan · ${journey.name}` : 'Your plan'}</p>
+-        <p data-v23-sentence="" className="text-style-headline mt-4 text-balance text-text-primary">{journey && p.first ? 'Your path starts here.' : p.sentence}</p>
+-        {/* With no check-in there is no line to draw; an empty one would only be empty space. */}
+-        {!p.first && <LineV23 p={p} height={84} caption="text-style-body-small" />}
+-        {journey && <NightV24 key={`night-${journey.goal}`} journey={journey} />}
+-        {journey ? (
+-          <div className={p.first ? '-mt-8' : '-mt-4'}>
+-            <NextChapterV24 key={`next-${journey.goal}`} journey={journey} at="progress" />
+-          </div>
++      <div data-v24-summary="" role="region" aria-label={shown ? `Plan, ${shown.name}` : 'Your plan'} className={plans.length > 1 ? 'mt-16' : 'mt-4'}>
++        {shown && <p data-v24-summary-label="" className="text-style-body-small text-text-secondary">{mine ? `The plan you are on · ${shown.name}` : `${shown.name} · not the plan you are on`}</p>}
++        <p data-v23-sentence="" className="text-style-title mt-2 text-balance text-text-primary">{shown && p.first ? 'It begins with chapter 1.' : p.sentence}</p>
++        {mine && week && week.chapters > 0 && week.lines[0] && <p data-v24-week="" className="text-style-body-small mt-2 text-text-secondary">This week: {week.lines[0].charAt(0).toLowerCase() + week.lines[0].slice(1)}</p>}
++        {/* A line needs two check-ins; with one, the sentence says it and a flat line would only read as loading. */}
++        {p.curve.length >= 2 && <LineV23 p={p} height={64} caption="sr-only" ink />}
++        {shown && mine && <NightV24 key={`night-${shown.goal}`} journey={shown} />}
++        {shown ? (
++          <NextRowV24 key={`next-${shown.goal}`} plan={shown} mine={mine} onStart={() => { if (!mine) setJourney(openPlan(shown)) }} />
+         ) : (
+           <Link to="/chat" data-v24-start="" className="v8-cta text-style-body u-press mt-16 flex min-h-[52px] w-full items-center justify-center rounded-full font-medium">
+             Start a chat
+           </Link>
+         )}
+-        {risk && (
+-          <div className="mt-16">
+-            <HelpRowV24 at="progress" />
+-          </div>
+-        )}
+-      </section>
++        {risk && <div className="mt-8 rounded-16 border border-border-subtle bg-surface-default px-16">{help}</div>}
++      </div>
+ 
+-      <section data-v24-chatlist="" aria-labelledby="v24p-chats" className="mt-40">
+-        <h2 id="v24p-chats" className={HEAD}>
+-          {picked ? 'Chats in this plan' : 'Your chats'}
+-        </h2>
+-        {allChats.length === 0 && !picked && <p className="text-style-body-small mt-12 text-text-secondary">No chats yet. A chat is kept here once Aurelia has answered in it.</p>}
+-        {groups.map((g, i) => {
+-          const shown = picked ? g.chats : g.chats.slice(0, GROUP_SHOWS)
+-          return (
+-            <div key={g.goal ?? 'none'} data-v24-group={g.goal ?? 'none'} className={i ? 'mt-24' : 'mt-12'}>
+-              {picked ? (
+-                <p className="text-style-body-small text-text-secondary">{g.chapters}</p>
+-              ) : g.goal ? (
+-                <button type="button" data-v24-group-open="" onClick={() => pick(g.goal)} className="text-style-body-small u-press flex min-h-[44px] w-full items-center text-left text-text-secondary">
+-                  <span className="min-w-0 flex-1 truncate">
+-                    <span className="text-text-primary">{g.name}</span> · {g.chapters}
+-                  </span>
+-                  <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-icon-secondary" />
++      {(shown || allChats.length > 0) && (
++        <div data-v24-chatlist="" role="region" aria-labelledby="v24p-chats" className="mt-32">
++          <h2 id="v24p-chats" className={HEAD}>
++            {picked ? 'Chats in this plan' : 'Your chats'}
++          </h2>
++          {list.length === 0 && <p data-v24-chats-empty="" className="text-style-body-small mt-12 text-text-secondary">{picked ? 'No chats in this plan yet.' : 'No chats yet. A chat is kept here once Aurelia has answered in it.'}</p>}
++          <div role="list" className="mt-12 flex flex-col gap-8">
++            {visible.map((c) => (
++              <div role="listitem" key={c.id}>
++                <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, !!picked)} onOpen={() => open(c.id)} />
++              </div>
++            ))}
++          </div>
++          {(visible.length < list.length || allChats.length > 0) && (
++            <div className="flex items-center justify-between gap-12">
++              {visible.length < list.length ? (
++                <button type="button" data-v24-show-all="" data-v24-clear="" onClick={() => setAll(true)} className={`${LINK} text-text-primary underline underline-offset-4`}>
++                  Show all {list.length} chats
+                 </button>
+               ) : (
+-                <p className="text-style-body-small flex min-h-[44px] items-center text-text-primary">{g.name}</p>
+-              )}
+-              {g.chats.length === 0 && <p className="text-style-body-small mt-8 text-text-secondary">No chats in this plan yet.</p>}
+-              <ul className="mt-4 flex flex-col gap-8">
+-                {shown.map((c) => (
+-                  <li key={c.id}>
+-                    <button type="button" data-v24-chat-card={c.id} data-v24-clear="" onClick={() => open(c.id)} className="u-press flex min-h-[64px] w-full items-center gap-12 rounded-16 border border-border-subtle bg-surface-default px-16 py-10 text-left">
+-                      <span className="min-w-0 flex-1">
+-                        <span className="text-style-body block truncate text-text-primary">{c.title}</span>
+-                        <span className="text-style-body-small block truncate text-text-secondary">{chatMeta(c, c.id === openChatId, now)}</span>
+-                      </span>
+-                      <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-icon-secondary" />
+-                    </button>
+-                  </li>
+-                ))}
+-              </ul>
+-              {!picked && g.goal && g.chats.length > GROUP_SHOWS && (
+-                <button type="button" data-v24-group-all="" onClick={() => pick(g.goal)} className="text-style-body-small u-press flex min-h-[44px] items-center gap-4 text-text-primary">
+-                  All {g.chats.length} chats in this plan
+-                  <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-icon-secondary" />
+-                </button>
++                <span />
+               )}
++              <Link to="/chats" data-v24-manage="" data-v24-clear="" className={QUIET}>
++                Manage chats
++              </Link>
+             </div>
+-          )
+-        })}
+-      </section>
+-
+-      {journey && <WeekV24 key={`week-${journey.goal}`} journey={journey} />}
++          )}
++        </div>
++      )}
+ 
+-      <section data-v24-more="" aria-labelledby="v24p-more" className="mt-40">
++      <div data-v24-more="" role="region" aria-labelledby="v24p-more" className="mt-32">
+         <h2 id="v24p-more" className={HEAD}>
+           More
+         </h2>
+-        <ul className="mt-4">
+-          {rowsV23(story.chaptersDone, p.first, sources).map((r, i) => (
+-            <li key={r.view} className={i ? 'border-t border-border-subtle' : ''}>
+-              <button type="button" data-v23-row={r.view} onClick={() => onOpen(r.view)} className={ROW}>
+-                <span className="text-style-body min-w-0 flex-1 text-text-primary">{r.label}</span>
+-                <span className="text-style-body-small text-text-secondary">{r.value}</span>
++        <div role="list" className="mt-4">
++          {rowsV23(mineStory.chaptersDone, !journey || journey.checkIns.length === 0, sources)
++            // The journey means nothing before there is a plan.
++            .filter((r) => r.view !== 'Analytics' || !!journey)
++            .map((r) => (
++              <div role="listitem" key={r.view} className="border-b border-border-subtle">
++                <button type="button" data-v23-row={r.view} data-v24-clear="" onClick={() => onOpen(r.view)} className={ROW}>
++                  <span className="text-style-body min-w-0 flex-1 text-text-primary">{r.label}</span>
++                  <span className="text-style-body-small text-text-secondary">{r.value}</span>
++                  <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-icon-secondary" />
++                </button>
++              </div>
++            ))}
++          {journey && (
++            <div role="listitem" className="border-b border-border-subtle">
++              <button type="button" data-v24-row-others="" data-v24-clear="" onClick={() => onOpen('Others')} className={ROW}>
++                <span className="text-style-body min-w-0 flex-1 text-text-primary">Others</span>
++                <span className="text-style-body-small text-text-secondary">Sessions you shared</span>
+                 <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-icon-secondary" />
+               </button>
+-            </li>
+-          ))}
+-          <li className="border-t border-border-subtle">
+-            <button type="button" data-v24-row-others="" onClick={() => onOpen('Others')} className={ROW}>
+-              <span className="text-style-body min-w-0 flex-1 text-text-primary">Others</span>
+-              <span className="text-style-body-small text-text-secondary">What your sessions did for people</span>
+-              <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-icon-secondary" />
+-            </button>
+-          </li>
+-        </ul>
+-        {!risk && (
+-          <div className="mt-12">
+-            <HelpRowV24 at="progress" />
+-          </div>
+-        )}
+-      </section>
++            </div>
++          )}
++          {!risk && <div role="listitem">{help}</div>}
++        </div>
++      </div>
+     </div>
+   )
+ }
+diff --git a/src/v24/look.test.ts b/src/v24/look.test.ts
+index e634738..e13ad2b 100644
+--- a/src/v24/look.test.ts
++++ b/src/v24/look.test.ts
+@@ -15,24 +15,24 @@ describe('the review panel of design 24 (J539, J546)', () => {
+ 
+   it('offers spacing and typography first, then depth and Discover, each with the app as it is', () => {
+     expect(LOOK_CONTROLS.map((c) => c.key)).toEqual(['space', 'type', 'depth', 'discover'])
+-    expect(LOOK_CONTROLS[0].options.map((o) => o.id)).toEqual(['now', 'compact', 'balanced', 'airy'])
+-    expect(LOOK_CONTROLS[1].options.map((o) => o.id)).toEqual(['now', 'compact', 'clear', 'editorial'])
++    expect(LOOK_CONTROLS[0].options.map((o) => o.id)).toEqual(['now', 'tidy', 'dense'])
++    expect(LOOK_CONTROLS[1].options.map((o) => o.id)).toEqual(['now', 'tidy', 'large'])
+     for (const c of LOOK_CONTROLS) expect(c.options.some((o) => o.id === 'now'), c.key).toBe(true)
+     for (const c of LOOK_CONTROLS) for (const o of c.options) expect(o.about.length, `${c.key}:${o.id}`).toBeGreaterThan(8)
+     expect(readLook()).toEqual(LOOK_NOW)
+   })
+ 
+   it('keeps a choice on the device and drops anything a control does not offer, old choices included', () => {
+-    setLook({ space: 'balanced', type: 'clear' })
+-    expect(readLook()).toMatchObject({ space: 'balanced', type: 'clear', depth: 'now' })
+-    expect(JSON.parse(localStorage.getItem('aurelia.v24.look') ?? '{}').space).toBe('balanced')
+-    // What the panel offered before J546: a Progress look, and spacing called tight or roomy.
+-    expect(cleanLook({ progress: 'night', space: 'roomy', type: 'nonsense', depth: 'soft' })).toEqual({ ...LOOK_NOW, depth: 'soft' })
++    setLook({ space: 'tidy', type: 'large' })
++    expect(readLook()).toMatchObject({ space: 'tidy', type: 'large', depth: 'now' })
++    expect(JSON.parse(localStorage.getItem('aurelia.v24.look') ?? '{}').space).toBe('tidy')
++    // What the panel offered before: a Progress look, spacing called tight, roomy, balanced or airy, type called clear.
++    expect(cleanLook({ progress: 'night', space: 'balanced', type: 'clear', depth: 'soft' })).toEqual({ ...LOOK_NOW, depth: 'soft' })
+   })
+ 
+   it('copies the page, the screen and every choice as plain text', () => {
+-    const text = lookText({ ...LOOK_NOW, space: 'balanced', type: 'clear' }, '/explore', 402, 874)
+-    expect(text.split('\n')).toEqual(['Aurelia look · design 24', 'page: /explore', 'screen: 402 x 874', 'space: balanced (Balanced)', 'type: clear (Clear)', 'depth: now', 'discover: now'])
++    const text = lookText({ ...LOOK_NOW, space: 'tidy', type: 'tidy' }, '/explore', 402, 874)
++    expect(text.split('\n')).toEqual(['Aurelia look · design 24', 'page: /explore', 'screen: 402 x 874', 'space: tidy (Tidy)', 'type: tidy (Tidy)', 'depth: now', 'discover: now'])
+   })
+ 
+   it('has rules for every choice that is CSS, each on design 24 and outside the admin, and none left for Progress', () => {
+@@ -44,12 +44,12 @@ describe('the review panel of design 24 (J539, J546)', () => {
+     expect(rules.length).toBeGreaterThan(30)
+     for (const r of rules) expect(r, r.slice(0, 70)).toMatch(/^\s*:root\[data-ui-version='24'\][^ ]*:not\(\[data-admin\]\)/)
+     expect(css).not.toContain('data-v24-progress')
+-    expect(css).not.toMatch(/data-v24-space='(?:tight|roomy)'/)
++    expect(css).not.toMatch(/data-v24-(?:space|type)='(?:tight|roomy|compact|balanced|airy|clear|editorial)'/)
+   })
+ 
+   it('gives every spacing preset one gap for each job, on a 4px grid, with more space above a heading than under it', () => {
+-    const names = ['top', 'title', 'section', 'head', 'block', 'card', 'bottom']
+-    for (const id of ['compact', 'balanced', 'airy']) {
++    const names = ['top', 'above', 'title', 'section', 'head', 'block', 'card', 'bottom']
++    for (const id of ['tidy', 'dense']) {
+       const block = vars(id)
+       for (const n of names) {
+         expect(px(block, n), `${id} ${n}`).toBeGreaterThan(0)
+@@ -58,8 +58,8 @@ describe('the review panel of design 24 (J539, J546)', () => {
+       expect(px(block, 'section'), `${id}: section >= 2 x head`).toBeGreaterThanOrEqual(2 * px(block, 'head'))
+       expect(px(block, 'section'), `${id}: a section is further than a block`).toBeGreaterThan(px(block, 'block'))
+     }
+-    expect(px(vars('compact'), 'section')).toBeLessThan(px(vars('balanced'), 'section'))
+-    expect(px(vars('balanced'), 'section')).toBeLessThan(px(vars('airy'), 'section'))
++    // Dense is a step closer than Tidy in every job, not a near copy of it.
++    for (const n of names) expect(px(vars('dense'), n), n).toBeLessThan(px(vars('tidy'), n))
+     // Every variable a preset defines is used by a rule.
+     for (const n of names) expect(panel, n).toContain(`var(--v24-s-${n})`)
+   })
+@@ -72,7 +72,7 @@ describe('the review panel of design 24 (J539, J546)', () => {
+ 
+   it('sets type only from the scale and the weight tokens, and never under 12px', () => {
+     const type = [...panel.matchAll(/^.*\[data-v24-type='[a-z]+'\][^{]*\{([^}]*)\}/gm)].map((m) => m[1])
+-    expect(type.length).toBeGreaterThanOrEqual(15)
++    expect(type.length).toBeGreaterThanOrEqual(12)
+     for (const body of type) {
+       for (const m of body.matchAll(/font-size: ([^;]+);/g)) {
+         expect(m[1], body).toMatch(/^var\(--text-(\d+)\)$/)
+@@ -85,6 +85,37 @@ describe('the review panel of design 24 (J539, J546)', () => {
+     for (const n of new Set([...panel.matchAll(/var\(--text-(\d+)\)/g)].map((m) => m[1]))) expect(tokens, n).toContain(`--text-${n}:`)
+   })
+ 
++  it('brings every screen to one title band: the same space over a title and under it', () => {
++    // Each screen that has a title has a rule that works from the two variables, whatever its own band is made of.
++    for (const sel of ["[data-desk='library'] > .u-sticky-top", '[data-desk] > header.u-sticky-top.py-16', '[data-desk].py-16:has(> header.u-sticky-top)', 'header.u-sticky-top.h-68', '[data-v24-chats-page]', "section[data-v24-at='create'][data-v24-next]"]) {
++      const rule = panel.split('\n').find((l) => l.includes(`#root ${sel} {`) || l.includes(`#root .u-page ${sel} {`))
++      expect(rule, sel).toBeTruthy()
++      expect(rule, sel).toContain('var(--v24-s-above)')
++    }
++    // A title beside tools sits in a 44px row; the rules follow the title's line height, which a type preset changes.
++    expect(panel).toContain('--v24-title-off: calc((44px - var(--v24-title-lh)) / 2)')
++    expect(panel).toMatch(/\[data-v24-type='tidy'\]:not\(\[data-admin\]\) \{ --v24-title-lh: 28px; \}/)
++    expect(panel).toMatch(/\[data-v24-type='large'\]:not\(\[data-admin\]\) \{ --v24-title-lh: 36px; \}/)
++  })
++
++  it('leaves the chapter screen out of the type presets, and the Create greeting out of Large', () => {
++    const rules = panel.split('\n').filter((l) => /\[data-v24-type='(tidy|large)'\][^{]*#root/.test(l))
++    expect(rules.length).toBeGreaterThanOrEqual(12)
++    for (const r of rules) expect(r, r.slice(60, 140)).toContain(':not([data-v24-chapter] *)')
++    // The greeting is an h1: J536 gives it 24. Large may not give it more (it would wrap); Tidy may give it less.
++    const large = rules.filter((r) => r.includes("[data-v24-type='large']") && / h1/.test(r))
++    expect(large).toHaveLength(1)
++    expect(large[0]).toContain('h1:not([data-v24-greeting])')
++    const home = read('src/pages/HomePage.tsx')
++    expect(home.match(/data-v24-greeting=\{v24 \? '' : undefined\}/g)).toHaveLength(2)
++  })
++
++  it('keeps Sessions titles whole on design 24: the title box is as tall as its line', () => {
++    const page = read('src/pages/SessionsPage.tsx')
++    expect(page).toContain("`${honest ? 'h-20' : 'h-16'} truncate text-[14px] leading-[20px] ")
++    expect(page).toContain("data-v24-session-card={honest ? '' : undefined}")
++  })
++
+   it('is opened from the bar that is on every page, and only on design 24', () => {
+     const bar = read('src/versions/StagingBar.tsx')
+     expect(bar).toContain('data-v24-look-open')
+diff --git a/src/v24/look.ts b/src/v24/look.ts
+index d601642..6f8c258 100644
+--- a/src/v24/look.ts
++++ b/src/v24/look.ts
+@@ -4,8 +4,8 @@ import { readJson, writeJson } from '../lib/storage'
+ import { DISCOVER_LAYOUTS } from './discoverLab'
+ 
+ /**
+- * The review panel of design 24 (J539, reworked in J546): a spacing system and a type system to compare, each as a
+- * few presets with a stated rule, plus the depth of cards and the Discover designs. Switchable from any page, with a
++ * The review panel of design 24 (J539, reworked in J546): a spacing system and a type system to compare. Each has the app as it
++ * is, one tidied system (the recommended one) and one alternative that is plainly different, plus the depth of cards and the Discover designs. Switchable from any page, with a
+  * text of the choices to copy and send. `now` is always the app as it is, so with every control on `now` nothing
+  * changes. The numbers each preset stands for are CSS variables at the end of `src/styles/motion.css`; the scan that
+  * led to them is in the request's file. A tool for choosing on staging; a control goes away when its choice is made.
+@@ -15,10 +15,9 @@ export const LOOK_CONTROLS = [
+     key: 'space',
+     label: 'Spacing',
+     options: [
+-      { id: 'now', label: 'Now', about: 'As built: 30 over the title, gaps of 8 to 57 that differ from screen to screen.' },
+-      { id: 'compact', label: 'Compact', about: 'Most on a screen. 4 over the title, 24 above a section, 8 under its heading, 12 between blocks.' },
+-      { id: 'balanced', label: 'Balanced', about: 'Recommended. One gap for each job on a 4px grid: 12 over the title, 32 above a section, 12 under its heading, 16 between blocks.' },
+-      { id: 'airy', label: 'Airy', about: 'Fewer things, more room, still one rule: 24 over the title, 48 above a section, 16 under its heading, 24 between blocks.' },
++      { id: 'now', label: 'Now', about: 'As built: 46 to 52 over a title, 14 to 57 under it, gaps that differ from screen to screen.' },
++      { id: 'tidy', label: 'Tidy', about: 'Recommended. One number for each job on every screen: 24 over a title, 16 under it, 32 above a section, 12 under its heading, 16 between blocks and inside cards.' },
++      { id: 'dense', label: 'Dense', about: 'Everything a step closer and rows lower, for more on a screen: 12 over and under a title, 24 above a section, 8 under its heading, 12 between blocks and inside cards.' },
+     ],
+   },
+   {
+@@ -26,9 +25,8 @@ export const LOOK_CONTROLS = [
+     label: 'Typography',
+     options: [
+       { id: 'now', label: 'Now', about: 'Title 24, heading 18, card title 16, text 16, secondary 14, caption 12.' },
+-      { id: 'compact', label: 'Compact', about: 'One step down for titles and headings (20, 16, 14); text 14, never under 12. For dense screens.' },
+-      { id: 'clear', label: 'Clear', about: 'Recommended. Bigger jumps between roles so the order reads at a glance: title 28, heading 20, card title 16, text 16, secondary 14.' },
+-      { id: 'editorial', label: 'Editorial', about: 'A large title (32) and small capital labels; headings 20. Contrast by size, not by weight.' },
++      { id: 'tidy', label: 'Tidy', about: 'Recommended. A step smaller and two weights only: title 20, heading 16, card title and text 14, secondary 12. Order comes from weight and space.' },
++      { id: 'large', label: 'Large', about: 'For reading at arm’s length: title 28, heading 20, card title and text 16, secondary 14. The Create greeting keeps its size so it stays on one line.' },
+     ],
+   },
+   {
+diff --git a/src/v24/progressV24.test.ts b/src/v24/progressV24.test.ts
+index 4f81b2e..20c727a 100644
+--- a/src/v24/progressV24.test.ts
++++ b/src/v24/progressV24.test.ts
+@@ -1,66 +1,71 @@
+ import { readFileSync } from 'node:fs'
+ import { resolve } from 'node:path'
+ import { describe, expect, it } from 'vitest'
+-import { GROUP_SHOWS, NO_PLAN, builtV24, chapterLine, chatMeta, groupsV24, whenV24 } from './progressV24'
++import { LIST_SHOWS, NO_PLAN, builtV24, chatLine, listV24, pickerOrder, planState, whenV24 } from './progressV24'
+ 
+ const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
+ const NOW = 1_800_000_000_000
+-const chat = (id: number, goal: string | null, minAgo: number, versions: unknown[] = []) => ({ id, title: `chat ${id}`, at: NOW - minAgo * 60_000, goal, snap: { versions } })
++const chat = (id: number, goal: string | null, minAgo: number, versions: unknown[] = [], title?: string) => ({ id, title: `chat ${id}`, at: NOW - minAgo * 60_000, goal, snap: { versions, draft: title === undefined ? undefined : { title } } })
+ const plan = (goal: string, name: string, n: number) => ({ goal, name, checkIns: Array.from({ length: n }, (_, i) => ({ at: i, mood: 3 })) })
+ const PLANS = [plan('sleep', 'Sleep better', 3), plan('calm', 'Feel calmer', 0), plan('energy', 'More energy', 1)]
+ 
+ describe('design 24, Progress: the rules of the chat list (J547)', () => {
+-  it('says what is true of a plan’s chapters, from its check-ins', () => {
+-    expect(chapterLine(plan('calm', 'x', 0))).toBe('Not started yet')
+-    expect(chapterLine(plan('energy', 'x', 1))).toBe('1 chapter done · chapter 2 is next')
+-    expect(chapterLine(plan('sleep', 'x', 3))).toBe('3 chapters done · chapter 4 is next')
++  it('says where a plan stands, from its check-ins', () => {
++    expect([planState(plan('calm', 'x', 0)), planState(plan('energy', 'x', 1)), planState(plan('sleep', 'x', 3))]).toEqual(['not started', 'chapter 2 next', 'chapter 4 next'])
+   })
+-  it('lists every chat once, newest first, under its plan; plans by their newest chat; no plan last', () => {
+-    const chats = [chat(1, 'sleep', 300), chat(2, 'calm', 10), chat(3, null, 1), chat(4, 'sleep', 5), chat(5, 'nothing-known', 2)]
+-    const groups = groupsV24(chats, PLANS, null)
+-    expect(groups.map((g) => g.goal)).toEqual(['sleep', 'calm', null])
+-    expect(groups.map((g) => g.chats.map((c) => c.id))).toEqual([[4, 1], [2], [3, 5]])
+-    expect(groups.flatMap((g) => g.chats)).toHaveLength(chats.length)
+-    expect(groups[0]).toMatchObject({ name: 'Sleep better', chapters: '3 chapters done · chapter 4 is next' })
+-    expect(groups[2]).toMatchObject({ name: NO_PLAN, chapters: '' })
++  it('puts on a chat its plan and where the plan stands, and its own session; never a chapter of its own', () => {
++    expect(chatLine(chat(1, 'sleep', 5), PLANS, false)).toBe('Sleep better · chapter 4 next')
++    expect(chatLine(chat(2, 'calm', 5), PLANS, false)).toBe('Feel calmer · not started')
++    expect(chatLine(chat(3, null, 5), PLANS, false)).toBe(NO_PLAN)
++    expect(chatLine(chat(4, 'unknown', 5), PLANS, false)).toBe(NO_PLAN)
++    expect(chatLine(chat(5, 'sleep', 5, [{}], 'Deep Sleep Descent'), PLANS, false)).toBe('Sleep better · chapter 4 next · Session: Deep Sleep Descent')
++    // With a plan picked every card would name the same plan: it is left out, the session stays.
++    expect(chatLine(chat(5, 'sleep', 5, [{}], 'Deep Sleep Descent'), PLANS, true)).toBe('Session: Deep Sleep Descent')
++    expect(chatLine(chat(1, 'sleep', 5), PLANS, true)).toBe('')
+   })
+-  it('with a plan picked shows only that plan, even when it has no chat', () => {
+-    const chats = [chat(1, 'sleep', 300), chat(2, 'calm', 10)]
+-    expect(groupsV24(chats, PLANS, 'sleep').map((g) => [g.goal, g.chats.map((c) => c.id)])).toEqual([['sleep', [1]]])
+-    expect(groupsV24(chats, PLANS, 'energy')).toEqual([{ goal: 'energy', name: 'More energy', chapters: '1 chapter done · chapter 2 is next', chats: [] }])
+-    expect(groupsV24(chats, PLANS, 'unknown')).toEqual([])
++  it('names a built session only when the chat holds a cut', () => {
++    expect(builtV24(chat(1, 'sleep', 0, [], 'A name'))).toBeNull()
++    expect(builtV24(chat(1, 'sleep', 0, [{}], 'A name'))).toBe('Session: A name')
++    expect(builtV24(chat(1, 'sleep', 0, [{}], ' '))).toBe('Session built here')
++    expect(builtV24({ id: 1, title: '', at: 0, goal: null, snap: {} })).toBeNull()
+   })
+-  it('says of a chat only what is its own: when, and that a session was built in it', () => {
+-    expect(builtV24(chat(1, 'sleep', 0))).toBe(false)
+-    expect(builtV24(chat(1, 'sleep', 0, [{}]))).toBe(true)
+-    expect(builtV24({ id: 1, title: '', at: 0, goal: null, snap: {} })).toBe(false)
+-    expect(chatMeta(chat(1, 'sleep', 125), false, NOW)).toBe('2 h ago')
+-    expect(chatMeta(chat(1, 'sleep', 125, [{}]), false, NOW)).toBe('2 h ago · Session built here')
+-    expect(chatMeta(chat(1, 'sleep', 125), true, NOW)).toBe('Open now')
+-    expect([whenV24(NOW, NOW), whenV24(NOW - 5 * 60_000, NOW), whenV24(NOW - 3 * 86_400_000, NOW)]).toEqual(['Just now', '5 min ago', '3 d ago'])
++  it('lists every chat once, newest first; with a plan picked, that plan’s', () => {
++    const chats = [chat(1, 'sleep', 300), chat(2, 'calm', 10), chat(3, null, 1), chat(4, 'sleep', 5)]
++    expect(listV24(chats, null).map((c) => c.id)).toEqual([3, 4, 2, 1])
++    expect(listV24(chats, 'sleep').map((c) => c.id)).toEqual([4, 1])
++    expect(listV24(chats, 'energy')).toEqual([])
++    expect(LIST_SHOWS).toBe(6)
+   })
+-  it('never puts a chapter number on a chat: chapters are a plan’s', () => {
+-    expect(chatMeta(chat(1, 'sleep', 5, [{}]), false, NOW)).not.toMatch(/chapter/i)
+-    const page = read('src/v24/ProgressV24.tsx')
+-    // The chapters line is rendered from the group, not from a chat.
+-    expect(page).toContain('{g.chapters}')
+-    expect(page).not.toMatch(/chapterLine\(c\b/)
++  it('orders the picker by one rule: the plan the person is on, then by latest chat, then the rest', () => {
++    const chats = [chat(1, 'sleep', 300), chat(2, 'calm', 10), chat(3, 'energy', 100)]
++    expect(pickerOrder(PLANS, chats, 'sleep').map((p) => p.goal)).toEqual(['sleep', 'calm', 'energy'])
++    expect(pickerOrder(PLANS, chats, 'energy').map((p) => p.goal)).toEqual(['energy', 'calm', 'sleep'])
++    expect(pickerOrder(PLANS, [], null).map((p) => p.goal)).toEqual(['sleep', 'calm', 'energy'])
+   })
+-  it('shows a few chats a plan and a way to all of them', () => {
+-    expect(GROUP_SHOWS).toBe(3)
+-    expect(read('src/v24/ProgressV24.tsx')).toContain('g.chats.length > GROUP_SHOWS')
++  it('says when in plain words', () => {
++    expect([whenV24(NOW, NOW), whenV24(NOW - 5 * 60_000, NOW), whenV24(NOW - 125 * 60_000, NOW), whenV24(NOW - 3 * 86_400_000, NOW)]).toEqual(['Just now', '5 min ago', '2 h ago', '3 d ago'])
+   })
+-  it('has one gold action, no review box, and nothing invented', () => {
++  it('keeps gold for the one action, and shows nothing invented', () => {
+     const page = read('src/v24/ProgressV24.tsx')
+-    expect(page.match(/v8-cta/g) ?? []).toHaveLength(1)
+-    expect(page).not.toMatch(/LookSwitchV24|data-v24-you|ImpactCardV23|\.plays\b|\.recreated\b/)
+-    expect(read('src/v23/ProgressHomeV23.tsx')).not.toContain('LookSwitchV24')
++    // Two in the file, never together: Play on the next chapter, or "Start a chat" when there is no plan.
++    expect(page.match(/v8-cta/g) ?? []).toHaveLength(2)
++    expect(page).toMatch(/\{shown \? \(\s*<NextRowV24[\s\S]*?\) : \(\s*<Link to="\/chat" data-v24-start=""/)
++    expect(page).not.toMatch(/gold-|amber-|LookSwitchV24|ImpactCardV23|HelpRowV24|\.plays\b|\.recreated\b/)
++    expect(page).toContain('<LineV23 p={p} height={64} caption="sr-only" ink />')
++    expect(read('src/v24/ChatRowV24.tsx')).not.toMatch(/gold-|v8-cta/)
++    expect(read('src/v24/ProgressToolsV24.tsx')).not.toMatch(/gold-|v8-cta/)
++  })
++  it('uses one chat row and one New chat on Progress and on the Chats page', () => {
++    for (const f of ['src/v24/ProgressV24.tsx', 'src/v24/ChatsPageV24.tsx']) expect(read(f), f).toContain('<ChatRowV24 ')
++    expect(read('src/v24/ChatsPageV24.tsx')).toContain('<NewChatV24 />')
++    expect(read('src/pages/WellnessPage.tsx')).toContain('<ProgressToolsV24 />')
+   })
+   it('leaves design 23’s page as it was: no part of design 24 in it', () => {
+     const v23 = read('src/v23/ProgressHomeV23.tsx')
+     const only = v23.slice(v23.indexOf('function ProgressHomeV23Only'))
+-    expect(only).not.toMatch(/v24|V24/)
++    expect(only).not.toMatch(/v24|V24|\bink\b/)
+     expect(only).toContain('data-v23-next')
+     expect(only).toContain('<ImpactCardV23')
++    expect(only).toContain('<LineV23 p={p} />')
+   })
+ })
+diff --git a/src/v24/progressV24.ts b/src/v24/progressV24.ts
+index 50caa7c..2e82caf 100644
+--- a/src/v24/progressV24.ts
++++ b/src/v24/progressV24.ts
+@@ -1,69 +1,51 @@
+ import type { Journey } from '../lib/journey'
+-import { count } from './overview'
+ 
+ /**
+  * Design 24's Progress (J547), the rules. Pure.
+  *
+  * The model: a chat is a conversation; a plan is one need; a chat belongs to the plan of the need it is about. The
+- * person can have many chats, so Progress lists them, under the plan each belongs to. What is known about chapters is
+- * known for a plan, not for one chat (a check-in is kept on the plan), so the chapters are said once, on the plan's
+- * line, and never as a number on a chat. A chat says only what is its own: its first words, when, and whether a
+- * session was built in it.
++ * person can have many chats, so Progress lists them. What is known about chapters is known for a plan, not for one
++ * chat (a check-in is kept on the plan), so a chat's card names its plan and where that plan stands, never a chapter
++ * number of its own. What is a chat's own: its first words, when, and the session built in it, if one was.
+  */
+ export interface ChatLike {
+   id: number
+   title: string
+   at: number
+   goal: string | null
+-  snap: { versions?: unknown[] }
++  snap: { versions?: unknown[]; draft?: { title?: string } }
+ }
++type Plan = Pick<Journey, 'goal' | 'name' | 'checkIns'>
+ 
+-export interface ChatGroup<C extends ChatLike = ChatLike> {
+-  /** The need's id, or null for chats that named no need. */
+-  goal: string | null
+-  name: string
+-  /** What is true of the plan's chapters, from its check-ins. Empty for the group with no plan. */
+-  chapters: string
+-  chats: C[]
+-}
+-
+-/** The plan's chapters in words. A check-in is a chapter done; the next one is the one after. */
+-export function chapterLine(plan: Pick<Journey, 'checkIns'>): string {
+-  const n = plan.checkIns.length
+-  return n === 0 ? 'Not started yet' : `${count(n, 'chapter')} done · chapter ${n + 1} is next`
+-}
++/** Where a plan stands, from its check-ins: a check-in is a chapter done, the next one is the one after. */
++export const planState = (plan: Pick<Journey, 'checkIns'>) => (plan.checkIns.length === 0 ? 'not started' : `chapter ${plan.checkIns.length + 1} next`)
+ 
+ export const NO_PLAN = 'No plan yet'
+ 
++/** A session was built in this chat (it holds at least one cut); its name is the chat's own draft's. */
++export function builtV24(c: ChatLike): string | null {
++  if (!(c.snap.versions?.length ?? 0)) return null
++  const name = c.snap.draft?.title?.trim()
++  return name ? `Session: ${name}` : 'Session built here'
++}
++
+ /**
+- * Every chat, newest first, under its plan. Plans come in the order of their newest chat; chats that named no need
+- * come last. With a plan picked, only that plan (shown even with no chat, so the page can say so).
++ * The second line of a chat's card: its plan and where the plan stands, then its own session. With a plan picked
++ * every card would name the same plan, so the plan is left out there.
+  */
+-export function groupsV24<C extends ChatLike>(chats: C[], plans: Pick<Journey, 'goal' | 'name' | 'checkIns'>[], picked: string | null): ChatGroup<C>[] {
+-  const sorted = [...chats].sort((a, b) => b.at - a.at)
+-  const planOf = (goal: string | null) => (goal ? plans.find((p) => p.goal === goal) : undefined)
+-  if (picked) {
+-    const plan = planOf(picked)
+-    return plan ? [{ goal: picked, name: plan.name, chapters: chapterLine(plan), chats: sorted.filter((c) => c.goal === picked) }] : []
+-  }
+-  const groups: ChatGroup<C>[] = []
+-  const loose: C[] = []
+-  for (const c of sorted) {
+-    const plan = planOf(c.goal)
+-    if (!plan) {
+-      loose.push(c)
+-      continue
+-    }
+-    const g = groups.find((x) => x.goal === plan.goal)
+-    if (g) g.chats.push(c)
+-    else groups.push({ goal: plan.goal, name: plan.name, chapters: chapterLine(plan), chats: [c] })
+-  }
+-  if (loose.length) groups.push({ goal: null, name: NO_PLAN, chapters: '', chats: loose })
+-  return groups
++export function chatLine(c: ChatLike, plans: Plan[], picked: boolean): string {
++  const plan = c.goal ? plans.find((p) => p.goal === c.goal) : undefined
++  return [picked ? null : plan ? `${plan.name} · ${planState(plan)}` : NO_PLAN, builtV24(c)].filter(Boolean).join(' · ')
+ }
+ 
+-/** A session was built in this chat: it holds at least one cut. */
+-export const builtV24 = (c: ChatLike) => (c.snap.versions?.length ?? 0) > 0
++/** Every chat, newest first; with a plan picked, that plan's. */
++export const listV24 = <C extends ChatLike>(chats: C[], picked: string | null): C[] => [...chats].filter((c) => !picked || c.goal === picked).sort((a, b) => b.at - a.at)
++
++/** One rule for the picker's order: the plan the person is on, then plans by their latest chat, then the rest. */
++export function pickerOrder<P extends Plan>(plans: P[], chats: ChatLike[], current: string | null): P[] {
++  const latest = (goal: string | null) => Math.max(0, ...chats.filter((c) => c.goal === goal).map((c) => c.at))
++  return [...plans].sort((a, b) => Number(b.goal === current) - Number(a.goal === current) || latest(b.goal) - latest(a.goal))
++}
+ 
+ export function whenV24(at: number, now: number): string {
+   const min = Math.floor((now - at) / 60_000)
+@@ -73,8 +55,5 @@ export function whenV24(at: number, now: number): string {
+   return h < 24 ? `${h} h ago` : `${Math.floor(h / 24)} d ago`
+ }
+ 
+-/** The line under a chat's first words: when, and that a session was built here if one was. Nothing else is known. */
+-export const chatMeta = (c: ChatLike, open: boolean, now: number) => [open ? 'Open now' : whenV24(c.at, now), builtV24(c) ? 'Session built here' : null].filter(Boolean).join(' · ')
+-
+-/** How many chats a plan's group shows before "All n chats". */
+-export const GROUP_SHOWS = 3
++/** How many chats the list shows before "Show all". */
++export const LIST_SHOWS = 6
