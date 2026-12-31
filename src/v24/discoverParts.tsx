@@ -1,147 +1,159 @@
-import { ChevronRight, Play, Repeat2 } from 'lucide-react'
+import { Play } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useRecreateTarget } from '../chat/recreate'
 import { CoverImage } from '../components/ui/CoverImage'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
+import type { Story } from '../lib/journeys'
 import type { Person } from '../lib/people'
 import type { SessionRecord } from '../lib/sessions'
-import { SHADE, makes, meta } from './discoverLab'
+import { CREATORS, makes, meta, shortName, why } from './discoverLab'
 
 /**
- * The parts the six Discover variants share (J542), drawn with design 8's tokens and text styles. Every card says
- * what the session is (its summary, never an invented claim), who made it and how long it is; nothing is counted.
+ * The parts of Discover's two designs (J545). Four text styles and no more: the lead card's title (24 semibold),
+ * a section header (18 semibold), a card's title (16 semibold) and everything else (14 regular). Two kinds of card
+ * (a square cover with two lines under it, and a full row) and the one lead card. Every picture on the page has the
+ * same corner; nothing has a shadow, a border or a tint.
  */
-const RING = 'conic-gradient(from 200deg, var(--color-gold-300), var(--color-amber-500), var(--color-gold-300))'
+const HEADER = 'text-style-body-large font-semibold! text-text-primary'
+const TITLE = 'text-style-body font-semibold! text-text-primary'
+const META = 'text-style-body-small text-text-secondary'
+const FLOOR = 'linear-gradient(160deg, var(--color-espresso-200), var(--color-espresso-300))'
+/** A dark foot that is only as tall as the words on it, so the rest of the photo keeps its own light. */
+const FOOT = 'relative -mx-20 -mb-20 bg-gradient-to-t from-black/80 via-black/55 via-70% to-transparent px-20 pb-20 pt-64 lg:-mx-32 lg:-mb-32 lg:px-32 lg:pb-32'
+const NAMES = CREATORS.map((p) => p.name)
 
-export function Head({ title, sub, to, id }: { title: string; sub?: string; to?: string; id?: string }) {
+/** A row that scrolls sideways out to the page's edges on a phone, and is a grid on a wide screen. */
+export const RAIL = '-mx-20 flex overflow-x-auto px-20 pb-4 lg:mx-0 lg:grid lg:gap-y-24 lg:overflow-visible lg:px-0 lg:pb-0'
+
+/**
+ * A section: plain words over its content, more space above the words than under them. A plain block, not a
+ * `section`: the app's scroll reveal animates every `section`, `article` and `li`, and this page stays still.
+ */
+export function Section({ title, to, id, children, ...rest }: { title: string; to?: string; id?: string; children: ReactNode; 'data-v24-creators'?: string }) {
   return (
-    <div className="flex items-end justify-between gap-16">
-      <div className="min-w-0">
-        <h2 id={id} className="text-style-title font-semibold text-text-primary">{title}</h2>
-        {sub && <p className="text-style-body-small mt-2 text-text-secondary">{sub}</p>}
+    <div {...rest} role={id ? 'region' : undefined} aria-labelledby={id} className="mt-40">
+      <div className="flex items-center justify-between gap-16">
+        <h2 id={id} data-v24-head="" className={HEADER}>{title}</h2>
+        {to && <Link to={to} className={`${META} -my-12 flex min-h-[44px] shrink-0 items-center`}>See all</Link>}
       </div>
-      {to && (
-        <Link to={to} className="text-style-label -my-12 flex min-h-[44px] shrink-0 items-center gap-2 text-text-brand">
-          See all <ChevronRight size={14} aria-hidden="true" />
-        </Link>
-      )}
+      <div className="mt-12">{children}</div>
     </div>
   )
 }
 
-/** The gold round Play. `big` is the one main action of a card. */
-export function PlayDot({ session, big, className = '' }: { session: SessionRecord; big?: boolean; className?: string }) {
+/**
+ * The lead card: the one large thing on the first screen, the one place text sits on a photo, and the one gold
+ * action. The whole card opens the session. Tall, it says why this session in its maker's own first words and
+ * carries Play with Recreate as a quiet line of text. Wide (the filter's), it is a picture with a title, one line
+ * and a round Play, so the list under it is on the first screen. The floating ask steps aside over it
+ * (`data-v24-clear`).
+ */
+export function Lead({ session, wide }: { session: SessionRecord; wide?: boolean }) {
+  const recreate = useRecreateTarget(session)
+  const open = <Link to={`/session/${session.slug}`} aria-label={`Open ${session.title}`} className="absolute inset-0 z-10 min-h-[44px]" />
+  const picture = <CoverImage photo={session.photo} gradient={session.gradient} width={960} height={1080} scrim={false} />
+  if (wide) {
+    return (
+      <div data-v24-lead={session.slug} data-v24-clear="" className="relative flex aspect-[3/2] flex-col justify-end overflow-hidden rounded-16 p-20 text-text-inverse lg:aspect-[16/6] lg:p-32">
+        {picture}
+        {open}
+        <div className={`${FOOT} flex items-end justify-between gap-16`}>
+          <div className="min-w-0">
+            <h2 className="text-style-title-large truncate">{session.title}</h2>
+            <p className="text-style-body-small mt-4 truncate">{session.minutes} min · {session.author}</p>
+          </div>
+          <Link to={`/play/${session.slug}`} state={{ origin: 'community' }} aria-label={`Play ${session.title}`} className="v8-cta relative z-20 flex size-48 shrink-0 items-center justify-center rounded-full bg-button-primary-background text-button-primary-text">
+            <Play size={18} fill="currentColor" strokeWidth={0} className="translate-x-[1px]" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    )
+  }
   return (
-    <Link
-      to={`/play/${session.slug}`}
-      state={{ origin: 'community' }}
-      aria-label={`Play ${session.title}`}
-      className={`v8-cta relative z-20 flex ${big ? 'size-64' : 'size-44'} shrink-0 items-center justify-center rounded-full bg-button-primary-background text-button-primary-text shadow-lg ${className}`}
-    >
-      <Play size={big ? 22 : 16} fill="currentColor" strokeWidth={0} className="translate-x-[1px]" aria-hidden="true" />
+    <div data-v24-lead={session.slug} data-v24-clear="" className="relative flex aspect-[9/10] flex-col justify-end overflow-hidden rounded-16 p-20 text-text-inverse lg:aspect-[16/7] lg:p-32">
+      {picture}
+      {open}
+      <div className={FOOT}>
+        <h2 className="text-style-title-large">{session.title}</h2>
+        <p data-v24-why="" className="text-style-body-small mt-4">{why(session)}</p>
+        <p className="text-style-body-small mt-2">{session.minutes} min · {session.category} · {session.author}</p>
+        <div className="relative z-20 mt-16 flex items-center gap-20">
+          <Link to={`/play/${session.slug}`} state={{ origin: 'community' }} className="v8-cta text-style-body flex min-h-[48px] items-center gap-8 rounded-full bg-button-primary-background px-24 font-semibold! text-button-primary-text">
+            <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> Play
+          </Link>
+          <Link to={recreate.to} state={recreate.state} className="text-style-body-small flex min-h-[44px] items-center underline underline-offset-4">
+            Recreate
+          </Link>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** A session as a square cover with one line of title and one line under it. One tap opens it. */
+export function Card({ session, className = 'mr-12 w-[150px] shrink-0 lg:mr-0 lg:w-auto' }: { session: SessionRecord; className?: string }) {
+  return (
+    <Link to={`/session/${session.slug}`} data-v24-card={session.slug} className={`block min-h-[44px] min-w-0 ${className}`}>
+      <span className="relative block aspect-square overflow-hidden rounded-16">
+        <CoverImage photo={session.photo} gradient={session.gradient} width={360} height={360} scrim={false} />
+      </span>
+      <h3 className={`${TITLE} mt-8 truncate`}>{session.title}</h3>
+      <p className={`${META} mt-2 truncate`}>{meta(session)}</p>
     </Link>
   )
 }
 
-/** Play with its word, and Recreate beside it: the two things a person does with someone else's session. */
-export function Actions({ session, onPhoto }: { session: SessionRecord; onPhoto?: boolean }) {
-  const recreate = useRecreateTarget(session)
+/** A session as a full row: its cover, its title, who made it, and how long it is at the right. One link. */
+export function Row({ session }: { session: SessionRecord }) {
   return (
-    <div className="relative z-20 flex gap-8">
-      <Link to={`/play/${session.slug}`} state={{ origin: 'community' }} className="v8-cta text-style-body flex min-h-[52px] flex-1 items-center justify-center gap-8 rounded-full bg-button-primary-background px-20 font-semibold text-button-primary-text">
-        <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> Play
-      </Link>
-      <Link
-        to={recreate.to}
-        state={recreate.state}
-        className={`text-style-body flex min-h-[52px] items-center justify-center gap-8 rounded-full border px-20 ${onPhoto ? 'border-white/50 bg-white/15 text-text-inverse backdrop-blur-sm' : 'border-border-default bg-surface-default text-text-primary'}`}
-      >
-        <Repeat2 size={16} aria-hidden="true" /> Recreate
-      </Link>
-    </div>
-  )
-}
-
-export function Byline({ session, size = 24 }: { session: SessionRecord; size?: number }) {
-  return (
-    <span className="text-style-body-small flex min-w-0 items-center gap-8">
-      <PhotoCircle photo={session.authorPhoto} size={size} gradient={RING} alt="" />
-      <span className="truncate">{session.author}</span>
-    </span>
-  )
-}
-
-/** The whole card opens the session; anything to tap sits above it. */
-export function Open({ session }: { session: SessionRecord }) {
-  return <Link to={`/session/${session.slug}`} aria-label={`Open ${session.title}`} className="absolute inset-0 z-10 min-h-[44px]" />
-}
-
-/** A photo tile with the title on it and Play in the corner. The shape comes from the caller. */
-export function Tile({ session, className = '', large }: { session: SessionRecord; className?: string; large?: boolean }) {
-  return (
-    <article data-v24-tile="" className={`relative flex flex-col justify-end overflow-hidden rounded-24 p-12 text-text-inverse ${className}`}>
-      <CoverImage photo={session.photo} gradient={session.gradient} width={large ? 760 : 420} height={large ? 640 : 520} />
-      <span className={SHADE} />
-      <Open session={session} />
-      <span className="text-style-label absolute left-12 top-12 rounded-full bg-black/35 px-10 py-4 backdrop-blur-sm">{session.minutes} min</span>
-      <span className="absolute right-12 top-12 z-20"><PlayDot session={session} /></span>
-      <p className={`relative ${large ? 'text-style-title-large' : 'text-style-body'} line-clamp-2 font-semibold`}>{session.title}</p>
-      {large && <p className="text-style-body-small relative mt-4 line-clamp-2 opacity-90">{session.summary}</p>}
-      <p className="text-style-label-regular relative mt-4 truncate opacity-90">{session.author}</p>
-    </article>
-  )
-}
-
-/** A session as one line: picture, title, who and how long, Play. */
-export function Line({ session, thumb = 64 }: { session: SessionRecord; thumb?: number }) {
-  return (
-    <div data-v24-line-row="" className="relative flex items-center gap-12 py-8">
-      <span className="relative shrink-0 overflow-hidden rounded-16" style={{ width: thumb, height: thumb }}>
-        <CoverImage photo={session.photo} gradient={session.gradient} width={thumb * 2} height={thumb * 2} scrim={false} />
+    <Link to={`/session/${session.slug}`} data-v24-card={session.slug} className="flex min-h-[88px] items-center gap-16 py-8">
+      <span className="relative block size-72 shrink-0 overflow-hidden rounded-16">
+        <CoverImage photo={session.photo} gradient={session.gradient} width={200} height={200} scrim={false} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="text-style-body block truncate font-semibold text-text-primary">{session.title}</span>
-        <span className="text-style-body-small block truncate text-text-secondary">{session.author} · {meta(session)}</span>
+        <h3 className={`${TITLE} truncate`}>{session.title}</h3>
+        <p className={`${META} mt-2 truncate`}>{session.author}</p>
       </span>
-      <Open session={session} />
-      <PlayDot session={session} />
-    </div>
-  )
-}
-
-/** A creator as a face with a gold ring and a name: the small form, for rails and grids. */
-export function Face({ person, size = 72, inverse, note }: { person: Person; size?: number; inverse?: boolean; note?: string }) {
-  return (
-    <Link to={`/profile/${person.slug}`} data-v24-creator={person.slug} className="flex min-h-[44px] shrink-0 flex-col items-center gap-6 text-center" style={{ width: size + 24 }}>
-      <span className="flex rounded-full p-[3px]" style={{ background: RING }}>
-        <PhotoCircle photo={person.photo} size={size} gradient={RING} alt="" className={`block border-2 ${inverse ? 'border-espresso-900' : 'border-surface-default'}`} />
-      </span>
-      <span className={`text-style-body-small block w-full truncate font-semibold ${inverse ? 'text-text-inverse' : 'text-text-primary'}`}>{person.name.split(' ')[0]}</span>
-      {note && <span className={`text-style-label-regular -mt-4 block w-full truncate ${inverse ? 'text-gold-100' : 'text-text-secondary'}`}>{note}</span>}
+      <span className={`${META} shrink-0 tabular-nums`}>{session.minutes} min</span>
     </Link>
   )
 }
 
-/** A creator as a portrait card: the face fills it, the name and what they make sit on it. */
-export function Portrait({ person, className = 'h-[208px] w-[156px]' }: { person: Person; className?: string }) {
+/** A story as the same card as a session: its picture, its own first words, who told it. */
+export function StoryCard({ story }: { story: Story }) {
   return (
-    <Link to={`/profile/${person.slug}`} data-v24-creator={person.slug} className={`relative flex min-h-[44px] shrink-0 flex-col justify-end overflow-hidden rounded-24 p-12 text-text-inverse ${className}`}>
-      <CoverImage photo={person.photo} gradient={RING} width={320} height={420} scrim={false} />
-      <span className={SHADE} />
-      <span className="text-style-body relative font-semibold">{person.name}</span>
-      <span className="text-style-label-regular relative opacity-90">{makes(person)}</span>
+    <Link to={`/journeys/${story.slug}`} data-v24-story={story.slug} className="block min-h-[44px] min-w-0">
+      <span className="relative block aspect-square overflow-hidden rounded-16" style={{ background: FLOOR }}>
+        <img src={story.photo} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+      </span>
+      <h3 className={`${TITLE} mt-8 line-clamp-3 min-h-[72px]`}>{story.title}</h3>
+      <p className={`${META} mt-2 truncate`}>{story.author.split(' ')[0]} · {story.minutes} min read</p>
     </Link>
   )
 }
 
-/** The landmark every variant has: a section named Trusted Creators. */
-export function Creators({ children, sub, className = '', tone }: { children: ReactNode; sub?: string; className?: string; tone?: 'dark' | 'gold' }) {
+/**
+ * A creator: a face, a given name and what they make, each on one line in a column of one width. The only
+ * circles on the page. The photo is held to its top, where a portrait's face is.
+ */
+function Face({ person }: { person: Person }) {
   return (
-    <section data-v24-creators="" aria-labelledby="v24-creators" className={className}>
-      <h2 id="v24-creators" className={`text-style-title font-semibold ${tone === 'dark' ? 'text-text-inverse' : 'text-text-primary'}`}>Trusted Creators</h2>
-      {sub && <p className={`text-style-body-small mt-2 ${tone === 'dark' ? 'text-gold-100' : tone === 'gold' ? 'text-text-primary' : 'text-text-secondary'}`}>{sub}</p>}
-      {children}
-    </section>
+    <Link to={`/profile/${person.slug}`} aria-label={`${person.name}, ${makes(person)}`} data-v24-creator={person.slug} className="mr-20 block min-h-[44px] w-[96px] shrink-0 lg:mr-0 lg:w-auto [&_img]:object-top">
+      <PhotoCircle photo={person.photo} size={96} gradient={FLOOR} alt="" className="block" />
+      <h3 className={`${TITLE} mt-8 truncate`}>{shortName(person.name, NAMES)}</h3>
+      <p className={`${META} mt-2 truncate`}>{makes(person)}</p>
+    </Link>
+  )
+}
+
+/** The landmark both designs have: Trusted Creators, all of them in one row with the next face cut off. */
+export function Creators({ people = CREATORS }: { people?: Person[] }) {
+  return (
+    <Section title="Trusted Creators" id="v24-creators" data-v24-creators="">
+      <div data-v24-rail="creators" className={`${RAIL} lg:grid-cols-8 lg:gap-x-24`}>
+        {people.map((p) => <Face key={p.slug} person={p} />)}
+      </div>
+    </Section>
   )
 }

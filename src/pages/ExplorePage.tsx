@@ -55,7 +55,7 @@ const LIVE_DOTS: readonly [number, number][] = [
 // v12 round six/seven: the composer that docks above the tab bar as the page scrolls, and the editorial Discover surface (lazy, staging only).
 const ComposerV12 = lazy(() => import('../v12/ComposerV12'))
 const DiscoverV12 = lazy(() => import('../v12/DiscoverV12'))
-// v24 (J542): six variants of this page, for review.
+// v24 (J545): two designs of this page, for review.
 const DiscoverVariantsV24 = lazy(() => import('../v24/DiscoverVariantsV24'))
 
 /**
@@ -364,7 +364,8 @@ export function ExplorePage() {
         <div
           ref={header}
           className={`u-sticky-top flex items-center justify-between gap-12 px-20 py-16 lg:px-[max(24px,calc((100%-960px)/2+24px))] ${
-            stuck ? '' : 'bg-transparent! backdrop-blur-none! [backdrop-filter:none]!'
+            // v24 (J545): the stuck bar is solid. At 80% with a blur, titles scrolling under it showed through the page's title.
+            stuck ? (v24 ? 'bg-background-default!' : '') : 'bg-transparent! backdrop-blur-none! [backdrop-filter:none]!'
           }`}
         >
           <div className="flex items-center gap-8">
