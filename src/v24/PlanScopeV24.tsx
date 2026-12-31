@@ -1,3 +1,4 @@
+import { NeedMarkV24 } from './NeedMarkV24'
 import { Check, ChevronDown } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -131,6 +132,7 @@ function Sheet({ title, rows, picked, onPick, onClose }: { title: string; rows: 
                 onClick={() => onPick(r.goal)}
                 className={`u-press flex min-h-[56px] w-full items-center gap-12 rounded-16 px-12 py-8 text-left -outline-offset-2 ${FOCUS_V24} ${on ? 'bg-background-default' : ''}`}
               >
+                <NeedMarkV24 goal={r.goal === NO_PLAN_SCOPE ? null : r.goal} all={r.goal === null} yours={r.mine} />
                 <span className="min-w-0 flex-1">
                   <span data-v24-plan-row-name="" className="text-style-body line-clamp-2 text-text-primary">{r.name}</span>
                   <span className="text-style-body-small block text-text-secondary">

@@ -97,7 +97,7 @@ export default function ChatsPageV24() {
                 {g.chats.map((c) => (
                   <div role="listitem" key={c.id} className="flex items-center gap-4">
                     <div className="min-w-0 flex-1">
-                      <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, picked !== null)} onOpen={() => { if (c.id !== openChatId) openChat(c.id); navigate('/chat') }} />
+                      <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, picked !== null)} goal={c.goal} yours={!!c.goal && c.goal === current} onOpen={() => { if (c.id !== openChatId) openChat(c.id); navigate('/chat') }} />
                     </div>
                     {c.id !== openChatId && <button type="button" aria-label={`Delete the chat “${c.title}”`} data-v24-chat-delete="" onClick={() => setAsking(c.id)} className={`u-press flex size-44 shrink-0 items-center justify-center rounded-full text-text-secondary ${FOCUS_V24}`}><Trash2 size={16} aria-hidden="true" /></button>}
                   </div>

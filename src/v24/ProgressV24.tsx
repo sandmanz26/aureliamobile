@@ -169,7 +169,7 @@ export default function ProgressV24({ onOpen }: { onOpen: (view: RowV23['view'] 
             <div role="list" className="mt-12 flex flex-col gap-8">
               {visible.map((c) => (
                 <div role="listitem" key={c.id}>
-                  <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, !!picked)} onOpen={() => open(c.id)} />
+                  <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, !!picked)} goal={c.goal} yours={!!c.goal && c.goal === journey?.goal} onOpen={() => open(c.id)} />
                 </div>
               ))}
             </div>
