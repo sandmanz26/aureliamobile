@@ -55,6 +55,8 @@ const LIVE_DOTS: readonly [number, number][] = [
 // v12 round six/seven: the composer that docks above the tab bar as the page scrolls, and the editorial Discover surface (lazy, staging only).
 const ComposerV12 = lazy(() => import('../v12/ComposerV12'))
 const DiscoverV12 = lazy(() => import('../v12/DiscoverV12'))
+// v24 (J542): six variants of this page, for review.
+const DiscoverVariantsV24 = lazy(() => import('../v24/DiscoverVariantsV24'))
 
 /**
  * Sessions in progress. The only shelf that carries a progress bar, because it
@@ -253,8 +255,8 @@ export function ExplorePage() {
   const v23 = useV23()
   const v24 = useV24()
   const layout = asLayout(useLook().discover)
-  // v24 (J540): a look is an attribute on the page; the content and its order are never changed by it.
-  const lookId = v24 && layout !== 'now' ? layout : undefined
+  // v24 (J542): a variant takes the place of the page's sections; the header and the switcher stay.
+  const variant = v24 && layout !== 'now' ? layout : null
   const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20 || ui === 21 || ui === 22
   const identityHints = v13 ? resolveIdentityAkpHints() : null
 
@@ -321,7 +323,6 @@ export function ExplorePage() {
   return (
     <div
       data-desk="library"
-      data-v24-discover={lookId}
       className={
         v13
           ? 'relative -mb-72 -mt-[30px] min-h-dvh overflow-x-clip pb-[112px] pt-[30px] lg:mb-0 lg:mt-0 lg:pb-48 lg:pt-0'
@@ -393,6 +394,12 @@ export function ExplorePage() {
             onChange={(id) => setLook({ discover: id })}
           />
         )}
+        {variant && (
+          <Suspense fallback={<div className="min-h-[640px]" />}>
+            <DiscoverVariantsV24 variant={variant} />
+          </Suspense>
+        )}
+        {!variant && (<>
         {v13 && <DiscoverSearchBarV13 />}
 
         {/* Hero video banner — the one thing the app wants you to press today. */}
@@ -681,6 +688,7 @@ export function ExplorePage() {
             <SessionShelf shelf="impact" inlinePreview={v13} />
           </section>
         )}
+        </>)}
       </div>
 
       {categoriesOpen && (
