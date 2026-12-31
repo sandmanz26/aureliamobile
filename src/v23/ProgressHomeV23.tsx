@@ -15,6 +15,7 @@ import { OverviewV24 } from '../v24/OverviewV24'
 import { planStartV24 } from '../v24/chapter'
 import { allPlans, openPlan, plansWithChats } from '../v24/plans'
 import { useV24 } from '../v24/useV24'
+import { LookSwitchV24 } from '../v24/LookSwitchV24'
 import { NextChapterV24 } from '../v24/NextChapterV24'
 import { HelpRowV24, NightV24, WeekV24 } from '../v24/CareV24'
 import { progressV23, rowsV23, type ProgressV23, type RowV23 } from './progress'
@@ -45,6 +46,7 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
   const photo = unsplash(COVER_PHOTOS[findSession(journey?.slug)?.photo ?? 'sleep'] ?? '', 160, 160)
   return (
     <div data-v23-progress={p.first ? 'new' : 'plan'} className="mx-auto mt-24 w-full max-w-[560px]">
+      {v24 && <LookSwitchV24 control="progress" />}
       {all && <OverviewV24 plans={plans} chats={chats} onOpen={(plan) => { setJourney(openPlan(plan)); setOne(true); window.scrollTo(0, 0) }} />}
       {v24 && plans.length > 1 && one && (
         <button type="button" data-v24-all-plans="" onClick={() => { setOne(false); window.scrollTo(0, 0) }} className="text-style-body-small u-press -ml-8 mb-8 flex min-h-[44px] items-center gap-4 px-8 text-text-secondary">

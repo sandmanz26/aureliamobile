@@ -36,6 +36,9 @@ describe('the review panel of design 24 (J539)', () => {
     expect(rules.length).toBeGreaterThan(30)
     for (const rule of rules) expect(rule, rule.slice(0, 80)).not.toMatch(/display:\s*none|visibility:\s*hidden/)
   })
+  it('shows the Progress looks on Progress itself, not only behind the Look button (J542)', () => {
+    expect(read('src/v23/ProgressHomeV23.tsx')).toContain('{v24 && <LookSwitchV24 control="progress" />}')
+  })
   it('is opened from the bar that is on every page, and only on design 24', () => {
     const bar = read('src/versions/StagingBar.tsx')
     expect(bar).toContain('data-v24-look-open')
