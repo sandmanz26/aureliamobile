@@ -9,9 +9,8 @@ import { DiscoverSearchBarV13 } from '../v13/DiscoverSearchBarV13'
 import { resolveIdentityAkpHints } from '../v13/identityAkp'
 import { useV13 } from '../v13/useV13'
 import { useV24 } from '../v24/useV24'
-import { DiscoverSwitchV24 } from '../v24/DiscoverSwitchV24'
 import { asLayout } from '../v24/discoverLab'
-import { setLook, useLook } from '../v24/look'
+import { useLook } from '../v24/look'
 import { useV23 } from '../v23/useV23'
 import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
 import { Link } from 'react-router-dom'
@@ -389,12 +388,6 @@ export function ExplorePage() {
       <div aria-hidden="true" style={{ height: gap }} />
 
       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
-        {v24 && (
-          <DiscoverSwitchV24
-            value={layout}
-            onChange={(id) => setLook({ discover: id })}
-          />
-        )}
         {variant && (
           <Suspense fallback={<div className="min-h-[640px]" />}>
             <DiscoverVariantsV24 variant={variant} />

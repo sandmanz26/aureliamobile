@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { LOOK_CONTROLS, LOOK_NOW, cleanLook, lookText, readLook, setLook } from './look'
+import { LOOK_CHOSEN, LOOK_CONTROLS, LOOK_NOW, cleanLook, lookText, readLook, setLook } from './look'
 
 const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
 const css = read('src/styles/motion.css')
@@ -25,9 +25,15 @@ describe('the review panel of design 24 (J539, J546)', () => {
   it('keeps a choice on the device and drops anything a control does not offer, old choices included', () => {
     setLook({ space: 'tidy', type: 'large' })
     expect(readLook()).toMatchObject({ space: 'tidy', type: 'large', depth: 'now' })
-    expect(JSON.parse(localStorage.getItem('aurelia.v24.look') ?? '{}').space).toBe('tidy')
+    expect(JSON.parse(localStorage.getItem('aurelia.v24.look.2') ?? '{}').space).toBe('tidy')
     // What the panel offered before: a Progress look, spacing called tight, roomy, balanced or airy, type called clear.
-    expect(cleanLook({ progress: 'night', space: 'balanced', type: 'clear', depth: 'soft' })).toEqual({ ...LOOK_NOW, depth: 'soft' })
+    expect(cleanLook({ progress: 'night', space: 'balanced', type: 'clear', depth: 'soft' })).toEqual({ ...LOOK_CHOSEN, depth: 'soft' })
+  })
+
+  it('opens on the product owner’s choice (J551), which every control offers, and still offers the app as built', () => {
+    expect(LOOK_CHOSEN).toEqual({ space: 'dense', type: 'tidy', depth: 'soft', discover: 'editor' })
+    expect(cleanLook({})).toEqual(LOOK_CHOSEN)
+    expect(cleanLook(LOOK_NOW)).toEqual(LOOK_NOW)
   })
 
   it('copies the page, the screen and every choice as plain text', () => {

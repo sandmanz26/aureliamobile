@@ -24,6 +24,7 @@ import { useV23 } from '../v23/useV23'
 import { useChatSessionIfAny } from '../chat/ChatSessionContext'
 import { StartersV24 } from '../v24/StartersV24'
 import { useV24 } from '../v24/useV24'
+import { SoundToggleV24 } from '../v24/SoundToggleV24'
 import { NextChapterV24 } from '../v24/NextChapterV24'
 import { HelpRowV24 } from '../v24/CareV24'
 import { NowLinkV24 } from '../v24/MoreV24'
@@ -221,7 +222,7 @@ function HomePageBefore17() {
     playing: homeAudioPlaying,
     muted: homeAudioMuted,
     toggle: toggleHomeAudio,
-  } = useHomeAmbientAudio(v13 && !signedIn && !playing)
+  } = useHomeAmbientAudio((v13 || v24) && !signedIn && !playing)
 
   function playQuickStart(title: string) {
     const session = findSession(QUICK_START_PLAYS[title])
@@ -453,6 +454,8 @@ function HomePageBefore17() {
             muted={homeAudioMuted}
             onToggle={toggleHomeAudio}
           />
+        ) : v24 && !signedIn ? (
+          <SoundToggleV24 playing={homeAudioPlaying} muted={homeAudioMuted} onToggle={toggleHomeAudio} />
         ) : (
           <>
             <button
@@ -480,7 +483,7 @@ function HomePageBefore17() {
         )}
       </div>
       )}
-      {v13 && !signedIn && (
+      {(v13 || v24) && !signedIn && (
         <audio
           ref={homeAudioRef}
           src={HOME_AMBIENT_SRC}

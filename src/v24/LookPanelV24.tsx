@@ -2,7 +2,7 @@ import { Check, Copy, X } from 'lucide-react'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
-import { LOOK_CONTROLS, LOOK_NOW, lookText, setLook, useLook } from './look'
+import { LOOK_CHOSEN, LOOK_CONTROLS, lookText, setLook, useLook } from './look'
 
 /**
  * The review panel (J539), opened from the bar at the top of any page. It has no backdrop on purpose: the page
@@ -87,7 +87,7 @@ export default function LookPanelV24({ onClose }: { onClose: () => void }) {
           {copied === 'yes' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
           {copied === 'yes' ? 'Copied' : 'Copy'}
         </button>
-        <button type="button" data-v24-look-reset="" onClick={() => setLook(LOOK_NOW)} className="text-style-label min-h-[44px] rounded-12 border border-border-default px-16 text-text-primary">
+        <button type="button" data-v24-look-reset="" onClick={() => setLook(LOOK_CHOSEN)} className="text-style-label min-h-[44px] rounded-12 border border-border-default px-16 text-text-primary">
           Reset
         </button>
       </div>

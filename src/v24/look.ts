@@ -15,17 +15,17 @@ export const LOOK_CONTROLS = [
     key: 'space',
     label: 'Spacing',
     options: [
-      { id: 'now', label: 'Now', about: 'As built: 46 to 52 over a title, 14 to 57 under it, gaps that differ from screen to screen.' },
-      { id: 'tidy', label: 'Tidy', about: 'Recommended. One number for each job on every screen: 24 over a title, 16 under it, 32 above a section, 12 under its heading, 16 between blocks and inside cards.' },
-      { id: 'dense', label: 'Dense', about: 'Everything a step closer and rows lower, for more on a screen: 12 over and under a title, 24 above a section, 8 under its heading, 12 between blocks and inside cards.' },
+      { id: 'now', label: 'Before', about: 'As built: 46 to 52 over a title, 14 to 57 under it, gaps that differ from screen to screen.' },
+      { id: 'tidy', label: 'Tidy', about: 'One number for each job on every screen: 24 over a title, 16 under it, 32 above a section, 12 under its heading, 16 between blocks and inside cards.' },
+      { id: 'dense', label: 'Dense', about: 'Chosen. Everything a step closer and rows lower, for more on a screen: 12 over and under a title, 24 above a section, 8 under its heading, 12 between blocks and inside cards.' },
     ],
   },
   {
     key: 'type',
     label: 'Typography',
     options: [
-      { id: 'now', label: 'Now', about: 'Title 24, heading 18, card title 16, text 16, secondary 14, caption 12.' },
-      { id: 'tidy', label: 'Tidy', about: 'Recommended. A step smaller and two weights only: title 20, heading 16, card title and text 14, secondary 12. Order comes from weight and space.' },
+      { id: 'now', label: 'Before', about: 'Title 24, heading 18, card title 16, text 16, secondary 14, caption 12.' },
+      { id: 'tidy', label: 'Tidy', about: 'Chosen. A step smaller and two weights only: title 20, heading 16, card title and text 14, secondary 12. Order comes from weight and space.' },
       { id: 'large', label: 'Large', about: 'For reading at arm’s length: title 28, heading 20, card title and text 16, secondary 14. The Create greeting keeps its size so it stays on one line.' },
     ],
   },
@@ -33,8 +33,8 @@ export const LOOK_CONTROLS = [
     key: 'depth',
     label: 'Depth of cards',
     options: [
-      { id: 'now', label: 'Flat (now)', about: 'No shadow.' },
-      { id: 'soft', label: 'Soft', about: 'A light shadow under every card.' },
+      { id: 'now', label: 'Flat (before)', about: 'No shadow.' },
+      { id: 'soft', label: 'Soft', about: 'Chosen. A light shadow under every card.' },
       { id: 'lifted', label: 'Lifted', about: 'A deeper shadow under every card.' },
     ],
   },
@@ -45,13 +45,20 @@ export type LookKey = (typeof LOOK_CONTROLS)[number]['key']
 export type Look = Record<LookKey, string>
 
 export const LOOK_NOW: Look = { space: 'now', type: 'now', depth: 'now', discover: 'now' }
+/**
+ * What design 24 opens with since J551: the product owner's choice, sent with Copy on 31 Dec 2026 (Dense spacing,
+ * Tidy type, Soft cards, Discover as One pick). The panel stays so the choice can still be compared with the app
+ * as it was built ("Before"); Reset returns here.
+ */
+export const LOOK_CHOSEN: Look = { space: 'dense', type: 'tidy', depth: 'soft', discover: 'editor' }
 
-const KEY = 'aurelia.v24.look'
+// A new key with the choice (J551), so a browser that stored the old default opens on the chosen look too.
+const KEY = 'aurelia.v24.look.2'
 const schema = z.record(z.string(), z.string())
 
-/** Only ids a control offers are kept; anything else is `now`. */
+/** Only ids a control offers are kept; anything else is the chosen look. */
 export function cleanLook(raw: Record<string, string>): Look {
-  const out = { ...LOOK_NOW }
+  const out = { ...LOOK_CHOSEN }
   for (const c of LOOK_CONTROLS) if (c.options.some((o) => o.id === raw[c.key])) out[c.key] = raw[c.key]
   return out
 }
