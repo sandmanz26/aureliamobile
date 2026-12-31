@@ -6,6 +6,7 @@ import { dayKey, entryFor, readDaily } from '../../lib/dailyCheckIn'
 import { readJourney } from '../../lib/journey'
 import { findSession } from '../../lib/sessions'
 import { RELEASES } from '../../versions/releases'
+import { useV24 } from '../../v24/useV24'
 import { DailyCheckInSheet } from './DailyCheckInSheet'
 
 /** Screens where the sheet would interrupt something: signing in, onboarding, the admin, the documents, the console. */
@@ -17,9 +18,13 @@ const HOLD = /^\/(login|signup|forgot-password|reset-password|welcome|admin|wiki
  * before, it opened the moment sign-in finished, in every design version).
  * When it opens, today's answers are filled in (J079). It waits out
  * onboarding and the sign-in screens.
+ *
+ * On design 24 it never opens by itself (J548): one message into a first chat it asked about a session nobody had
+ * played. There the check-in after a chapter is the check-in, and the Journal still opens this sheet by hand.
  */
 export function DailyCheckInGate() {
   const { signedIn } = useAuth()
+  const v24 = useV24()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [today] = useState(() => dayKey(new Date()))
@@ -34,7 +39,7 @@ export function DailyCheckInGate() {
   // The "has sent a message today" signal, live: the chat fires an event.
   const due = useSyncExternalStore(subscribeSent, () => checkInDue(today), () => false)
   const [open, setOpen] = useState(false)
-  if (RELEASES.dailyCheckIn && pending && due && !open && !HOLD.test(pathname)) {
+  if (RELEASES.dailyCheckIn && !v24 && pending && due && !open && !HOLD.test(pathname)) {
     markPrompted(today)
     setOpen(true)
   }
@@ -43,7 +48,7 @@ export function DailyCheckInGate() {
     setPending(false)
   }
 
-  if (!open || HOLD.test(pathname)) return null
+  if (!open || v24 || HOLD.test(pathname)) return null
   return <DailyCheckInSheet date={today} initial={entryFor(readDaily(), today)} onDone={close} onClose={close} onOpenJournal={() => {
     close()
     // The Journal is a tab of the session's About page (Figma 16906:5450): the

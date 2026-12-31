@@ -22,7 +22,7 @@ export function NewChatV24({ back }: { back?: 'progress' }) {
         reset([])
         navigate(`/chat?state=empty${back ? `&from=${back}` : ''}`)
       }}
-      className="u-press text-style-body-small flex min-h-[44px] shrink-0 items-center gap-6 rounded-full border border-border-default bg-surface-default px-16 text-text-primary"
+      className="u-press text-style-body-small flex min-h-[44px] shrink-0 items-center gap-6 rounded-full border border-border-default bg-surface-default px-16 text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary"
     >
       <Plus size={16} aria-hidden="true" />
       New chat

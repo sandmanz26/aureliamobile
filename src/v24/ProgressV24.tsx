@@ -18,27 +18,32 @@ import { LineV23 } from '../v23/LineV23'
 import { progressV23, rowsV23, type RowV23 } from '../v23/progress'
 import { NightV24 } from './CareV24'
 import { ChatRowV24 } from './ChatRowV24'
-import { armChapter, leftV24, nextV24, planStartV24 } from './chapter'
+import { FOCUS_V24, PlanScopeV24 } from './PlanScopeV24'
+import { armChapter, nextV24, planStartV24 } from './chapter'
 import { allPlans, openPlan, plansWithChats } from './plans'
-import { LIST_SHOWS, chatLine, listV24, pickerOrder, whenV24 } from './progressV24'
+import { LIST_SHOWS, chatLine, countsV24, listV24, pickerOrder, whenV24 } from './progressV24'
 
 /**
- * Design 24's Progress (J547). One question first: where am I, and what is next? Then what the person came to find:
- * their chats, each saying which plan it belongs to and where that plan stands.
+ * Design 24's Progress (J547, scaled in J548). One question first: where am I, and what is next? Then what the person
+ * came to find: their chats, each saying which plan it belongs to and where that plan stands.
  *
- * Top to bottom: the plan picker (only with more than one plan), a short summary of one plan (its sentence, the week
- * in words, a small line of its check-ins, the next chapter as one row with the page's one gold action), the chats,
- * and a quiet group for the rest (the journey, the data sources, others, help). Picking a plan shows it; it becomes
- * the plan the person is on only when they play its chapter. A chat opened from here comes back here.
+ * Top to bottom: one control for the plan the page is about (only with more than one plan; a sheet lists them, so
+ * six plans or a forty-letter name take the room of one), a short summary of that plan (its sentence, the week in
+ * words, a small line of its check-ins, the next chapter as one row with the page's one gold action), the latest
+ * five chats with their total and a way to all of them, and a quiet group for the rest. Picking a plan shows it; it
+ * becomes the plan the person is on only when they play its chapter. A chat opened from here comes back here.
+ *
+ * Designed for the counts, not for the demo: nothing here grows with the number of chats or plans.
  */
-const TAB = 'text-style-body u-press flex min-h-[44px] shrink-0 items-center whitespace-nowrap border-b-2'
-const ROW = 'u-press flex min-h-[52px] w-full items-center gap-8 text-left'
+const ROW = `u-press flex min-h-[52px] w-full items-center gap-8 text-left ${FOCUS_V24}`
 const HEAD = 'text-style-title text-text-primary'
-const LINK = 'text-style-body-small u-press flex min-h-[44px] items-center gap-4'
-const QUIET = `${LINK} text-text-secondary`
+const QUIET = `text-style-body-small u-press flex min-h-[44px] items-center gap-4 text-text-secondary ${FOCUS_V24}`
+
+/** The time left in a chapter that was begun, short enough for one line beside "Chapter n". */
+const left = (seconds: number) => (seconds < 60 ? 'under a minute left' : `${Math.ceil(seconds / 60)} min left`)
 
 /** The next chapter as one row: what it is, how long, and Play. On a day when something read as risk, nothing. */
-function NextRowV24({ plan, mine, onStart }: { plan: Journey; mine: boolean; onStart: () => void }) {
+function NextRowV24({ plan, onStart }: { plan: Journey; onStart: () => void }) {
   const navigate = useNavigate()
   const audio = useAudioPlayerIfAny()
   const next = useMemo(() => nextV24(plan, onboardingAnswers()?.length ?? 10), [plan])
@@ -58,23 +63,18 @@ function NextRowV24({ plan, mine, onStart }: { plan: Journey; mine: boolean; onS
       <div data-v24-next={next.state} data-v24-clear="" className="mt-12 flex items-center gap-12 rounded-20 bg-espresso-900 p-12 text-text-inverse">
         <img src={unsplash(COVER_PHOTOS[session?.photo ?? 'sleep'] ?? '', 160, 160)} alt="" className="size-52 shrink-0 rounded-12 object-cover" />
         <div className="min-w-0 flex-1">
-          <p className="text-style-body truncate">{next.practice?.name ?? plan.name}</p>
-          <p data-v24-why="" className="text-style-body-small truncate text-text-inverse/80">Chapter {next.n} · {carry ? leftV24(next.minutes * 60 - next.at) : `${next.minutes} min`}</p>
+          <p className="text-style-body line-clamp-2">{next.practice?.name ?? plan.name}</p>
+          <p data-v24-why="" className="text-style-body-small text-text-inverse/80">Chapter {next.n} · {carry ? left(next.minutes * 60 - next.at) : `${next.minutes} min`}</p>
         </div>
-        <button type="button" data-v24-play="" aria-label={label} onClick={() => begin(carry ? next.minutes : undefined)} className="v8-cta u-press flex size-52 shrink-0 items-center justify-center rounded-full">
+        <button type="button" data-v24-play="" aria-label={label} onClick={() => begin(carry ? next.minutes : undefined)} className={`v8-cta u-press flex size-52 shrink-0 items-center justify-center rounded-full ${FOCUS_V24} focus-visible:outline-surface-default`}>
           <Play size={18} fill="currentColor" strokeWidth={0} aria-hidden="true" />
         </button>
       </div>
-      <div className="flex items-center justify-between gap-12">
-        {next.shorter ? (
-          <button type="button" data-v24-shorter="" data-v24-clear="" onClick={() => begin(LIGHT_MINUTES)} className={QUIET}>
-            Shorter · {LIGHT_MINUTES} min
-          </button>
-        ) : (
-          <span />
-        )}
-        {!mine && <p data-v24-not-mine="" className="text-style-body-small text-right text-text-secondary">Playing it makes this your plan.</p>}
-      </div>
+      {next.shorter && (
+        <button type="button" data-v24-shorter="" data-v24-clear="" onClick={() => begin(LIGHT_MINUTES)} className={QUIET}>
+          Shorter · {LIGHT_MINUTES} min
+        </button>
+      )}
     </>
   )
 }
@@ -94,7 +94,6 @@ export default function ProgressV24({ onOpen }: { onOpen: (view: RowV23['view'] 
     const asked = new URLSearchParams(search).get('plan')
     return found.some((x) => x.goal === asked) ? asked : null
   })
-  const [all, setAll] = useState(false)
   // The plan the summary is about: the picked one, else the one the person is on.
   const shown = (picked ? plans.find((x) => x.goal === picked) : undefined) ?? journey
   const mine = !!shown && shown.goal === journey?.goal
@@ -106,11 +105,11 @@ export default function ProgressV24({ onOpen }: { onOpen: (view: RowV23['view'] 
   )
   const sources = useMemo(() => Object.values(readSources(onboardingAnswers()?.wearable)).filter((v) => v !== null).length, [])
   const list = listV24(allChats, picked)
-  const visible = all || picked ? list : list.slice(0, LIST_SHOWS)
+  const visible = list.slice(0, LIST_SHOWS)
+  const counts = countsV24(allChats)
 
   const pick = (goal: string | null) => {
     setPicked(goal)
-    setAll(false)
     window.scrollTo(0, 0)
   }
   const open = (id: number) => {
@@ -127,32 +126,21 @@ export default function ProgressV24({ onOpen }: { onOpen: (view: RowV23['view'] 
 
   return (
     <div data-v23-progress={p.first ? 'new' : 'plan'} data-v24-progress-page="" className="mx-auto w-full max-w-[560px] pb-24">
-      {plans.length > 1 && (
-        <div role="group" aria-label="Plan" data-v24-plan-picker="" className="-mx-20 flex gap-24 overflow-x-auto border-b border-border-subtle px-20 lg:mx-0 lg:px-0">
-          {[{ goal: null as string | null, name: 'All' }, ...plans.map((x) => ({ goal: x.goal, name: x.name }))].map((t) => (
-            <button
-              key={t.goal ?? 'all'}
-              type="button"
-              aria-pressed={picked === t.goal}
-              data-v24-plan-tab={t.goal ?? 'all'}
-              onClick={() => pick(t.goal)}
-              className={`${TAB} ${picked === t.goal ? 'border-interactive-primary text-text-primary' : 'border-transparent text-text-secondary'}`}
-            >
-              {t.name}
-            </button>
-          ))}
-        </div>
-      )}
+      <PlanScopeV24 plans={plans} count={counts.of} total={counts.all} current={journey?.goal ?? null} picked={picked} onPick={pick} />
 
-      <div data-v24-summary="" role="region" aria-label={shown ? `Plan, ${shown.name}` : 'Your plan'} className={plans.length > 1 ? 'mt-16' : 'mt-4'}>
-        {shown && <p data-v24-summary-label="" className="text-style-body-small text-text-secondary">{mine ? `The plan you are on · ${shown.name}` : `${shown.name} · not the plan you are on`}</p>}
+      <div data-v24-summary="" role="region" aria-label={shown ? `Plan, ${shown.name}` : 'Your plan'} className={plans.length > 1 ? 'mt-12' : 'mt-4'}>
+        {shown && (
+          <p data-v24-summary-label="" className="text-style-body-small line-clamp-2 text-text-secondary">
+            {mine ? (picked ? 'The plan you are on' : `The plan you are on · ${shown.name}`) : 'Not your plan now · play its chapter to switch'}
+          </p>
+        )}
         <p data-v23-sentence="" className="text-style-title mt-2 text-balance text-text-primary">{shown && p.first ? 'It begins with chapter 1.' : p.sentence}</p>
         {mine && week && week.chapters > 0 && week.lines[0] && <p data-v24-week="" className="text-style-body-small mt-2 text-text-secondary">This week: {week.lines[0].charAt(0).toLowerCase() + week.lines[0].slice(1)}</p>}
         {/* A line needs two check-ins; with one, the sentence says it and a flat line would only read as loading. */}
         {p.curve.length >= 2 && <LineV23 p={p} height={64} caption="sr-only" ink />}
         {shown && mine && <NightV24 key={`night-${shown.goal}`} journey={shown} />}
         {shown ? (
-          <NextRowV24 key={`next-${shown.goal}`} plan={shown} mine={mine} onStart={() => { if (!mine) setJourney(openPlan(shown)) }} />
+          <NextRowV24 key={`next-${shown.goal}`} plan={shown} onStart={() => { if (!mine) setJourney(openPlan(shown)) }} />
         ) : (
           <Link to="/chat" data-v24-start="" className="v8-cta text-style-body u-press mt-16 flex min-h-[52px] w-full items-center justify-center rounded-full font-medium">
             Start a chat
@@ -163,29 +151,27 @@ export default function ProgressV24({ onOpen }: { onOpen: (view: RowV23['view'] 
 
       {(shown || allChats.length > 0) && (
         <div data-v24-chatlist="" role="region" aria-labelledby="v24p-chats" className="mt-32">
-          <h2 id="v24p-chats" className={HEAD}>
-            {picked ? 'Chats in this plan' : 'Your chats'}
-          </h2>
-          {list.length === 0 && <p data-v24-chats-empty="" className="text-style-body-small mt-12 text-text-secondary">{picked ? 'No chats in this plan yet.' : 'No chats yet. A chat is kept here once Aurelia has answered in it.'}</p>}
-          <div role="list" className="mt-12 flex flex-col gap-8">
-            {visible.map((c) => (
-              <div role="listitem" key={c.id}>
-                <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, !!picked)} onOpen={() => open(c.id)} />
-              </div>
-            ))}
-          </div>
-          {(visible.length < list.length || allChats.length > 0) && (
-            <div className="flex items-center justify-between gap-12">
-              {visible.length < list.length ? (
-                <button type="button" data-v24-show-all="" data-v24-clear="" onClick={() => setAll(true)} className={`${LINK} text-text-primary underline underline-offset-4`}>
-                  Show all {list.length} chats
-                </button>
-              ) : (
-                <span />
-              )}
-              <Link to="/chats" data-v24-manage="" data-v24-clear="" className={QUIET}>
-                Manage chats
+          <div className="flex items-center justify-between gap-12">
+            <h2 id="v24p-chats" data-v24-chats-head="" className={HEAD}>
+              {picked ? 'Chats in this plan' : 'Your chats'}
+              {list.length > 0 && <span className="font-normal text-text-secondary"> · {list.length}</span>}
+            </h2>
+            {/* Every chat is one page away, with the plan that is picked here; a list of five or fewer is already all of them. */}
+            {list.length > LIST_SHOWS && (
+              <Link to={picked ? `/chats?plan=${encodeURIComponent(picked)}` : '/chats'} data-v24-see-all="" data-v24-clear="" aria-label={`See all ${list.length} chats`} className={`text-style-body-small u-press flex min-h-[44px] shrink-0 items-center text-text-primary underline underline-offset-4 ${FOCUS_V24}`}>
+                See all
               </Link>
+            )}
+          </div>
+          {list.length === 0 ? (
+            <p data-v24-chats-empty="" className="text-style-body-small mt-8 text-text-secondary">{picked ? 'No chats in this plan yet.' : 'No chats yet. A chat is kept here once Aurelia has answered in it.'}</p>
+          ) : (
+            <div role="list" className="mt-12 flex flex-col gap-8">
+              {visible.map((c) => (
+                <div role="listitem" key={c.id}>
+                  <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, !!picked)} onOpen={() => open(c.id)} />
+                </div>
+              ))}
             </div>
           )}
         </div>

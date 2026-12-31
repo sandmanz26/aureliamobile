@@ -38,10 +38,23 @@ export function chatLine(c: ChatLike, plans: Plan[], picked: boolean): string {
   return [picked ? null : plan ? `${plan.name} · ${planState(plan)}` : NO_PLAN, builtV24(c)].filter(Boolean).join(' · ')
 }
 
-/** Every chat, newest first; with a plan picked, that plan's. */
-export const listV24 = <C extends ChatLike>(chats: C[], picked: string | null): C[] => [...chats].filter((c) => !picked || c.goal === picked).sort((a, b) => b.at - a.at)
+/** The scope "chats that named no need", on the Chats page's filter. No goal has this id. */
+export const NO_PLAN_SCOPE = '(none)'
 
-/** One rule for the picker's order: the plan the person is on, then plans by their latest chat, then the rest. */
+/** Every chat, newest first; with a plan picked, that plan's; with "no plan" picked, the ones that named no need. */
+export const listV24 = <C extends ChatLike>(chats: C[], picked: string | null): C[] =>
+  [...chats].filter((c) => !picked || (picked === NO_PLAN_SCOPE ? c.goal === null : c.goal === picked)).sort((a, b) => b.at - a.at)
+
+/** How many chats each plan has, and how many have none. */
+export function countsV24(chats: ChatLike[]): { all: number; none: number; of: (goal: string) => number } {
+  const by = new Map<string, number>()
+  for (const c of chats) if (c.goal) by.set(c.goal, (by.get(c.goal) ?? 0) + 1)
+  return { all: chats.length, none: chats.filter((c) => c.goal === null).length, of: (goal) => by.get(goal) ?? 0 }
+}
+
+export const chatsWord = (n: number) => (n === 0 ? 'no chats' : n === 1 ? '1 chat' : `${n} chats`)
+
+/** One rule for the order of plans: the plan the person is on, then plans by their latest chat, then the rest. */
 export function pickerOrder<P extends Plan>(plans: P[], chats: ChatLike[], current: string | null): P[] {
   const latest = (goal: string | null) => Math.max(0, ...chats.filter((c) => c.goal === goal).map((c) => c.at))
   return [...plans].sort((a, b) => Number(b.goal === current) - Number(a.goal === current) || latest(b.goal) - latest(a.goal))
@@ -52,8 +65,46 @@ export function whenV24(at: number, now: number): string {
   if (min < 1) return 'Just now'
   if (min < 60) return `${min} min ago`
   const h = Math.floor(min / 60)
-  return h < 24 ? `${h} h ago` : `${Math.floor(h / 24)} d ago`
+  if (h < 24) return `${h} h ago`
+  const d = Math.floor(h / 24)
+  // Past a week "37 d ago" is arithmetic for the reader: say the date.
+  return d < 7 ? `${d} d ago` : new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 }
 
-/** How many chats the list shows before "Show all". */
-export const LIST_SHOWS = 6
+/** Progress shows the latest few; every chat is on the Chats page. */
+export const LIST_SHOWS = 5
+
+/** The Chats page shows this many at a time. */
+export const PAGE_SHOWS = 20
+
+/** A plain text filter over a chat's first words; every word typed must be in them. */
+export function searchV24<C extends ChatLike>(chats: C[], typed: string): C[] {
+  const words = typed.toLowerCase().split(/\s+/).filter(Boolean)
+  return words.length === 0 ? chats : chats.filter((c) => words.every((w) => c.title.toLowerCase().includes(w)))
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const dayStart = (t: number) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() }
+
+/** The quiet header a chat sits under: Today, This week (the six days before today), Earlier this month, then the month. */
+export function timeGroup(at: number, now: number): string {
+  const today = dayStart(now)
+  if (at >= today) return 'Today'
+  if (at >= today - 6 * 86_400_000) return 'This week'
+  const a = new Date(at)
+  const n = new Date(now)
+  if (a.getFullYear() === n.getFullYear() && a.getMonth() === n.getMonth()) return 'Earlier this month'
+  return a.getFullYear() === n.getFullYear() ? MONTHS[a.getMonth()] : `${MONTHS[a.getMonth()]} ${a.getFullYear()}`
+}
+
+/** A list that is already newest first, cut into its time groups, in order. */
+export function groupsByTime<C extends ChatLike>(chats: C[], now: number): { label: string; chats: C[] }[] {
+  const out: { label: string; chats: C[] }[] = []
+  for (const c of chats) {
+    const label = timeGroup(c.at, now)
+    const last = out.at(-1)
+    if (last?.label === label) last.chats.push(c)
+    else out.push({ label, chats: [c] })
+  }
+  return out
+}

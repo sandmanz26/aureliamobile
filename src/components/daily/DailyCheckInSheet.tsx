@@ -2,6 +2,8 @@ import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { useV12 } from '../../v12/useV12'
+import { useV24 } from '../../v24/useV24'
+import { asksYesterday } from '../../v24/daily'
 
 // v12 round six: the same check-in, asked like a person (lazy, staging only).
 const DailyCheckInV12 = lazy(() => import('../../v12/DailyCheckInV12'))
@@ -40,6 +42,9 @@ function DailyCheckInClassic({ date, initial, onDone, onClose, onOpenJournal }: 
   const [note, setNote] = useState(initial?.note ?? '')
   const [saved, setSaved] = useState<DailyEntry | null>(null)
   const week = weekOf(new Date(`${date}T12:00:00`))
+  // Design 24 (J548): yesterday's session is asked about only when a chapter was played yesterday.
+  const v24 = useV24()
+  const [yesterday] = useState(() => !v24 || asksYesterday(date))
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -118,6 +123,7 @@ function DailyCheckInClassic({ date, initial, onDone, onClose, onOpenJournal }: 
           {mood && <p className="text-style-caption text-text-secondary" aria-live="polite">{MOOD_WORDS[mood - 1]}</p>}
         </fieldset>
 
+        {yesterday && (
         <fieldset className="flex flex-col">
           <legend className="text-style-body-small mb-14 text-text-primary">Did the session help you yesterday?</legend>
           <div className="flex gap-12">
@@ -129,6 +135,7 @@ function DailyCheckInClassic({ date, initial, onDone, onClose, onOpenJournal }: 
             </button>
           </div>
         </fieldset>
+        )}
 
         <label className="flex flex-col gap-14">
           <span className="text-style-body-small text-text-primary">Additional notes</span>
