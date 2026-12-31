@@ -1,0 +1,279 @@
+From 01b312e40b8229d9e86c39c7bee8624a938583ae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 08:52:22 +0000
+Subject: [PATCH] Design 24 opens on the chosen look; music on Create before
+ sign-in (J551)
+
+Dense spacing, Tidy type, Soft cards and Discover as One pick are what design 24
+opens with; the panel stays for comparing. The calm loop of design 13 plays on
+Create before sign-in on design 24 too, with a Music on / off control.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/pages/ExplorePage.tsx  |  9 +--------
+ src/pages/HomePage.tsx     |  7 +++++--
+ src/v24/LookPanelV24.tsx   |  4 ++--
+ src/v24/SoundToggleV24.tsx | 34 ++++++++++++++++++++++++++++++++++
+ src/v24/look.test.ts       | 12 +++++++++---
+ src/v24/look.ts            | 27 +++++++++++++++++----------
+ src/v24/sound.test.tsx     | 24 ++++++++++++++++++++++++
+ 7 files changed, 92 insertions(+), 25 deletions(-)
+ create mode 100644 src/v24/SoundToggleV24.tsx
+ create mode 100644 src/v24/sound.test.tsx
+
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index 3320d39..86bffe2 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -9,9 +9,8 @@ import { DiscoverSearchBarV13 } from '../v13/DiscoverSearchBarV13'
+ import { resolveIdentityAkpHints } from '../v13/identityAkp'
+ import { useV13 } from '../v13/useV13'
+ import { useV24 } from '../v24/useV24'
+-import { DiscoverSwitchV24 } from '../v24/DiscoverSwitchV24'
+ import { asLayout } from '../v24/discoverLab'
+-import { setLook, useLook } from '../v24/look'
++import { useLook } from '../v24/look'
+ import { useV23 } from '../v23/useV23'
+ import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
+ import { Link } from 'react-router-dom'
+@@ -389,12 +388,6 @@ export function ExplorePage() {
+       <div aria-hidden="true" style={{ height: gap }} />
+ 
+       <div className="mx-auto max-w-[960px] px-20 lg:px-24">
+-        {v24 && (
+-          <DiscoverSwitchV24
+-            value={layout}
+-            onChange={(id) => setLook({ discover: id })}
+-          />
+-        )}
+         {variant && (
+           <Suspense fallback={<div className="min-h-[640px]" />}>
+             <DiscoverVariantsV24 variant={variant} />
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index ee98985..f40b5c1 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -24,6 +24,7 @@ import { useV23 } from '../v23/useV23'
+ import { useChatSessionIfAny } from '../chat/ChatSessionContext'
+ import { StartersV24 } from '../v24/StartersV24'
+ import { useV24 } from '../v24/useV24'
++import { SoundToggleV24 } from '../v24/SoundToggleV24'
+ import { NextChapterV24 } from '../v24/NextChapterV24'
+ import { HelpRowV24 } from '../v24/CareV24'
+ import { NowLinkV24 } from '../v24/MoreV24'
+@@ -221,7 +222,7 @@ function HomePageBefore17() {
+     playing: homeAudioPlaying,
+     muted: homeAudioMuted,
+     toggle: toggleHomeAudio,
+-  } = useHomeAmbientAudio(v13 && !signedIn && !playing)
++  } = useHomeAmbientAudio((v13 || v24) && !signedIn && !playing)
+ 
+   function playQuickStart(title: string) {
+     const session = findSession(QUICK_START_PLAYS[title])
+@@ -453,6 +454,8 @@ function HomePageBefore17() {
+             muted={homeAudioMuted}
+             onToggle={toggleHomeAudio}
+           />
++        ) : v24 && !signedIn ? (
++          <SoundToggleV24 playing={homeAudioPlaying} muted={homeAudioMuted} onToggle={toggleHomeAudio} />
+         ) : (
+           <>
+             <button
+@@ -480,7 +483,7 @@ function HomePageBefore17() {
+         )}
+       </div>
+       )}
+-      {v13 && !signedIn && (
++      {(v13 || v24) && !signedIn && (
+         <audio
+           ref={homeAudioRef}
+           src={HOME_AMBIENT_SRC}
+diff --git a/src/v24/LookPanelV24.tsx b/src/v24/LookPanelV24.tsx
+index 7b28616..22cc8bf 100644
+--- a/src/v24/LookPanelV24.tsx
++++ b/src/v24/LookPanelV24.tsx
+@@ -2,7 +2,7 @@ import { Check, Copy, X } from 'lucide-react'
+ import { useState } from 'react'
+ import { createPortal } from 'react-dom'
+ import { useLocation } from 'react-router-dom'
+-import { LOOK_CONTROLS, LOOK_NOW, lookText, setLook, useLook } from './look'
++import { LOOK_CHOSEN, LOOK_CONTROLS, lookText, setLook, useLook } from './look'
+ 
+ /**
+  * The review panel (J539), opened from the bar at the top of any page. It has no backdrop on purpose: the page
+@@ -87,7 +87,7 @@ export default function LookPanelV24({ onClose }: { onClose: () => void }) {
+           {copied === 'yes' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+           {copied === 'yes' ? 'Copied' : 'Copy'}
+         </button>
+-        <button type="button" data-v24-look-reset="" onClick={() => setLook(LOOK_NOW)} className="text-style-label min-h-[44px] rounded-12 border border-border-default px-16 text-text-primary">
++        <button type="button" data-v24-look-reset="" onClick={() => setLook(LOOK_CHOSEN)} className="text-style-label min-h-[44px] rounded-12 border border-border-default px-16 text-text-primary">
+           Reset
+         </button>
+       </div>
+diff --git a/src/v24/SoundToggleV24.tsx b/src/v24/SoundToggleV24.tsx
+new file mode 100644
+index 0000000..8ef0fdb
+--- /dev/null
++++ b/src/v24/SoundToggleV24.tsx
+@@ -0,0 +1,34 @@
++import { Volume2, VolumeX } from 'lucide-react'
++import { FOCUS_V24 } from './PlanScopeV24'
++
++/**
++ * Sound on / off for the calm music on Create before sign-in (J551): design 13's music, drawn with design 8's
++ * tokens. The music itself is `useHomeAmbientAudio` (the same 20-second loop, quiet, stopped by sign-in or by
++ * playing a session); the choice lasts for the visit.
++ */
++export function SoundToggleV24({ playing, muted, onToggle }: { playing: boolean; muted: boolean; onToggle: () => void }) {
++  const on = !muted
++  return (
++    <button
++      type="button"
++      data-v24-sound={on ? (playing ? 'playing' : 'armed') : 'off'}
++      aria-pressed={on}
++      aria-label={on ? 'Turn music off' : 'Turn music on'}
++      onClick={onToggle}
++      className={`text-style-label u-press flex min-h-[44px] shrink-0 items-center gap-8 rounded-full border border-border-subtle bg-surface-default px-16 font-medium ${on ? 'text-text-primary' : 'text-text-secondary'} ${FOCUS_V24}`}
++    >
++      {on && playing ? (
++        <span aria-hidden="true" className="inline-flex h-12 items-end gap-2">
++          <span className="u-eq-bar h-full w-2 rounded-full bg-gold-500" style={{ animationDelay: '0ms' }} />
++          <span className="u-eq-bar h-full w-2 rounded-full bg-gold-600" style={{ animationDelay: '220ms' }} />
++          <span className="u-eq-bar h-full w-2 rounded-full bg-gold-400" style={{ animationDelay: '440ms' }} />
++        </span>
++      ) : on ? (
++        <Volume2 size={16} aria-hidden="true" />
++      ) : (
++        <VolumeX size={16} aria-hidden="true" />
++      )}
++      <span>{on ? 'Music on' : 'Music off'}</span>
++    </button>
++  )
++}
+diff --git a/src/v24/look.test.ts b/src/v24/look.test.ts
+index e13ad2b..b13388c 100644
+--- a/src/v24/look.test.ts
++++ b/src/v24/look.test.ts
+@@ -1,7 +1,7 @@
+ import { readFileSync } from 'node:fs'
+ import { resolve } from 'node:path'
+ import { beforeEach, describe, expect, it } from 'vitest'
+-import { LOOK_CONTROLS, LOOK_NOW, cleanLook, lookText, readLook, setLook } from './look'
++import { LOOK_CHOSEN, LOOK_CONTROLS, LOOK_NOW, cleanLook, lookText, readLook, setLook } from './look'
+ 
+ const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
+ const css = read('src/styles/motion.css')
+@@ -25,9 +25,15 @@ describe('the review panel of design 24 (J539, J546)', () => {
+   it('keeps a choice on the device and drops anything a control does not offer, old choices included', () => {
+     setLook({ space: 'tidy', type: 'large' })
+     expect(readLook()).toMatchObject({ space: 'tidy', type: 'large', depth: 'now' })
+-    expect(JSON.parse(localStorage.getItem('aurelia.v24.look') ?? '{}').space).toBe('tidy')
++    expect(JSON.parse(localStorage.getItem('aurelia.v24.look.2') ?? '{}').space).toBe('tidy')
+     // What the panel offered before: a Progress look, spacing called tight, roomy, balanced or airy, type called clear.
+-    expect(cleanLook({ progress: 'night', space: 'balanced', type: 'clear', depth: 'soft' })).toEqual({ ...LOOK_NOW, depth: 'soft' })
++    expect(cleanLook({ progress: 'night', space: 'balanced', type: 'clear', depth: 'soft' })).toEqual({ ...LOOK_CHOSEN, depth: 'soft' })
++  })
++
++  it('opens on the product owner’s choice (J551), which every control offers, and still offers the app as built', () => {
++    expect(LOOK_CHOSEN).toEqual({ space: 'dense', type: 'tidy', depth: 'soft', discover: 'editor' })
++    expect(cleanLook({})).toEqual(LOOK_CHOSEN)
++    expect(cleanLook(LOOK_NOW)).toEqual(LOOK_NOW)
+   })
+ 
+   it('copies the page, the screen and every choice as plain text', () => {
+diff --git a/src/v24/look.ts b/src/v24/look.ts
+index 6f8c258..40fed5c 100644
+--- a/src/v24/look.ts
++++ b/src/v24/look.ts
+@@ -15,17 +15,17 @@ export const LOOK_CONTROLS = [
+     key: 'space',
+     label: 'Spacing',
+     options: [
+-      { id: 'now', label: 'Now', about: 'As built: 46 to 52 over a title, 14 to 57 under it, gaps that differ from screen to screen.' },
+-      { id: 'tidy', label: 'Tidy', about: 'Recommended. One number for each job on every screen: 24 over a title, 16 under it, 32 above a section, 12 under its heading, 16 between blocks and inside cards.' },
+-      { id: 'dense', label: 'Dense', about: 'Everything a step closer and rows lower, for more on a screen: 12 over and under a title, 24 above a section, 8 under its heading, 12 between blocks and inside cards.' },
++      { id: 'now', label: 'Before', about: 'As built: 46 to 52 over a title, 14 to 57 under it, gaps that differ from screen to screen.' },
++      { id: 'tidy', label: 'Tidy', about: 'One number for each job on every screen: 24 over a title, 16 under it, 32 above a section, 12 under its heading, 16 between blocks and inside cards.' },
++      { id: 'dense', label: 'Dense', about: 'Chosen. Everything a step closer and rows lower, for more on a screen: 12 over and under a title, 24 above a section, 8 under its heading, 12 between blocks and inside cards.' },
+     ],
+   },
+   {
+     key: 'type',
+     label: 'Typography',
+     options: [
+-      { id: 'now', label: 'Now', about: 'Title 24, heading 18, card title 16, text 16, secondary 14, caption 12.' },
+-      { id: 'tidy', label: 'Tidy', about: 'Recommended. A step smaller and two weights only: title 20, heading 16, card title and text 14, secondary 12. Order comes from weight and space.' },
++      { id: 'now', label: 'Before', about: 'Title 24, heading 18, card title 16, text 16, secondary 14, caption 12.' },
++      { id: 'tidy', label: 'Tidy', about: 'Chosen. A step smaller and two weights only: title 20, heading 16, card title and text 14, secondary 12. Order comes from weight and space.' },
+       { id: 'large', label: 'Large', about: 'For reading at arm’s length: title 28, heading 20, card title and text 16, secondary 14. The Create greeting keeps its size so it stays on one line.' },
+     ],
+   },
+@@ -33,8 +33,8 @@ export const LOOK_CONTROLS = [
+     key: 'depth',
+     label: 'Depth of cards',
+     options: [
+-      { id: 'now', label: 'Flat (now)', about: 'No shadow.' },
+-      { id: 'soft', label: 'Soft', about: 'A light shadow under every card.' },
++      { id: 'now', label: 'Flat (before)', about: 'No shadow.' },
++      { id: 'soft', label: 'Soft', about: 'Chosen. A light shadow under every card.' },
+       { id: 'lifted', label: 'Lifted', about: 'A deeper shadow under every card.' },
+     ],
+   },
+@@ -45,13 +45,20 @@ export type LookKey = (typeof LOOK_CONTROLS)[number]['key']
+ export type Look = Record<LookKey, string>
+ 
+ export const LOOK_NOW: Look = { space: 'now', type: 'now', depth: 'now', discover: 'now' }
++/**
++ * What design 24 opens with since J551: the product owner's choice, sent with Copy on 31 Dec 2026 (Dense spacing,
++ * Tidy type, Soft cards, Discover as One pick). The panel stays so the choice can still be compared with the app
++ * as it was built ("Before"); Reset returns here.
++ */
++export const LOOK_CHOSEN: Look = { space: 'dense', type: 'tidy', depth: 'soft', discover: 'editor' }
+ 
+-const KEY = 'aurelia.v24.look'
++// A new key with the choice (J551), so a browser that stored the old default opens on the chosen look too.
++const KEY = 'aurelia.v24.look.2'
+ const schema = z.record(z.string(), z.string())
+ 
+-/** Only ids a control offers are kept; anything else is `now`. */
++/** Only ids a control offers are kept; anything else is the chosen look. */
+ export function cleanLook(raw: Record<string, string>): Look {
+-  const out = { ...LOOK_NOW }
++  const out = { ...LOOK_CHOSEN }
+   for (const c of LOOK_CONTROLS) if (c.options.some((o) => o.id === raw[c.key])) out[c.key] = raw[c.key]
+   return out
+ }
+diff --git a/src/v24/sound.test.tsx b/src/v24/sound.test.tsx
+new file mode 100644
+index 0000000..171836a
+--- /dev/null
++++ b/src/v24/sound.test.tsx
+@@ -0,0 +1,24 @@
++import { readFileSync } from 'node:fs'
++import { fireEvent, render, screen } from '@testing-library/react'
++import { describe, expect, it, vi } from 'vitest'
++import { SoundToggleV24 } from './SoundToggleV24'
++
++describe('music on Create before sign-in, design 24 (J551)', () => {
++  it('says what a tap will do, and shows whether music is on', () => {
++    const onToggle = vi.fn()
++    const { rerender } = render(<SoundToggleV24 playing muted={false} onToggle={onToggle} />)
++    const b = screen.getByRole('button', { name: 'Turn music off' })
++    expect(b.getAttribute('aria-pressed')).toBe('true')
++    expect(b.getAttribute('data-v24-sound')).toBe('playing')
++    fireEvent.click(b)
++    expect(onToggle).toHaveBeenCalledTimes(1)
++    rerender(<SoundToggleV24 playing={false} muted onToggle={onToggle} />)
++    expect(screen.getByRole('button', { name: 'Turn music on' }).textContent).toBe('Music off')
++  })
++
++  it('plays only before sign-in, on designs 13 and 24, and never over a session', () => {
++    const page = readFileSync('src/pages/HomePage.tsx', 'utf8')
++    expect(page).toContain('useHomeAmbientAudio((v13 || v24) && !signedIn && !playing)')
++    expect(page).toContain('{(v13 || v24) && !signedIn && (\n        <audio')
++  })
++})
+-- 
+2.43.0
+

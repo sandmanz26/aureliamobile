@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J551 | 2026-12-31 | [Design v24: the chosen look as default; music before sign-in](J551-v24-chosen-look-and-music.md) | The product owner | U425 |
 | J550 | 2026-12-31 | [Icon sets on /__demo; gradients on Progress and sheets](J550-icon-sets-and-gradients.md) | The product owner | U424 |
 | J549 | 2026-12-31 | [Design v24: a chat row says its need with a mark](J549-v24-chat-row-need-mark.md) | The product owner | U423 |
 | J548 | 2026-12-31 | [Design v24: Progress at scale; no check-in sheet by itself](J548-v24-progress-scales-no-auto-checkin.md) | The product owner | U422 |
