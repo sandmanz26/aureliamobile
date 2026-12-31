@@ -46,7 +46,7 @@ function StagingBarInner() {
       {!hidePicker && <div className="flex shrink-0 items-center gap-6">
         {look && (
           <button type="button" data-v24-look-open="" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="text-style-caption rounded-full bg-brand-default px-8 py-1 leading-none text-[#1B1006]">
-            Look
+            Look<span className="hidden min-[380px]:inline"> · spacing &amp; type</span>
           </button>
         )}
         {look && open && <Suspense fallback={null}><LookPanelV24 onClose={() => setOpen(false)} /></Suspense>}

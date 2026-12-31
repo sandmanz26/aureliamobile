@@ -15,6 +15,7 @@ import { useV13 } from '../v13/useV13'
 import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
 import { useV24 } from '../v24/useV24'
+import { ProgressToolsV24 } from '../v24/ProgressToolsV24'
 import { useV23 } from '../v23/useV23'
 import { useV17 } from '../v17/useV17'
 import { useV18 } from '../v18/useV18'
@@ -274,7 +275,7 @@ export function WellnessPage() {
             ? fromChat
               ? 'u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-10 lg:px-24'
               : 'u-sticky-top z-20 flex flex-col items-start gap-10 px-20 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-24'
-            : 'u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24'
+            : `u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24${v24 ? ' bg-background-default!' : ''}`
         }
       >
         <div className="flex min-w-0 items-center gap-8">
@@ -356,6 +357,8 @@ export function WellnessPage() {
               )
             })}
           </div>
+        ) : v24 && tab === 'Overview' ? (
+          <ProgressToolsV24 />
         ) : (
           <CoinPill points="1,323" className="shadow-sm" />
         )}

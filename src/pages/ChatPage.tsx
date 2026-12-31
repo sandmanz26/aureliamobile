@@ -1138,7 +1138,8 @@ export function ChatPage() {
         }
         onMenu={openDrawer}
         onSummary={v13 ? () => setSummaryOpen(true) : undefined}
-        onBack={v4 ? () => navigate('/home') : undefined}
+        // J547: a chat opened from Progress goes back to Progress.
+        onBack={v4 ? () => navigate(new URLSearchParams(location.search).get('from') === 'progress' ? '/wellness' : '/home') : undefined}
         menuLabels={v4 ? { insights: RELEASES.aboutPage ? 'About' : 'Session details', settings: 'Edit session' } : undefined}
         publishLabel={publishLabel}
         /* Only where something of this thread is actually live. A session that

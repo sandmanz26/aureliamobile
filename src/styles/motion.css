@@ -883,88 +883,92 @@ button.v17-light:active .v17-light-core {
   }
 }
 
-/* J539: the review panel of design 24 (src/v24/look.ts). Each look is an attribute on the root; with none set the
-   app is as it was. Consumer app only. */
+/* J546: Sessions' title carries `font-normal!`. J536 answered with an unlayered `!important`, which loses: among
+   important declarations a layered one beats an unlayered one, so that title stayed regular (seen in the scan:
+   24/32/400 on Sessions only). An important rule in an earlier layer than the utilities wins. */
+@media (max-width: 1023.98px) {
+  @layer base {
+    :root[data-ui-version='24']:not([data-admin]) #root h1 { font-weight: 600 !important; }
+  }
+}
+
+/* J539, reworked in J546: the review panel of design 24 (src/v24/look.ts). Each choice is an attribute on the root;
+   with none set the app is as it was. Consumer app only. */
 :root[data-ui-version='24']:not([data-admin]) { --v24-gap: 16px; --v24-card-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 28px -14px rgb(0 0 0 / 0.22); }
 
-/* Spacing: the space over a section and between blocks, one step down or up. */
-:root[data-ui-version='24'][data-v24-space='tight']:not([data-admin]) { --v24-gap: 12px; }
-:root[data-ui-version='24'][data-v24-space='tight']:not([data-admin]) #root :is(.mt-32, .mt-40) { margin-top: 24px; }
-:root[data-ui-version='24'][data-v24-space='tight']:not([data-admin]) #root .mt-24 { margin-top: 16px; }
-:root[data-ui-version='24'][data-v24-space='tight']:not([data-admin]) #root .mt-48 { margin-top: 32px; }
-:root[data-ui-version='24'][data-v24-space='roomy']:not([data-admin]) { --v24-gap: 24px; }
-:root[data-ui-version='24'][data-v24-space='roomy']:not([data-admin]) #root .mt-32 { margin-top: 44px; }
-:root[data-ui-version='24'][data-v24-space='roomy']:not([data-admin]) #root .mt-24 { margin-top: 32px; }
-:root[data-ui-version='24'][data-v24-space='roomy']:not([data-admin]) #root .mt-16 { margin-top: 20px; }
+/* SPACING (J546). A scan of fourteen screens at 402px found: 30px of nothing over every page (the old status-bar
+   band), a title band of 46 to 52 above and 30 to 57 below, section gaps of 24, 28, 32, 37, 40, 44 and 48, heading
+   gaps of 2 to 25, and three to sixteen different gaps on one screen. A preset replaces that with one gap for each
+   job, on a 4px grid, and keeps the rule "more space above a heading than under it" (section >= 2 x head):
+     --v24-s-top      over the page, above the title band
+     --v24-s-title    from the title to the first content
+     --v24-s-section  above a section
+     --v24-s-head     from a section's heading to its content
+     --v24-s-block    between sibling blocks inside a section
+     --v24-s-card     padding inside a card
+     --v24-s-bottom   under the last content, before the floating ask's room and the tab bar
+   Phones only (the band over the page and these margins are the phone layout; desktop is not changed). */
+:root[data-ui-version='24'][data-v24-space='compact']:not([data-admin]) { --v24-s-top: 4px; --v24-s-title: 8px; --v24-s-section: 24px; --v24-s-head: 8px; --v24-s-block: 12px; --v24-s-card: 12px; --v24-s-bottom: 16px; --v24-gap: 12px; }
+:root[data-ui-version='24'][data-v24-space='balanced']:not([data-admin]) { --v24-s-top: 12px; --v24-s-title: 16px; --v24-s-section: 32px; --v24-s-head: 12px; --v24-s-block: 16px; --v24-s-card: 16px; --v24-s-bottom: 24px; --v24-gap: 16px; }
+:root[data-ui-version='24'][data-v24-space='airy']:not([data-admin]) { --v24-s-top: 24px; --v24-s-title: 24px; --v24-s-section: 48px; --v24-s-head: 16px; --v24-s-block: 24px; --v24-s-card: 20px; --v24-s-bottom: 40px; --v24-gap: 24px; }
+@media (max-width: 1023.98px) {
+  /* Over the page: AppLayout's wrapper (`u-page pt-[30px]`). Not on the screens that fill the viewport themselves
+     (the chat, the chapter, the player, onboarding): their height is worked out with that band in it. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page:not(:has([data-v24-chapter], [data-onboarding], .h-dvh, [class*='100dvh'])) { padding-top: var(--v24-s-top); }
+  /* Between blocks: the app's medium margins (mt-16, mt-20, mt-24) become the one block gap. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(.mt-16, .mt-20, .mt-24):not(section, [data-pg-section], h1, h2, h3) { margin-top: var(--v24-s-block); }
+  /* Above a section: every section's own margin, the app's large margins (mt-32, mt-40, mt-48) and the columns that
+     space their sections with a gap (Sessions' gap-32, Discover's gap-40). */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(section, [data-pg-section]):is(.mt-16, .mt-24, .mt-32, .mt-40, .mt-48),
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(.mt-32, .mt-40, .mt-48):not(h1, h2, h3, p, span, a, button) { margin-top: var(--v24-s-section); }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(.flex-col.gap-32, .flex-col.gap-40) { gap: var(--v24-s-section); }
+  /* Under a section's heading: whatever follows the heading (or the row that holds it), and in the Discover designs the
+     block after the row that holds a heading. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(section, [data-pg-section]) > :is(h2, div:has(> h2)):first-child + * { margin-top: var(--v24-s-head); }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :has(> [data-v24-head]) + * { margin-top: var(--v24-s-head); }
+  /* From the title to the first content. Each screen builds its title band differently, so each is brought to the
+     same distance: Discover has 16 under the title in its header and then a spacer; Me and Settings have 6 under the
+     title in a 44px row; Sessions has 18 under it in a 68px bar and then 20 of padding. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk='library'] > div[aria-hidden='true'][style*='height'] { height: max(0px, calc(var(--v24-s-title) - 16px)) !important; }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page header.u-sticky-top + :is(section, div, ul, nav):not(.p-20) { margin-top: max(0px, calc(var(--v24-s-title) - 6px)); }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page header.u-sticky-top.h-68 + .p-20 { padding-top: max(0px, calc(var(--v24-s-title) - 18px)); }
+  /* Inside a card: the bordered or filled cards with 16 or 20 of padding. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32):is(.p-16, .p-20):is(.border, .bg-surface-default) { padding: var(--v24-s-card); }
+  /* Under the last content: the page's own bottom padding (48 or 40), Create's ground (144 with 96 taken back) and
+     the Chats page. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is([data-desk], [data-v24-chats-page], .bg-background-default):is(.pb-48, .pb-40) { padding-bottom: var(--v24-s-bottom); }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page .-mb-96.pb-\[144px\] { padding-bottom: calc(var(--v24-s-bottom) + 96px); }
+}
+
+/* TYPOGRAPHY (J546). The roles are J536's (title, section heading, small label, card title, text, secondary,
+   caption); a preset gives each role a step of the type scale and a weight token. Nothing is under 12px in any
+   preset. Phones only, like the roles themselves.
+     compact    title 20  heading 16  label 12  card title 14  text 14  secondary 12   one step down, for density
+     clear      title 28  heading 20  label 14  card title 16  text 16  secondary 14   bigger jumps between roles
+     editorial  title 32  heading 20  label 12 in capitals  card title 16  text 16  secondary 14   contrast by size */
+@media (max-width: 1023.98px) {
+  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root h1 { font-size: var(--text-20); line-height: var(--text-20--line-height); }
+  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
+  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
+  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root h3 { font-size: var(--text-14); line-height: var(--text-14--line-height); }
+  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root :is(.text-style-body, .text-style-body-large, .text-style-body-light):not(h1, h2, h3) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
+  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
+
+  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root h1 { font-size: var(--text-28); line-height: var(--text-28--line-height); font-weight: var(--font-weight-semibold) !important; }
+  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large) { font-size: var(--text-20); line-height: var(--text-20--line-height); font-weight: var(--font-weight-semibold); }
+  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]) { font-size: var(--text-14); line-height: var(--text-14--line-height); font-weight: var(--font-weight-semibold); }
+  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root h3 { font-size: var(--text-16); line-height: var(--text-16--line-height); font-weight: var(--font-weight-semibold); }
+  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root :is(.text-style-body, .text-style-body-light):not(h1, h2, h3) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
+  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3) { font-size: var(--text-14); line-height: var(--text-14--line-height); font-weight: var(--font-weight-regular); }
+
+  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root h1 { font-size: var(--text-32); line-height: var(--text-32--line-height); font-weight: var(--font-weight-semibold) !important; letter-spacing: -0.01em; }
+  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large) { font-size: var(--text-20); line-height: var(--text-20--line-height); font-weight: var(--font-weight-semibold); }
+  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]) { font-size: var(--text-12); line-height: var(--text-12--line-height); font-weight: var(--font-weight-semibold); letter-spacing: 0.08em; text-transform: uppercase; }
+  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root h3 { font-size: var(--text-16); line-height: var(--text-16--line-height); font-weight: var(--font-weight-semibold); }
+  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root :is(.text-style-body, .text-style-body-light):not(h1, h2, h3) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
+  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
+}
 
 /* Depth: a shadow under everything card-shaped (a radius of 16 or more). */
 :root[data-ui-version='24'][data-v24-depth='soft']:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32, .rounded-\[20px\]):not(img, .overflow-x-auto) { box-shadow: var(--v24-card-shadow); }
 :root[data-ui-version='24'][data-v24-depth='lifted']:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32, .rounded-\[20px\]):not(img, .overflow-x-auto) { box-shadow: 0 2px 4px rgb(0 0 0 / 0.07), 0 22px 44px -18px rgb(0 0 0 / 0.34); }
-
-/* Progress, five looks (J540). The content and its order are the page's own; only how it is drawn changes. */
-:root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v24-next],
-:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-next],
-:root[data-ui-version='24'][data-v24-progress='bento']:not([data-admin]) #root [data-v23-progress] [data-v24-next],
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v24-next],
-:root[data-ui-version='24'][data-v24-progress='glow']:not([data-admin]) #root [data-v23-progress] [data-v24-next] { margin-top: var(--v24-gap); }
-:root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v24-you],
-:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-you],
-:root[data-ui-version='24'][data-v24-progress='bento']:not([data-admin]) #root [data-v23-progress] [data-v24-you],
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v24-you],
-:root[data-ui-version='24'][data-v24-progress='glow']:not([data-admin]) #root [data-v23-progress] [data-v24-you] { margin-top: 0; }
-:root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v24-area],
-:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-area],
-:root[data-ui-version='24'][data-v24-progress='glow']:not([data-admin]) #root [data-v23-progress] [data-v24-area] { display: inline; }
-
-/* 1 · Sunrise: the top in a gold sky from edge to edge, then white cards. */
-:root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v24-you] { margin: 0 -20px 0; padding: 28px 24px 28px; border-radius: 0 0 40px 40px; background: linear-gradient(180deg, var(--color-gold-200) 0%, var(--color-gold-100) 60%, var(--color-gold-50) 100%); }
-:root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v23-sentence] { font-weight: 600 !important; }
-:root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v24-you] h2 { color: var(--color-gold-800); }
-:root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v24-next] { border-radius: 32px; box-shadow: 0 22px 44px -22px rgb(0 0 0 / 0.5); }
-:root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v24-week],
-:root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] { margin-top: var(--v24-gap); border-radius: 24px; background: var(--color-surface-default); padding: 20px; box-shadow: var(--v24-card-shadow); }
-:root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v23-rows],
-:root[data-ui-version='24'][data-v24-progress='glow']:not([data-admin]) #root [data-v23-progress] [data-v23-rows],
-:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] { padding-block: 4px; }
-
-/* 2 · Night: the top on espresso from edge to edge; the next chapter sits half over it on a light card. */
-:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-you] { margin: 0 -20px 0; padding: 28px 24px 64px; border-radius: 0 0 40px 40px; background: var(--color-espresso-900); }
-:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-you] [data-v23-sentence] { color: var(--color-text-inverse); font-weight: 600 !important; }
-:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-you] :is(h2, figcaption) { color: var(--color-gold-100); }
-:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-next] { position: relative; margin-top: -44px; border-radius: 28px; background: var(--color-surface-default); color: var(--color-text-primary); box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.45); }
-:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-next] :is([data-v24-why], [data-v24-chapter-is], [data-v24-shorter]) { color: var(--color-text-secondary); }
-:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-week] { margin-top: 24px; padding-inline: 4px; }
-:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] { margin-top: var(--v24-gap); border-radius: 24px; background: var(--color-surface-default); padding: 20px; box-shadow: var(--v24-card-shadow); }
-
-/* 3 · Tiles: every part a tile; the rows are tiles side by side with their value large. */
-:root[data-ui-version='24'][data-v24-progress='bento']:not([data-admin]) #root [data-v23-progress] [data-v24-you] { border-radius: 32px; background: var(--color-surface-default); padding: 20px; box-shadow: var(--v24-card-shadow); }
-:root[data-ui-version='24'][data-v24-progress='bento']:not([data-admin]) #root [data-v23-progress] [data-v24-next] { border-radius: 32px; }
-:root[data-ui-version='24'][data-v24-progress='bento']:not([data-admin]) #root [data-v23-progress] [data-v24-week] { margin-top: var(--v24-gap); border-radius: 24px; background: var(--color-gold-100); padding: 20px; }
-:root[data-ui-version='24'][data-v24-progress='bento']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: var(--v24-gap); }
-:root[data-ui-version='24'][data-v24-progress='bento']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] li { position: relative; border: 0; border-radius: 24px; background: var(--color-surface-default); box-shadow: var(--v24-card-shadow); }
-:root[data-ui-version='24'][data-v24-progress='bento']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] li:last-child:nth-child(odd) { grid-column: span 2; }
-:root[data-ui-version='24'][data-v24-progress='bento']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] li button { min-height: 104px; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; padding: 16px; }
-:root[data-ui-version='24'][data-v24-progress='bento']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] li button span:first-child { flex: none; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
-:root[data-ui-version='24'][data-v24-progress='bento']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] li button span:nth-child(2) { order: -1; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--color-text-primary); }
-:root[data-ui-version='24'][data-v24-progress='bento']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] li button svg { position: absolute; top: 16px; right: 16px; }
-
-/* 4 · Editorial: led by type. A large sentence, small capitals, strong rules, no cards. */
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v24-you] h2,
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v24-week] h2 { font-size: 12px !important; line-height: 16px !important; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-gold-700); }
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v23-sentence] { font-size: 32px !important; line-height: 40px !important; font-weight: 600 !important; letter-spacing: -0.01em; }
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v23-line] { margin-top: 20px; border-block: 1px solid var(--color-border-default); padding-block: 16px; }
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v24-next] { margin-top: 24px; border-radius: 16px; }
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v24-week] { margin-top: 32px; border-top: 2px solid var(--color-text-primary); padding-top: 16px; }
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v24-week] li { font-size: 18px; line-height: 28px; }
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] { margin-top: 24px; border-top: 2px solid var(--color-text-primary); }
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] li { border-color: var(--color-border-default); }
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] li button { min-height: 60px; }
-:root[data-ui-version='24'][data-v24-progress='editorial']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] li button span:first-child { font-weight: 600; }
-
-/* 5 · Glow: a warm light behind the line, gold outlines, a deeper dark card. */
-:root[data-ui-version='24'][data-v24-progress='glow']:not([data-admin]) #root [data-v23-progress] [data-v24-you] { border: 1px solid var(--color-gold-200); border-radius: 32px; padding: 20px; background: radial-gradient(120% 90% at 88% 42%, var(--color-gold-200) 0%, var(--color-gold-50) 46%, var(--color-surface-default) 82%); }
-:root[data-ui-version='24'][data-v24-progress='glow']:not([data-admin]) #root [data-v23-progress] [data-v23-line] path:not([data-v24-area]) { stroke-width: 7; }
-:root[data-ui-version='24'][data-v24-progress='glow']:not([data-admin]) #root [data-v23-progress] [data-v24-next] { border-radius: 32px; background: linear-gradient(140deg, var(--color-espresso-950) 0%, var(--color-espresso-900) 58%, var(--color-gold-900) 130%); box-shadow: 0 22px 44px -20px color-mix(in srgb, var(--color-gold-600) 70%, transparent); }
-:root[data-ui-version='24'][data-v24-progress='glow']:not([data-admin]) #root [data-v23-progress] [data-v24-week],
-:root[data-ui-version='24'][data-v24-progress='glow']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] { margin-top: var(--v24-gap); border: 1px solid var(--color-gold-200); border-radius: 24px; background: var(--color-surface-default); padding: 20px; }
-:root[data-ui-version='24'][data-v24-progress='glow']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] li button svg { box-sizing: content-box; padding: 6px; border-radius: 999px; background: var(--color-gold-100); }

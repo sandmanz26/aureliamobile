@@ -4,30 +4,31 @@ import { readJson, writeJson } from '../lib/storage'
 import { DISCOVER_LAYOUTS } from './discoverLab'
 
 /**
- * The review panel of design 24 (J539): looks to compare, the content and its order always the same, switchable from any page, and a text of the
- * choices to copy and send. A tool for choosing on staging; each control goes away when its choice is made.
- * `now` is always the app as it is, so with every control on `now` nothing changes.
+ * The review panel of design 24 (J539, reworked in J546): a spacing system and a type system to compare, each as a
+ * few presets with a stated rule, plus the depth of cards and the Discover designs. Switchable from any page, with a
+ * text of the choices to copy and send. `now` is always the app as it is, so with every control on `now` nothing
+ * changes. The numbers each preset stands for are CSS variables at the end of `src/styles/motion.css`; the scan that
+ * led to them is in the request's file. A tool for choosing on staging; a control goes away when its choice is made.
  */
 export const LOOK_CONTROLS = [
-  {
-    key: 'progress',
-    label: 'Progress page',
-    options: [
-      { id: 'now', label: 'Now', about: 'Text and a line on the page ground.' },
-      { id: 'sunrise', label: '1 · Sunrise', about: 'A gold sky behind the top; the rest on white cards.' },
-      { id: 'night', label: '2 · Night', about: 'The top on espresso, edge to edge; the next chapter overlaps it on a light card.' },
-      { id: 'bento', label: '3 · Tiles', about: 'Every part a tile; the three rows become tiles with their value large.' },
-      { id: 'editorial', label: '4 · Editorial', about: 'Led by type: a large sentence, small capitals, strong rules, no cards.' },
-      { id: 'glow', label: '5 · Glow', about: 'A warm glow behind the line, gold outlines, a deeper dark card.' },
-    ],
-  },
   {
     key: 'space',
     label: 'Spacing',
     options: [
-      { id: 'tight', label: 'Tight', about: 'Sections 24 apart, blocks 12.' },
-      { id: 'now', label: 'Now', about: 'Sections 32 apart, blocks 16.' },
-      { id: 'roomy', label: 'Roomy', about: 'Sections 44 apart, blocks 24.' },
+      { id: 'now', label: 'Now', about: 'As built: 30 over the title, gaps of 8 to 57 that differ from screen to screen.' },
+      { id: 'compact', label: 'Compact', about: 'Most on a screen. 4 over the title, 24 above a section, 8 under its heading, 12 between blocks.' },
+      { id: 'balanced', label: 'Balanced', about: 'Recommended. One gap for each job on a 4px grid: 12 over the title, 32 above a section, 12 under its heading, 16 between blocks.' },
+      { id: 'airy', label: 'Airy', about: 'Fewer things, more room, still one rule: 24 over the title, 48 above a section, 16 under its heading, 24 between blocks.' },
+    ],
+  },
+  {
+    key: 'type',
+    label: 'Typography',
+    options: [
+      { id: 'now', label: 'Now', about: 'Title 24, heading 18, card title 16, text 16, secondary 14, caption 12.' },
+      { id: 'compact', label: 'Compact', about: 'One step down for titles and headings (20, 16, 14); text 14, never under 12. For dense screens.' },
+      { id: 'clear', label: 'Clear', about: 'Recommended. Bigger jumps between roles so the order reads at a glance: title 28, heading 20, card title 16, text 16, secondary 14.' },
+      { id: 'editorial', label: 'Editorial', about: 'A large title (32) and small capital labels; headings 20. Contrast by size, not by weight.' },
     ],
   },
   {
@@ -45,7 +46,7 @@ export const LOOK_CONTROLS = [
 export type LookKey = (typeof LOOK_CONTROLS)[number]['key']
 export type Look = Record<LookKey, string>
 
-export const LOOK_NOW: Look = { progress: 'now', space: 'now', depth: 'now', discover: 'now' }
+export const LOOK_NOW: Look = { space: 'now', type: 'now', depth: 'now', discover: 'now' }
 
 const KEY = 'aurelia.v24.look'
 const schema = z.record(z.string(), z.string())
@@ -76,7 +77,7 @@ const listen = (f: () => void) => {
 export const useLook = (): Look => useSyncExternalStore(listen, readLook, readLook)
 
 /** The three looks that are CSS only are put on the root, so one rule set serves every page. */
-const ON_ROOT = ['progress', 'space', 'depth'] as const
+const ON_ROOT = ['space', 'type', 'depth'] as const
 
 export function useApplyLook(on: boolean) {
   const now = useLook()
