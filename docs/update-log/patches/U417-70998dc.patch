@@ -1,0 +1,840 @@
+commit 70998dc5023c7b813533928bbfb57822e617378c
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 31 00:15:11 2026 +0000
+
+    Design v24: six new Discover variants with a free structure, Trusted Creators in each (U417)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/index.css b/src/index.css
+index 5fb52c6..e6b4e01 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1,6 +1,5 @@
+ @import './styles/tokens.css';
+ @import './styles/motion.css';
+-@import './styles/discover24.css';
+ @import './styles/versions.css';
+ @import './styles/desktop.css';
+ @import './admin/admin.css';
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index 3eecab3..16e0418 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -55,6 +55,8 @@ const LIVE_DOTS: readonly [number, number][] = [
+ // v12 round six/seven: the composer that docks above the tab bar as the page scrolls, and the editorial Discover surface (lazy, staging only).
+ const ComposerV12 = lazy(() => import('../v12/ComposerV12'))
+ const DiscoverV12 = lazy(() => import('../v12/DiscoverV12'))
++// v24 (J542): six variants of this page, for review.
++const DiscoverVariantsV24 = lazy(() => import('../v24/DiscoverVariantsV24'))
+ 
+ /**
+  * Sessions in progress. The only shelf that carries a progress bar, because it
+@@ -253,8 +255,8 @@ export function ExplorePage() {
+   const v23 = useV23()
+   const v24 = useV24()
+   const layout = asLayout(useLook().discover)
+-  // v24 (J540): a look is an attribute on the page; the content and its order are never changed by it.
+-  const lookId = v24 && layout !== 'now' ? layout : undefined
++  // v24 (J542): a variant takes the place of the page's sections; the header and the switcher stay.
++  const variant = v24 && layout !== 'now' ? layout : null
+   const desk = ui === 17 || ui === 18 || ui === 19 || ui === 20 || ui === 21 || ui === 22
+   const identityHints = v13 ? resolveIdentityAkpHints() : null
+ 
+@@ -321,7 +323,6 @@ export function ExplorePage() {
+   return (
+     <div
+       data-desk="library"
+-      data-v24-discover={lookId}
+       className={
+         v13
+           ? 'relative -mb-72 -mt-[30px] min-h-dvh overflow-x-clip pb-[112px] pt-[30px] lg:mb-0 lg:mt-0 lg:pb-48 lg:pt-0'
+@@ -393,6 +394,12 @@ export function ExplorePage() {
+             onChange={(id) => setLook({ discover: id })}
+           />
+         )}
++        {variant && (
++          <Suspense fallback={<div className="min-h-[640px]" />}>
++            <DiscoverVariantsV24 variant={variant} />
++          </Suspense>
++        )}
++        {!variant && (<>
+         {v13 && <DiscoverSearchBarV13 />}
+ 
+         {/* Hero video banner — the one thing the app wants you to press today. */}
+@@ -681,6 +688,7 @@ export function ExplorePage() {
+             <SessionShelf shelf="impact" inlinePreview={v13} />
+           </section>
+         )}
++        </>)}
+       </div>
+ 
+       {categoriesOpen && (
+diff --git a/src/styles/discover24.css b/src/styles/discover24.css
+deleted file mode 100644
+index 6ee56b9..0000000
+--- a/src/styles/discover24.css
++++ /dev/null
+@@ -1,64 +0,0 @@
+-/*
+- * Discover on design 24: four looks of the page as it is (J540). Every rule starts with design 24, outside the
+- * admin, and the look's attribute on the page. No rule hides or reorders a section (tested). Colours are tokens.
+- */
+-
+-/* 1 · Gallery: large cards, deep corners and shadow, bigger headings, more air. */
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] [data-pg-section='discover.hero'] { border-radius: 32px; box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.45); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] section[data-pg-section] { margin-top: 48px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] section[data-pg-section] h2 { font-size: var(--text-24); line-height: var(--text-24--line-height); font-weight: 600; letter-spacing: -0.01em; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] section[data-pg-section] .overflow-x-auto { gap: 16px; padding-top: 4px; padding-bottom: 28px; margin-bottom: -24px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] section[data-pg-section] article { width: 288px; aspect-ratio: 4 / 5; border-radius: 32px; padding: 14px; box-shadow: 0 18px 32px -18px rgb(0 0 0 / 0.5); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] [data-pg-section='discover.journeys'] a.u-press { width: 288px; height: 360px; border-radius: 32px; box-shadow: 0 18px 32px -18px rgb(0 0 0 / 0.5); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] [data-pg-section='discover.community'] button[aria-pressed] { min-height: 44px; border-radius: 999px; padding-inline: 20px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] [data-pg-section='discover.creators'] a { width: 104px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] [data-pg-section='discover.creators'] a > span:first-child { width: 88px !important; height: 88px !important; box-shadow: 0 0 0 3px var(--color-background-default), 0 0 0 5px var(--color-gold-400); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='gallery'] [data-pg-section='discover.creators'] .overflow-x-auto { padding-top: 8px; padding-inline-start: 26px; }
+-
+-/* 2 · Panels: every section on its own white panel; smaller cards, soft filled chips. */
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] [data-pg-section='discover.hero'] { border-radius: 32px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] section[data-pg-section] { margin-top: 16px; border-radius: 32px; background: var(--color-surface-default); padding: 20px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 28px -16px rgb(0 0 0 / 0.22); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] section[data-pg-section] h2 { font-weight: 600; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] section[data-pg-section] .overflow-x-auto { margin-inline: -20px; padding-inline: 20px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] section[data-pg-section] article { width: 196px; border-radius: 24px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] [data-pg-section='discover.journeys'] a.u-press { width: 196px; height: 264px; border-radius: 24px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] [data-pg-section='discover.community'] button[aria-pressed] { min-height: 44px; border-color: transparent; border-radius: 999px; background: var(--color-background-elevated); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] [data-pg-section='discover.community'] button[aria-pressed='true'] { background: var(--color-interactive-primary); color: var(--color-text-inverse); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] [data-pg-section='discover.creators'] a > span:first-child { box-shadow: 0 0 0 3px var(--color-surface-default), 0 0 0 4px var(--color-border-default); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='panels'] [data-pg-section='discover.creators'] .overflow-x-auto { padding-top: 6px; }
+-
+-/* 3 · Bands: sections on bands of colour from edge to edge. */
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.hero'] { border-radius: 32px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'],
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.creators'],
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.impact'] { margin-inline: -20px; border-radius: 40px; padding: 28px 20px; }
+-@media (min-width: 1024px) {
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'],
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.creators'],
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.impact'] { margin-inline: -24px; padding-inline: 24px; }
+-}
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'] { background: var(--color-espresso-900); color: var(--color-text-inverse); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'] h2 { color: var(--color-text-inverse); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'] :is(a, button).text-text-brand { color: var(--color-gold-300); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'] p { color: var(--color-gold-100); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'] button[aria-pressed] { min-height: 44px; border-radius: 999px; border-color: color-mix(in srgb, var(--color-gold-300) 55%, transparent); color: var(--color-text-inverse); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.community'] button[aria-pressed='true'] { border-color: var(--color-gold-400); background: var(--color-gold-400); color: var(--color-espresso-900); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.creators'] { background: var(--color-gold-100); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.creators'] a > span:first-child { box-shadow: 0 0 0 3px var(--color-gold-100), 0 0 0 5px var(--color-espresso-900); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.creators'] .overflow-x-auto { padding-top: 8px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.impact'] { background: var(--color-background-elevated); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] section[data-pg-section] h2 { font-weight: 600; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] section[data-pg-section] article { border-radius: 24px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='bands'] [data-pg-section='discover.journeys'] a.u-press { border-radius: 24px; }
+-
+-/* 4 · Editorial: led by type. A rule over each section, small capitals, tabs for chips, squarer cards. */
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.hero'] { border-radius: 8px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] section[data-pg-section] { margin-top: 40px; border-top: 2px solid var(--color-text-primary); padding-top: 14px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] section[data-pg-section] h2 { font-size: var(--text-12); line-height: var(--text-12--line-height); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] section[data-pg-section] article { width: 268px; aspect-ratio: 4 / 3; border-radius: 8px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.journeys'] a.u-press { border-radius: 8px; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.community'] .overflow-x-auto:has(button[aria-pressed]) { gap: 20px; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: 0; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.community'] button[aria-pressed] { min-height: 44px; border-width: 0 0 2px; border-color: transparent; border-radius: 0; background: transparent; padding-inline: 0; color: var(--color-text-secondary); }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.community'] button[aria-pressed='true'] { border-color: var(--color-text-primary); color: var(--color-text-primary); font-weight: 600; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.creators'] a { align-items: flex-start; text-align: left; }
+-:root[data-ui-version='24']:not([data-admin]) #root [data-v24-discover='editorial'] [data-pg-section='discover.creators'] a > span:first-child { border-radius: 8px; }
+diff --git a/src/v24/DiscoverSwitchV24.tsx b/src/v24/DiscoverSwitchV24.tsx
+index 5b074f7..e7d69bd 100644
+--- a/src/v24/DiscoverSwitchV24.tsx
++++ b/src/v24/DiscoverSwitchV24.tsx
+@@ -1,14 +1,14 @@
+ import { DISCOVER_LAYOUTS, type DiscoverLayout } from './discoverLab'
+ 
+ /**
+- * The review switcher over Discover on design 24 (J539): the page as it is and four looks of it (same content, same order). A tool for
++ * The review switcher over Discover on design 24 (J539): the page as it is and six variants of it (J542). A tool for
+  * choosing, on staging; it goes away when one layout is chosen.
+  */
+ export function DiscoverSwitchV24({ value, onChange }: { value: DiscoverLayout; onChange: (id: DiscoverLayout) => void }) {
+   const about = DISCOVER_LAYOUTS.find((l) => l.id === value)?.about
+   return (
+     <div data-v24-discover-switch="" className="mb-24 rounded-16 border border-dashed border-border-default p-12">
+-      <p className="text-style-caption text-text-secondary">Review · Discover looks</p>
++      <p className="text-style-caption text-text-secondary">Review · Discover variants</p>
+       <div role="group" aria-label="Discover layout" className="-mx-12 mt-8 flex gap-8 overflow-x-auto px-12">
+         {DISCOVER_LAYOUTS.map((l) => (
+           <button
+diff --git a/src/v24/DiscoverVariantsV24.tsx b/src/v24/DiscoverVariantsV24.tsx
+new file mode 100644
+index 0000000..169b868
+--- /dev/null
++++ b/src/v24/DiscoverVariantsV24.tsx
+@@ -0,0 +1,328 @@
++import { ChevronRight } from 'lucide-react'
++import { useState } from 'react'
++import { Link } from 'react-router-dom'
++import { JourneyCard } from '../components/journeys/JourneyCard'
++import { CoverImage } from '../components/ui/CoverImage'
++import { PhotoCircle } from '../components/ui/PhotoCircle'
++import { STORIES } from '../lib/journeys'
++import type { Category, SessionRecord } from '../lib/sessions'
++import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
++import { CREATORS, LEAD, MOODS, OTHERS, PICKED, RAIL, SHADE, SHORT_MINUTES, creatorsFor, inMood, makes, meta, moodWord, type DiscoverVariant } from './discoverLab'
++import { Actions, Byline, Creators, Face, Head, Line, Open, PlayDot, Portrait, Tile } from './discoverParts'
++
++/**
++ * Discover on design 24, six variants for review (J542). Each is a different idea of what the page is for; all of
++ * them use the catalogue as it is and all of them have Trusted Creators.
++ */
++const row = 'min-h-[44px]'
++const RING = 'conic-gradient(from 200deg, var(--color-gold-300), var(--color-amber-500), var(--color-gold-300))'
++
++/** One session as a cover: it fills the first screen and carries its own two actions. */
++function Cover({ session, label, className = 'aspect-[4/5] lg:aspect-[16/7]' }: { session: SessionRecord; label: string; className?: string }) {
++  return (
++    <article data-v24-cover="" className={`relative flex flex-col justify-end overflow-hidden rounded-32 p-20 text-text-inverse ${className}`}>
++      <CoverImage photo={session.photo} gradient={session.gradient} width={960} height={1200} />
++      <span className={SHADE} />
++      <Open session={session} />
++      <span className="text-style-label absolute left-20 top-20 rounded-full bg-white/20 px-12 py-6 backdrop-blur-sm">{label}</span>
++      <p className="text-style-label relative uppercase tracking-widest text-gold-200">{meta(session)}</p>
++      <p className="text-style-headline relative mt-4 text-balance">{session.title}</p>
++      <p className="text-style-body-small relative mt-8 line-clamp-2 max-w-[520px] opacity-90">{session.summary}</p>
++      <div className="relative mt-12"><Byline session={session} /></div>
++      <div className="mt-16 lg:max-w-[420px]"><Actions session={session} onPhoto /></div>
++    </article>
++  )
++}
++
++function Stories({ title = 'In their words' }: { title?: string }) {
++  return (
++    <section className="mt-40">
++      <Head title={title} sub="Stories from people who used a session for something of their own." to="/journeys" />
++      <div className={`${RAIL} mt-16`}>
++        {STORIES.map((s) => <JourneyCard key={s.slug} story={s} className="rounded-24" />)}
++      </div>
++    </section>
++  )
++}
++
++/** 1 · Spotlight: a magazine cover, then people, then a picture grid. */
++function Spotlight() {
++  const [first, ...rest] = LEAD
++  return (
++    <>
++      <Cover session={first} label="Start here" />
++      <Creators className="mt-40" sub="The people behind the sessions.">
++        <div className={`${RAIL} mt-16`}>
++          {CREATORS.map((p) => <Portrait key={p.slug} person={p} />)}
++        </div>
++      </Creators>
++      <section className="mt-40">
++        <Head title="More to play" to="/see-all/community" />
++        <div className="mt-16 grid grid-cols-2 gap-12 lg:grid-cols-4">
++          {rest.slice(0, 8).map((s) => <Tile key={s.slug} session={s} className="aspect-[3/4]" />)}
++        </div>
++      </section>
++      <Stories />
++    </>
++  )
++}
++
++/** 2 · People: the page is the creators; each brings one session, ready to play. */
++function People() {
++  const lead = CREATORS.slice(0, 4)
++  const more = CREATORS.slice(4)
++  const shown = new Set(lead.flatMap((p) => p.sessions.map((s) => s.slug)))
++  return (
++    <>
++      <Creators sub="Meet the people behind the sessions. Tap a face for everything they have made.">
++        <ul className="mt-16 grid gap-12 lg:grid-cols-2">
++          {lead.map((p) => {
++            const s = p.sessions[0]
++            return (
++              <li key={p.slug} data-v24-person="" className="overflow-hidden rounded-32 border border-border-subtle bg-surface-default">
++                <Link to={`/profile/${p.slug}`} data-v24-creator={p.slug} className={`${row} flex items-center gap-12 p-16`}>
++                  <span className="flex shrink-0 rounded-full p-[3px]" style={{ background: RING }}>
++                    <PhotoCircle photo={p.photo} size={56} gradient={RING} alt="" className="block border-2 border-surface-default" />
++                  </span>
++                  <span className="min-w-0 flex-1">
++                    <span className="text-style-body-large block truncate font-semibold text-text-primary">{p.name}</span>
++                    <span className="text-style-body-small block truncate text-text-secondary">{makes(p)}</span>
++                  </span>
++                  <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-gold-600" />
++                </Link>
++                <div className="relative flex aspect-[16/9] flex-col justify-end overflow-hidden p-16 text-text-inverse">
++                  <CoverImage photo={s.photo} gradient={s.gradient} width={760} height={430} />
++                  <span className={SHADE} />
++                  <Open session={s} />
++                  <div className="relative flex items-end gap-12">
++                    <div className="min-w-0 flex-1">
++                      <p className="text-style-label uppercase tracking-widest text-gold-200">{meta(s)}</p>
++                      <p className="text-style-title mt-2 truncate font-semibold">{s.title}</p>
++                    </div>
++                    <PlayDot session={s} big />
++                  </div>
++                </div>
++              </li>
++            )
++          })}
++        </ul>
++        <p className="text-style-body-small mt-24 font-semibold text-text-primary">More creators</p>
++        <div className={`${RAIL} mt-12`}>
++          {more.map((p) => <Face key={p.slug} person={p} note={moodWord(p.sessions[0].category)} />)}
++        </div>
++      </Creators>
++      <Stories />
++      <section className="mt-40">
++        <Head title="Everything else" to="/see-all/community" />
++        <div className="mt-8 divide-y divide-border-subtle lg:grid lg:grid-cols-2 lg:gap-x-24 lg:divide-y-0">
++          {OTHERS.filter((s) => !shown.has(s.slug)).slice(0, 8).map((s) => <Line key={s.slug} session={s} />)}
++        </div>
++      </section>
++    </>
++  )
++}
++
++/** 3 · Moods: five bubbles; the page under them is that mood. */
++function Moods() {
++  const [mood, setMood] = useState<Category>(MOODS[0])
++  const [first, ...rest] = inMood(mood)
++  const people = creatorsFor(mood)
++  const makers = people.filter((p) => p.sessions.some((s) => s.category === mood)).length
++  return (
++    <>
++      <p className="text-style-title-large font-semibold text-text-primary">What are you in the mood for?</p>
++      <div role="group" aria-label="Mood" className="mt-16 grid grid-cols-5 gap-4 lg:max-w-[520px]">
++        {MOODS.map((m) => {
++          const pic = inMood(m)[0]
++          const on = m === mood
++          return (
++            <button key={m} type="button" aria-pressed={on} data-v24-mood={m} onClick={() => setMood(m)} className={`${row} flex min-w-0 flex-col items-center gap-8`}>
++              <span className="flex rounded-full p-[3px]" style={{ background: on ? RING : 'transparent' }}>
++                <span className={`relative block size-56 overflow-hidden rounded-full border-2 border-surface-default ${on ? '' : 'opacity-75'}`}>
++                  {pic && <CoverImage photo={pic.photo} gradient={pic.gradient} width={160} height={160} scrim={false} />}
++                </span>
++              </span>
++              <span className={`text-style-body-small ${on ? 'font-semibold text-text-primary' : 'text-text-secondary'}`}>{m === 'Meditations' ? 'Meditate' : m}</span>
++            </button>
++          )
++        })}
++      </div>
++      <div key={mood} className="u-fade">
++        {first && <div className="mt-24"><Cover session={first} label={`For ${moodWord(mood)}`} className="aspect-[5/6] lg:aspect-[16/7]" /></div>}
++        {rest.length > 0 && (
++          <section className="mt-32">
++            <Head title={`More ${moodWord(mood)}`} />
++            <div className="mt-8 divide-y divide-border-subtle lg:grid lg:grid-cols-2 lg:gap-x-24 lg:divide-y-0">
++              {rest.map((s) => <Line key={s.slug} session={s} thumb={72} />)}
++            </div>
++          </section>
++        )}
++        <Creators className="mt-40" sub={`First, those who make ${moodWord(mood)} sessions.`}>
++          <div className={`${RAIL} mt-16`}>
++            {people.map((p, i) => <Face key={p.slug} person={p} note={i < makers ? moodWord(mood) : moodWord(p.sessions[0].category)} />)}
++          </div>
++        </Creators>
++      </div>
++    </>
++  )
++}
++
++/** 4 · Deck: large cards to swipe one at a time; a creator comes with the session they made. */
++function Deck() {
++  const shorts = OTHERS.filter((s) => s.minutes <= SHORT_MINUTES + 2)
++  const longs = OTHERS.filter((s) => s.minutes >= 24)
++  return (
++    <>
++      <p className="text-style-title-large font-semibold text-text-primary">Swipe to find one.</p>
++      <div data-v24-deck="" className={`${RAIL} mt-16 snap-x snap-mandatory gap-12`}>
++        {PICKED.slice(0, 6).map((s) => (
++          <article key={s.slug} className="relative flex aspect-[3/4] w-[86%] shrink-0 snap-center flex-col justify-end overflow-hidden rounded-32 p-20 text-text-inverse lg:w-[340px]">
++            <CoverImage photo={s.photo} gradient={s.gradient} width={720} height={960} />
++            <span className={SHADE} />
++            <Open session={s} />
++            <span className="text-style-label absolute left-20 top-20 rounded-full bg-white/20 px-12 py-6 backdrop-blur-sm">{meta(s)}</span>
++            <p className="text-style-headline relative text-balance">{s.title}</p>
++            <p className="text-style-body-small relative mt-8 line-clamp-2 opacity-90">{s.summary}</p>
++            <div className="relative mt-16 flex items-center justify-between gap-12">
++              <Byline session={s} size={28} />
++              <PlayDot session={s} big />
++            </div>
++          </article>
++        ))}
++      </div>
++      <Creators className="mt-40" sub="Each with a session they made.">
++        <div className={`${RAIL} mt-16`}>
++          {CREATORS.map((p) => {
++            const s = p.sessions[0]
++            return (
++              <Link key={p.slug} to={`/profile/${p.slug}`} data-v24-creator={p.slug} className={`${row} w-[208px] shrink-0 overflow-hidden rounded-24 border border-border-subtle bg-surface-default`}>
++                <span className="relative block aspect-[16/10]">
++                  <CoverImage photo={s.photo} gradient={s.gradient} width={420} height={270} scrim={false} />
++                </span>
++                <span className="relative block px-12 pb-12 pt-32">
++                  <span className="absolute -top-28 left-12 flex rounded-full p-[3px]" style={{ background: RING }}>
++                    <PhotoCircle photo={p.photo} size={52} gradient={RING} alt="" className="block border-2 border-surface-default" />
++                  </span>
++                  <span className="text-style-body block truncate font-semibold text-text-primary">{p.name}</span>
++                  <span className="text-style-body-small block truncate text-text-secondary">{s.title} · {s.minutes} min</span>
++                </span>
++              </Link>
++            )
++          })}
++        </div>
++      </Creators>
++      <section className="mt-40">
++        <Head title="When there is little time" sub="Twelve minutes or less." />
++        <div className={`${RAIL} mt-16`}>
++          {shorts.map((s) => <Tile key={s.slug} session={s} className="aspect-square w-[168px] shrink-0" />)}
++        </div>
++      </section>
++      <section className="mt-32">
++        <Head title="When there is time" sub="Twenty-four minutes and more." />
++        <div className={`${RAIL} mt-16`}>
++          {longs.map((s) => <Tile key={s.slug} session={s} className="aspect-square w-[168px] shrink-0" />)}
++        </div>
++      </section>
++    </>
++  )
++}
++
++/** 5 · Mosaic: tiles in different sizes, to browse by eye. */
++function Mosaic() {
++  const [a, b, c, d, e, f, ...rest] = LEAD
++  const story = STORIES[0]
++  return (
++    <div data-v24-mosaic="" className="grid grid-cols-2 gap-12 lg:grid-cols-4">
++      <Tile session={a} large className="col-span-2 aspect-[362/340] lg:row-span-2 lg:aspect-auto" />
++      <Tile session={b} className="aspect-square" />
++      <Tile session={c} className="aspect-square" />
++      <Creators tone="gold" className="col-span-2 overflow-hidden rounded-32 bg-gold-100 p-20 lg:col-span-4" sub="The people behind the sessions.">
++        <div className="-mx-20 mt-16 flex gap-4 overflow-x-auto px-20">
++          {CREATORS.map((p) => <Face key={p.slug} person={p} size={60} />)}
++        </div>
++      </Creators>
++      <Tile session={d} className="row-span-2 min-h-[320px]" />
++      <Tile session={e} className="aspect-square" />
++      <Tile session={f} className="aspect-square" />
++      {story && (
++        <Link to={`/journeys/${story.slug}`} className={`${row} relative col-span-2 flex aspect-[362/200] flex-col justify-end overflow-hidden rounded-32 p-20 text-text-inverse`} style={{ background: story.gradient }}>
++          <img src={story.photo} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
++          <span className={SHADE} />
++          <span className="text-style-label relative uppercase tracking-widest text-gold-200">A story · {story.minutes} min read</span>
++          <span className="text-style-title relative mt-4 font-semibold">{story.title}</span>
++          <span className="text-style-body-small relative mt-2 opacity-90">{story.author}</span>
++        </Link>
++      )}
++      {rest.slice(0, 6).map((s) => <Tile key={s.slug} session={s} className="aspect-square" />)}
++      <Link to="/see-all/community" className="text-style-body col-span-2 flex min-h-[56px] items-center justify-center gap-4 rounded-full border border-border-default font-semibold text-text-primary lg:col-span-4">
++        See all sessions <ChevronRight size={16} aria-hidden="true" />
++      </Link>
++    </div>
++  )
++}
++
++/** 6 · Quiet: little to look at, in order: the film, three sessions, the people, then the list. */
++function Quiet() {
++  return (
++    <>
++      <div className="lg:mx-auto lg:max-w-[640px]"><DiscoverHeroVideoV13 /></div>
++      <section className="mt-40">
++        <Head title="Three for today" />
++        <ul className="mt-8 divide-y divide-border-subtle">
++          {LEAD.slice(0, 3).map((s) => (
++            <li key={s.slug} className="relative flex items-center gap-16 py-16">
++              <span className="relative size-96 shrink-0 overflow-hidden rounded-24">
++                <CoverImage photo={s.photo} gradient={s.gradient} width={200} height={200} scrim={false} />
++              </span>
++              <span className="min-w-0 flex-1">
++                <span className="text-style-label block uppercase tracking-widest text-text-brand">{meta(s)}</span>
++                <span className="text-style-body-large mt-2 block truncate font-semibold text-text-primary">{s.title}</span>
++                <span className="text-style-body-small mt-2 line-clamp-2 text-text-secondary">{s.summary}</span>
++              </span>
++              <Open session={s} />
++              <PlayDot session={s} />
++            </li>
++          ))}
++        </ul>
++      </section>
++      <Creators tone="dark" className="mt-40 rounded-32 bg-espresso-900 p-20" sub="The people behind the sessions.">
++        <div className="mt-20 grid grid-cols-4 justify-items-center gap-y-20 lg:grid-cols-8">
++          {CREATORS.map((p) => <Face key={p.slug} person={p} size={56} inverse />)}
++        </div>
++      </Creators>
++      <section className="mt-40">
++        <Head title="The whole catalogue" to="/see-all/community" />
++        <div className="lg:grid lg:grid-cols-2 lg:gap-x-40">
++          {MOODS.map((m) => (
++            <div key={m} className="mt-24">
++              <p className="text-style-label border-b border-text-primary pb-8 uppercase tracking-widest text-text-primary">{m}</p>
++              <ul>
++                {inMood(m).map((s) => (
++                  <li key={s.slug} className="border-b border-border-subtle">
++                    <Link to={`/session/${s.slug}`} className={`${row} flex items-center gap-12 py-8`}>
++                      <span className="text-style-body min-w-0 flex-1 truncate text-text-primary">{s.title}</span>
++                      <span className="text-style-body-small shrink-0 text-text-secondary">{s.author.split(' ')[0]} · {s.minutes} min</span>
++                    </Link>
++                  </li>
++                ))}
++              </ul>
++            </div>
++          ))}
++        </div>
++      </section>
++    </>
++  )
++}
++
++export default function DiscoverVariantsV24({ variant }: { variant: DiscoverVariant }) {
++  return (
++    <div data-v24-discover={variant}>
++      {variant === 'spotlight' && <Spotlight />}
++      {variant === 'people' && <People />}
++      {variant === 'moods' && <Moods />}
++      {variant === 'deck' && <Deck />}
++      {variant === 'mosaic' && <Mosaic />}
++      {variant === 'quiet' && <Quiet />}
++    </div>
++  )
++}
+diff --git a/src/v24/discoverLab.test.ts b/src/v24/discoverLab.test.ts
+deleted file mode 100644
+index 068bca9..0000000
+--- a/src/v24/discoverLab.test.ts
++++ /dev/null
+@@ -1,42 +0,0 @@
+-import { existsSync, readFileSync } from 'node:fs'
+-import { resolve } from 'node:path'
+-import { describe, expect, it } from 'vitest'
+-import { DISCOVER_LAYOUTS, asLayout } from './discoverLab'
+-
+-const root = resolve(__dirname, '../..')
+-const read = (p: string) => readFileSync(resolve(root, p), 'utf8')
+-const css = read('src/styles/discover24.css').replace(/\/\*[\s\S]*?\*\//g, '')
+-/** Every rule as [selectors, body], with the media wrapper taken off. */
+-const rules = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]] as const)
+-const looks = DISCOVER_LAYOUTS.map((l) => l.id).filter((id) => id !== 'now')
+-
+-describe('Discover looks on design 24 (J540)', () => {
+-  it('offers the page as it is and four looks, and reads anything unknown as the page as it is', () => {
+-    expect(DISCOVER_LAYOUTS.map((l) => l.id)).toEqual(['now', 'gallery', 'panels', 'bands', 'editorial'])
+-    expect(asLayout('bands')).toBe('bands')
+-    expect(asLayout('feed')).toBe('now')
+-    for (const l of DISCOVER_LAYOUTS) expect(l.about.length, l.id).toBeGreaterThan(10)
+-  })
+-  it('has rules for every look, each for design 24, outside the admin, under the look on the page', () => {
+-    expect(rules.length).toBeGreaterThan(40)
+-    for (const id of looks) expect(rules.filter(([s]) => s.includes(`[data-v24-discover='${id}']`)).length, id).toBeGreaterThan(7)
+-    for (const [selectors] of rules) for (const s of selectors.split(',\n')) {
+-      expect(s.trim(), s.trim().slice(0, 90)).toMatch(/^:root\[data-ui-version='24'\]:not\(\[data-admin\]\) #root \[data-v24-discover='(gallery|panels|bands|editorial)'\]/)
+-    }
+-  })
+-  it('never hides or reorders a part of the page, and types no colour by hand', () => {
+-    for (const [s, body] of rules) expect(body, s.slice(0, 90)).not.toMatch(/display:\s*none|visibility:\s*hidden|(^|[;\s])order:|content:/)
+-    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
+-  })
+-  it('is one page: the look is an attribute, and the layouts that changed the content are gone', () => {
+-    const page = read('src/pages/ExplorePage.tsx')
+-    expect(page).toContain('data-v24-discover={lookId}')
+-    expect(page).toContain("const lookId = v24 && layout !== 'now' ? layout : undefined")
+-    expect(page).not.toContain('DiscoverLabV24')
+-    expect(existsSync(resolve(root, 'src/v24/DiscoverLabV24.tsx'))).toBe(false)
+-    expect(read('src/index.css')).toContain("@import './styles/discover24.css';")
+-  })
+-  it('shows no invented count beside a category on design 24', () => {
+-    expect(read('src/pages/ExplorePage.tsx')).toContain('label={v24 ? filter : categoryLabel(filter)}')
+-  })
+-})
+diff --git a/src/v24/discoverLab.test.tsx b/src/v24/discoverLab.test.tsx
+new file mode 100644
+index 0000000..1846174
+--- /dev/null
++++ b/src/v24/discoverLab.test.tsx
+@@ -0,0 +1,61 @@
++// @vitest-environment jsdom
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
++import { cleanup, render, screen, within } from '@testing-library/react'
++import { afterEach, describe, expect, it } from 'vitest'
++import { MemoryRouter } from 'react-router-dom'
++import { FeatureFlagsProvider } from '../demo/FeatureFlags'
++import { CURRENT_USER } from '../lib/people'
++import DiscoverVariantsV24 from './DiscoverVariantsV24'
++import { CREATORS, DISCOVER_LAYOUTS, LEAD, MOODS, OTHERS, asLayout, creatorsFor, inMood, makes, type DiscoverVariant } from './discoverLab'
++
++const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
++const VARIANTS = DISCOVER_LAYOUTS.map((l) => l.id).filter((id) => id !== 'now') as DiscoverVariant[]
++const FILES = ['src/v24/DiscoverVariantsV24.tsx', 'src/v24/discoverParts.tsx', 'src/v24/discoverLab.ts']
++
++afterEach(cleanup)
++
++describe('Discover on design 24: six variants (J542)', () => {
++  it('offers the page as it is and six variants, and reads anything unknown as the page as it is', () => {
++    expect(DISCOVER_LAYOUTS.map((l) => l.id)).toEqual(['now', 'spotlight', 'people', 'moods', 'deck', 'mosaic', 'quiet'])
++    for (const l of DISCOVER_LAYOUTS) expect(l.about.length, l.id).toBeGreaterThan(10)
++    expect(asLayout('deck')).toBe('deck')
++    expect(asLayout('gallery')).toBe('now')
++  })
++  it('shows other people’s sessions only, and has sessions behind every mood', () => {
++    expect(OTHERS.length).toBeGreaterThan(10)
++    expect(OTHERS.some((s) => s.author === CURRENT_USER)).toBe(false)
++    expect(new Set(LEAD.map((s) => s.slug)).size).toBe(OTHERS.length)
++    for (const m of MOODS) expect(inMood(m).length, m).toBeGreaterThan(0)
++  })
++  it('describes a creator by the sessions the catalogue holds, and keeps every creator under every mood', () => {
++    for (const p of CREATORS) expect(makes(p)).toMatch(/^Makes [a-z ]+ sessions$/)
++    for (const m of MOODS) {
++      const list = creatorsFor(m)
++      expect(list).toHaveLength(CREATORS.length)
++      expect(list[0].sessions.some((s) => s.category === m) || !CREATORS.some((p) => p.sessions.some((s) => s.category === m))).toBe(true)
++    }
++  })
++  it('shows nothing invented: no counts, no sample role line, no claim from the one-line description', () => {
++    for (const f of FILES) expect(read(f), f).not.toMatch(/\.plays\b|\.recreated\b|categoryLabel|libraryCount|\.description\b|\.role\b|authorRole/)
++  })
++  it.each(VARIANTS)('%s has a Trusted Creators section with every creator in it, and sessions to play', (variant) => {
++    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><FeatureFlagsProvider><DiscoverVariantsV24 variant={variant} /></FeatureFlagsProvider></MemoryRouter></QueryClientProvider>)
++    const section = screen.getByRole('region', { name: 'Trusted Creators' })
++    const links = within(section).getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/profile/'))
++    expect(new Set(links.map((a) => a.getAttribute('href'))).size).toBe(CREATORS.length)
++    expect(screen.getAllByRole('link', { name: /^Play / }).length).toBeGreaterThan(2)
++    expect(document.body.textContent).not.toMatch(/published sessions|\d+(\.\d+)?k\b|%/)
++  })
++  it('is wired into the page in place of its sections, and the CSS looks are gone', () => {
++    const page = read('src/pages/ExplorePage.tsx')
++    expect(page).toContain("lazy(() => import('../v24/DiscoverVariantsV24'))")
++    expect(page).toContain("const variant = v24 && layout !== 'now' ? layout : null")
++    expect(page).not.toContain('data-v24-discover=')
++    expect(read('src/index.css')).not.toContain('discover24')
++  })
++  it('keeps cards and chips still on hover inside a row that scrolls sideways', () => {
++    expect(read('src/styles/motion.css')).toMatch(/\.overflow-x-auto :is\(\.u-lift, \.u-press\):hover \{\s*transform: none/)
++  })
++})
+diff --git a/src/v24/discoverLab.ts b/src/v24/discoverLab.ts
+index b11624f..9e79c77 100644
+--- a/src/v24/discoverLab.ts
++++ b/src/v24/discoverLab.ts
+@@ -1,17 +1,62 @@
++import { CURRENT_USER, trustedCreators, type Person } from '../lib/people'
++import { CATEGORIES, PUBLISHED_SESSIONS, type Category, type SessionRecord } from '../lib/sessions'
++
+ /**
+- * Discover on design 24: four looks of the page as it is, for review (J540; they replace the four layouts of J538,
+- * which changed the content). A look never hides, adds or reorders a section: it is an attribute on the page
+- * (`data-v24-discover`) and rules in `src/styles/discover24.css`. `now` is the page with no attribute.
++ * Discover on design 24: six ways to build the page, for review (J542). The product owner let the structure and the
++ * cards change; one thing is fixed: Trusted Creators is in every variant. Pure rules here; the screens are in
++ * `DiscoverVariantsV24.tsx`. `now` is the page as it is. Nothing invented is shown in any of them: no counts, and a
++ * creator is described by what their sessions in the catalogue are, never by the catalogue's sample role line.
+  */
+ export const DISCOVER_LAYOUTS = [
+   { id: 'now', label: 'Now', about: 'The page as it is.' },
+-  { id: 'gallery', label: '1 · Gallery', about: 'Large cards with deep corners and shadow, bigger headings, more air.' },
+-  { id: 'panels', label: '2 · Panels', about: 'Every section on its own white panel; smaller cards, soft filled chips.' },
+-  { id: 'bands', label: '3 · Bands', about: 'Sections on bands of colour from edge to edge: espresso, gold, grey.' },
+-  { id: 'editorial', label: '4 · Editorial', about: 'Led by type: a rule over each section, small capitals, tabs for chips, squarer cards.' },
++  { id: 'spotlight', label: '1 · Spotlight', about: 'One session fills the first screen like a cover; creators as portraits; the rest as a picture grid.' },
++  { id: 'people', label: '2 · People', about: 'Creators lead: each one with their face, what they make and their session ready to play.' },
++  { id: 'moods', label: '3 · Moods', about: 'Pick a mood from five picture bubbles; the whole page becomes that mood, creators included.' },
++  { id: 'deck', label: '4 · Deck', about: 'A deck of large cards to swipe one at a time; creators shown with the session they made.' },
++  { id: 'mosaic', label: '5 · Mosaic', about: 'A mosaic of tiles in different sizes to browse by eye; creators as a gold tile in the middle.' },
++  { id: 'quiet', label: '6 · Quiet', about: 'The film, three sessions for today, creators on one dark panel, then the whole catalogue as a list.' },
+ ] as const
+ 
+ export type DiscoverLayout = (typeof DISCOVER_LAYOUTS)[number]['id']
++export type DiscoverVariant = Exclude<DiscoverLayout, 'now'>
+ 
+ /** The stored choice is part of the review panel's choices (`look.ts`); anything unknown is the page as it is. */
+ export const asLayout = (id: string): DiscoverLayout => (DISCOVER_LAYOUTS.some((l) => l.id === id) ? (id as DiscoverLayout) : 'now')
++
++/** Discover is other people's work: the signed-in person's own sessions are in Me, not here. */
++export const OTHERS: SessionRecord[] = PUBLISHED_SESSIONS.filter((s) => s.author !== CURRENT_USER)
++
++/** The catalogue's own shelf of picks, then everything else, so every variant leads with the same sessions. */
++export const PICKED: SessionRecord[] = OTHERS.filter((s) => s.shelves.includes('picked'))
++export const REST: SessionRecord[] = OTHERS.filter((s) => !s.shelves.includes('picked'))
++export const LEAD: SessionRecord[] = [...PICKED, ...REST]
++
++export const MOODS: Category[] = CATEGORIES.map((c) => c.name)
++
++/** A category as a plain word in a sentence: "calm", "meditation". */
++export const moodWord = (c: Category): string => (c === 'Meditations' ? 'meditation' : c.toLowerCase())
++
++export const inMood = (c: Category): SessionRecord[] => OTHERS.filter((s) => s.category === c)
++
++export const CREATORS: Person[] = trustedCreators()
++
++/** What a creator makes, counted from their sessions in the catalogue: "Makes sleep sessions". */
++export function makes(person: Person): string {
++  const kinds = [...new Set(person.sessions.map((s) => moodWord(s.category)))]
++  return `Makes ${kinds.slice(0, 2).join(' and ')} sessions`
++}
++
++/** Creators who make this mood first, the others after: the section never empties. */
++export function creatorsFor(c: Category): Person[] {
++  const yes = CREATORS.filter((p) => p.sessions.some((s) => s.category === c))
++  return [...yes, ...CREATORS.filter((p) => !yes.includes(p))]
++}
++
++/** Short is ten minutes or less. */
++export const SHORT_MINUTES = 10
++
++/** A dark foot under white type on a photo, and a row that scrolls sideways out to the page's edges. */
++export const SHADE = 'pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent'
++export const RAIL = '-mx-20 flex gap-12 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24'
++
++export const meta = (s: SessionRecord) => `${s.minutes} min · ${s.category}`
+diff --git a/src/v24/discoverParts.tsx b/src/v24/discoverParts.tsx
+new file mode 100644
+index 0000000..ad8d97d
+--- /dev/null
++++ b/src/v24/discoverParts.tsx
+@@ -0,0 +1,147 @@
++import { ChevronRight, Play, Repeat2 } from 'lucide-react'
++import type { ReactNode } from 'react'
++import { Link } from 'react-router-dom'
++import { useRecreateTarget } from '../chat/recreate'
++import { CoverImage } from '../components/ui/CoverImage'
++import { PhotoCircle } from '../components/ui/PhotoCircle'
++import type { Person } from '../lib/people'
++import type { SessionRecord } from '../lib/sessions'
++import { SHADE, makes, meta } from './discoverLab'
++
++/**
++ * The parts the six Discover variants share (J542), drawn with design 8's tokens and text styles. Every card says
++ * what the session is (its summary, never an invented claim), who made it and how long it is; nothing is counted.
++ */
++const RING = 'conic-gradient(from 200deg, var(--color-gold-300), var(--color-amber-500), var(--color-gold-300))'
++
++export function Head({ title, sub, to, id }: { title: string; sub?: string; to?: string; id?: string }) {
++  return (
++    <div className="flex items-end justify-between gap-16">
++      <div className="min-w-0">
++        <h2 id={id} className="text-style-title font-semibold text-text-primary">{title}</h2>
++        {sub && <p className="text-style-body-small mt-2 text-text-secondary">{sub}</p>}
++      </div>
++      {to && (
++        <Link to={to} className="text-style-label -my-12 flex min-h-[44px] shrink-0 items-center gap-2 text-text-brand">
++          See all <ChevronRight size={14} aria-hidden="true" />
++        </Link>
++      )}
++    </div>
++  )
++}
++
++/** The gold round Play. `big` is the one main action of a card. */
++export function PlayDot({ session, big, className = '' }: { session: SessionRecord; big?: boolean; className?: string }) {
++  return (
++    <Link
++      to={`/play/${session.slug}`}
++      state={{ origin: 'community' }}
++      aria-label={`Play ${session.title}`}
++      className={`v8-cta relative z-20 flex ${big ? 'size-64' : 'size-44'} shrink-0 items-center justify-center rounded-full bg-button-primary-background text-button-primary-text shadow-lg ${className}`}
++    >
++      <Play size={big ? 22 : 16} fill="currentColor" strokeWidth={0} className="translate-x-[1px]" aria-hidden="true" />
++    </Link>
++  )
++}
++
++/** Play with its word, and Recreate beside it: the two things a person does with someone else's session. */
++export function Actions({ session, onPhoto }: { session: SessionRecord; onPhoto?: boolean }) {
++  const recreate = useRecreateTarget(session)
++  return (
++    <div className="relative z-20 flex gap-8">
++      <Link to={`/play/${session.slug}`} state={{ origin: 'community' }} className="v8-cta text-style-body flex min-h-[52px] flex-1 items-center justify-center gap-8 rounded-full bg-button-primary-background px-20 font-semibold text-button-primary-text">
++        <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> Play
++      </Link>
++      <Link
++        to={recreate.to}
++        state={recreate.state}
++        className={`text-style-body flex min-h-[52px] items-center justify-center gap-8 rounded-full border px-20 ${onPhoto ? 'border-white/50 bg-white/15 text-text-inverse backdrop-blur-sm' : 'border-border-default bg-surface-default text-text-primary'}`}
++      >
++        <Repeat2 size={16} aria-hidden="true" /> Recreate
++      </Link>
++    </div>
++  )
++}
++
++export function Byline({ session, size = 24 }: { session: SessionRecord; size?: number }) {
++  return (
++    <span className="text-style-body-small flex min-w-0 items-center gap-8">
++      <PhotoCircle photo={session.authorPhoto} size={size} gradient={RING} alt="" />
++      <span className="truncate">{session.author}</span>
++    </span>
++  )
++}
++
++/** The whole card opens the session; anything to tap sits above it. */
++export function Open({ session }: { session: SessionRecord }) {
++  return <Link to={`/session/${session.slug}`} aria-label={`Open ${session.title}`} className="absolute inset-0 z-10 min-h-[44px]" />
++}
++
++/** A photo tile with the title on it and Play in the corner. The shape comes from the caller. */
++export function Tile({ session, className = '', large }: { session: SessionRecord; className?: string; large?: boolean }) {
++  return (
++    <article data-v24-tile="" className={`relative flex flex-col justify-end overflow-hidden rounded-24 p-12 text-text-inverse ${className}`}>
++      <CoverImage photo={session.photo} gradient={session.gradient} width={large ? 760 : 420} height={large ? 640 : 520} />
++      <span className={SHADE} />
++      <Open session={session} />
++      <span className="text-style-label absolute left-12 top-12 rounded-full bg-black/35 px-10 py-4 backdrop-blur-sm">{session.minutes} min</span>
++      <span className="absolute right-12 top-12 z-20"><PlayDot session={session} /></span>
++      <p className={`relative ${large ? 'text-style-title-large' : 'text-style-body'} line-clamp-2 font-semibold`}>{session.title}</p>
++      {large && <p className="text-style-body-small relative mt-4 line-clamp-2 opacity-90">{session.summary}</p>}
++      <p className="text-style-label-regular relative mt-4 truncate opacity-90">{session.author}</p>
++    </article>
++  )
++}
++
++/** A session as one line: picture, title, who and how long, Play. */
++export function Line({ session, thumb = 64 }: { session: SessionRecord; thumb?: number }) {
++  return (
++    <div data-v24-line-row="" className="relative flex items-center gap-12 py-8">
++      <span className="relative shrink-0 overflow-hidden rounded-16" style={{ width: thumb, height: thumb }}>
++        <CoverImage photo={session.photo} gradient={session.gradient} width={thumb * 2} height={thumb * 2} scrim={false} />
++      </span>
++      <span className="min-w-0 flex-1">
++        <span className="text-style-body block truncate font-semibold text-text-primary">{session.title}</span>
++        <span className="text-style-body-small block truncate text-text-secondary">{session.author} · {meta(session)}</span>
++      </span>
++      <Open session={session} />
++      <PlayDot session={session} />
++    </div>
++  )
++}
++
++/** A creator as a face with a gold ring and a name: the small form, for rails and grids. */
++export function Face({ person, size = 72, inverse, note }: { person: Person; size?: number; inverse?: boolean; note?: string }) {
++  return (
++    <Link to={`/profile/${person.slug}`} data-v24-creator={person.slug} className="flex min-h-[44px] shrink-0 flex-col items-center gap-6 text-center" style={{ width: size + 24 }}>
++      <span className="flex rounded-full p-[3px]" style={{ background: RING }}>
++        <PhotoCircle photo={person.photo} size={size} gradient={RING} alt="" className={`block border-2 ${inverse ? 'border-espresso-900' : 'border-surface-default'}`} />
++      </span>
++      <span className={`text-style-body-small block w-full truncate font-semibold ${inverse ? 'text-text-inverse' : 'text-text-primary'}`}>{person.name.split(' ')[0]}</span>
++      {note && <span className={`text-style-label-regular -mt-4 block w-full truncate ${inverse ? 'text-gold-100' : 'text-text-secondary'}`}>{note}</span>}
++    </Link>
++  )
++}
++
++/** A creator as a portrait card: the face fills it, the name and what they make sit on it. */
++export function Portrait({ person, className = 'h-[208px] w-[156px]' }: { person: Person; className?: string }) {
++  return (
++    <Link to={`/profile/${person.slug}`} data-v24-creator={person.slug} className={`relative flex min-h-[44px] shrink-0 flex-col justify-end overflow-hidden rounded-24 p-12 text-text-inverse ${className}`}>
++      <CoverImage photo={person.photo} gradient={RING} width={320} height={420} scrim={false} />
++      <span className={SHADE} />
++      <span className="text-style-body relative font-semibold">{person.name}</span>
++      <span className="text-style-label-regular relative opacity-90">{makes(person)}</span>
++    </Link>
++  )
++}
++
++/** The landmark every variant has: a section named Trusted Creators. */
++export function Creators({ children, sub, className = '', tone }: { children: ReactNode; sub?: string; className?: string; tone?: 'dark' | 'gold' }) {
++  return (
++    <section data-v24-creators="" aria-labelledby="v24-creators" className={className}>
++      <h2 id="v24-creators" className={`text-style-title font-semibold ${tone === 'dark' ? 'text-text-inverse' : 'text-text-primary'}`}>Trusted Creators</h2>
++      {sub && <p className={`text-style-body-small mt-2 ${tone === 'dark' ? 'text-gold-100' : tone === 'gold' ? 'text-text-primary' : 'text-text-secondary'}`}>{sub}</p>}
++      {children}
++    </section>
++  )
++}
