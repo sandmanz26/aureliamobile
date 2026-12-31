@@ -15,6 +15,8 @@ import { useV13 } from '../v13/useV13'
 import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
 import { useV24 } from '../v24/useV24'
+import { AuraV24 } from '../v24/AuraV24'
+import { useAtTop } from '../v24/useAtTop'
 import { ProgressToolsV24 } from '../v24/ProgressToolsV24'
 import { useV23 } from '../v23/useV23'
 import { useV17 } from '../v17/useV17'
@@ -208,6 +210,7 @@ export function WellnessPage() {
   const v15 = useV15()
   const v23 = useV23()
   const v24 = useV24()
+  const atTop = useAtTop()
   // v17 (J484): the tab is Journey, so the page is too.
   const journeyName = useV18()
   const home = useV17() || journeyName ? 'Journey' : 'Progress'
@@ -246,7 +249,9 @@ export function WellnessPage() {
       className={
         v13
           ? 'relative -mb-72 -mt-[30px] min-h-dvh overflow-x-clip pb-[112px] pt-[30px] lg:mb-0 lg:mt-0 lg:pb-48 lg:pt-0'
-          : 'bg-background-default pb-48'
+          : v24 && tab === 'Overview'
+            ? 'relative isolate overflow-x-clip bg-background-default pb-48'
+            : 'bg-background-default pb-48'
       }
       style={
         v13
@@ -263,6 +268,8 @@ export function WellnessPage() {
           style={{ background: 'radial-gradient(circle, #FFE682 0%, #FFB25E 55%, rgba(255,230,130,0) 100%)', opacity: 0.55, filter: 'blur(80px)' }}
         />
       )}
+      {/* J550: a slow gold light behind the top of design 24's Progress; the stuck title lets it through. */}
+      {v24 && tab === 'Overview' && <AuraV24 />}
       <PageMeta
         title={v4 ? home : 'My Wellness'}
         description="Track what's helping your goals progress, and the signal sources Aurelia may read to figure that out."
@@ -275,7 +282,7 @@ export function WellnessPage() {
             ? fromChat
               ? 'u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-10 lg:px-24'
               : 'u-sticky-top z-20 flex flex-col items-start gap-10 px-20 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-24'
-            : `u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24${v24 ? ' bg-background-default!' : ''}${v24 && tab === 'Overview' ? ' lg:mx-auto lg:w-full lg:max-w-[608px]' : ''}`
+            : `u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24${v24 ? (tab === 'Overview' && atTop ? ' bg-transparent! transition-colors' : ' bg-background-default! transition-colors') : ''}${v24 && tab === 'Overview' ? ' lg:mx-auto lg:w-full lg:max-w-[608px]' : ''}`
         }
       >
         <div className="flex min-w-0 items-center gap-8">
@@ -363,7 +370,7 @@ export function WellnessPage() {
           <CoinPill points="1,323" className="shadow-sm" />
         )}
         {/* J547: a soft edge under the stuck title, so a card cut by it reads as scrolled, not broken. */}
-        {v24 && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full h-12 bg-gradient-to-b from-background-default to-transparent" />}
+        {v24 && !(tab === 'Overview' && atTop) && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full h-12 bg-gradient-to-b from-background-default to-transparent" />}
       </header>
 
       <div className="relative z-10 mx-auto w-full max-w-[402px] px-20 lg:max-w-[960px] lg:px-24">

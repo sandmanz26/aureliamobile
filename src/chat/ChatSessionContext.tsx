@@ -407,3 +407,8 @@ export function useChatSession() {
   if (!context) throw new Error('useChatSession must be used inside ChatSessionProvider')
   return context
 }
+
+/** The session where there may be none: a page rendered on its own (a test, a story) still draws, with no chats. */
+export function useChatSessionIfAny() {
+  return useContext(ChatSessionContext)
+}

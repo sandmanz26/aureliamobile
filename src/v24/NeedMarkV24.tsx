@@ -14,7 +14,7 @@ export function NeedMarkV24({ goal, yours = false, all = false }: { goal: string
       aria-hidden="true"
       data-v24-need-mark={all ? 'all' : (goal ?? 'none')}
       data-v24-yours={yours ? '' : undefined}
-      className={`flex size-44 shrink-0 items-center justify-center rounded-12 ${yours ? 'bg-gold-100 text-gold-800' : 'bg-background-elevated text-icon-default'}`}
+      className={`flex size-44 shrink-0 items-center justify-center rounded-12 ${yours ? 'bg-gradient-to-br from-gold-100 to-gold-200 text-gold-800' : 'bg-background-elevated text-icon-default'}`}
     >
       <Icon size={20} strokeWidth={1.75} />
     </span>

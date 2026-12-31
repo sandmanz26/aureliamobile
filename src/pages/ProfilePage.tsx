@@ -15,7 +15,7 @@ import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
 import { useV23 } from '../v23/useV23'
-import { useChatSession } from '../chat/ChatSessionContext'
+import { useChatSessionIfAny } from '../chat/ChatSessionContext'
 import { useV24 } from '../v24/useV24'
 import { HealthRowV24, HelpRowV24 } from '../v24/CareV24'
 import { ReminderRowV24 } from '../v24/MoreV24'
@@ -102,7 +102,7 @@ export function ProfilePage() {
   const v23Me = useV23() && me
   const v24Me = useV24() && me
   // J537: the person's chats, found from Me.
-  const chatCount = useChatSession().allChats.length
+  const chatCount = useChatSessionIfAny()?.allChats.length ?? 0
   const v24Journey = v24Me ? readJourney() : null
   const v17 = useV17()
   // v19 (U388): the health notes can be changed, in Me.

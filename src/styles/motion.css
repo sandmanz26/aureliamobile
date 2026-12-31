@@ -1023,3 +1023,74 @@ button.v17-light:active .v17-light-core {
 /* Depth: a shadow under everything card-shaped (a radius of 16 or more). */
 :root[data-ui-version='24'][data-v24-depth='soft']:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32, .rounded-\[20px\]):not(img, .overflow-x-auto) { box-shadow: var(--v24-card-shadow); }
 :root[data-ui-version='24'][data-v24-depth='lifted']:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32, .rounded-\[20px\]):not(img, .overflow-x-auto) { box-shadow: 0 2px 4px rgb(0 0 0 / 0.07), 0 22px 44px -18px rgb(0 0 0 / 0.34); }
+
+/* GRADIENTS (J550), design 24, consumer app only. Brand golds from the tokens, always as a tint over the page.
+   1. .v24-aura: a slow light behind the top of Progress and Chats (three shapes that drift; transforms only).
+   2. The top of every bottom sheet: a gold light that sweeps across as the sheet opens, then rests as a faint tint.
+      It is a background image on the sheet itself, so no sheet's layout or position changes. The sweep animates two
+      registered properties; a browser without @property shows the resting tint.
+   Under reduce-motion nothing moves: the aura is still and the sheet shows its resting tint. */
+@property --v24-glow { syntax: '<number>'; inherits: false; initial-value: 0.42; }
+@property --v24-glow-x { syntax: '<percentage>'; inherits: false; initial-value: 72%; }
+
+:root[data-ui-version='24']:not([data-admin]) .v24-aura {
+  position: absolute;
+  inset: -40px 0 auto 0;
+  height: 480px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, black 25%, transparent 78%);
+  mask-image: linear-gradient(to bottom, black 25%, transparent 78%);
+}
+:root[data-ui-version='24']:not([data-admin]) .v24-aura > span {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  will-change: transform;
+}
+:root[data-ui-version='24']:not([data-admin]) .v24-aura > span:nth-child(1) {
+  left: -28%;
+  top: -190px;
+  width: min(96%, 560px);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-gold-200) 62%, transparent), transparent);
+  animation: v24-aura-a 24s ease-in-out infinite alternate;
+}
+:root[data-ui-version='24']:not([data-admin]) .v24-aura > span:nth-child(2) {
+  right: -30%;
+  top: -120px;
+  width: min(88%, 520px);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-amber-300) 34%, transparent), transparent);
+  animation: v24-aura-b 31s ease-in-out infinite alternate;
+}
+:root[data-ui-version='24']:not([data-admin]) .v24-aura > span:nth-child(3) {
+  left: 18%;
+  top: 40px;
+  width: min(80%, 480px);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-gold-100) 85%, transparent), transparent);
+  animation: v24-aura-c 37s ease-in-out infinite alternate;
+}
+@keyframes v24-aura-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(22%, 36px, 0) scale(1.14); } }
+@keyframes v24-aura-b { from { transform: translate3d(0, 0, 0) scale(1.08); } to { transform: translate3d(-26%, 54px, 0) scale(0.94); } }
+@keyframes v24-aura-c { from { transform: translate3d(-14%, 0, 0) scale(0.96); } to { transform: translate3d(16%, -28px, 0) scale(1.1); } }
+
+:root[data-ui-version='24']:not([data-admin]) :is(.u-sheet, body > :not(#root) :is(.rounded-t-20, .rounded-t-24, .rounded-t-32)) {
+  background-image:
+    radial-gradient(85% 150px at var(--v24-glow-x) 0, color-mix(in srgb, var(--color-gold-200) calc(var(--v24-glow) * 80%), transparent), transparent),
+    radial-gradient(70% 110px at calc(100% - var(--v24-glow-x)) 0, color-mix(in srgb, var(--color-amber-300) calc(var(--v24-glow) * 38%), transparent), transparent);
+  background-repeat: no-repeat;
+}
+:root[data-ui-version='24']:not([data-admin]) .u-sheet {
+  animation: v2-spring-up 520ms var(--ease-out) both, v24-sheet-glow 1800ms var(--ease-out) both;
+}
+:root[data-ui-version='24']:not([data-admin]) body > :not(#root) :is(.rounded-t-20, .rounded-t-24, .rounded-t-32):not(.u-sheet, .u-fade, .v21-sheet, [class*='animate-']) {
+  animation: v24-sheet-glow 1800ms var(--ease-out) both;
+}
+@keyframes v24-sheet-glow {
+  0% { --v24-glow: 0; --v24-glow-x: 0%; }
+  35% { --v24-glow: 1; }
+  100% { --v24-glow: 0.42; --v24-glow-x: 72%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui-version='24']:not([data-admin]) .v24-aura > span { animation: none; }
+}

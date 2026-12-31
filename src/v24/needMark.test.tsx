@@ -26,7 +26,7 @@ describe('design 24: a chat row says its need with a mark (J549)', () => {
   it('tints the mark only for the plan the person is on', () => {
     const { container } = render(<><NeedMarkV24 goal="sleep" yours /><NeedMarkV24 goal="calm" /></>)
     const [mine, other] = [...container.querySelectorAll('[data-v24-need-mark]')]
-    expect(mine.className).toContain('bg-gold-100')
+    expect(mine.className).toContain('from-gold-100')
     expect(other.className).not.toContain('gold')
   })
   it('keeps the row one button, with its words unchanged and the session as a chip', () => {

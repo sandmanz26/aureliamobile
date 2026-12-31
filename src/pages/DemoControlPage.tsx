@@ -1,6 +1,7 @@
 import { Box, CloudOff, CloudUpload, ExternalLink, Lock, MousePointerClick, PencilLine, RotateCcw, Undo2, Unlock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useFeatureFlags } from '../demo/FeatureFlags'
+import { IconSetCard } from '../demo/IconSetCard'
 import type { ModuleKind } from '../demo/modules'
 import {
   ANNOTATIONS_FLAG,
@@ -194,6 +195,8 @@ export function DemoControlPage() {
         <AnnotationsCard />
 
         <InsightsCard />
+
+        <IconSetCard />
         <Network3DCard />
 
         {(['consumer', 'admin'] as ModuleKind[]).map((kind) => (

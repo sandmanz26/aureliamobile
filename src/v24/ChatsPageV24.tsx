@@ -5,6 +5,7 @@ import { PageMeta } from '../components/PageMeta'
 import { useChatSession } from '../chat/ChatSessionContext'
 import { readJourney } from '../lib/journey'
 import { findGoal } from '../lib/onboarding'
+import { AuraV24 } from './AuraV24'
 import { ChatRowV24 } from './ChatRowV24'
 import { DeleteChatV24 } from './DeleteChatV24'
 import { FOCUS_V24, PlanScopeV24 } from './PlanScopeV24'
@@ -45,7 +46,8 @@ export default function ChatsPageV24() {
   const doomed = allChats.find((c) => c.id === asking)
   const filtered = typed.trim() !== '' || picked !== null
   return (
-    <div data-v24-chats-page="" className="mx-auto w-full max-w-[560px] px-20 pb-48 pt-16">
+    <div data-v24-chats-page="" className="relative isolate mx-auto w-full max-w-[560px] px-20 pb-48 pt-16">
+      <AuraV24 />
       <PageMeta title="Chats" />
       <div className="flex items-center gap-12">
         <button type="button" aria-label="Back" onClick={() => navigate(-1)} className={`u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary ${FOCUS_V24}`}><ArrowLeft size={18} aria-hidden="true" /></button>

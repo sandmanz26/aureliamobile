@@ -21,7 +21,7 @@ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
 import { useV23 } from '../v23/useV23'
-import { useChatSession } from '../chat/ChatSessionContext'
+import { useChatSessionIfAny } from '../chat/ChatSessionContext'
 import { StartersV24 } from '../v24/StartersV24'
 import { useV24 } from '../v24/useV24'
 import { NextChapterV24 } from '../v24/NextChapterV24'
@@ -298,7 +298,7 @@ function HomePageBefore17() {
   // v24 (J534): going to type on Create first offers the ready-made first messages, once a visit. The product
   // owner asked for them where a chat starts; J528 had put them only in the chat's own field.
   const [starters, setStarters] = useState<'ready' | 'open' | 'done'>('ready')
-  const chatCount = useChatSession().allChats.length
+  const chatCount = useChatSessionIfAny()?.allChats.length ?? 0
   const askRef = useRef<HTMLInputElement>(null)
 
   // Ongoing Live Sessions and Quick Start are built once and placed by

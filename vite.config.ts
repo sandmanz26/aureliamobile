@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
@@ -84,6 +85,15 @@ export default defineConfig({
   base: PLAYGROUND ? './' : '/',
   // The playground copies only the public files its screens use (scripts/playground/build.mjs).
   publicDir: PLAYGROUND ? false : 'public',
+  // Icon sets (J550): every `import … from 'lucide-react'` in the app resolves to src/icons/lucide.tsx, which wraps
+  // each icon so /__demo can show another set; that file reaches the real package as 'lucide-real'. With Lucide
+  // chosen (the default, and always on production) the wrapper renders the Lucide icon unchanged.
+  resolve: {
+    alias: [
+      { find: /^lucide-react$/, replacement: fileURLToPath(new URL('./src/icons/lucide.tsx', import.meta.url)) },
+      { find: /^lucide-real$/, replacement: fileURLToPath(new URL('./node_modules/lucide-react/dist/esm/lucide-react.mjs', import.meta.url)) },
+    ],
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -114,7 +124,7 @@ export default defineConfig({
         // /landing1–3 visitors only: cached as seen (route below), not installed for everyone.
         // The version dialog's before/after screenshots (public/versions, U247) load when the dialog opens.
         // The v13 Discover hero film and its poster (public/media, U270) stream on tap; never installed.
-        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**', '__sim/**', '**/sim-*.js'],
+        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**', '__sim/**', '**/sim-*.js', '**/phosphorMap-*.js'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/__/],
