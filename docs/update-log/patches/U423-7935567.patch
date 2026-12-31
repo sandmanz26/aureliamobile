@@ -1,0 +1,195 @@
+commit 79355672d5514e12c9ffa030af2ba10b5277da36
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 31 05:33:02 2026 +0000
+
+    Design v24: a chat row says its need with a mark; its session as a chip (U423)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/v24/ChatRowV24.tsx b/src/v24/ChatRowV24.tsx
+index 009740c..3b18365 100644
+--- a/src/v24/ChatRowV24.tsx
++++ b/src/v24/ChatRowV24.tsx
+@@ -1,26 +1,46 @@
++import { AudioLines } from 'lucide-react'
++import { NeedMarkV24 } from './NeedMarkV24'
++
+ /**
+- * Design 24: one chat, wherever chats are listed (Progress and the Chats page, J547). Its first words and when, then
+- * one line the caller gives: its plan and where the plan stands, and its session if one was built (two lines when a
+- * plan's name is long, so where it stands is never the part that is cut). One tap opens it.
++ * Design 24: one chat, wherever chats are listed (Progress and the Chats page, J547; drawn again in J549). The mark
++ * of its need first, then its first words and when, then one line the caller gives (its plan and where the plan
++ * stands), and its session as a small chip when one was built in it. One tap opens it.
+  */
+-export function ChatRowV24({ id, title, when, line, onOpen }: { id: number; title: string; when: string; line: string; onOpen: () => void }) {
++const SESSION = 'Session: '
++
++export function ChatRowV24({ id, title, when, line, goal = null, yours = false, onOpen }: { id: number; title: string; when: string; line: string; goal?: string | null; yours?: boolean; onOpen: () => void }) {
++  const parts = line ? line.split(' · ') : []
++  const words = parts.filter((p) => !p.startsWith(SESSION))
++  const session = parts.find((p) => p.startsWith(SESSION))?.slice(SESSION.length)
+   return (
+-    <button type="button" data-v24-chat-card={id} data-v24-chat-row="" data-v24-clear="" onClick={onOpen} className="u-press flex min-h-[64px] w-full min-w-0 flex-col justify-center gap-2 rounded-16 border border-border-subtle bg-surface-default px-16 py-10 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary">
+-      <span className="flex w-full items-baseline gap-12">
+-        <span data-v24-chat-title="" className="text-style-body min-w-0 flex-1 truncate text-text-primary">{title}</span>
+-        <span className="text-style-body-small shrink-0 text-text-secondary">{when}</span>
+-      </span>
+-      {line && (
+-        <span data-v24-chat-line="" className="text-style-body-small line-clamp-2 w-full text-text-secondary">
+-          {/* A second line breaks between the parts, never inside "chapter 2 next". */}
+-          {line.split(' · ').map((part, i, parts) => (
+-            <span key={i} className="inline-block max-w-full overflow-hidden text-ellipsis whitespace-pre align-bottom">
+-              {part}
+-              {i < parts.length - 1 ? ' · ' : ''}
+-            </span>
+-          ))}
++    <button type="button" data-v24-chat-card={id} data-v24-chat-row="" data-v24-clear="" onClick={onOpen} className="u-press flex min-h-[68px] w-full min-w-0 items-center gap-12 rounded-16 border border-border-subtle bg-surface-default p-12 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary">
++      <NeedMarkV24 goal={goal} yours={yours} />
++      <span className="flex min-w-0 flex-1 flex-col gap-2">
++        <span className="flex w-full items-baseline gap-12">
++          <span data-v24-chat-title="" className="text-style-body min-w-0 flex-1 truncate font-semibold text-text-primary">{title}</span>
++          <span className="text-style-caption shrink-0 text-text-secondary">{when}</span>
+         </span>
+-      )}
++        {line && (
++          <span data-v24-chat-line="" className="text-style-body-small w-full text-text-secondary">
++            {/* A second line breaks between the parts, never inside "chapter 2 next". */}
++            <span className="line-clamp-2">
++              {words.map((part, i) => (
++                <span key={i} className="inline-block max-w-full overflow-hidden text-ellipsis whitespace-pre align-bottom">
++                  {part}
++                  {i < words.length - 1 ? ' · ' : ''}
++                </span>
++              ))}
++            </span>
++            {session && (
++              <span data-v24-chat-session="" className="text-style-caption mt-6 inline-flex h-24 max-w-full items-center gap-6 rounded-full bg-background-elevated px-8 text-text-primary">
++                <AudioLines size={12} aria-hidden="true" className="shrink-0" />
++                <span className="sr-only">{words.length ? ' · ' : ''}{SESSION}</span>
++                <span className="truncate">{session}</span>
++              </span>
++            )}
++          </span>
++        )}
++      </span>
+     </button>
+   )
+ }
+diff --git a/src/v24/ChatsPageV24.tsx b/src/v24/ChatsPageV24.tsx
+index 0a656f3..1201ddc 100644
+--- a/src/v24/ChatsPageV24.tsx
++++ b/src/v24/ChatsPageV24.tsx
+@@ -97,7 +97,7 @@ export default function ChatsPageV24() {
+                 {g.chats.map((c) => (
+                   <div role="listitem" key={c.id} className="flex items-center gap-4">
+                     <div className="min-w-0 flex-1">
+-                      <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, picked !== null)} onOpen={() => { if (c.id !== openChatId) openChat(c.id); navigate('/chat') }} />
++                      <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, picked !== null)} goal={c.goal} yours={!!c.goal && c.goal === current} onOpen={() => { if (c.id !== openChatId) openChat(c.id); navigate('/chat') }} />
+                     </div>
+                     {c.id !== openChatId && <button type="button" aria-label={`Delete the chat “${c.title}”`} data-v24-chat-delete="" onClick={() => setAsking(c.id)} className={`u-press flex size-44 shrink-0 items-center justify-center rounded-full text-text-secondary ${FOCUS_V24}`}><Trash2 size={16} aria-hidden="true" /></button>}
+                   </div>
+diff --git a/src/v24/NeedMarkV24.tsx b/src/v24/NeedMarkV24.tsx
+new file mode 100644
+index 0000000..4650fca
+--- /dev/null
++++ b/src/v24/NeedMarkV24.tsx
+@@ -0,0 +1,22 @@
++import { Brain, HeartPulse, Layers, MessageCircle, Moon, Sun, Target, Waves, type LucideIcon } from 'lucide-react'
++
++/**
++ * Design 24: the mark of a need, wherever a chat or a plan is listed (J549). One icon for each of the six needs, the
++ * same ones Create's feelings use where they exist, so a chat about sleep is told from one about focus before a word
++ * is read. The tile is neutral; it is gold-tinted only for the plan the person is on, so colour says one thing.
++ */
++const ICONS: Record<string, LucideIcon> = { sleep: Moon, calm: Waves, clarity: Brain, focus: Target, regulate: HeartPulse, energy: Sun }
++
++export function NeedMarkV24({ goal, yours = false, all = false }: { goal: string | null; yours?: boolean; all?: boolean }) {
++  const Icon = all ? Layers : goal ? (ICONS[goal] ?? MessageCircle) : MessageCircle
++  return (
++    <span
++      aria-hidden="true"
++      data-v24-need-mark={all ? 'all' : (goal ?? 'none')}
++      data-v24-yours={yours ? '' : undefined}
++      className={`flex size-44 shrink-0 items-center justify-center rounded-12 ${yours ? 'bg-gold-100 text-gold-800' : 'bg-background-elevated text-icon-default'}`}
++    >
++      <Icon size={20} strokeWidth={1.75} />
++    </span>
++  )
++}
+diff --git a/src/v24/PlanScopeV24.tsx b/src/v24/PlanScopeV24.tsx
+index 6ee21f4..f5bb715 100644
+--- a/src/v24/PlanScopeV24.tsx
++++ b/src/v24/PlanScopeV24.tsx
+@@ -1,3 +1,4 @@
++import { NeedMarkV24 } from './NeedMarkV24'
+ import { Check, ChevronDown } from 'lucide-react'
+ import { useEffect, useId, useRef, useState } from 'react'
+ import { createPortal } from 'react-dom'
+@@ -131,6 +132,7 @@ function Sheet({ title, rows, picked, onPick, onClose }: { title: string; rows:
+                 onClick={() => onPick(r.goal)}
+                 className={`u-press flex min-h-[56px] w-full items-center gap-12 rounded-16 px-12 py-8 text-left -outline-offset-2 ${FOCUS_V24} ${on ? 'bg-background-default' : ''}`}
+               >
++                <NeedMarkV24 goal={r.goal === NO_PLAN_SCOPE ? null : r.goal} all={r.goal === null} yours={r.mine} />
+                 <span className="min-w-0 flex-1">
+                   <span data-v24-plan-row-name="" className="text-style-body line-clamp-2 text-text-primary">{r.name}</span>
+                   <span className="text-style-body-small block text-text-secondary">
+diff --git a/src/v24/ProgressV24.tsx b/src/v24/ProgressV24.tsx
+index e5266b4..50b03e1 100644
+--- a/src/v24/ProgressV24.tsx
++++ b/src/v24/ProgressV24.tsx
+@@ -169,7 +169,7 @@ export default function ProgressV24({ onOpen }: { onOpen: (view: RowV23['view']
+             <div role="list" className="mt-12 flex flex-col gap-8">
+               {visible.map((c) => (
+                 <div role="listitem" key={c.id}>
+-                  <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, !!picked)} onOpen={() => open(c.id)} />
++                  <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, !!picked)} goal={c.goal} yours={!!c.goal && c.goal === journey?.goal} onOpen={() => open(c.id)} />
+                 </div>
+               ))}
+             </div>
+diff --git a/src/v24/needMark.test.tsx b/src/v24/needMark.test.tsx
+new file mode 100644
+index 0000000..92ac6e4
+--- /dev/null
++++ b/src/v24/needMark.test.tsx
+@@ -0,0 +1,39 @@
++import { cleanup, render } from '@testing-library/react'
++import { afterEach, describe, expect, it } from 'vitest'
++import { GOALS } from '../lib/onboarding'
++import { ChatRowV24 } from './ChatRowV24'
++import { NeedMarkV24 } from './NeedMarkV24'
++
++afterEach(cleanup)
++const svg = (el: Element) => el.querySelector('svg')?.getAttribute('class') ?? ''
++
++describe('design 24: a chat row says its need with a mark (J549)', () => {
++  it('has a different icon for each of the six needs, and one for no plan and for all plans', () => {
++    const seen = new Set<string>()
++    for (const g of GOALS) {
++      const { container } = render(<NeedMarkV24 goal={g.id} />)
++      seen.add(svg(container))
++      cleanup()
++    }
++    expect(seen.size).toBe(GOALS.length)
++    const none = svg(render(<NeedMarkV24 goal={null} />).container)
++    cleanup()
++    const all = svg(render(<NeedMarkV24 goal={null} all />).container)
++    expect(seen.has(none)).toBe(false)
++    expect(seen.has(all)).toBe(false)
++    expect(none).not.toBe(all)
++  })
++  it('tints the mark only for the plan the person is on', () => {
++    const { container } = render(<><NeedMarkV24 goal="sleep" yours /><NeedMarkV24 goal="calm" /></>)
++    const [mine, other] = [...container.querySelectorAll('[data-v24-need-mark]')]
++    expect(mine.className).toContain('bg-gold-100')
++    expect(other.className).not.toContain('gold')
++  })
++  it('keeps the row one button, with its words unchanged and the session as a chip', () => {
++    const { container } = render(<ChatRowV24 id={1} title="I can’t sleep" when="3 h ago" line="Sleep better · chapter 4 next · Session: A slower afternoon" goal="sleep" yours onOpen={() => {}} />)
++    expect(container.querySelectorAll('button, a')).toHaveLength(1)
++    expect(container.querySelector('[data-v24-chat-line]')?.textContent).toBe('Sleep better · chapter 4 next · Session: A slower afternoon')
++    expect(container.querySelector('[data-v24-chat-session]')?.textContent).toContain('A slower afternoon')
++    expect(container.querySelector('[data-v24-need-mark="sleep"][data-v24-yours]')).not.toBeNull()
++  })
++})
