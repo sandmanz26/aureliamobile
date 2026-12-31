@@ -1,0 +1,1025 @@
+commit edb46adc1bab8500591c58e6c6977b623a435022
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 31 00:53:46 2026 +0000
+
+    Design v24: Discover rebuilt from studied fundamentals, two designs (U419)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index 16e0418..3320d39 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -55,7 +55,7 @@ const LIVE_DOTS: readonly [number, number][] = [
+ // v12 round six/seven: the composer that docks above the tab bar as the page scrolls, and the editorial Discover surface (lazy, staging only).
+ const ComposerV12 = lazy(() => import('../v12/ComposerV12'))
+ const DiscoverV12 = lazy(() => import('../v12/DiscoverV12'))
+-// v24 (J542): six variants of this page, for review.
++// v24 (J545): two designs of this page, for review.
+ const DiscoverVariantsV24 = lazy(() => import('../v24/DiscoverVariantsV24'))
+ 
+ /**
+@@ -364,7 +364,8 @@ export function ExplorePage() {
+         <div
+           ref={header}
+           className={`u-sticky-top flex items-center justify-between gap-12 px-20 py-16 lg:px-[max(24px,calc((100%-960px)/2+24px))] ${
+-            stuck ? '' : 'bg-transparent! backdrop-blur-none! [backdrop-filter:none]!'
++            // v24 (J545): the stuck bar is solid. At 80% with a blur, titles scrolling under it showed through the page's title.
++            stuck ? (v24 ? 'bg-background-default!' : '') : 'bg-transparent! backdrop-blur-none! [backdrop-filter:none]!'
+           }`}
+         >
+           <div className="flex items-center gap-8">
+diff --git a/src/v24/DiscoverSwitchV24.tsx b/src/v24/DiscoverSwitchV24.tsx
+index e7d69bd..2c224e7 100644
+--- a/src/v24/DiscoverSwitchV24.tsx
++++ b/src/v24/DiscoverSwitchV24.tsx
+@@ -1,14 +1,14 @@
+ import { DISCOVER_LAYOUTS, type DiscoverLayout } from './discoverLab'
+ 
+ /**
+- * The review switcher over Discover on design 24 (J539): the page as it is and six variants of it (J542). A tool for
++ * The review switcher over Discover on design 24 (J539): the page as it is and two designs of it (J545). A tool for
+  * choosing, on staging; it goes away when one layout is chosen.
+  */
+ export function DiscoverSwitchV24({ value, onChange }: { value: DiscoverLayout; onChange: (id: DiscoverLayout) => void }) {
+   const about = DISCOVER_LAYOUTS.find((l) => l.id === value)?.about
+   return (
+     <div data-v24-discover-switch="" className="mb-24 rounded-16 border border-dashed border-border-default p-12">
+-      <p className="text-style-caption text-text-secondary">Review · Discover variants</p>
++      <p className="text-style-caption text-text-secondary">Review · Discover designs</p>
+       <div role="group" aria-label="Discover layout" className="-mx-12 mt-8 flex gap-8 overflow-x-auto px-12">
+         {DISCOVER_LAYOUTS.map((l) => (
+           <button
+diff --git a/src/v24/DiscoverVariantsV24.tsx b/src/v24/DiscoverVariantsV24.tsx
+index 169b868..d91df02 100644
+--- a/src/v24/DiscoverVariantsV24.tsx
++++ b/src/v24/DiscoverVariantsV24.tsx
+@@ -1,328 +1,91 @@
+-import { ChevronRight } from 'lucide-react'
+ import { useState } from 'react'
+-import { Link } from 'react-router-dom'
+-import { JourneyCard } from '../components/journeys/JourneyCard'
+-import { CoverImage } from '../components/ui/CoverImage'
+-import { PhotoCircle } from '../components/ui/PhotoCircle'
+ import { STORIES } from '../lib/journeys'
+-import type { Category, SessionRecord } from '../lib/sessions'
+-import { DiscoverHeroVideoV13 } from '../v13/DiscoverHeroVideoV13'
+-import { CREATORS, LEAD, MOODS, OTHERS, PICKED, RAIL, SHADE, SHORT_MINUTES, creatorsFor, inMood, makes, meta, moodWord, type DiscoverVariant } from './discoverLab'
+-import { Actions, Byline, Creators, Face, Head, Line, Open, PlayDot, Portrait, Tile } from './discoverParts'
++import type { Category } from '../lib/sessions'
++import { FIRST_KIND, KINDS, PICK, ROWS, creatorsFor, rowSessions, type DiscoverVariant } from './discoverLab'
++import { Card, Creators, Lead, RAIL, Row, Section, StoryCard } from './discoverParts'
+ 
+ /**
+- * Discover on design 24, six variants for review (J542). Each is a different idea of what the page is for; all of
+- * them use the catalogue as it is and all of them have Trusted Creators.
++ * Discover on design 24, two designs for review (J545), built from a study of how well-made browse pages work.
++ * Both share every rule and every part; they differ in one decision:
++ *   1 · One pick     one session leads the page with a line on why; the catalogue follows in three sets, each
++ *                    drawn the way that fits its size: a row to swipe, a short list, a last row.
++ *   2 · One filter   five kinds to choose from; one lead picture and a list of full rows follow the choice.
++ * Trusted Creators is the second section in both. The page stays still: the loading shimmer of a cover does not
++ * loop here (`animate-none`), and nothing is a `section`, so the app's scroll reveal does not run.
+  */
+-const row = 'min-h-[44px]'
+-const RING = 'conic-gradient(from 200deg, var(--color-gold-300), var(--color-amber-500), var(--color-gold-300))'
+-
+-/** One session as a cover: it fills the first screen and carries its own two actions. */
+-function Cover({ session, label, className = 'aspect-[4/5] lg:aspect-[16/7]' }: { session: SessionRecord; label: string; className?: string }) {
+-  return (
+-    <article data-v24-cover="" className={`relative flex flex-col justify-end overflow-hidden rounded-32 p-20 text-text-inverse ${className}`}>
+-      <CoverImage photo={session.photo} gradient={session.gradient} width={960} height={1200} />
+-      <span className={SHADE} />
+-      <Open session={session} />
+-      <span className="text-style-label absolute left-20 top-20 rounded-full bg-white/20 px-12 py-6 backdrop-blur-sm">{label}</span>
+-      <p className="text-style-label relative uppercase tracking-widest text-gold-200">{meta(session)}</p>
+-      <p className="text-style-headline relative mt-4 text-balance">{session.title}</p>
+-      <p className="text-style-body-small relative mt-8 line-clamp-2 max-w-[520px] opacity-90">{session.summary}</p>
+-      <div className="relative mt-12"><Byline session={session} /></div>
+-      <div className="mt-16 lg:max-w-[420px]"><Actions session={session} onPhoto /></div>
+-    </article>
+-  )
+-}
+-
+-function Stories({ title = 'In their words' }: { title?: string }) {
++function Stories() {
+   return (
+-    <section className="mt-40">
+-      <Head title={title} sub="Stories from people who used a session for something of their own." to="/journeys" />
+-      <div className={`${RAIL} mt-16`}>
+-        {STORIES.map((s) => <JourneyCard key={s.slug} story={s} className="rounded-24" />)}
++    <Section title="In their own words" to="/journeys">
++      <div className="grid grid-cols-2 gap-12 lg:grid-cols-6 lg:gap-16">
++        {STORIES.map((s) => <StoryCard key={s.slug} story={s} />)}
+       </div>
+-    </section>
++    </Section>
+   )
+ }
+ 
+-/** 1 · Spotlight: a magazine cover, then people, then a picture grid. */
+-function Spotlight() {
+-  const [first, ...rest] = LEAD
++/** 1 · One pick: one session leads; its row leaves it out, so every session is on the page once. */
++function Editor() {
++  const [evening, morning, still] = ROWS
+   return (
+     <>
+-      <Cover session={first} label="Start here" />
+-      <Creators className="mt-40" sub="The people behind the sessions.">
+-        <div className={`${RAIL} mt-16`}>
+-          {CREATORS.map((p) => <Portrait key={p.slug} person={p} />)}
++      <Lead session={PICK} />
++      <Section title={evening.title}>
++        <div data-v24-rail={evening.id} className={`${RAIL} lg:grid-cols-6 lg:gap-x-16`}>
++          {rowSessions(evening.categories, PICK).map((s) => <Card key={s.slug} session={s} />)}
+         </div>
+-      </Creators>
+-      <section className="mt-40">
+-        <Head title="More to play" to="/see-all/community" />
+-        <div className="mt-16 grid grid-cols-2 gap-12 lg:grid-cols-4">
+-          {rest.slice(0, 8).map((s) => <Tile key={s.slug} session={s} className="aspect-[3/4]" />)}
+-        </div>
+-      </section>
+-      <Stories />
+-    </>
+-  )
+-}
+-
+-/** 2 · People: the page is the creators; each brings one session, ready to play. */
+-function People() {
+-  const lead = CREATORS.slice(0, 4)
+-  const more = CREATORS.slice(4)
+-  const shown = new Set(lead.flatMap((p) => p.sessions.map((s) => s.slug)))
+-  return (
+-    <>
+-      <Creators sub="Meet the people behind the sessions. Tap a face for everything they have made.">
+-        <ul className="mt-16 grid gap-12 lg:grid-cols-2">
+-          {lead.map((p) => {
+-            const s = p.sessions[0]
+-            return (
+-              <li key={p.slug} data-v24-person="" className="overflow-hidden rounded-32 border border-border-subtle bg-surface-default">
+-                <Link to={`/profile/${p.slug}`} data-v24-creator={p.slug} className={`${row} flex items-center gap-12 p-16`}>
+-                  <span className="flex shrink-0 rounded-full p-[3px]" style={{ background: RING }}>
+-                    <PhotoCircle photo={p.photo} size={56} gradient={RING} alt="" className="block border-2 border-surface-default" />
+-                  </span>
+-                  <span className="min-w-0 flex-1">
+-                    <span className="text-style-body-large block truncate font-semibold text-text-primary">{p.name}</span>
+-                    <span className="text-style-body-small block truncate text-text-secondary">{makes(p)}</span>
+-                  </span>
+-                  <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-gold-600" />
+-                </Link>
+-                <div className="relative flex aspect-[16/9] flex-col justify-end overflow-hidden p-16 text-text-inverse">
+-                  <CoverImage photo={s.photo} gradient={s.gradient} width={760} height={430} />
+-                  <span className={SHADE} />
+-                  <Open session={s} />
+-                  <div className="relative flex items-end gap-12">
+-                    <div className="min-w-0 flex-1">
+-                      <p className="text-style-label uppercase tracking-widest text-gold-200">{meta(s)}</p>
+-                      <p className="text-style-title mt-2 truncate font-semibold">{s.title}</p>
+-                    </div>
+-                    <PlayDot session={s} big />
+-                  </div>
+-                </div>
+-              </li>
+-            )
+-          })}
+-        </ul>
+-        <p className="text-style-body-small mt-24 font-semibold text-text-primary">More creators</p>
+-        <div className={`${RAIL} mt-12`}>
+-          {more.map((p) => <Face key={p.slug} person={p} note={moodWord(p.sessions[0].category)} />)}
++      </Section>
++      <Creators />
++      {/* Four sessions are a list, not a row to swipe: all four are read at once, with their lengths in a column. */}
++      <Section title={morning.title}>
++        <div data-v24-list={morning.id} className="lg:grid lg:grid-cols-2 lg:gap-x-32">
++          {rowSessions(morning.categories).map((s) => <Row key={s.slug} session={s} />)}
+         </div>
+-      </Creators>
++      </Section>
+       <Stories />
+-      <section className="mt-40">
+-        <Head title="Everything else" to="/see-all/community" />
+-        <div className="mt-8 divide-y divide-border-subtle lg:grid lg:grid-cols-2 lg:gap-x-24 lg:divide-y-0">
+-          {OTHERS.filter((s) => !shown.has(s.slug)).slice(0, 8).map((s) => <Line key={s.slug} session={s} />)}
++      <Section title={still.title}>
++        <div data-v24-rail={still.id} className={`${RAIL} lg:grid-cols-6 lg:gap-x-16`}>
++          {rowSessions(still.categories).map((s) => <Card key={s.slug} session={s} />)}
+         </div>
+-      </section>
+-    </>
+-  )
+-}
+-
+-/** 3 · Moods: five bubbles; the page under them is that mood. */
+-function Moods() {
+-  const [mood, setMood] = useState<Category>(MOODS[0])
+-  const [first, ...rest] = inMood(mood)
+-  const people = creatorsFor(mood)
+-  const makers = people.filter((p) => p.sessions.some((s) => s.category === mood)).length
+-  return (
+-    <>
+-      <p className="text-style-title-large font-semibold text-text-primary">What are you in the mood for?</p>
+-      <div role="group" aria-label="Mood" className="mt-16 grid grid-cols-5 gap-4 lg:max-w-[520px]">
+-        {MOODS.map((m) => {
+-          const pic = inMood(m)[0]
+-          const on = m === mood
+-          return (
+-            <button key={m} type="button" aria-pressed={on} data-v24-mood={m} onClick={() => setMood(m)} className={`${row} flex min-w-0 flex-col items-center gap-8`}>
+-              <span className="flex rounded-full p-[3px]" style={{ background: on ? RING : 'transparent' }}>
+-                <span className={`relative block size-56 overflow-hidden rounded-full border-2 border-surface-default ${on ? '' : 'opacity-75'}`}>
+-                  {pic && <CoverImage photo={pic.photo} gradient={pic.gradient} width={160} height={160} scrim={false} />}
+-                </span>
+-              </span>
+-              <span className={`text-style-body-small ${on ? 'font-semibold text-text-primary' : 'text-text-secondary'}`}>{m === 'Meditations' ? 'Meditate' : m}</span>
+-            </button>
+-          )
+-        })}
+-      </div>
+-      <div key={mood} className="u-fade">
+-        {first && <div className="mt-24"><Cover session={first} label={`For ${moodWord(mood)}`} className="aspect-[5/6] lg:aspect-[16/7]" /></div>}
+-        {rest.length > 0 && (
+-          <section className="mt-32">
+-            <Head title={`More ${moodWord(mood)}`} />
+-            <div className="mt-8 divide-y divide-border-subtle lg:grid lg:grid-cols-2 lg:gap-x-24 lg:divide-y-0">
+-              {rest.map((s) => <Line key={s.slug} session={s} thumb={72} />)}
+-            </div>
+-          </section>
+-        )}
+-        <Creators className="mt-40" sub={`First, those who make ${moodWord(mood)} sessions.`}>
+-          <div className={`${RAIL} mt-16`}>
+-            {people.map((p, i) => <Face key={p.slug} person={p} note={i < makers ? moodWord(mood) : moodWord(p.sessions[0].category)} />)}
+-          </div>
+-        </Creators>
+-      </div>
++      </Section>
+     </>
+   )
+ }
+ 
+-/** 4 · Deck: large cards to swipe one at a time; a creator comes with the session they made. */
+-function Deck() {
+-  const shorts = OTHERS.filter((s) => s.minutes <= SHORT_MINUTES + 2)
+-  const longs = OTHERS.filter((s) => s.minutes >= 24)
++/**
++ * 2 · One filter: five words in one line; the lead picture and the list are that kind and nothing else. The
++ * creators follow the choice too: those who make the chosen kind come first, the rest after.
++ */
++function Filter() {
++  const [kind, setKind] = useState<Category>(FIRST_KIND)
++  const now = KINDS.find((k) => k.category === kind) ?? KINDS[0]
++  const [lead, ...rest] = rowSessions([now.category])
+   return (
+     <>
+-      <p className="text-style-title-large font-semibold text-text-primary">Swipe to find one.</p>
+-      <div data-v24-deck="" className={`${RAIL} mt-16 snap-x snap-mandatory gap-12`}>
+-        {PICKED.slice(0, 6).map((s) => (
+-          <article key={s.slug} className="relative flex aspect-[3/4] w-[86%] shrink-0 snap-center flex-col justify-end overflow-hidden rounded-32 p-20 text-text-inverse lg:w-[340px]">
+-            <CoverImage photo={s.photo} gradient={s.gradient} width={720} height={960} />
+-            <span className={SHADE} />
+-            <Open session={s} />
+-            <span className="text-style-label absolute left-20 top-20 rounded-full bg-white/20 px-12 py-6 backdrop-blur-sm">{meta(s)}</span>
+-            <p className="text-style-headline relative text-balance">{s.title}</p>
+-            <p className="text-style-body-small relative mt-8 line-clamp-2 opacity-90">{s.summary}</p>
+-            <div className="relative mt-16 flex items-center justify-between gap-12">
+-              <Byline session={s} size={28} />
+-              <PlayDot session={s} big />
+-            </div>
+-          </article>
++      <div role="group" aria-label="Kind of session" data-v24-filter="" className="mb-16 flex justify-between border-b border-border-subtle lg:justify-start lg:gap-40">
++        {KINDS.map((k) => (
++          <button key={k.category} type="button" aria-pressed={k.category === kind} data-v24-kind={k.category} onClick={() => setKind(k.category)} className="-mb-px flex min-h-[44px] min-w-[44px] items-stretch text-left">
++            <span className={`text-style-body-small flex items-center border-b-2 ${k.category === kind ? 'border-interactive-primary text-text-primary' : 'border-transparent text-text-secondary'}`}>{k.label}</span>
++          </button>
+         ))}
+       </div>
+-      <Creators className="mt-40" sub="Each with a session they made.">
+-        <div className={`${RAIL} mt-16`}>
+-          {CREATORS.map((p) => {
+-            const s = p.sessions[0]
+-            return (
+-              <Link key={p.slug} to={`/profile/${p.slug}`} data-v24-creator={p.slug} className={`${row} w-[208px] shrink-0 overflow-hidden rounded-24 border border-border-subtle bg-surface-default`}>
+-                <span className="relative block aspect-[16/10]">
+-                  <CoverImage photo={s.photo} gradient={s.gradient} width={420} height={270} scrim={false} />
+-                </span>
+-                <span className="relative block px-12 pb-12 pt-32">
+-                  <span className="absolute -top-28 left-12 flex rounded-full p-[3px]" style={{ background: RING }}>
+-                    <PhotoCircle photo={p.photo} size={52} gradient={RING} alt="" className="block border-2 border-surface-default" />
+-                  </span>
+-                  <span className="text-style-body block truncate font-semibold text-text-primary">{p.name}</span>
+-                  <span className="text-style-body-small block truncate text-text-secondary">{s.title} · {s.minutes} min</span>
+-                </span>
+-              </Link>
+-            )
+-          })}
+-        </div>
+-      </Creators>
+-      <section className="mt-40">
+-        <Head title="When there is little time" sub="Twelve minutes or less." />
+-        <div className={`${RAIL} mt-16`}>
+-          {shorts.map((s) => <Tile key={s.slug} session={s} className="aspect-square w-[168px] shrink-0" />)}
+-        </div>
+-      </section>
+-      <section className="mt-32">
+-        <Head title="When there is time" sub="Twenty-four minutes and more." />
+-        <div className={`${RAIL} mt-16`}>
+-          {longs.map((s) => <Tile key={s.slug} session={s} className="aspect-square w-[168px] shrink-0" />)}
+-        </div>
+-      </section>
+-    </>
+-  )
+-}
+-
+-/** 5 · Mosaic: tiles in different sizes, to browse by eye. */
+-function Mosaic() {
+-  const [a, b, c, d, e, f, ...rest] = LEAD
+-  const story = STORIES[0]
+-  return (
+-    <div data-v24-mosaic="" className="grid grid-cols-2 gap-12 lg:grid-cols-4">
+-      <Tile session={a} large className="col-span-2 aspect-[362/340] lg:row-span-2 lg:aspect-auto" />
+-      <Tile session={b} className="aspect-square" />
+-      <Tile session={c} className="aspect-square" />
+-      <Creators tone="gold" className="col-span-2 overflow-hidden rounded-32 bg-gold-100 p-20 lg:col-span-4" sub="The people behind the sessions.">
+-        <div className="-mx-20 mt-16 flex gap-4 overflow-x-auto px-20">
+-          {CREATORS.map((p) => <Face key={p.slug} person={p} size={60} />)}
+-        </div>
+-      </Creators>
+-      <Tile session={d} className="row-span-2 min-h-[320px]" />
+-      <Tile session={e} className="aspect-square" />
+-      <Tile session={f} className="aspect-square" />
+-      {story && (
+-        <Link to={`/journeys/${story.slug}`} className={`${row} relative col-span-2 flex aspect-[362/200] flex-col justify-end overflow-hidden rounded-32 p-20 text-text-inverse`} style={{ background: story.gradient }}>
+-          <img src={story.photo} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+-          <span className={SHADE} />
+-          <span className="text-style-label relative uppercase tracking-widest text-gold-200">A story · {story.minutes} min read</span>
+-          <span className="text-style-title relative mt-4 font-semibold">{story.title}</span>
+-          <span className="text-style-body-small relative mt-2 opacity-90">{story.author}</span>
+-        </Link>
+-      )}
+-      {rest.slice(0, 6).map((s) => <Tile key={s.slug} session={s} className="aspect-square" />)}
+-      <Link to="/see-all/community" className="text-style-body col-span-2 flex min-h-[56px] items-center justify-center gap-4 rounded-full border border-border-default font-semibold text-text-primary lg:col-span-4">
+-        See all sessions <ChevronRight size={16} aria-hidden="true" />
+-      </Link>
+-    </div>
+-  )
+-}
+-
+-/** 6 · Quiet: little to look at, in order: the film, three sessions, the people, then the list. */
+-function Quiet() {
+-  return (
+-    <>
+-      <div className="lg:mx-auto lg:max-w-[640px]"><DiscoverHeroVideoV13 /></div>
+-      <section className="mt-40">
+-        <Head title="Three for today" />
+-        <ul className="mt-8 divide-y divide-border-subtle">
+-          {LEAD.slice(0, 3).map((s) => (
+-            <li key={s.slug} className="relative flex items-center gap-16 py-16">
+-              <span className="relative size-96 shrink-0 overflow-hidden rounded-24">
+-                <CoverImage photo={s.photo} gradient={s.gradient} width={200} height={200} scrim={false} />
+-              </span>
+-              <span className="min-w-0 flex-1">
+-                <span className="text-style-label block uppercase tracking-widest text-text-brand">{meta(s)}</span>
+-                <span className="text-style-body-large mt-2 block truncate font-semibold text-text-primary">{s.title}</span>
+-                <span className="text-style-body-small mt-2 line-clamp-2 text-text-secondary">{s.summary}</span>
+-              </span>
+-              <Open session={s} />
+-              <PlayDot session={s} />
+-            </li>
+-          ))}
+-        </ul>
+-      </section>
+-      <Creators tone="dark" className="mt-40 rounded-32 bg-espresso-900 p-20" sub="The people behind the sessions.">
+-        <div className="mt-20 grid grid-cols-4 justify-items-center gap-y-20 lg:grid-cols-8">
+-          {CREATORS.map((p) => <Face key={p.slug} person={p} size={56} inverse />)}
++      <Lead key={lead.slug} session={lead} wide />
++      <Section title={now.title}>
++        {/* The floating ask steps aside over the list too, so the first screen has one gold thing. */}
++        <div data-v24-list={now.category} data-v24-clear="" className="lg:grid lg:grid-cols-2 lg:gap-x-32">
++          {rest.map((s) => <Row key={s.slug} session={s} />)}
+         </div>
+-      </Creators>
+-      <section className="mt-40">
+-        <Head title="The whole catalogue" to="/see-all/community" />
+-        <div className="lg:grid lg:grid-cols-2 lg:gap-x-40">
+-          {MOODS.map((m) => (
+-            <div key={m} className="mt-24">
+-              <p className="text-style-label border-b border-text-primary pb-8 uppercase tracking-widest text-text-primary">{m}</p>
+-              <ul>
+-                {inMood(m).map((s) => (
+-                  <li key={s.slug} className="border-b border-border-subtle">
+-                    <Link to={`/session/${s.slug}`} className={`${row} flex items-center gap-12 py-8`}>
+-                      <span className="text-style-body min-w-0 flex-1 truncate text-text-primary">{s.title}</span>
+-                      <span className="text-style-body-small shrink-0 text-text-secondary">{s.author.split(' ')[0]} · {s.minutes} min</span>
+-                    </Link>
+-                  </li>
+-                ))}
+-              </ul>
+-            </div>
+-          ))}
+-        </div>
+-      </section>
++      </Section>
++      <Creators people={creatorsFor(now.category)} />
++      <Stories />
+     </>
+   )
+ }
+ 
+ export default function DiscoverVariantsV24({ variant }: { variant: DiscoverVariant }) {
+   return (
+-    <div data-v24-discover={variant}>
+-      {variant === 'spotlight' && <Spotlight />}
+-      {variant === 'people' && <People />}
+-      {variant === 'moods' && <Moods />}
+-      {variant === 'deck' && <Deck />}
+-      {variant === 'mosaic' && <Mosaic />}
+-      {variant === 'quiet' && <Quiet />}
++    <div data-v24-discover-variant={variant} className="[&_.u-shimmer]:animate-none!">
++      {variant === 'editor' && <Editor />}
++      {variant === 'filter' && <Filter />}
+     </div>
+   )
+ }
+diff --git a/src/v24/discoverLab.test.tsx b/src/v24/discoverLab.test.tsx
+index 1846174..f0040ff 100644
+--- a/src/v24/discoverLab.test.tsx
++++ b/src/v24/discoverLab.test.tsx
+@@ -2,56 +2,173 @@
+ import { readFileSync } from 'node:fs'
+ import { resolve } from 'node:path'
+ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+-import { cleanup, render, screen, within } from '@testing-library/react'
++import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+ import { afterEach, describe, expect, it } from 'vitest'
+ import { MemoryRouter } from 'react-router-dom'
+ import { FeatureFlagsProvider } from '../demo/FeatureFlags'
+ import { CURRENT_USER } from '../lib/people'
+ import DiscoverVariantsV24 from './DiscoverVariantsV24'
+-import { CREATORS, DISCOVER_LAYOUTS, LEAD, MOODS, OTHERS, asLayout, creatorsFor, inMood, makes, type DiscoverVariant } from './discoverLab'
++import { CREATORS, DISCOVER_LAYOUTS, FIRST_KIND, KINDS, OTHERS, PICK, ROWS, asLayout, creatorsFor, makes, meta, rowSessions, shortName, why, type DiscoverVariant } from './discoverLab'
+ 
+ const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
+ const VARIANTS = DISCOVER_LAYOUTS.map((l) => l.id).filter((id) => id !== 'now') as DiscoverVariant[]
+ const FILES = ['src/v24/DiscoverVariantsV24.tsx', 'src/v24/discoverParts.tsx', 'src/v24/discoverLab.ts']
++const show = (variant: DiscoverVariant) =>
++  render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><FeatureFlagsProvider><DiscoverVariantsV24 variant={variant} /></FeatureFlagsProvider></MemoryRouter></QueryClientProvider>)
++const words = (t: string) => t.trim().split(/\s+/).length
++const sessionLinks = () => [...document.querySelectorAll('a[href^="/session/"]')].map((a) => a.getAttribute('href'))
+ 
+ afterEach(cleanup)
+ 
+-describe('Discover on design 24: six variants (J542)', () => {
+-  it('offers the page as it is and six variants, and reads anything unknown as the page as it is', () => {
+-    expect(DISCOVER_LAYOUTS.map((l) => l.id)).toEqual(['now', 'spotlight', 'people', 'moods', 'deck', 'mosaic', 'quiet'])
++describe('Discover on design 24: two designs from the study of fundamentals (J545)', () => {
++  it('offers the page as it is and two designs, and reads anything unknown as the page as it is', () => {
++    expect(DISCOVER_LAYOUTS.map((l) => l.id)).toEqual(['now', 'editor', 'filter'])
+     for (const l of DISCOVER_LAYOUTS) expect(l.about.length, l.id).toBeGreaterThan(10)
+-    expect(asLayout('deck')).toBe('deck')
+-    expect(asLayout('gallery')).toBe('now')
++    expect(asLayout('filter')).toBe('filter')
++    expect(asLayout('spotlight')).toBe('now')
++    expect(asLayout('film')).toBe('now')
+   })
+-  it('shows other people’s sessions only, and has sessions behind every mood', () => {
++  it('shows other people’s sessions only, and its rows hold every one of them exactly once', () => {
+     expect(OTHERS.length).toBeGreaterThan(10)
+     expect(OTHERS.some((s) => s.author === CURRENT_USER)).toBe(false)
+-    expect(new Set(LEAD.map((s) => s.slug)).size).toBe(OTHERS.length)
+-    for (const m of MOODS) expect(inMood(m).length, m).toBeGreaterThan(0)
++    const inRows = ROWS.flatMap((r) => rowSessions(r.categories)).map((s) => s.slug)
++    expect(inRows.toSorted()).toEqual(OTHERS.map((s) => s.slug).toSorted())
++    expect(PICK.shelves).toContain('picked')
++    expect(rowSessions(ROWS[0].categories, PICK).some((s) => s.slug === PICK.slug)).toBe(false)
+   })
+-  it('describes a creator by the sessions the catalogue holds, and keeps every creator under every mood', () => {
+-    for (const p of CREATORS) expect(makes(p)).toMatch(/^Makes [a-z ]+ sessions$/)
+-    for (const m of MOODS) {
+-      const list = creatorsFor(m)
++  it('rule 5: no row is longer than eight cards or shorter than three, and the catalogue’s picks lead each row', () => {
++    for (const r of ROWS) {
++      const list = rowSessions(r.categories)
++      expect(list.length, r.title).toBeGreaterThanOrEqual(3)
++      expect(list.length, r.title).toBeLessThanOrEqual(8)
++      expect(list[0].shelves, r.title).toContain('picked')
++    }
++  })
++  it('rule 4: every header is three to five plain words, and none is a generic label', () => {
++    for (const t of [...ROWS.map((r) => r.title), ...KINDS.map((k) => k.title), 'In their own words']) {
++      expect(words(t), t).toBeGreaterThanOrEqual(3)
++      expect(words(t), t).toBeLessThanOrEqual(5)
++      expect(t, t).not.toMatch(/popular|trending|featured|recommended|picked for|for you/i)
++    }
++  })
++  it('rule 11: the one filter is the five categories as single words, opens on its first word and never empties', () => {
++    expect(KINDS).toHaveLength(5)
++    for (const k of KINDS) {
++      expect(words(k.label), k.label).toBe(1)
++      expect(rowSessions([k.category]).length, k.label).toBeGreaterThanOrEqual(3)
++    }
++    expect(FIRST_KIND).toBe(KINDS[0].category)
++  })
++  it('describes a creator by the sessions the catalogue holds, in one or two words', () => {
++    for (const p of CREATORS) expect(makes(p)).toMatch(/^[A-Z][a-z]+( and [A-Z][a-z]+)?$/)
++  })
++  it('names people by their given name, and tells two with the same one apart', () => {
++    const names = CREATORS.map((p) => p.name)
++    const short = names.map((n) => shortName(n, names))
++    expect(new Set(short).size).toBe(names.length)
++    expect(shortName('Amara Osei', names)).toBe('Amara')
++    expect(shortName('Daniel Brooks', names)).toBe('Daniel B.')
++    for (const s of OTHERS) expect(meta(s).length, s.title).toBeLessThanOrEqual(20)
++  })
++  it('says why the pick in its maker’s own first words, nothing added', () => {
++    expect(PICK.summary.startsWith(why(PICK).slice(0, -1))).toBe(true)
++    expect(why(PICK).split(' ').length).toBeGreaterThanOrEqual(3)
++    expect(why(PICK)).not.toMatch(/%|\d+k\b|proven|helps|reduce/i)
++  })
++  it('puts the creators who make a kind first under that kind, and keeps all of them', () => {
++    for (const k of KINDS) {
++      const list = creatorsFor(k.category)
+       expect(list).toHaveLength(CREATORS.length)
+-      expect(list[0].sessions.some((s) => s.category === m) || !CREATORS.some((p) => p.sessions.some((s) => s.category === m))).toBe(true)
++      expect(list[0].sessions.some((s) => s.category === k.category), k.label).toBe(true)
+     }
+   })
+   it('shows nothing invented: no counts, no sample role line, no claim from the one-line description', () => {
+     for (const f of FILES) expect(read(f), f).not.toMatch(/\.plays\b|\.recreated\b|categoryLabel|libraryCount|\.description\b|\.role\b|authorRole/)
+   })
+-  it.each(VARIANTS)('%s has a Trusted Creators section with every creator in it, and sessions to play', (variant) => {
+-    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><FeatureFlagsProvider><DiscoverVariantsV24 variant={variant} /></FeatureFlagsProvider></MemoryRouter></QueryClientProvider>)
++  it('rule 2: the parts use four text styles, no light weight and nothing under 12px', () => {
++    for (const f of ['src/v24/DiscoverVariantsV24.tsx', 'src/v24/discoverParts.tsx']) {
++      const used = new Set([...read(f).matchAll(/text-style-[a-z-]+/g)].map((m) => m[0]))
++      for (const u of used) expect(['text-style-title-large', 'text-style-body-large', 'text-style-body', 'text-style-body-small'], `${f}: ${u}`).toContain(u)
++      expect(read(f), f).not.toMatch(/font-light|font-medium|font-bold|text-center|uppercase/)
++    }
++  })
++  it('rule 6 and 12: the parts add no tint, glass, border or shadow to a card, and gold is on one class only', () => {
++    const parts = read('src/v24/discoverParts.tsx')
++    expect(parts).not.toMatch(/backdrop-blur|shadow-|gold-|amber-|text-text-brand/)
++    // One gold action in each form of the lead card; a page renders one form (tested per design below).
++    expect(parts.match(/v8-cta/g)).toHaveLength(2)
++    expect(read('src/v24/DiscoverVariantsV24.tsx')).not.toMatch(/v8-cta|gold-|amber-|backdrop-blur|shadow-|text-text-brand/)
++  })
++  it.each(VARIANTS)('%s: Trusted Creators holds every creator, and they are the only circles with a photo (rule 10)', (variant) => {
++    show(variant)
+     const section = screen.getByRole('region', { name: 'Trusted Creators' })
+     const links = within(section).getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/profile/'))
+     expect(new Set(links.map((a) => a.getAttribute('href'))).size).toBe(CREATORS.length)
+-    expect(screen.getAllByRole('link', { name: /^Play / }).length).toBeGreaterThan(2)
++    expect(within(section).queryByRole('button')).toBeNull()
++    const round = [...document.querySelectorAll('.rounded-full img')]
++    expect(round).toHaveLength(CREATORS.length)
++    for (const img of round) expect(section.contains(img)).toBe(true)
+     expect(document.body.textContent).not.toMatch(/published sessions|\d+(\.\d+)?k\b|%/)
+   })
++  it.each(VARIANTS)('%s: at most one gold action and one Recreate, and never inside a repeated card (rules 6 and 8)', (variant) => {
++    show(variant)
++    expect(document.querySelectorAll('.v8-cta').length).toBeLessThanOrEqual(1)
++    expect(screen.queryAllByRole('link', { name: 'Recreate' }).length).toBeLessThanOrEqual(1)
++    const cards = [...document.querySelectorAll('[data-v24-card], [data-v24-creator], [data-v24-story]')]
++    expect(cards.length).toBeGreaterThan(8)
++    for (const c of cards) {
++      expect(c.tagName, 'a card is one link').toBe('A')
++      expect(c.querySelector('a, button'), 'nothing else to press in a card').toBeNull()
++    }
++  })
++  it.each(VARIANTS)('%s: every header on the page is three to five words, Trusted Creators aside (rule 4)', (variant) => {
++    show(variant)
++    const heads = [...document.querySelectorAll('[data-v24-head]')].map((h) => h.textContent ?? '')
++    expect(heads).toContain('Trusted Creators')
++    expect(heads.length).toBeLessThanOrEqual(5)
++    for (const h of heads.filter((x) => x !== 'Trusted Creators')) {
++      expect(words(h), h).toBeGreaterThanOrEqual(3)
++      expect(words(h), h).toBeLessThanOrEqual(5)
++    }
++  })
++  it.each(VARIANTS)('%s: no session is on the page twice (the lead card’s own link aside)', (variant) => {
++    show(variant)
++    const cards = [...document.querySelectorAll('[data-v24-card]')].map((c) => c.getAttribute('data-v24-card'))
++    expect(new Set(cards).size).toBe(cards.length)
++    const lead = document.querySelector('[data-v24-lead]')?.getAttribute('data-v24-lead')
++    if (lead) expect(cards).not.toContain(lead)
++  })
++  it('one pick holds the whole catalogue, in a row, a list of four and a last row, with one line on why', () => {
++    show('editor')
++    expect(new Set(sessionLinks()).size).toBe(OTHERS.length)
++    expect(document.querySelectorAll('[data-v24-rail]')).toHaveLength(3)
++    expect(document.querySelectorAll('[data-v24-list] [data-v24-card]')).toHaveLength(rowSessions(ROWS[1].categories).length)
++    expect(document.querySelector('[data-v24-why]')?.textContent).toBe(why(PICK))
++  })
++  it('one filter: five options in one group, a tap changes the lead card and the list, and nothing empties', () => {
++    show('filter')
++    const group = screen.getByRole('group', { name: 'Kind of session' })
++    const options = within(group).getAllByRole('button')
++    expect(options.map((o) => o.textContent)).toEqual(KINDS.map((k) => k.label))
++    expect(options.filter((o) => o.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
++    expect(options[0].getAttribute('aria-pressed')).toBe('true')
++    for (const k of KINDS) {
++      fireEvent.click(within(group).getByRole('button', { name: k.label }))
++      expect(document.querySelector('[data-v24-lead]')?.getAttribute('data-v24-lead')).toBe(rowSessions([k.category])[0].slug)
++      expect(document.querySelectorAll('[data-v24-list] [data-v24-card]').length).toBe(rowSessions([k.category]).length - 1)
++      expect(screen.getByRole('heading', { name: k.title })).toBeTruthy()
++      expect(document.querySelectorAll('[data-v24-rail]')).toHaveLength(1)
++      const first = document.querySelector('[data-v24-creators] [data-v24-creator]')?.getAttribute('data-v24-creator')
++      expect(first).toBe(creatorsFor(k.category)[0].slug)
++      expect(screen.queryByRole('link', { name: 'Recreate' })).toBeNull()
++    }
++  })
+   it('is wired into the page in place of its sections, and the CSS looks are gone', () => {
+     const page = read('src/pages/ExplorePage.tsx')
+     expect(page).toContain("lazy(() => import('../v24/DiscoverVariantsV24'))")
+     expect(page).toContain("const variant = v24 && layout !== 'now' ? layout : null")
++    // The stuck title bar is solid on design 24, so nothing scrolling under it shows through.
++    expect(page).toContain("stuck ? (v24 ? 'bg-background-default!' : '')")
+     expect(page).not.toContain('data-v24-discover=')
+     expect(read('src/index.css')).not.toContain('discover24')
+   })
+diff --git a/src/v24/discoverLab.ts b/src/v24/discoverLab.ts
+index 9e79c77..fb86396 100644
+--- a/src/v24/discoverLab.ts
++++ b/src/v24/discoverLab.ts
+@@ -1,20 +1,20 @@
+ import { CURRENT_USER, trustedCreators, type Person } from '../lib/people'
+-import { CATEGORIES, PUBLISHED_SESSIONS, type Category, type SessionRecord } from '../lib/sessions'
++import { PUBLISHED_SESSIONS, type Category, type SessionRecord } from '../lib/sessions'
+ 
+ /**
+- * Discover on design 24: six ways to build the page, for review (J542). The product owner let the structure and the
+- * cards change; one thing is fixed: Trusted Creators is in every variant. Pure rules here; the screens are in
+- * `DiscoverVariantsV24.tsx`. `now` is the page as it is. Nothing invented is shown in any of them: no counts, and a
+- * creator is described by what their sessions in the catalogue are, never by the catalogue's sample role line.
++ * Discover on design 24: two designs built from a study of how well-made browse pages work (J545; the study's
++ * twelve rules are in the request's record). Both obey the same rules: one large element on the first screen,
++ * four text styles, one left edge, quiet headers in a person's words, every sideways row showing a cut-off card,
++ * gold on one action only, text on a photo only on the one editorial card, one tap a card, creators as the only
++ * circles, one filter at most, flat and still. They differ in one decision, named in `about`. A third, led by the film, was dropped: no true words could be
++ * written for the film's title and caption, and without them it was the first design with another picture.
++ * Pure rules here; the screens are in `DiscoverVariantsV24.tsx`. `now` is the page as it is. Nothing invented is
++ * shown: no counts, and a creator is described by what their sessions in the catalogue are.
+  */
+ export const DISCOVER_LAYOUTS = [
+   { id: 'now', label: 'Now', about: 'The page as it is.' },
+-  { id: 'spotlight', label: '1 · Spotlight', about: 'One session fills the first screen like a cover; creators as portraits; the rest as a picture grid.' },
+-  { id: 'people', label: '2 · People', about: 'Creators lead: each one with their face, what they make and their session ready to play.' },
+-  { id: 'moods', label: '3 · Moods', about: 'Pick a mood from five picture bubbles; the whole page becomes that mood, creators included.' },
+-  { id: 'deck', label: '4 · Deck', about: 'A deck of large cards to swipe one at a time; creators shown with the session they made.' },
+-  { id: 'mosaic', label: '5 · Mosaic', about: 'A mosaic of tiles in different sizes to browse by eye; creators as a gold tile in the middle.' },
+-  { id: 'quiet', label: '6 · Quiet', about: 'The film, three sessions for today, creators on one dark panel, then the whole catalogue as a list.' },
++  { id: 'editor', label: '1 · One pick', about: 'One session leads the page on a large card with a line on why; then a row, the creators, a short list, two stories and a last row.' },
++  { id: 'filter', label: '2 · One filter', about: 'Five kinds to choose from; one lead picture and a list of full rows follow the choice, and so does the order of the creators.' },
+ ] as const
+ 
+ export type DiscoverLayout = (typeof DISCOVER_LAYOUTS)[number]['id']
+@@ -26,37 +26,65 @@ export const asLayout = (id: string): DiscoverLayout => (DISCOVER_LAYOUTS.some((
+ /** Discover is other people's work: the signed-in person's own sessions are in Me, not here. */
+ export const OTHERS: SessionRecord[] = PUBLISHED_SESSIONS.filter((s) => s.author !== CURRENT_USER)
+ 
+-/** The catalogue's own shelf of picks, then everything else, so every variant leads with the same sessions. */
+-export const PICKED: SessionRecord[] = OTHERS.filter((s) => s.shelves.includes('picked'))
+-export const REST: SessionRecord[] = OTHERS.filter((s) => !s.shelves.includes('picked'))
+-export const LEAD: SessionRecord[] = [...PICKED, ...REST]
++const picked = (s: SessionRecord) => s.shelves.includes('picked')
++/** The catalogue's own picks first, in the catalogue's order: the strongest item leads every row. */
++const pickedFirst = (list: SessionRecord[]) => [...list.filter(picked), ...list.filter((s) => !picked(s))]
+ 
+-export const MOODS: Category[] = CATEGORIES.map((c) => c.name)
++/** The one session that leads the page: the first of the catalogue's picked shelf. */
++export const PICK: SessionRecord = pickedFirst(OTHERS)[0]
+ 
+-/** A category as a plain word in a sentence: "calm", "meditation". */
+-export const moodWord = (c: Category): string => (c === 'Meditations' ? 'meditation' : c.toLowerCase())
++/**
++ * The rows, each a promise in words a person would say, each a real rule over the catalogue's categories. Three
++ * rows hold all twenty sessions once; none is a row of leftovers.
++ */
++export const ROWS: { id: string; title: string; categories: Category[] }[] = [
++  { id: 'evening', title: 'For a slow evening', categories: ['Calm', 'Sleep'] },
++  { id: 'morning', title: 'To start the day', categories: ['Energy'] },
++  { id: 'still', title: 'Sit, listen, do nothing', categories: ['Meditations', 'Music'] },
++]
++
++/** A row's sessions, picks first. `without` leaves out the session that already leads the page. */
++export const rowSessions = (categories: Category[], without?: SessionRecord): SessionRecord[] =>
++  pickedFirst(OTHERS.filter((s) => categories.includes(s.category) && s.slug !== without?.slug))
++
++/** The one filter: the catalogue's five categories as plain words, with the header its list carries. */
++export const KINDS: { category: Category; label: string; title: string }[] = [
++  { category: 'Sleep', label: 'Sleep', title: 'When sleep won’t come' },
++  { category: 'Calm', label: 'Calm', title: 'For a slow evening' },
++  { category: 'Energy', label: 'Energy', title: 'To start the day' },
++  { category: 'Meditations', label: 'Meditate', title: 'Time to sit still' },
++  { category: 'Music', label: 'Music', title: 'Just sound, no words' },
++]
+ 
+-export const inMood = (c: Category): SessionRecord[] => OTHERS.filter((s) => s.category === c)
++/** The filter opens on its first word, as a row of choices does. */
++export const FIRST_KIND: Category = KINDS[0].category
+ 
+ export const CREATORS: Person[] = trustedCreators()
+ 
+-/** What a creator makes, counted from their sessions in the catalogue: "Makes sleep sessions". */
++const word = (c: Category): string => (c === 'Meditations' ? 'Meditation' : c)
++
++/** What a creator makes, from their sessions in the catalogue: "Sleep", "Meditation". Never the sample role line. */
+ export function makes(person: Person): string {
+-  const kinds = [...new Set(person.sessions.map((s) => moodWord(s.category)))]
+-  return `Makes ${kinds.slice(0, 2).join(' and ')} sessions`
++  return [...new Set(person.sessions.map((s) => word(s.category)))].slice(0, 2).join(' and ')
+ }
+ 
+-/** Creators who make this mood first, the others after: the section never empties. */
+-export function creatorsFor(c: Category): Person[] {
+-  const yes = CREATORS.filter((p) => p.sessions.some((s) => s.category === c))
+-  return [...yes, ...CREATORS.filter((p) => !yes.includes(p))]
++/** A person's given name, with the family name's first letter when two of the people shown share it. */
++export function shortName(name: string, among: string[]): string {
++  const [first, ...rest] = name.split(' ')
++  const twice = among.filter((n) => n.split(' ')[0] === first).length > 1
++  return twice && rest.length ? `${first} ${rest[rest.length - 1][0]}.` : first
+ }
+ 
+-/** Short is ten minutes or less. */
+-export const SHORT_MINUTES = 10
++const AUTHORS = OTHERS.map((s) => s.author)
++
++/** How long it is and who made it, short enough to sit on one line under a 150px cover. */
++export const meta = (s: SessionRecord) => `${s.minutes} min · ${shortName(s.author, AUTHORS)}`
+ 
+-/** A dark foot under white type on a photo, and a row that scrolls sideways out to the page's edges. */
+-export const SHADE = 'pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent'
+-export const RAIL = '-mx-20 flex gap-12 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24'
++/** Why this one, in its maker's own words: the first clause of the session's summary, nothing added. */
++export const why = (s: SessionRecord): string => `${s.summary.split(/[,.;:—–]/)[0].trim()}.`
+ 
+-export const meta = (s: SessionRecord) => `${s.minutes} min · ${s.category}`
++/** Creators who make this kind first, the others after, so the row follows the filter and never empties. */
++export function creatorsFor(c: Category): Person[] {
++  const yes = CREATORS.filter((p) => p.sessions.some((s) => s.category === c))
++  return [...yes, ...CREATORS.filter((p) => !yes.includes(p))]
++}
+diff --git a/src/v24/discoverParts.tsx b/src/v24/discoverParts.tsx
+index ad8d97d..5baf365 100644
+--- a/src/v24/discoverParts.tsx
++++ b/src/v24/discoverParts.tsx
+@@ -1,147 +1,159 @@
+-import { ChevronRight, Play, Repeat2 } from 'lucide-react'
++import { Play } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import { Link } from 'react-router-dom'
+ import { useRecreateTarget } from '../chat/recreate'
+ import { CoverImage } from '../components/ui/CoverImage'
+ import { PhotoCircle } from '../components/ui/PhotoCircle'
++import type { Story } from '../lib/journeys'
+ import type { Person } from '../lib/people'
+ import type { SessionRecord } from '../lib/sessions'
+-import { SHADE, makes, meta } from './discoverLab'
++import { CREATORS, makes, meta, shortName, why } from './discoverLab'
+ 
+ /**
+- * The parts the six Discover variants share (J542), drawn with design 8's tokens and text styles. Every card says
+- * what the session is (its summary, never an invented claim), who made it and how long it is; nothing is counted.
++ * The parts of Discover's two designs (J545). Four text styles and no more: the lead card's title (24 semibold),
++ * a section header (18 semibold), a card's title (16 semibold) and everything else (14 regular). Two kinds of card
++ * (a square cover with two lines under it, and a full row) and the one lead card. Every picture on the page has the
++ * same corner; nothing has a shadow, a border or a tint.
+  */
+-const RING = 'conic-gradient(from 200deg, var(--color-gold-300), var(--color-amber-500), var(--color-gold-300))'
++const HEADER = 'text-style-body-large font-semibold! text-text-primary'
++const TITLE = 'text-style-body font-semibold! text-text-primary'
++const META = 'text-style-body-small text-text-secondary'
++const FLOOR = 'linear-gradient(160deg, var(--color-espresso-200), var(--color-espresso-300))'
++/** A dark foot that is only as tall as the words on it, so the rest of the photo keeps its own light. */
++const FOOT = 'relative -mx-20 -mb-20 bg-gradient-to-t from-black/80 via-black/55 via-70% to-transparent px-20 pb-20 pt-64 lg:-mx-32 lg:-mb-32 lg:px-32 lg:pb-32'
++const NAMES = CREATORS.map((p) => p.name)
+ 
+-export function Head({ title, sub, to, id }: { title: string; sub?: string; to?: string; id?: string }) {
++/** A row that scrolls sideways out to the page's edges on a phone, and is a grid on a wide screen. */
++export const RAIL = '-mx-20 flex overflow-x-auto px-20 pb-4 lg:mx-0 lg:grid lg:gap-y-24 lg:overflow-visible lg:px-0 lg:pb-0'
++
++/**
++ * A section: plain words over its content, more space above the words than under them. A plain block, not a
++ * `section`: the app's scroll reveal animates every `section`, `article` and `li`, and this page stays still.
++ */
++export function Section({ title, to, id, children, ...rest }: { title: string; to?: string; id?: string; children: ReactNode; 'data-v24-creators'?: string }) {
+   return (
+-    <div className="flex items-end justify-between gap-16">
+-      <div className="min-w-0">
+-        <h2 id={id} className="text-style-title font-semibold text-text-primary">{title}</h2>
+-        {sub && <p className="text-style-body-small mt-2 text-text-secondary">{sub}</p>}
++    <div {...rest} role={id ? 'region' : undefined} aria-labelledby={id} className="mt-40">
++      <div className="flex items-center justify-between gap-16">
++        <h2 id={id} data-v24-head="" className={HEADER}>{title}</h2>
++        {to && <Link to={to} className={`${META} -my-12 flex min-h-[44px] shrink-0 items-center`}>See all</Link>}
+       </div>
+-      {to && (
+-        <Link to={to} className="text-style-label -my-12 flex min-h-[44px] shrink-0 items-center gap-2 text-text-brand">
+-          See all <ChevronRight size={14} aria-hidden="true" />
+-        </Link>
+-      )}
++      <div className="mt-12">{children}</div>
+     </div>
+   )
+ }
+ 
+-/** The gold round Play. `big` is the one main action of a card. */
+-export function PlayDot({ session, big, className = '' }: { session: SessionRecord; big?: boolean; className?: string }) {
+-  return (
+-    <Link
+-      to={`/play/${session.slug}`}
+-      state={{ origin: 'community' }}
+-      aria-label={`Play ${session.title}`}
+-      className={`v8-cta relative z-20 flex ${big ? 'size-64' : 'size-44'} shrink-0 items-center justify-center rounded-full bg-button-primary-background text-button-primary-text shadow-lg ${className}`}
+-    >
+-      <Play size={big ? 22 : 16} fill="currentColor" strokeWidth={0} className="translate-x-[1px]" aria-hidden="true" />
+-    </Link>
+-  )
+-}
+-
+-/** Play with its word, and Recreate beside it: the two things a person does with someone else's session. */
+-export function Actions({ session, onPhoto }: { session: SessionRecord; onPhoto?: boolean }) {
++/**
++ * The lead card: the one large thing on the first screen, the one place text sits on a photo, and the one gold
++ * action. The whole card opens the session. Tall, it says why this session in its maker's own first words and
++ * carries Play with Recreate as a quiet line of text. Wide (the filter's), it is a picture with a title, one line
++ * and a round Play, so the list under it is on the first screen. The floating ask steps aside over it
++ * (`data-v24-clear`).
++ */
++export function Lead({ session, wide }: { session: SessionRecord; wide?: boolean }) {
+   const recreate = useRecreateTarget(session)
++  const open = <Link to={`/session/${session.slug}`} aria-label={`Open ${session.title}`} className="absolute inset-0 z-10 min-h-[44px]" />
++  const picture = <CoverImage photo={session.photo} gradient={session.gradient} width={960} height={1080} scrim={false} />
++  if (wide) {
++    return (
++      <div data-v24-lead={session.slug} data-v24-clear="" className="relative flex aspect-[3/2] flex-col justify-end overflow-hidden rounded-16 p-20 text-text-inverse lg:aspect-[16/6] lg:p-32">
++        {picture}
++        {open}
++        <div className={`${FOOT} flex items-end justify-between gap-16`}>
++          <div className="min-w-0">
++            <h2 className="text-style-title-large truncate">{session.title}</h2>
++            <p className="text-style-body-small mt-4 truncate">{session.minutes} min · {session.author}</p>
++          </div>
++          <Link to={`/play/${session.slug}`} state={{ origin: 'community' }} aria-label={`Play ${session.title}`} className="v8-cta relative z-20 flex size-48 shrink-0 items-center justify-center rounded-full bg-button-primary-background text-button-primary-text">
++            <Play size={18} fill="currentColor" strokeWidth={0} className="translate-x-[1px]" aria-hidden="true" />
++          </Link>
++        </div>
++      </div>
++    )
++  }
+   return (
+-    <div className="relative z-20 flex gap-8">
+-      <Link to={`/play/${session.slug}`} state={{ origin: 'community' }} className="v8-cta text-style-body flex min-h-[52px] flex-1 items-center justify-center gap-8 rounded-full bg-button-primary-background px-20 font-semibold text-button-primary-text">
+-        <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> Play
+-      </Link>
+-      <Link
+-        to={recreate.to}
+-        state={recreate.state}
+-        className={`text-style-body flex min-h-[52px] items-center justify-center gap-8 rounded-full border px-20 ${onPhoto ? 'border-white/50 bg-white/15 text-text-inverse backdrop-blur-sm' : 'border-border-default bg-surface-default text-text-primary'}`}
+-      >
+-        <Repeat2 size={16} aria-hidden="true" /> Recreate
+-      </Link>
++    <div data-v24-lead={session.slug} data-v24-clear="" className="relative flex aspect-[9/10] flex-col justify-end overflow-hidden rounded-16 p-20 text-text-inverse lg:aspect-[16/7] lg:p-32">
++      {picture}
++      {open}
++      <div className={FOOT}>
++        <h2 className="text-style-title-large">{session.title}</h2>
++        <p data-v24-why="" className="text-style-body-small mt-4">{why(session)}</p>
++        <p className="text-style-body-small mt-2">{session.minutes} min · {session.category} · {session.author}</p>
++        <div className="relative z-20 mt-16 flex items-center gap-20">
++          <Link to={`/play/${session.slug}`} state={{ origin: 'community' }} className="v8-cta text-style-body flex min-h-[48px] items-center gap-8 rounded-full bg-button-primary-background px-24 font-semibold! text-button-primary-text">
++            <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> Play
++          </Link>
++          <Link to={recreate.to} state={recreate.state} className="text-style-body-small flex min-h-[44px] items-center underline underline-offset-4">
++            Recreate
++          </Link>
++        </div>
++      </div>
+     </div>
+   )
+ }
+ 
+-export function Byline({ session, size = 24 }: { session: SessionRecord; size?: number }) {
++/** A session as a square cover with one line of title and one line under it. One tap opens it. */
++export function Card({ session, className = 'mr-12 w-[150px] shrink-0 lg:mr-0 lg:w-auto' }: { session: SessionRecord; className?: string }) {
+   return (
+-    <span className="text-style-body-small flex min-w-0 items-center gap-8">
+-      <PhotoCircle photo={session.authorPhoto} size={size} gradient={RING} alt="" />
+-      <span className="truncate">{session.author}</span>
+-    </span>
+-  )
+-}
+-
+-/** The whole card opens the session; anything to tap sits above it. */
+-export function Open({ session }: { session: SessionRecord }) {
+-  return <Link to={`/session/${session.slug}`} aria-label={`Open ${session.title}`} className="absolute inset-0 z-10 min-h-[44px]" />
+-}
+-
+-/** A photo tile with the title on it and Play in the corner. The shape comes from the caller. */
+-export function Tile({ session, className = '', large }: { session: SessionRecord; className?: string; large?: boolean }) {
+-  return (
+-    <article data-v24-tile="" className={`relative flex flex-col justify-end overflow-hidden rounded-24 p-12 text-text-inverse ${className}`}>
+-      <CoverImage photo={session.photo} gradient={session.gradient} width={large ? 760 : 420} height={large ? 640 : 520} />
+-      <span className={SHADE} />
+-      <Open session={session} />
+-      <span className="text-style-label absolute left-12 top-12 rounded-full bg-black/35 px-10 py-4 backdrop-blur-sm">{session.minutes} min</span>
+-      <span className="absolute right-12 top-12 z-20"><PlayDot session={session} /></span>
+-      <p className={`relative ${large ? 'text-style-title-large' : 'text-style-body'} line-clamp-2 font-semibold`}>{session.title}</p>
+-      {large && <p className="text-style-body-small relative mt-4 line-clamp-2 opacity-90">{session.summary}</p>}
+-      <p className="text-style-label-regular relative mt-4 truncate opacity-90">{session.author}</p>
+-    </article>
++    <Link to={`/session/${session.slug}`} data-v24-card={session.slug} className={`block min-h-[44px] min-w-0 ${className}`}>
++      <span className="relative block aspect-square overflow-hidden rounded-16">
++        <CoverImage photo={session.photo} gradient={session.gradient} width={360} height={360} scrim={false} />
++      </span>
++      <h3 className={`${TITLE} mt-8 truncate`}>{session.title}</h3>
++      <p className={`${META} mt-2 truncate`}>{meta(session)}</p>
++    </Link>
+   )
+ }
+ 
+-/** A session as one line: picture, title, who and how long, Play. */
+-export function Line({ session, thumb = 64 }: { session: SessionRecord; thumb?: number }) {
++/** A session as a full row: its cover, its title, who made it, and how long it is at the right. One link. */
++export function Row({ session }: { session: SessionRecord }) {
+   return (
+-    <div data-v24-line-row="" className="relative flex items-center gap-12 py-8">
+-      <span className="relative shrink-0 overflow-hidden rounded-16" style={{ width: thumb, height: thumb }}>
+-        <CoverImage photo={session.photo} gradient={session.gradient} width={thumb * 2} height={thumb * 2} scrim={false} />
++    <Link to={`/session/${session.slug}`} data-v24-card={session.slug} className="flex min-h-[88px] items-center gap-16 py-8">
++      <span className="relative block size-72 shrink-0 overflow-hidden rounded-16">
++        <CoverImage photo={session.photo} gradient={session.gradient} width={200} height={200} scrim={false} />
+       </span>
+       <span className="min-w-0 flex-1">
+-        <span className="text-style-body block truncate font-semibold text-text-primary">{session.title}</span>
+-        <span className="text-style-body-small block truncate text-text-secondary">{session.author} · {meta(session)}</span>
++        <h3 className={`${TITLE} truncate`}>{session.title}</h3>
++        <p className={`${META} mt-2 truncate`}>{session.author}</p>
+       </span>
+-      <Open session={session} />
+-      <PlayDot session={session} />
+-    </div>
++      <span className={`${META} shrink-0 tabular-nums`}>{session.minutes} min</span>
++    </Link>
+   )
+ }
+ 
+-/** A creator as a face with a gold ring and a name: the small form, for rails and grids. */
+-export function Face({ person, size = 72, inverse, note }: { person: Person; size?: number; inverse?: boolean; note?: string }) {
++/** A story as the same card as a session: its picture, its own first words, who told it. */
++export function StoryCard({ story }: { story: Story }) {
+   return (
+-    <Link to={`/profile/${person.slug}`} data-v24-creator={person.slug} className="flex min-h-[44px] shrink-0 flex-col items-center gap-6 text-center" style={{ width: size + 24 }}>
+-      <span className="flex rounded-full p-[3px]" style={{ background: RING }}>
+-        <PhotoCircle photo={person.photo} size={size} gradient={RING} alt="" className={`block border-2 ${inverse ? 'border-espresso-900' : 'border-surface-default'}`} />
++    <Link to={`/journeys/${story.slug}`} data-v24-story={story.slug} className="block min-h-[44px] min-w-0">
++      <span className="relative block aspect-square overflow-hidden rounded-16" style={{ background: FLOOR }}>
++        <img src={story.photo} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+       </span>
+-      <span className={`text-style-body-small block w-full truncate font-semibold ${inverse ? 'text-text-inverse' : 'text-text-primary'}`}>{person.name.split(' ')[0]}</span>
+-      {note && <span className={`text-style-label-regular -mt-4 block w-full truncate ${inverse ? 'text-gold-100' : 'text-text-secondary'}`}>{note}</span>}
++      <h3 className={`${TITLE} mt-8 line-clamp-3 min-h-[72px]`}>{story.title}</h3>
++      <p className={`${META} mt-2 truncate`}>{story.author.split(' ')[0]} · {story.minutes} min read</p>
+     </Link>
+   )
+ }
+ 
+-/** A creator as a portrait card: the face fills it, the name and what they make sit on it. */
+-export function Portrait({ person, className = 'h-[208px] w-[156px]' }: { person: Person; className?: string }) {
++/**
++ * A creator: a face, a given name and what they make, each on one line in a column of one width. The only
++ * circles on the page. The photo is held to its top, where a portrait's face is.
++ */
++function Face({ person }: { person: Person }) {
+   return (
+-    <Link to={`/profile/${person.slug}`} data-v24-creator={person.slug} className={`relative flex min-h-[44px] shrink-0 flex-col justify-end overflow-hidden rounded-24 p-12 text-text-inverse ${className}`}>
+-      <CoverImage photo={person.photo} gradient={RING} width={320} height={420} scrim={false} />
+-      <span className={SHADE} />
+-      <span className="text-style-body relative font-semibold">{person.name}</span>
+-      <span className="text-style-label-regular relative opacity-90">{makes(person)}</span>
++    <Link to={`/profile/${person.slug}`} aria-label={`${person.name}, ${makes(person)}`} data-v24-creator={person.slug} className="mr-20 block min-h-[44px] w-[96px] shrink-0 lg:mr-0 lg:w-auto [&_img]:object-top">
++      <PhotoCircle photo={person.photo} size={96} gradient={FLOOR} alt="" className="block" />
++      <h3 className={`${TITLE} mt-8 truncate`}>{shortName(person.name, NAMES)}</h3>
++      <p className={`${META} mt-2 truncate`}>{makes(person)}</p>
+     </Link>
+   )
+ }
+ 
+-/** The landmark every variant has: a section named Trusted Creators. */
+-export function Creators({ children, sub, className = '', tone }: { children: ReactNode; sub?: string; className?: string; tone?: 'dark' | 'gold' }) {
++/** The landmark both designs have: Trusted Creators, all of them in one row with the next face cut off. */
++export function Creators({ people = CREATORS }: { people?: Person[] }) {
+   return (
+-    <section data-v24-creators="" aria-labelledby="v24-creators" className={className}>
+-      <h2 id="v24-creators" className={`text-style-title font-semibold ${tone === 'dark' ? 'text-text-inverse' : 'text-text-primary'}`}>Trusted Creators</h2>
+-      {sub && <p className={`text-style-body-small mt-2 ${tone === 'dark' ? 'text-gold-100' : tone === 'gold' ? 'text-text-primary' : 'text-text-secondary'}`}>{sub}</p>}
+-      {children}
+-    </section>
++    <Section title="Trusted Creators" id="v24-creators" data-v24-creators="">
++      <div data-v24-rail="creators" className={`${RAIL} lg:grid-cols-8 lg:gap-x-24`}>
++        {people.map((p) => <Face key={p.slug} person={p} />)}
++      </div>
++    </Section>
+   )
+ }
