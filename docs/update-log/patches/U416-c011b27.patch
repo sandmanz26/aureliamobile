@@ -1,0 +1,104 @@
+commit c011b27e87290dead217512112473a7eadc5eddd
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 31 00:03:12 2026 +0000
+
+    Design v24: the Progress looks are chosen on Progress itself (U416)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index db87b3a..31c843d 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -917,7 +917,7 @@ button.v17-light:active .v17-light-core {
+ :root[data-ui-version='24'][data-v24-progress='glow']:not([data-admin]) #root [data-v23-progress] [data-v24-area] { display: inline; }
+ 
+ /* 1 · Sunrise: the top in a gold sky from edge to edge, then white cards. */
+-:root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v24-you] { margin: -24px -20px 0; padding: 28px 24px 28px; border-radius: 0 0 40px 40px; background: linear-gradient(180deg, var(--color-gold-200) 0%, var(--color-gold-100) 60%, var(--color-gold-50) 100%); }
++:root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v24-you] { margin: 0 -20px 0; padding: 28px 24px 28px; border-radius: 0 0 40px 40px; background: linear-gradient(180deg, var(--color-gold-200) 0%, var(--color-gold-100) 60%, var(--color-gold-50) 100%); }
+ :root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v23-sentence] { font-weight: 600 !important; }
+ :root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v24-you] h2 { color: var(--color-gold-800); }
+ :root[data-ui-version='24'][data-v24-progress='sunrise']:not([data-admin]) #root [data-v23-progress] [data-v24-next] { border-radius: 32px; box-shadow: 0 22px 44px -22px rgb(0 0 0 / 0.5); }
+@@ -928,7 +928,7 @@ button.v17-light:active .v17-light-core {
+ :root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v23-rows] { padding-block: 4px; }
+ 
+ /* 2 · Night: the top on espresso from edge to edge; the next chapter sits half over it on a light card. */
+-:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-you] { margin: -24px -20px 0; padding: 28px 24px 64px; border-radius: 0 0 40px 40px; background: var(--color-espresso-900); }
++:root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-you] { margin: 0 -20px 0; padding: 28px 24px 64px; border-radius: 0 0 40px 40px; background: var(--color-espresso-900); }
+ :root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-you] [data-v23-sentence] { color: var(--color-text-inverse); font-weight: 600 !important; }
+ :root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-you] :is(h2, figcaption) { color: var(--color-gold-100); }
+ :root[data-ui-version='24'][data-v24-progress='night']:not([data-admin]) #root [data-v23-progress] [data-v24-next] { position: relative; margin-top: -44px; border-radius: 28px; background: var(--color-surface-default); color: var(--color-text-primary); box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.45); }
+diff --git a/src/v23/ProgressHomeV23.tsx b/src/v23/ProgressHomeV23.tsx
+index 5028f65..a4b3d94 100644
+--- a/src/v23/ProgressHomeV23.tsx
++++ b/src/v23/ProgressHomeV23.tsx
+@@ -15,6 +15,7 @@ import { OverviewV24 } from '../v24/OverviewV24'
+ import { planStartV24 } from '../v24/chapter'
+ import { allPlans, openPlan, plansWithChats } from '../v24/plans'
+ import { useV24 } from '../v24/useV24'
++import { LookSwitchV24 } from '../v24/LookSwitchV24'
+ import { NextChapterV24 } from '../v24/NextChapterV24'
+ import { HelpRowV24, NightV24, WeekV24 } from '../v24/CareV24'
+ import { progressV23, rowsV23, type ProgressV23, type RowV23 } from './progress'
+@@ -45,6 +46,7 @@ export default function ProgressHomeV23({ onOpen }: { onOpen: (view: RowV23['vie
+   const photo = unsplash(COVER_PHOTOS[findSession(journey?.slug)?.photo ?? 'sleep'] ?? '', 160, 160)
+   return (
+     <div data-v23-progress={p.first ? 'new' : 'plan'} className="mx-auto mt-24 w-full max-w-[560px]">
++      {v24 && <LookSwitchV24 control="progress" />}
+       {all && <OverviewV24 plans={plans} chats={chats} onOpen={(plan) => { setJourney(openPlan(plan)); setOne(true); window.scrollTo(0, 0) }} />}
+       {v24 && plans.length > 1 && one && (
+         <button type="button" data-v24-all-plans="" onClick={() => { setOne(false); window.scrollTo(0, 0) }} className="text-style-body-small u-press -ml-8 mb-8 flex min-h-[44px] items-center gap-4 px-8 text-text-secondary">
+diff --git a/src/v24/LookSwitchV24.tsx b/src/v24/LookSwitchV24.tsx
+new file mode 100644
+index 0000000..11fd7e4
+--- /dev/null
++++ b/src/v24/LookSwitchV24.tsx
+@@ -0,0 +1,33 @@
++import { LOOK_CONTROLS, setLook, useLook, type LookKey } from './look'
++
++/**
++ * One control of the review panel, shown on the page it changes (J542): the looks of a page are chosen where the
++ * page is, not only behind the Look button in the top bar. The same choice as the panel's.
++ */
++export function LookSwitchV24({ control }: { control: LookKey }) {
++  const now = useLook()
++  const c = LOOK_CONTROLS.find((x) => x.key === control)
++  if (!c) return null
++  return (
++    <div data-v24-look-switch={control} className="mb-24 rounded-16 border border-dashed border-border-default p-12">
++      <p className="text-style-caption text-text-secondary">Review · {c.label} looks</p>
++      <div role="group" aria-label={`${c.label} look`} className="-mx-12 mt-8 flex gap-8 overflow-x-auto px-12">
++        {c.options.map((o) => (
++          <button
++            key={o.id}
++            type="button"
++            aria-pressed={now[control] === o.id}
++            data-v24-look-option={`${control}:${o.id}`}
++            onClick={() => setLook({ [control]: o.id })}
++            className={`text-style-label min-h-[44px] shrink-0 whitespace-nowrap rounded-full border px-16 ${
++              now[control] === o.id ? 'border-interactive-primary bg-interactive-primary text-text-inverse' : 'border-border-default text-text-primary'
++            }`}
++          >
++            {o.label}
++          </button>
++        ))}
++      </div>
++      <p className="text-style-body-small mt-8 text-text-secondary">{c.options.find((o) => o.id === now[control])?.about}</p>
++    </div>
++  )
++}
+diff --git a/src/v24/look.test.ts b/src/v24/look.test.ts
+index f87648b..775802a 100644
+--- a/src/v24/look.test.ts
++++ b/src/v24/look.test.ts
+@@ -36,6 +36,9 @@ describe('the review panel of design 24 (J539)', () => {
+     expect(rules.length).toBeGreaterThan(30)
+     for (const rule of rules) expect(rule, rule.slice(0, 80)).not.toMatch(/display:\s*none|visibility:\s*hidden/)
+   })
++  it('shows the Progress looks on Progress itself, not only behind the Look button (J542)', () => {
++    expect(read('src/v23/ProgressHomeV23.tsx')).toContain('{v24 && <LookSwitchV24 control="progress" />}')
++  })
+   it('is opened from the bar that is on every page, and only on design 24', () => {
+     const bar = read('src/versions/StagingBar.tsx')
+     expect(bar).toContain('data-v24-look-open')

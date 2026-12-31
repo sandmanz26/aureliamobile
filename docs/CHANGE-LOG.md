@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-31 — Design v24: the Progress looks are chosen on Progress itself (U416, J542)
+
+- `web_app` and `admin_cms`: design 24 (staging). `web_prod` and `mobile_app`: not touched.
+
 ### 2026-12-31 — Design v24: four new looks for Discover (U415, J541)
 
 - `web_app` and `admin_cms`: design 24 (staging). `web_prod` and `mobile_app`: not touched.
