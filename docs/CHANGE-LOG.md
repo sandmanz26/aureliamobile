@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-31 — Design v24: Progress and Chats at scale; the Daily check-in no longer opens by itself (U422, J548)
+
+- `web_app` and `admin_cms`: design 24 (staging). `web_prod` and `mobile_app`: not touched.
+
 ### 2026-12-31 — Design v24: Progress and the presets after an independent critique (U421, J547)
 
 - `web_app` and `admin_cms`: design 24 (staging), phones. `web_prod` and `mobile_app`: not touched.

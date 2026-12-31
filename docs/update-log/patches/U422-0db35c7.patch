@@ -1,0 +1,1122 @@
+commit 0db35c75ca21eed20a2d2e6b2c27b725bafdfbae
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 31 05:16:21 2026 +0000
+
+    Design v24: Progress and Chats built for many chats and plans; no check-in sheet by itself (U422)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/components/daily/DailyCheckInGate.test.tsx b/src/components/daily/DailyCheckInGate.test.tsx
+index 3965fbf..1c56a8f 100644
+--- a/src/components/daily/DailyCheckInGate.test.tsx
++++ b/src/components/daily/DailyCheckInGate.test.tsx
+@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
+ import { AuthProvider, useAuth } from '../../auth/AuthContext'
+ import { checkInDue, markMessageSent, markPrompted } from '../../lib/chatActivity'
+ import { dayKey } from '../../lib/dailyCheckIn'
++import { asksYesterday, dayBefore, playedDayBefore } from '../../v24/daily'
+ import { DailyCheckInGate } from './DailyCheckInGate'
++import { DailyCheckInSheet } from './DailyCheckInSheet'
+ 
+ function SignIn() {
+   const { signIn } = useAuth()
+@@ -56,3 +58,67 @@ describe('DailyCheckInGate (U245)', () => {
+     expect(checkInDue(dayKey(new Date()))).toBe(false)
+   })
+ })
++
++describe('design 24: the daily check-in and the chat (J548)', () => {
++  beforeEach(() => localStorage.clear())
++  const NOON = (y: number, m: number, d: number) => new Date(y, m, d, 12).getTime()
++
++  it('does not open by itself after the first message, or after any', () => {
++    localStorage.setItem('aurelia.ui.version', '24')
++    app()
++    fireEvent.click(screen.getByText('sign in'))
++    act(() => markMessageSent())
++    expect(sheet()).toBeNull()
++    expect(screen.queryByRole('dialog')).toBeNull()
++    act(() => markMessageSent())
++    expect(screen.queryByRole('dialog')).toBeNull()
++    // It was not counted as shown either.
++    expect(checkInDue(dayKey(new Date()))).toBe(true)
++  })
++
++  it.each([8, 15, 23])('design %i keeps its rule: it opens after the first message of the day', (version) => {
++    localStorage.setItem('aurelia.ui.version', String(version))
++    app()
++    fireEvent.click(screen.getByText('sign in'))
++    expect(screen.queryByRole('dialog')).toBeNull()
++    act(() => markMessageSent())
++    expect(screen.queryByRole('dialog')).not.toBeNull()
++  })
++
++  it('knows whether a chapter was played the day before', () => {
++    expect(dayBefore('2026-12-31')).toBe('2026-12-30')
++    expect(dayBefore('2027-01-01')).toBe('2026-12-31')
++    expect(playedDayBefore('2026-12-31', [NOON(2026, 11, 30)])).toBe(true)
++    expect(playedDayBefore('2026-12-31', [NOON(2026, 11, 29), NOON(2026, 11, 31)])).toBe(false)
++    expect(playedDayBefore('2026-12-31', [])).toBe(false)
++  })
++
++  it('opened by hand, asks about yesterday only of someone who played a chapter yesterday', () => {
++    localStorage.setItem('aurelia.ui.version', '24')
++    const today = dayKey(new Date())
++    const open = () => render(<DailyCheckInSheet date={today} onDone={() => {}} onClose={() => {}} />)
++    const first = open()
++    expect(screen.getByText('How are you feeling today?')).toBeTruthy()
++    expect(sheet()).toBeNull()
++    first.unmount()
++    // A check-in after a chapter yesterday, on a plan that is not the current one.
++    const yesterday = new Date()
++    yesterday.setDate(yesterday.getDate() - 1)
++    yesterday.setHours(12)
++    localStorage.setItem('aurelia.v24.plans', JSON.stringify([{ goal: 'calm', name: 'Feel calmer', slug: 'deep-sleep', href: '/play/deep-sleep', checkIns: [{ at: yesterday.getTime(), mood: 3 }] }]))
++    expect(asksYesterday(today)).toBe(true)
++    const second = open()
++    expect(sheet()).not.toBeNull()
++    second.unmount()
++    // A chapter that ended yesterday with no check-in answered counts too.
++    localStorage.removeItem('aurelia.v24.plans')
++    localStorage.setItem('aurelia.v18.plays', JSON.stringify([{ at: yesterday.getTime(), asked: false }]))
++    expect(asksYesterday(today)).toBe(true)
++  })
++
++  it('on an older design the sheet opened by hand asks as before', () => {
++    localStorage.setItem('aurelia.ui.version', '8')
++    render(<DailyCheckInSheet date={dayKey(new Date())} onDone={() => {}} onClose={() => {}} />)
++    expect(sheet()).not.toBeNull()
++  })
++})
+diff --git a/src/components/daily/DailyCheckInGate.tsx b/src/components/daily/DailyCheckInGate.tsx
+index 6debc0f..85c4770 100644
+--- a/src/components/daily/DailyCheckInGate.tsx
++++ b/src/components/daily/DailyCheckInGate.tsx
+@@ -6,6 +6,7 @@ import { dayKey, entryFor, readDaily } from '../../lib/dailyCheckIn'
+ import { readJourney } from '../../lib/journey'
+ import { findSession } from '../../lib/sessions'
+ import { RELEASES } from '../../versions/releases'
++import { useV24 } from '../../v24/useV24'
+ import { DailyCheckInSheet } from './DailyCheckInSheet'
+ 
+ /** Screens where the sheet would interrupt something: signing in, onboarding, the admin, the documents, the console. */
+@@ -17,9 +18,13 @@ const HOLD = /^\/(login|signup|forgot-password|reset-password|welcome|admin|wiki
+  * before, it opened the moment sign-in finished, in every design version).
+  * When it opens, today's answers are filled in (J079). It waits out
+  * onboarding and the sign-in screens.
++ *
++ * On design 24 it never opens by itself (J548): one message into a first chat it asked about a session nobody had
++ * played. There the check-in after a chapter is the check-in, and the Journal still opens this sheet by hand.
+  */
+ export function DailyCheckInGate() {
+   const { signedIn } = useAuth()
++  const v24 = useV24()
+   const { pathname } = useLocation()
+   const navigate = useNavigate()
+   const [today] = useState(() => dayKey(new Date()))
+@@ -34,7 +39,7 @@ export function DailyCheckInGate() {
+   // The "has sent a message today" signal, live: the chat fires an event.
+   const due = useSyncExternalStore(subscribeSent, () => checkInDue(today), () => false)
+   const [open, setOpen] = useState(false)
+-  if (RELEASES.dailyCheckIn && pending && due && !open && !HOLD.test(pathname)) {
++  if (RELEASES.dailyCheckIn && !v24 && pending && due && !open && !HOLD.test(pathname)) {
+     markPrompted(today)
+     setOpen(true)
+   }
+@@ -43,7 +48,7 @@ export function DailyCheckInGate() {
+     setPending(false)
+   }
+ 
+-  if (!open || HOLD.test(pathname)) return null
++  if (!open || v24 || HOLD.test(pathname)) return null
+   return <DailyCheckInSheet date={today} initial={entryFor(readDaily(), today)} onDone={close} onClose={close} onOpenJournal={() => {
+     close()
+     // The Journal is a tab of the session's About page (Figma 16906:5450): the
+diff --git a/src/components/daily/DailyCheckInSheet.tsx b/src/components/daily/DailyCheckInSheet.tsx
+index 42788bf..178139c 100644
+--- a/src/components/daily/DailyCheckInSheet.tsx
++++ b/src/components/daily/DailyCheckInSheet.tsx
+@@ -2,6 +2,8 @@ import { createPortal } from 'react-dom'
+ import { X } from 'lucide-react'
+ import { Suspense, lazy, useEffect, useState } from 'react'
+ import { useV12 } from '../../v12/useV12'
++import { useV24 } from '../../v24/useV24'
++import { asksYesterday } from '../../v24/daily'
+ 
+ // v12 round six: the same check-in, asked like a person (lazy, staging only).
+ const DailyCheckInV12 = lazy(() => import('../../v12/DailyCheckInV12'))
+@@ -40,6 +42,9 @@ function DailyCheckInClassic({ date, initial, onDone, onClose, onOpenJournal }:
+   const [note, setNote] = useState(initial?.note ?? '')
+   const [saved, setSaved] = useState<DailyEntry | null>(null)
+   const week = weekOf(new Date(`${date}T12:00:00`))
++  // Design 24 (J548): yesterday's session is asked about only when a chapter was played yesterday.
++  const v24 = useV24()
++  const [yesterday] = useState(() => !v24 || asksYesterday(date))
+ 
+   useEffect(() => {
+     function onKey(event: KeyboardEvent) {
+@@ -118,6 +123,7 @@ function DailyCheckInClassic({ date, initial, onDone, onClose, onOpenJournal }:
+           {mood && <p className="text-style-caption text-text-secondary" aria-live="polite">{MOOD_WORDS[mood - 1]}</p>}
+         </fieldset>
+ 
++        {yesterday && (
+         <fieldset className="flex flex-col">
+           <legend className="text-style-body-small mb-14 text-text-primary">Did the session help you yesterday?</legend>
+           <div className="flex gap-12">
+@@ -129,6 +135,7 @@ function DailyCheckInClassic({ date, initial, onDone, onClose, onOpenJournal }:
+             </button>
+           </div>
+         </fieldset>
++        )}
+ 
+         <label className="flex flex-col gap-14">
+           <span className="text-style-body-small text-text-primary">Additional notes</span>
+diff --git a/src/v24/ChatRowV24.tsx b/src/v24/ChatRowV24.tsx
+index 4f0ea12..009740c 100644
+--- a/src/v24/ChatRowV24.tsx
++++ b/src/v24/ChatRowV24.tsx
+@@ -1,15 +1,26 @@
+ /**
+  * Design 24: one chat, wherever chats are listed (Progress and the Chats page, J547). Its first words and when, then
+- * one line the caller gives: its plan and where the plan stands, and its session if one was built. One tap opens it.
++ * one line the caller gives: its plan and where the plan stands, and its session if one was built (two lines when a
++ * plan's name is long, so where it stands is never the part that is cut). One tap opens it.
+  */
+ export function ChatRowV24({ id, title, when, line, onOpen }: { id: number; title: string; when: string; line: string; onOpen: () => void }) {
+   return (
+-    <button type="button" data-v24-chat-card={id} data-v24-chat-row="" data-v24-clear="" onClick={onOpen} className="u-press flex min-h-[64px] w-full min-w-0 flex-col justify-center gap-2 rounded-16 border border-border-subtle bg-surface-default px-16 py-10 text-left">
++    <button type="button" data-v24-chat-card={id} data-v24-chat-row="" data-v24-clear="" onClick={onOpen} className="u-press flex min-h-[64px] w-full min-w-0 flex-col justify-center gap-2 rounded-16 border border-border-subtle bg-surface-default px-16 py-10 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary">
+       <span className="flex w-full items-baseline gap-12">
+         <span data-v24-chat-title="" className="text-style-body min-w-0 flex-1 truncate text-text-primary">{title}</span>
+         <span className="text-style-body-small shrink-0 text-text-secondary">{when}</span>
+       </span>
+-      {line && <span data-v24-chat-line="" className="text-style-body-small block w-full truncate text-text-secondary">{line}</span>}
++      {line && (
++        <span data-v24-chat-line="" className="text-style-body-small line-clamp-2 w-full text-text-secondary">
++          {/* A second line breaks between the parts, never inside "chapter 2 next". */}
++          {line.split(' · ').map((part, i, parts) => (
++            <span key={i} className="inline-block max-w-full overflow-hidden text-ellipsis whitespace-pre align-bottom">
++              {part}
++              {i < parts.length - 1 ? ' · ' : ''}
++            </span>
++          ))}
++        </span>
++      )}
+     </button>
+   )
+ }
+diff --git a/src/v24/ChatsPageV24.tsx b/src/v24/ChatsPageV24.tsx
+index f56e725..0a656f3 100644
+--- a/src/v24/ChatsPageV24.tsx
++++ b/src/v24/ChatsPageV24.tsx
+@@ -1,52 +1,119 @@
+-import { ArrowLeft, Trash2 } from 'lucide-react'
++import { ArrowLeft, Search, Trash2 } from 'lucide-react'
+ import { useState } from 'react'
+-import { useNavigate } from 'react-router-dom'
++import { useLocation, useNavigate } from 'react-router-dom'
+ import { PageMeta } from '../components/PageMeta'
+ import { useChatSession } from '../chat/ChatSessionContext'
++import { readJourney } from '../lib/journey'
+ import { findGoal } from '../lib/onboarding'
+ import { ChatRowV24 } from './ChatRowV24'
++import { DeleteChatV24 } from './DeleteChatV24'
++import { FOCUS_V24, PlanScopeV24 } from './PlanScopeV24'
+ import { NewChatV24 } from './ProgressToolsV24'
+ import { planStartV24 } from './chapter'
+ import { allPlans, plansWithChats } from './plans'
+-import { chatLine, listV24, whenV24 } from './progressV24'
++import { NO_PLAN_SCOPE, PAGE_SHOWS, chatLine, countsV24, groupsByTime, listV24, pickerOrder, searchV24, whenV24 } from './progressV24'
+ 
+ /**
+- * Design 24 (J537): every chat the person has had, in one place they can find: from Me, from Create and from
+- * Progress, not only from inside a chat. Each row says what it was about, which plan it belongs to and when; a tap
+- * opens it as it was left. Kept on the device. The row and the New chat pill are the ones Progress uses (J547).
++ * Design 24 (J537; made to hold a hundred in J548): every chat the person has had. Found by typing (a plain filter
++ * over each chat's first words, on the device), by plan (the same control as Progress), and by when (quiet headers:
++ * Today, This week, Earlier this month, then the month). Twenty at a time, with the count said. Deleting is here and
++ * asks first. Each row is the one Progress uses. `?plan=` opens it on one plan, which is how Progress's "See all"
++ * keeps its scope.
+  */
+ export default function ChatsPageV24() {
+   const navigate = useNavigate()
++  const { search } = useLocation()
+   const { allChats, openChatId, openChat, removeChat, reset } = useChatSession()
+-  const list = listV24(allChats, null)
+   const [now] = useState(() => Date.now())
+-  const plans = plansWithChats(allPlans(), allChats.map((c) => c.goal), (goal) => planStartV24(goal, findGoal(goal)?.label ?? goal))
++  const [current] = useState(() => readJourney()?.goal ?? null)
++  const found = plansWithChats(allPlans(), allChats.map((c) => c.goal), (goal) => planStartV24(goal, findGoal(goal)?.label ?? goal))
++  const [order] = useState(() => pickerOrder(found, allChats, current).map((x) => x.goal))
++  const place = (goal: string | null) => (order.indexOf(goal) < 0 ? order.length : order.indexOf(goal))
++  const plans = [...found].sort((a, b) => place(a.goal) - place(b.goal))
++  const [picked, setPicked] = useState<string | null>(() => {
++    const asked = new URLSearchParams(search).get('plan')
++    return found.some((x) => x.goal === asked) ? asked : null
++  })
++  const [typed, setTyped] = useState('')
++  const [shows, setShows] = useState(PAGE_SHOWS)
++  const [asking, setAsking] = useState<number | null>(null)
++  const counts = countsV24(allChats)
++  const scope = listV24(allChats, picked)
++  const list = searchV24(scope, typed)
++  const visible = list.slice(0, shows)
++  const groups = groupsByTime(visible, now)
++  const doomed = allChats.find((c) => c.id === asking)
++  const filtered = typed.trim() !== '' || picked !== null
+   return (
+     <div data-v24-chats-page="" className="mx-auto w-full max-w-[560px] px-20 pb-48 pt-16">
+       <PageMeta title="Chats" />
+       <div className="flex items-center gap-12">
+-        <button type="button" aria-label="Back" onClick={() => navigate(-1)} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary"><ArrowLeft size={18} aria-hidden="true" /></button>
++        <button type="button" aria-label="Back" onClick={() => navigate(-1)} className={`u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary ${FOCUS_V24}`}><ArrowLeft size={18} aria-hidden="true" /></button>
+         <h1 className="text-style-title-large min-w-0 flex-1 text-text-primary">Chats</h1>
+         <NewChatV24 />
+       </div>
+-      <p className="text-style-body-small mt-8 text-text-secondary">{list.length === 0 ? 'Nothing here yet. A chat is kept once Aurelia has answered in it.' : 'Kept on this phone. Only you see them.'}</p>
+-      {list.length === 0 && (
+-        <button type="button" data-v24-chat-first="" onClick={() => { reset([]); navigate('/chat?state=empty') }} className="v8-cta text-style-body u-press mt-16 flex min-h-[52px] w-full items-center justify-center rounded-full font-medium">
+-          Start a chat
+-        </button>
+-      )}
+-      {list.length > 0 && (
+-        <div role="list" className="mt-16 flex flex-col gap-8">
+-          {list.map((c) => (
+-            <div role="listitem" key={c.id} className="flex items-center gap-4">
+-              <div className="min-w-0 flex-1">
+-                <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, false)} onOpen={() => { if (c.id !== openChatId) openChat(c.id); navigate('/chat') }} />
++      {allChats.length === 0 ? (
++        <>
++          <p className="text-style-body-small mt-8 text-text-secondary">Nothing here yet. A chat is kept once Aurelia has answered in it.</p>
++          <button type="button" data-v24-chat-first="" onClick={() => { reset([]); navigate('/chat?state=empty') }} className={`v8-cta text-style-body u-press mt-16 flex min-h-[52px] w-full items-center justify-center rounded-full font-medium ${FOCUS_V24}`}>
++            Start a chat
++          </button>
++        </>
++      ) : (
++        <>
++          <label className="relative mt-12 block">
++            <span className="sr-only">Search your chats</span>
++            <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-16 top-1/2 -translate-y-1/2 text-icon-secondary" />
++            <input
++              type="search"
++              data-v24-chat-search=""
++              value={typed}
++              onChange={(e) => { setTyped(e.target.value); setShows(PAGE_SHOWS) }}
++              placeholder="Search your chats"
++              className={`text-style-body min-h-[48px] w-full rounded-full border border-border-default bg-surface-default pl-40 pr-16 text-text-primary placeholder:text-text-secondary ${FOCUS_V24}`}
++            />
++          </label>
++          <div className="mt-12 flex items-center justify-between gap-12">
++            <PlanScopeV24 plans={plans} count={counts.of} total={counts.all} none={counts.none} withNone current={current} picked={picked} onPick={(goal) => { setPicked(goal); setShows(PAGE_SHOWS) }} title="Show chats of" />
++            <p data-v24-chat-count="" aria-live="polite" className="text-style-body-small shrink-0 text-text-secondary">
++              {list.length === 0 ? 'None' : visible.length < list.length ? `${visible.length} of ${list.length}` : list.length === 1 ? '1 chat' : `${list.length} chats`}
++            </p>
++          </div>
++          {list.length === 0 && (
++            <div data-v24-chats-none="" className="mt-16">
++              <p className="text-style-body text-text-primary">{typed.trim() ? `No chat found for “${typed.trim()}”.` : picked === NO_PLAN_SCOPE ? 'Every chat has a plan.' : 'No chats in this plan yet.'}</p>
++              <p className="text-style-body-small mt-4 text-text-secondary">{typed.trim() ? 'The search reads the first thing you wrote in each chat.' : 'A chat joins a plan when it is about that need.'}</p>
++              {filtered && (
++                <button type="button" data-v24-chat-clear="" onClick={() => { setTyped(''); setPicked(null); setShows(PAGE_SHOWS) }} className={`u-press text-style-body-small flex min-h-[44px] items-center text-text-primary underline underline-offset-4 ${FOCUS_V24}`}>
++                  Show every chat
++                </button>
++              )}
++            </div>
++          )}
++          {groups.map((g) => (
++            <div key={g.label} data-v24-chat-group={g.label} role="group" aria-label={g.label}>
++              <p aria-hidden="true" className="text-style-body-small mt-20 text-text-secondary">{g.label}</p>
++              <div role="list" className="mt-8 flex flex-col gap-8">
++                {g.chats.map((c) => (
++                  <div role="listitem" key={c.id} className="flex items-center gap-4">
++                    <div className="min-w-0 flex-1">
++                      <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, picked !== null)} onOpen={() => { if (c.id !== openChatId) openChat(c.id); navigate('/chat') }} />
++                    </div>
++                    {c.id !== openChatId && <button type="button" aria-label={`Delete the chat “${c.title}”`} data-v24-chat-delete="" onClick={() => setAsking(c.id)} className={`u-press flex size-44 shrink-0 items-center justify-center rounded-full text-text-secondary ${FOCUS_V24}`}><Trash2 size={16} aria-hidden="true" /></button>}
++                  </div>
++                ))}
+               </div>
+-              {c.id !== openChatId && <button type="button" aria-label={`Delete the chat “${c.title}”`} data-v24-chat-delete="" onClick={() => removeChat(c.id)} className="u-press flex size-44 shrink-0 items-center justify-center rounded-full text-text-secondary"><Trash2 size={16} aria-hidden="true" /></button>}
+             </div>
+           ))}
+-        </div>
++          {visible.length < list.length && (
++            <button type="button" data-v24-chat-more="" onClick={() => setShows((n) => n + PAGE_SHOWS)} className={`u-press text-style-body-small mt-16 flex min-h-[48px] w-full items-center justify-center rounded-full border border-border-default bg-surface-default text-text-primary ${FOCUS_V24}`}>
++              Show {Math.min(PAGE_SHOWS, list.length - visible.length)} more
++            </button>
++          )}
++          <p className="text-style-body-small mt-20 text-text-secondary">Kept on this phone. Only you see them.</p>
++        </>
+       )}
++      {doomed && <DeleteChatV24 title={doomed.title} onKeep={() => setAsking(null)} onDelete={() => { removeChat(doomed.id); setAsking(null) }} />}
+     </div>
+   )
+ }
+diff --git a/src/v24/DeleteChatV24.tsx b/src/v24/DeleteChatV24.tsx
+new file mode 100644
+index 0000000..f442807
+--- /dev/null
++++ b/src/v24/DeleteChatV24.tsx
+@@ -0,0 +1,52 @@
++import { useEffect, useRef } from 'react'
++import { createPortal } from 'react-dom'
++
++/**
++ * Design 24 (J548): deleting a chat removes something, so it is asked first, never done on one tap (the rule of
++ * `DisconnectV24`). The safe answer has the focus and is the main button; Escape and a tap outside keep the chat.
++ * The words say only what the code does: the chat, with what was built in it, leaves this device; the plan and its
++ * check-ins are kept on the plan and are not touched.
++ */
++export function DeleteChatV24({ title, onKeep, onDelete }: { title: string; onKeep: () => void; onDelete: () => void }) {
++  const keep = useRef<HTMLButtonElement>(null)
++  useEffect(() => {
++    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null
++    keep.current?.focus()
++    function onKey(event: KeyboardEvent) {
++      if (event.key === 'Escape') onKeep()
++    }
++    window.addEventListener('keydown', onKey)
++    return () => {
++      window.removeEventListener('keydown', onKey)
++      before?.focus()
++    }
++  }, [onKeep])
++  const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary'
++  return createPortal(
++    <div data-v24-delete-chat="" className="u-fade fixed inset-0 z-[60] flex items-end justify-center bg-icon-strong/40 p-16 lg:items-center" onClick={onKeep}>
++      <div
++        role="alertdialog"
++        aria-modal="true"
++        aria-labelledby="v24-delete-chat-title"
++        aria-describedby="v24-delete-chat-text"
++        className="w-full rounded-24 bg-surface-default p-20 sm:max-w-[420px]"
++        onClick={(event) => event.stopPropagation()}
++      >
++        <h2 id="v24-delete-chat-title" className="text-style-title font-semibold text-text-primary">Delete this chat?</h2>
++        <p id="v24-delete-chat-text" className="text-style-body-small mt-8 text-text-secondary">
++          <span className="line-clamp-2 text-text-primary">“{title}”</span>
++          The chat and anything built in it will be removed from this phone, and cannot be brought back. Your plan and your check-ins stay as they are.
++        </p>
++        <div className="mt-20 flex flex-col gap-8">
++          <button ref={keep} type="button" data-v24-keep-chat="" onClick={onKeep} className={`text-style-body flex min-h-[48px] w-full items-center justify-center rounded-16 bg-interactive-primary font-semibold text-text-inverse ${focus}`}>
++            Keep
++          </button>
++          <button type="button" data-v24-delete-chat-yes="" onClick={onDelete} className={`text-style-body flex min-h-[48px] w-full items-center justify-center rounded-16 border border-border-default text-text-primary ${focus}`}>
++            Delete
++          </button>
++        </div>
++      </div>
++    </div>,
++    document.body,
++  )
++}
+diff --git a/src/v24/PlanScopeV24.tsx b/src/v24/PlanScopeV24.tsx
+new file mode 100644
+index 0000000..6ee21f4
+--- /dev/null
++++ b/src/v24/PlanScopeV24.tsx
+@@ -0,0 +1,150 @@
++import { Check, ChevronDown } from 'lucide-react'
++import { useEffect, useId, useRef, useState } from 'react'
++import { createPortal } from 'react-dom'
++import type { Journey } from '../lib/journey'
++import { NO_PLAN_SCOPE, chatsWord, planState } from './progressV24'
++
++/**
++ * Design 24 (J548): which plan a page is about, as ONE control that stays the same size whether there are two plans
++ * or twenty, and whether a plan's name has five letters or forty. A button says the scope; a sheet lists every plan
++ * with its whole name, where it stands, how many chats it has, and which one the person is on. Used on Progress and,
++ * as a filter, on the Chats page. Choosing only changes what is shown.
++ *
++ * It replaced a strip of tabs: with a third plan of a long name the strip ran off the screen, and what was off the
++ * screen could only be found by scrolling sideways.
++ */
++export const FOCUS_V24 = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary'
++
++interface Props {
++  plans: Pick<Journey, 'goal' | 'name' | 'checkIns'>[]
++  /** How many chats a plan has. */
++  count: (goal: string) => number
++  total: number
++  /** Chats that named no need; with `withNone` they are a row of their own. */
++  none?: number
++  withNone?: boolean
++  /** The plan the person is on. */
++  current: string | null
++  picked: string | null
++  onPick: (goal: string | null) => void
++  title?: string
++}
++
++export function PlanScopeV24({ plans, count, total, none = 0, withNone = false, current, picked, onPick, title = 'Show progress for' }: Props) {
++  const [open, setOpen] = useState(false)
++  const control = useRef<HTMLButtonElement>(null)
++  // The focus goes back to the control, also where a tap does not focus a button (Safari).
++  const close = () => {
++    setOpen(false)
++    control.current?.focus()
++  }
++  if (plans.length < 2) return null
++  const name = picked === NO_PLAN_SCOPE ? 'No plan yet' : (plans.find((p) => p.goal === picked)?.name ?? 'All plans')
++  return (
++    <>
++      <button
++        ref={control}
++        type="button"
++        data-v24-plan-control={picked ?? 'all'}
++        data-v24-clear=""
++        aria-haspopup="dialog"
++        aria-expanded={open}
++        aria-label={`${title}: ${name}. Change`}
++        onClick={() => setOpen(true)}
++        className={`u-press text-style-body-small flex min-h-[44px] max-w-full items-center gap-8 rounded-full border border-border-default bg-surface-default px-16 py-6 text-left text-text-primary ${FOCUS_V24}`}
++      >
++        <span className="line-clamp-2 min-w-0">{name}</span>
++        <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-icon-secondary" />
++      </button>
++      {open && (
++        <Sheet
++          title={title}
++          onClose={close}
++          rows={[
++            { goal: null, name: 'All plans', line: chatsWord(total), mine: false },
++            ...plans.map((p) => ({ goal: p.goal, name: p.name, line: `${planState(p)} · ${chatsWord(p.goal ? count(p.goal) : 0)}`, mine: p.goal === current })),
++            ...(withNone && none > 0 ? [{ goal: NO_PLAN_SCOPE as string | null, name: 'No plan yet', line: chatsWord(none), mine: false }] : []),
++          ]}
++          picked={picked}
++          onPick={(goal) => {
++            close()
++            onPick(goal)
++          }}
++        />
++      )}
++    </>
++  )
++}
++
++interface Row {
++  goal: string | null
++  name: string
++  line: string
++  mine: boolean
++}
++
++function Sheet({ title, rows, picked, onPick, onClose }: { title: string; rows: Row[]; picked: string | null; onPick: (goal: string | null) => void; onClose: () => void }) {
++  const id = useId()
++  const box = useRef<HTMLDivElement>(null)
++  useEffect(() => {
++    // The focus starts on the row that is chosen, so the keyboard begins where the eye does.
++    const first = box.current?.querySelector<HTMLElement>('[aria-current="true"]') ?? box.current?.querySelector<HTMLElement>('button')
++    first?.focus()
++    function onKey(event: KeyboardEvent) {
++      if (event.key === 'Escape') return onClose()
++      if (event.key !== 'Tab' || !box.current) return
++      // The focus stays in the sheet while it is open.
++      const stops = [...box.current.querySelectorAll<HTMLElement>('button')]
++      const at = stops.indexOf(document.activeElement as HTMLElement)
++      const to = event.shiftKey ? (at <= 0 ? stops.length - 1 : at - 1) : at === stops.length - 1 ? 0 : at + 1
++      event.preventDefault()
++      stops[to]?.focus()
++    }
++    window.addEventListener('keydown', onKey)
++    return () => window.removeEventListener('keydown', onKey)
++  }, [onClose])
++  return createPortal(
++    <div data-v24-plan-sheet="" className="u-fade fixed inset-0 z-[60] flex items-end justify-center bg-icon-strong/40 lg:items-center lg:p-16" onClick={onClose}>
++      <div
++        ref={box}
++        role="dialog"
++        aria-modal="true"
++        aria-labelledby={id}
++        className="u-sheet flex max-h-[80vh] w-full flex-col rounded-t-24 bg-surface-default pb-[max(16px,env(safe-area-inset-bottom))] sm:max-w-[480px] lg:rounded-24"
++        onClick={(event) => event.stopPropagation()}
++      >
++        <div className="flex items-center gap-12 px-20 pt-20">
++          <h2 id={id} className="text-style-title min-w-0 flex-1 font-semibold text-text-primary">{title}</h2>
++          <button type="button" data-v24-plan-sheet-close="" onClick={onClose} className={`u-press text-style-body-small flex min-h-[44px] shrink-0 items-center rounded-full px-12 text-text-secondary ${FOCUS_V24}`}>
++            Close
++          </button>
++        </div>
++        <div className="mt-8 min-h-0 flex-1 overflow-y-auto px-8">
++          {rows.map((r) => {
++            const on = r.goal === picked
++            return (
++              <button
++                key={r.goal ?? 'all'}
++                type="button"
++                data-v24-plan-row={r.goal ?? 'all'}
++                aria-current={on ? 'true' : undefined}
++                onClick={() => onPick(r.goal)}
++                className={`u-press flex min-h-[56px] w-full items-center gap-12 rounded-16 px-12 py-8 text-left -outline-offset-2 ${FOCUS_V24} ${on ? 'bg-background-default' : ''}`}
++              >
++                <span className="min-w-0 flex-1">
++                  <span data-v24-plan-row-name="" className="text-style-body line-clamp-2 text-text-primary">{r.name}</span>
++                  <span className="text-style-body-small block text-text-secondary">
++                    {r.line}
++                    {r.mine && <span data-v24-plan-row-mine=""> · the plan you are on</span>}
++                  </span>
++                </span>
++                {on && <Check size={18} aria-hidden="true" className="shrink-0 text-icon-strong" />}
++              </button>
++            )
++          })}
++        </div>
++      </div>
++    </div>,
++    document.body,
++  )
++}
+diff --git a/src/v24/ProgressToolsV24.tsx b/src/v24/ProgressToolsV24.tsx
+index af6c460..fdb2e67 100644
+--- a/src/v24/ProgressToolsV24.tsx
++++ b/src/v24/ProgressToolsV24.tsx
+@@ -22,7 +22,7 @@ export function NewChatV24({ back }: { back?: 'progress' }) {
+         reset([])
+         navigate(`/chat?state=empty${back ? `&from=${back}` : ''}`)
+       }}
+-      className="u-press text-style-body-small flex min-h-[44px] shrink-0 items-center gap-6 rounded-full border border-border-default bg-surface-default px-16 text-text-primary"
++      className="u-press text-style-body-small flex min-h-[44px] shrink-0 items-center gap-6 rounded-full border border-border-default bg-surface-default px-16 text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-primary"
+     >
+       <Plus size={16} aria-hidden="true" />
+       New chat
+diff --git a/src/v24/ProgressV24.test.tsx b/src/v24/ProgressV24.test.tsx
+index 3b659ab..e4aaf0e 100644
+--- a/src/v24/ProgressV24.test.tsx
++++ b/src/v24/ProgressV24.test.tsx
+@@ -37,6 +37,11 @@ function show(version: number, at = '/wellness') {
+ const q = (s: string) => document.querySelector(s)
+ const all = (s: string) => [...document.querySelectorAll(s)]
+ const cards = () => all('[data-v24-chat-card]').map((e) => [e.querySelector('[data-v24-chat-title]')?.textContent, e.querySelector('[data-v24-chat-line]')?.textContent ?? ''])
++/** Open the plan sheet and choose a row (null is All plans); `choose: false` leaves it open. */
++function pickPlan(goal: string | null, choose = true) {
++  fireEvent.click(q('[data-v24-plan-control]')!)
++  if (choose) fireEvent.click(q(`[data-v24-plan-row="${goal ?? 'all'}"]`)!)
++}
+ const three = () => {
+   localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [2, 3, 4])))
+   localStorage.setItem('aurelia.v24.plans', JSON.stringify([journey('calm', 'Feel calmer', [3])]))
+@@ -51,7 +56,7 @@ describe('design 24, Progress as the plan and the chats (J547)', () => {
+     show(24)
+     expect(q('[data-v23-sentence]')?.textContent).toBe('It starts with one chat.')
+     expect(q('[data-v24-start]')?.getAttribute('href')).toBe('/chat')
+-    for (const gone of ['[data-v24-chatlist]', '[data-v24-chats-empty]', '[data-v24-plan-picker]', '[data-v24-chat-new]', '[data-v23-row="Analytics"]', '[data-v24-row-others]', '[data-v24-look-switch]', '[data-v24-summary-label]']) expect(q(gone), gone).toBeNull()
++    for (const gone of ['[data-v24-chatlist]', '[data-v24-chats-empty]', '[data-v24-plan-control]', '[data-v24-chat-new]', '[data-v23-row="Analytics"]', '[data-v24-row-others]', '[data-v24-look-switch]', '[data-v24-summary-label]']) expect(q(gone), gone).toBeNull()
+     expect(q('[data-v23-row="Connect"]')).toBeTruthy()
+     expect(q('[data-v24-help="progress"]')?.getAttribute('href')).toBe('/help-now')
+   })
+@@ -68,24 +73,37 @@ describe('design 24, Progress as the plan and the chats (J547)', () => {
+     // The summary says which plan and why this one.
+     expect(q('[data-v24-summary-label]')?.textContent).toBe('The plan you are on · Sleep better')
+     expect(q('[data-v24-play]')?.getAttribute('aria-label')).toBe('Play chapter 4')
+-    // The picker and the rule: the plan the person is on, then by latest chat.
+-    expect(all('[data-v24-plan-tab]').map((e) => e.textContent)).toEqual(['All', 'Sleep better', 'Feel calmer', 'More energy'])
+-    expect(q('[data-v24-not-mine]')).toBeNull()
++    // One control, no strip of tabs; its sheet lists every plan with where it stands, its chats and the one the person is on.
++    expect(q('[data-v24-plan-control]')?.textContent).toBe('All plans')
++    expect(q('[role="tablist"], [data-v24-plan-tab]')).toBeNull()
++    expect(q('[data-v24-chats-head]')?.textContent).toBe('Your chats · 5')
++    expect(q('[data-v24-see-all]')).toBeNull()
++    pickPlan(null, false)
++    expect(q('[role="dialog"][aria-modal="true"]')?.getAttribute('aria-labelledby')).toBeTruthy()
++    expect(all('[data-v24-plan-row]').map((e) => e.textContent)).toEqual(['All plans5 chats', 'Sleep betterchapter 4 next · 2 chats · the plan you are on', 'Feel calmerchapter 2 next · 1 chat', 'More energynot started · 1 chat'])
++    expect(q('[data-v24-plan-row="all"]')?.getAttribute('aria-current')).toBe('true')
++    expect(document.activeElement).toBe(q('[data-v24-plan-row="all"]'))
++    fireEvent.keyDown(window, { key: 'Escape' })
++    expect(q('[data-v24-plan-sheet]')).toBeNull()
++    expect(document.activeElement).toBe(q('[data-v24-plan-control]'))
+   })
+   it('picking a plan shows it without making it the plan the person is on; playing its chapter does', () => {
+     three()
+     show(24)
+-    fireEvent.click(q('[data-v24-plan-tab="calm"]')!)
+-    expect(q('[data-v24-summary-label]')?.textContent).toBe('Feel calmer · not the plan you are on')
++    pickPlan('calm')
++    expect(q('[data-v24-plan-control]')?.textContent).toBe('Feel calmer')
++    expect(q('[data-v24-summary-label]')?.textContent).toBe('Not your plan now · play its chapter to switch')
+     expect(q('[data-v23-sentence]')?.textContent).toBe('Chapter 1 done. It’s a start.')
+     // One check-in: a statement, not a flat line.
+     expect(q('[data-v23-line]')).toBeNull()
+     expect(cards()).toEqual([['I’m stressed.', '']])
+-    expect(screen.getByText('Chats in this plan')).toBeTruthy()
+-    expect(q('[data-v24-not-mine]')?.textContent).toBe('Playing it makes this your plan.')
++    expect(q('[data-v24-chats-head]')?.textContent).toBe('Chats in this plan · 1')
+     expect(JSON.parse(localStorage.getItem('aurelia.journey') ?? '{}').goal).toBe('sleep')
+-    // The words in the picker stay where they were.
+-    expect(all('[data-v24-plan-tab]').map((e) => e.textContent)).toEqual(['All', 'Sleep better', 'Feel calmer', 'More energy'])
++    // The order in the sheet stays as it was.
++    pickPlan(null, false)
++    expect(all('[data-v24-plan-row-name]').map((e) => e.textContent)).toEqual(['All plans', 'Sleep better', 'Feel calmer', 'More energy'])
++    fireEvent.click(q('[data-v24-plan-sheet]')!)
++    expect(q('[data-v24-plan-sheet]')).toBeNull()
+     fireEvent.click(q('[data-v24-play]')!)
+     expect(JSON.parse(localStorage.getItem('aurelia.journey') ?? '{}').goal).toBe('calm')
+     expect(JSON.parse(localStorage.getItem('aurelia.v24.plans') ?? '[]').find((p: { goal: string }) => p.goal === 'sleep').checkIns).toHaveLength(3)
+@@ -97,22 +115,70 @@ describe('design 24, Progress as the plan and the chats (J547)', () => {
+     localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 2, open: null, chats: [kept(1, 'I can’t sleep well.', 'sleep', 60)] }))
+     show(24)
+     expect(q('[data-v23-line]')).toBeTruthy()
+-    fireEvent.click(q('[data-v24-plan-tab="calm"]')!)
++    pickPlan('calm')
+     expect(q('[data-v24-chats-empty]')?.textContent).toBe('No chats in this plan yet.')
++    // Nothing hangs under an empty list.
++    expect(q('[data-v24-chatlist]')?.querySelectorAll('a, button')).toHaveLength(0)
+     expect(q('[data-v23-sentence]')?.textContent).toBe('It begins with chapter 1.')
+-    fireEvent.click(q('[data-v24-plan-tab="all"]')!)
++    pickPlan(null)
+     expect(cards()).toHaveLength(1)
+   })
+-  it('shows a few chats and a way to all of them, in place', () => {
++  it('with a hundred chats: the latest five, the total in the header, and one way to all of them that keeps the plan', () => {
+     localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [3])))
+-    localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 9, open: null, chats: Array.from({ length: 8 }, (_, i) => kept(i + 1, `Sleep question ${i + 1}`, 'sleep', 10 * (i + 1))) }))
++    localStorage.setItem('aurelia.v24.plans', JSON.stringify([journey('calm', 'From persistent stress to tranquility', [])]))
++    localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 101, open: null, chats: Array.from({ length: 100 }, (_, i) => kept(i + 1, `Question ${i + 1}`, i % 4 === 0 ? 'calm' : 'sleep', 10 * (i + 1))) }))
+     show(24)
+-    expect(cards()).toHaveLength(6)
+-    expect(q('[data-v24-show-all]')?.textContent).toBe('Show all 8 chats')
+-    fireEvent.click(q('[data-v24-show-all]')!)
+-    expect(cards()).toHaveLength(8)
+-    expect(q('[data-v24-show-all]')).toBeNull()
+-    expect(q('[data-v24-manage]')?.getAttribute('href')).toBe('/chats')
++    expect(cards().map((c) => c[0])).toEqual(['Question 1', 'Question 2', 'Question 3', 'Question 4', 'Question 5'])
++    expect(q('[data-v24-chats-head]')?.textContent).toBe('Your chats · 100')
++    expect(q('[data-v24-see-all]')?.getAttribute('href')).toBe('/chats')
++    expect(q('[data-v24-show-all], [data-v24-manage]')).toBeNull()
++    pickPlan('calm')
++    expect(q('[data-v24-plan-control]')?.textContent).toBe('From persistent stress to tranquility')
++    expect(cards()).toHaveLength(5)
++    expect(q('[data-v24-chats-head]')?.textContent).toBe('Chats in this plan · 25')
++    expect(q('[data-v24-see-all]')?.getAttribute('href')).toBe('/chats?plan=calm')
++    fireEvent.click(q('[data-v24-see-all]')!)
++    expect(q('[data-v24-chats-page] [data-v24-plan-control]')?.getAttribute('data-v24-plan-control')).toBe('calm')
++    expect(q('[data-v24-chat-count]')?.textContent).toBe('20 of 25')
++  })
++  it('the Chats page with a hundred: twenty at a time, found by typing, by plan and by when; deleting asks first', () => {
++    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [3])))
++    localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 101, open: null, chats: Array.from({ length: 100 }, (_, i) => kept(i + 1, i === 70 ? 'The dog keeps me awake at night' : `Question ${i + 1}`, i % 4 === 0 ? 'calm' : i % 10 === 1 ? null : 'sleep', 600 * i + 1)) }))
++    show(24, '/chats')
++    expect(all('[data-v24-chat-row]')).toHaveLength(20)
++    expect(q('[data-v24-chat-count]')?.textContent).toBe('20 of 100')
++    expect(all('[data-v24-chat-group]').length).toBeGreaterThan(1)
++    expect(q('[data-v24-chat-more]')?.textContent).toBe('Show 20 more')
++    fireEvent.click(q('[data-v24-chat-more]')!)
++    expect(all('[data-v24-chat-row]')).toHaveLength(40)
++    expect(q('[data-v24-chat-count]')?.textContent).toBe('40 of 100')
++    // Typing filters over the first words, and goes back to the first twenty.
++    fireEvent.change(q('[data-v24-chat-search]')!, { target: { value: 'dog awake' } })
++    expect(cards().map((c) => c[0])).toEqual(['The dog keeps me awake at night'])
++    expect(q('[data-v24-chat-count]')?.textContent).toBe('1 chat')
++    fireEvent.change(q('[data-v24-chat-search]')!, { target: { value: 'zebra' } })
++    expect(q('[data-v24-chats-none]')?.textContent).toContain('No chat found for “zebra”.')
++    fireEvent.click(q('[data-v24-chat-clear]')!)
++    expect(q('[data-v24-chat-count]')?.textContent).toBe('20 of 100')
++    // By plan, and the chats that named no need.
++    pickPlan('calm')
++    expect(q('[data-v24-chat-count]')?.textContent).toBe('20 of 25')
++    pickPlan('(none)')
++    expect(q('[data-v24-chat-count]')?.textContent).toBe('10 chats')
++    pickPlan(null)
++    // Deleting asks first; Keep has the focus and keeps it.
++    const firstTitle = cards()[0][0]
++    fireEvent.click(all('[data-v24-chat-delete]')[0])
++    expect(q('[role="alertdialog"]')).toBeTruthy()
++    expect(document.activeElement).toBe(q('[data-v24-keep-chat]'))
++    expect(JSON.parse(localStorage.getItem('aurelia.v24.chats') ?? '{}').chats).toHaveLength(100)
++    fireEvent.click(q('[data-v24-keep-chat]')!)
++    expect(q('[role="alertdialog"]')).toBeNull()
++    expect(cards()[0][0]).toBe(firstTitle)
++    fireEvent.click(all('[data-v24-chat-delete]')[0])
++    fireEvent.click(q('[data-v24-delete-chat-yes]')!)
++    expect(cards()[0][0]).not.toBe(firstTitle)
++    expect(q('[data-v24-chat-count]')?.textContent).toBe('20 of 99')
+   })
+   it('a card opens its chat, which says its plan and leads back to it on Progress', () => {
+     three()
+@@ -122,7 +188,8 @@ describe('design 24, Progress as the plan and the chats (J547)', () => {
+     expect(q('[data-v24-chat-plan]')?.textContent).toBe('Sleep better · chapter 4 next')
+     expect(q('[data-v24-chat-plan]')?.getAttribute('href')).toBe('/wellness?plan=sleep')
+     fireEvent.click(q('[data-v24-chat-plan]')!)
+-    expect(q('[data-v24-plan-tab="sleep"]')?.getAttribute('aria-pressed')).toBe('true')
++    expect(q('[data-v24-plan-control]')?.getAttribute('data-v24-plan-control')).toBe('sleep')
++    expect(q('[data-v24-summary-label]')?.textContent).toBe('The plan you are on')
+     expect(cards().map((c) => c[0])).toEqual(['Awake at night again', 'I can’t sleep well.'])
+   })
+   it('a chat that named no need shows no plan line', () => {
+diff --git a/src/v24/ProgressV24.tsx b/src/v24/ProgressV24.tsx
+index 056fb95..e5266b4 100644
+--- a/src/v24/ProgressV24.tsx
++++ b/src/v24/ProgressV24.tsx
+@@ -18,27 +18,32 @@ import { LineV23 } from '../v23/LineV23'
+ import { progressV23, rowsV23, type RowV23 } from '../v23/progress'
+ import { NightV24 } from './CareV24'
+ import { ChatRowV24 } from './ChatRowV24'
+-import { armChapter, leftV24, nextV24, planStartV24 } from './chapter'
++import { FOCUS_V24, PlanScopeV24 } from './PlanScopeV24'
++import { armChapter, nextV24, planStartV24 } from './chapter'
+ import { allPlans, openPlan, plansWithChats } from './plans'
+-import { LIST_SHOWS, chatLine, listV24, pickerOrder, whenV24 } from './progressV24'
++import { LIST_SHOWS, chatLine, countsV24, listV24, pickerOrder, whenV24 } from './progressV24'
+ 
+ /**
+- * Design 24's Progress (J547). One question first: where am I, and what is next? Then what the person came to find:
+- * their chats, each saying which plan it belongs to and where that plan stands.
++ * Design 24's Progress (J547, scaled in J548). One question first: where am I, and what is next? Then what the person
++ * came to find: their chats, each saying which plan it belongs to and where that plan stands.
+  *
+- * Top to bottom: the plan picker (only with more than one plan), a short summary of one plan (its sentence, the week
+- * in words, a small line of its check-ins, the next chapter as one row with the page's one gold action), the chats,
+- * and a quiet group for the rest (the journey, the data sources, others, help). Picking a plan shows it; it becomes
+- * the plan the person is on only when they play its chapter. A chat opened from here comes back here.
++ * Top to bottom: one control for the plan the page is about (only with more than one plan; a sheet lists them, so
++ * six plans or a forty-letter name take the room of one), a short summary of that plan (its sentence, the week in
++ * words, a small line of its check-ins, the next chapter as one row with the page's one gold action), the latest
++ * five chats with their total and a way to all of them, and a quiet group for the rest. Picking a plan shows it; it
++ * becomes the plan the person is on only when they play its chapter. A chat opened from here comes back here.
++ *
++ * Designed for the counts, not for the demo: nothing here grows with the number of chats or plans.
+  */
+-const TAB = 'text-style-body u-press flex min-h-[44px] shrink-0 items-center whitespace-nowrap border-b-2'
+-const ROW = 'u-press flex min-h-[52px] w-full items-center gap-8 text-left'
++const ROW = `u-press flex min-h-[52px] w-full items-center gap-8 text-left ${FOCUS_V24}`
+ const HEAD = 'text-style-title text-text-primary'
+-const LINK = 'text-style-body-small u-press flex min-h-[44px] items-center gap-4'
+-const QUIET = `${LINK} text-text-secondary`
++const QUIET = `text-style-body-small u-press flex min-h-[44px] items-center gap-4 text-text-secondary ${FOCUS_V24}`
++
++/** The time left in a chapter that was begun, short enough for one line beside "Chapter n". */
++const left = (seconds: number) => (seconds < 60 ? 'under a minute left' : `${Math.ceil(seconds / 60)} min left`)
+ 
+ /** The next chapter as one row: what it is, how long, and Play. On a day when something read as risk, nothing. */
+-function NextRowV24({ plan, mine, onStart }: { plan: Journey; mine: boolean; onStart: () => void }) {
++function NextRowV24({ plan, onStart }: { plan: Journey; onStart: () => void }) {
+   const navigate = useNavigate()
+   const audio = useAudioPlayerIfAny()
+   const next = useMemo(() => nextV24(plan, onboardingAnswers()?.length ?? 10), [plan])
+@@ -58,23 +63,18 @@ function NextRowV24({ plan, mine, onStart }: { plan: Journey; mine: boolean; onS
+       <div data-v24-next={next.state} data-v24-clear="" className="mt-12 flex items-center gap-12 rounded-20 bg-espresso-900 p-12 text-text-inverse">
+         <img src={unsplash(COVER_PHOTOS[session?.photo ?? 'sleep'] ?? '', 160, 160)} alt="" className="size-52 shrink-0 rounded-12 object-cover" />
+         <div className="min-w-0 flex-1">
+-          <p className="text-style-body truncate">{next.practice?.name ?? plan.name}</p>
+-          <p data-v24-why="" className="text-style-body-small truncate text-text-inverse/80">Chapter {next.n} · {carry ? leftV24(next.minutes * 60 - next.at) : `${next.minutes} min`}</p>
++          <p className="text-style-body line-clamp-2">{next.practice?.name ?? plan.name}</p>
++          <p data-v24-why="" className="text-style-body-small text-text-inverse/80">Chapter {next.n} · {carry ? left(next.minutes * 60 - next.at) : `${next.minutes} min`}</p>
+         </div>
+-        <button type="button" data-v24-play="" aria-label={label} onClick={() => begin(carry ? next.minutes : undefined)} className="v8-cta u-press flex size-52 shrink-0 items-center justify-center rounded-full">
++        <button type="button" data-v24-play="" aria-label={label} onClick={() => begin(carry ? next.minutes : undefined)} className={`v8-cta u-press flex size-52 shrink-0 items-center justify-center rounded-full ${FOCUS_V24} focus-visible:outline-surface-default`}>
+           <Play size={18} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+         </button>
+       </div>
+-      <div className="flex items-center justify-between gap-12">
+-        {next.shorter ? (
+-          <button type="button" data-v24-shorter="" data-v24-clear="" onClick={() => begin(LIGHT_MINUTES)} className={QUIET}>
+-            Shorter · {LIGHT_MINUTES} min
+-          </button>
+-        ) : (
+-          <span />
+-        )}
+-        {!mine && <p data-v24-not-mine="" className="text-style-body-small text-right text-text-secondary">Playing it makes this your plan.</p>}
+-      </div>
++      {next.shorter && (
++        <button type="button" data-v24-shorter="" data-v24-clear="" onClick={() => begin(LIGHT_MINUTES)} className={QUIET}>
++          Shorter · {LIGHT_MINUTES} min
++        </button>
++      )}
+     </>
+   )
+ }
+@@ -94,7 +94,6 @@ export default function ProgressV24({ onOpen }: { onOpen: (view: RowV23['view']
+     const asked = new URLSearchParams(search).get('plan')
+     return found.some((x) => x.goal === asked) ? asked : null
+   })
+-  const [all, setAll] = useState(false)
+   // The plan the summary is about: the picked one, else the one the person is on.
+   const shown = (picked ? plans.find((x) => x.goal === picked) : undefined) ?? journey
+   const mine = !!shown && shown.goal === journey?.goal
+@@ -106,11 +105,11 @@ export default function ProgressV24({ onOpen }: { onOpen: (view: RowV23['view']
+   )
+   const sources = useMemo(() => Object.values(readSources(onboardingAnswers()?.wearable)).filter((v) => v !== null).length, [])
+   const list = listV24(allChats, picked)
+-  const visible = all || picked ? list : list.slice(0, LIST_SHOWS)
++  const visible = list.slice(0, LIST_SHOWS)
++  const counts = countsV24(allChats)
+ 
+   const pick = (goal: string | null) => {
+     setPicked(goal)
+-    setAll(false)
+     window.scrollTo(0, 0)
+   }
+   const open = (id: number) => {
+@@ -127,32 +126,21 @@ export default function ProgressV24({ onOpen }: { onOpen: (view: RowV23['view']
+ 
+   return (
+     <div data-v23-progress={p.first ? 'new' : 'plan'} data-v24-progress-page="" className="mx-auto w-full max-w-[560px] pb-24">
+-      {plans.length > 1 && (
+-        <div role="group" aria-label="Plan" data-v24-plan-picker="" className="-mx-20 flex gap-24 overflow-x-auto border-b border-border-subtle px-20 lg:mx-0 lg:px-0">
+-          {[{ goal: null as string | null, name: 'All' }, ...plans.map((x) => ({ goal: x.goal, name: x.name }))].map((t) => (
+-            <button
+-              key={t.goal ?? 'all'}
+-              type="button"
+-              aria-pressed={picked === t.goal}
+-              data-v24-plan-tab={t.goal ?? 'all'}
+-              onClick={() => pick(t.goal)}
+-              className={`${TAB} ${picked === t.goal ? 'border-interactive-primary text-text-primary' : 'border-transparent text-text-secondary'}`}
+-            >
+-              {t.name}
+-            </button>
+-          ))}
+-        </div>
+-      )}
++      <PlanScopeV24 plans={plans} count={counts.of} total={counts.all} current={journey?.goal ?? null} picked={picked} onPick={pick} />
+ 
+-      <div data-v24-summary="" role="region" aria-label={shown ? `Plan, ${shown.name}` : 'Your plan'} className={plans.length > 1 ? 'mt-16' : 'mt-4'}>
+-        {shown && <p data-v24-summary-label="" className="text-style-body-small text-text-secondary">{mine ? `The plan you are on · ${shown.name}` : `${shown.name} · not the plan you are on`}</p>}
++      <div data-v24-summary="" role="region" aria-label={shown ? `Plan, ${shown.name}` : 'Your plan'} className={plans.length > 1 ? 'mt-12' : 'mt-4'}>
++        {shown && (
++          <p data-v24-summary-label="" className="text-style-body-small line-clamp-2 text-text-secondary">
++            {mine ? (picked ? 'The plan you are on' : `The plan you are on · ${shown.name}`) : 'Not your plan now · play its chapter to switch'}
++          </p>
++        )}
+         <p data-v23-sentence="" className="text-style-title mt-2 text-balance text-text-primary">{shown && p.first ? 'It begins with chapter 1.' : p.sentence}</p>
+         {mine && week && week.chapters > 0 && week.lines[0] && <p data-v24-week="" className="text-style-body-small mt-2 text-text-secondary">This week: {week.lines[0].charAt(0).toLowerCase() + week.lines[0].slice(1)}</p>}
+         {/* A line needs two check-ins; with one, the sentence says it and a flat line would only read as loading. */}
+         {p.curve.length >= 2 && <LineV23 p={p} height={64} caption="sr-only" ink />}
+         {shown && mine && <NightV24 key={`night-${shown.goal}`} journey={shown} />}
+         {shown ? (
+-          <NextRowV24 key={`next-${shown.goal}`} plan={shown} mine={mine} onStart={() => { if (!mine) setJourney(openPlan(shown)) }} />
++          <NextRowV24 key={`next-${shown.goal}`} plan={shown} onStart={() => { if (!mine) setJourney(openPlan(shown)) }} />
+         ) : (
+           <Link to="/chat" data-v24-start="" className="v8-cta text-style-body u-press mt-16 flex min-h-[52px] w-full items-center justify-center rounded-full font-medium">
+             Start a chat
+@@ -163,29 +151,27 @@ export default function ProgressV24({ onOpen }: { onOpen: (view: RowV23['view']
+ 
+       {(shown || allChats.length > 0) && (
+         <div data-v24-chatlist="" role="region" aria-labelledby="v24p-chats" className="mt-32">
+-          <h2 id="v24p-chats" className={HEAD}>
+-            {picked ? 'Chats in this plan' : 'Your chats'}
+-          </h2>
+-          {list.length === 0 && <p data-v24-chats-empty="" className="text-style-body-small mt-12 text-text-secondary">{picked ? 'No chats in this plan yet.' : 'No chats yet. A chat is kept here once Aurelia has answered in it.'}</p>}
+-          <div role="list" className="mt-12 flex flex-col gap-8">
+-            {visible.map((c) => (
+-              <div role="listitem" key={c.id}>
+-                <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, !!picked)} onOpen={() => open(c.id)} />
+-              </div>
+-            ))}
+-          </div>
+-          {(visible.length < list.length || allChats.length > 0) && (
+-            <div className="flex items-center justify-between gap-12">
+-              {visible.length < list.length ? (
+-                <button type="button" data-v24-show-all="" data-v24-clear="" onClick={() => setAll(true)} className={`${LINK} text-text-primary underline underline-offset-4`}>
+-                  Show all {list.length} chats
+-                </button>
+-              ) : (
+-                <span />
+-              )}
+-              <Link to="/chats" data-v24-manage="" data-v24-clear="" className={QUIET}>
+-                Manage chats
++          <div className="flex items-center justify-between gap-12">
++            <h2 id="v24p-chats" data-v24-chats-head="" className={HEAD}>
++              {picked ? 'Chats in this plan' : 'Your chats'}
++              {list.length > 0 && <span className="font-normal text-text-secondary"> · {list.length}</span>}
++            </h2>
++            {/* Every chat is one page away, with the plan that is picked here; a list of five or fewer is already all of them. */}
++            {list.length > LIST_SHOWS && (
++              <Link to={picked ? `/chats?plan=${encodeURIComponent(picked)}` : '/chats'} data-v24-see-all="" data-v24-clear="" aria-label={`See all ${list.length} chats`} className={`text-style-body-small u-press flex min-h-[44px] shrink-0 items-center text-text-primary underline underline-offset-4 ${FOCUS_V24}`}>
++                See all
+               </Link>
++            )}
++          </div>
++          {list.length === 0 ? (
++            <p data-v24-chats-empty="" className="text-style-body-small mt-8 text-text-secondary">{picked ? 'No chats in this plan yet.' : 'No chats yet. A chat is kept here once Aurelia has answered in it.'}</p>
++          ) : (
++            <div role="list" className="mt-12 flex flex-col gap-8">
++              {visible.map((c) => (
++                <div role="listitem" key={c.id}>
++                  <ChatRowV24 id={c.id} title={c.title} when={c.id === openChatId ? 'Open now' : whenV24(c.at, now)} line={chatLine(c, plans, !!picked)} onOpen={() => open(c.id)} />
++                </div>
++              ))}
+             </div>
+           )}
+         </div>
+diff --git a/src/v24/daily.ts b/src/v24/daily.ts
+new file mode 100644
+index 0000000..4ab62e5
+--- /dev/null
++++ b/src/v24/daily.ts
+@@ -0,0 +1,30 @@
++import { dayKey } from '../lib/dailyCheckIn'
++import { readPlays } from '../v18/store'
++import { allPlans } from './plans'
++
++/**
++ * Design 24 (J548): the daily check-in and the chat.
++ *
++ * Before: on every design the daily check-in sheet opened by itself once a signed-in person had sent their first
++ * message of the day (U245), and it always asked "Did the session help you yesterday?". On design 24 that met a
++ * person one message into their first chat with a question about a session they never played.
++ *
++ * Now, on design 24: the sheet never opens by itself. The check-in after a chapter is the check-in. Opened by hand
++ * (the Journal), the question about yesterday is asked only of someone who played a chapter yesterday.
++ */
++
++/** The day before a day key ("2026-12-31" gives "2026-12-30"), in the person's own calendar. */
++export function dayBefore(date: string): string {
++  const d = new Date(`${date}T12:00:00`)
++  d.setDate(d.getDate() - 1)
++  return dayKey(d)
++}
++
++/** Pure: was anything played on the day before `date`, given when chapters ended? */
++export const playedDayBefore = (date: string, stamps: number[]): boolean => stamps.some((at) => dayKey(new Date(at)) === dayBefore(date))
++
++/** When chapters ended, on this device: every plan's check-ins, and chapters whose check-in was not answered. */
++export const chapterStamps = (): number[] => [...allPlans().flatMap((p) => p.checkIns.map((c) => c.at)), ...readPlays().map((p) => p.at)]
++
++/** May the sheet ask about yesterday's session for this day? */
++export const asksYesterday = (date: string): boolean => playedDayBefore(date, chapterStamps())
+diff --git a/src/v24/progressV24.test.ts b/src/v24/progressV24.test.ts
+index 20c727a..380ad51 100644
+--- a/src/v24/progressV24.test.ts
++++ b/src/v24/progressV24.test.ts
+@@ -1,7 +1,7 @@
+ import { readFileSync } from 'node:fs'
+ import { resolve } from 'node:path'
+ import { describe, expect, it } from 'vitest'
+-import { LIST_SHOWS, NO_PLAN, builtV24, chatLine, listV24, pickerOrder, planState, whenV24 } from './progressV24'
++import { LIST_SHOWS, NO_PLAN, NO_PLAN_SCOPE, PAGE_SHOWS, builtV24, chatLine, chatsWord, countsV24, groupsByTime, listV24, pickerOrder, planState, searchV24, timeGroup, whenV24 } from './progressV24'
+ 
+ const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
+ const NOW = 1_800_000_000_000
+@@ -34,7 +34,8 @@ describe('design 24, Progress: the rules of the chat list (J547)', () => {
+     expect(listV24(chats, null).map((c) => c.id)).toEqual([3, 4, 2, 1])
+     expect(listV24(chats, 'sleep').map((c) => c.id)).toEqual([4, 1])
+     expect(listV24(chats, 'energy')).toEqual([])
+-    expect(LIST_SHOWS).toBe(6)
++    expect(listV24(chats, NO_PLAN_SCOPE).map((c) => c.id)).toEqual([3])
++    expect([LIST_SHOWS, PAGE_SHOWS]).toEqual([5, 20])
+   })
+   it('orders the picker by one rule: the plan the person is on, then by latest chat, then the rest', () => {
+     const chats = [chat(1, 'sleep', 300), chat(2, 'calm', 10), chat(3, 'energy', 100)]
+@@ -45,6 +46,41 @@ describe('design 24, Progress: the rules of the chat list (J547)', () => {
+   it('says when in plain words', () => {
+     expect([whenV24(NOW, NOW), whenV24(NOW - 5 * 60_000, NOW), whenV24(NOW - 125 * 60_000, NOW), whenV24(NOW - 3 * 86_400_000, NOW)]).toEqual(['Just now', '5 min ago', '2 h ago', '3 d ago'])
+   })
++  it('counts chats for each plan, and says the count in words', () => {
++    const c = countsV24([chat(1, 'sleep', 1), chat(2, 'sleep', 2), chat(3, null, 3), chat(4, 'calm', 4)])
++    expect([c.all, c.none, c.of('sleep'), c.of('calm'), c.of('energy')]).toEqual([4, 1, 2, 1, 0])
++    expect([chatsWord(0), chatsWord(1), chatsWord(100)]).toEqual(['no chats', '1 chat', '100 chats'])
++  })
++  it('past a week says the date, not a number of days', () => {
++    const at = new Date(2026, 10, 3, 9).getTime()
++    expect(whenV24(at, new Date(2026, 11, 31, 9).getTime())).toBe('3 Nov')
++  })
++  it('finds chats by the words typed, every word, in any case', () => {
++    const chats = [{ ...chat(1, 'sleep', 1), title: 'Awake at night again' }, { ...chat(2, 'calm', 2), title: 'A hard day at work' }]
++    expect(searchV24(chats, '  NIGHT awake ').map((c) => c.id)).toEqual([1])
++    expect(searchV24(chats, 'at').map((c) => c.id)).toEqual([1, 2])
++    expect(searchV24(chats, 'night work')).toEqual([])
++    expect(searchV24(chats, '   ')).toHaveLength(2)
++  })
++  it('groups by when, from a fixed now: Today, This week, Earlier this month, then the month', () => {
++    const now = new Date(2026, 11, 31, 15).getTime()
++    const at = (y: number, m: number, d: number, h = 10) => new Date(y, m, d, h).getTime()
++    expect([at(2026, 11, 31, 0), at(2026, 11, 30, 23), at(2026, 11, 25), at(2026, 11, 24), at(2026, 11, 1), at(2026, 10, 30), at(2025, 11, 31)].map((t) => timeGroup(t, now))).toEqual(['Today', 'This week', 'This week', 'Earlier this month', 'Earlier this month', 'November', 'December 2025'])
++    const list = [at(2026, 11, 31), at(2026, 11, 29), at(2026, 11, 28), at(2026, 10, 2)].map((t, i) => ({ ...chat(i, null, 0), at: t }))
++    expect(groupsByTime(list, now).map((g) => [g.label, g.chats.length])).toEqual([['Today', 1], ['This week', 2], ['November', 1]])
++    // No clock is read in the page or the rules: "now" is passed in.
++    expect(read('src/v24/progressV24.ts')).not.toMatch(/Date\.now\(\)|new Date\(\)/)
++    for (const f of ['src/v24/ChatsPageV24.tsx', 'src/v24/ProgressV24.tsx']) expect(read(f).match(/Date\.now\(\)/g), f).toHaveLength(1)
++  })
++  it('has no strip of tabs and nothing that grows with the counts on Progress', () => {
++    const page = read('src/v24/ProgressV24.tsx')
++    expect(page).not.toMatch(/overflow-x-auto|whitespace-nowrap|data-v24-plan-tab|data-v24-show-all|data-v24-manage|text-right/)
++    expect(page).toContain('<PlanScopeV24 ')
++    expect(page).toContain('list.slice(0, LIST_SHOWS)')
++    const sheet = read('src/v24/PlanScopeV24.tsx')
++    for (const need of ['createPortal(', 'role="dialog"', 'aria-modal="true"', 'aria-labelledby', "event.key === 'Escape'", 'control.current?.focus()', 'min-h-[56px]', 'line-clamp-2', 'focus-visible:outline-2']) expect(sheet, need).toContain(need)
++    expect(read('src/v24/ChatsPageV24.tsx')).toContain('<DeleteChatV24 ')
++  })
+   it('keeps gold for the one action, and shows nothing invented', () => {
+     const page = read('src/v24/ProgressV24.tsx')
+     // Two in the file, never together: Play on the next chapter, or "Start a chat" when there is no plan.
+diff --git a/src/v24/progressV24.ts b/src/v24/progressV24.ts
+index 2e82caf..5cfbb2b 100644
+--- a/src/v24/progressV24.ts
++++ b/src/v24/progressV24.ts
+@@ -38,10 +38,23 @@ export function chatLine(c: ChatLike, plans: Plan[], picked: boolean): string {
+   return [picked ? null : plan ? `${plan.name} · ${planState(plan)}` : NO_PLAN, builtV24(c)].filter(Boolean).join(' · ')
+ }
+ 
+-/** Every chat, newest first; with a plan picked, that plan's. */
+-export const listV24 = <C extends ChatLike>(chats: C[], picked: string | null): C[] => [...chats].filter((c) => !picked || c.goal === picked).sort((a, b) => b.at - a.at)
++/** The scope "chats that named no need", on the Chats page's filter. No goal has this id. */
++export const NO_PLAN_SCOPE = '(none)'
+ 
+-/** One rule for the picker's order: the plan the person is on, then plans by their latest chat, then the rest. */
++/** Every chat, newest first; with a plan picked, that plan's; with "no plan" picked, the ones that named no need. */
++export const listV24 = <C extends ChatLike>(chats: C[], picked: string | null): C[] =>
++  [...chats].filter((c) => !picked || (picked === NO_PLAN_SCOPE ? c.goal === null : c.goal === picked)).sort((a, b) => b.at - a.at)
++
++/** How many chats each plan has, and how many have none. */
++export function countsV24(chats: ChatLike[]): { all: number; none: number; of: (goal: string) => number } {
++  const by = new Map<string, number>()
++  for (const c of chats) if (c.goal) by.set(c.goal, (by.get(c.goal) ?? 0) + 1)
++  return { all: chats.length, none: chats.filter((c) => c.goal === null).length, of: (goal) => by.get(goal) ?? 0 }
++}
++
++export const chatsWord = (n: number) => (n === 0 ? 'no chats' : n === 1 ? '1 chat' : `${n} chats`)
++
++/** One rule for the order of plans: the plan the person is on, then plans by their latest chat, then the rest. */
+ export function pickerOrder<P extends Plan>(plans: P[], chats: ChatLike[], current: string | null): P[] {
+   const latest = (goal: string | null) => Math.max(0, ...chats.filter((c) => c.goal === goal).map((c) => c.at))
+   return [...plans].sort((a, b) => Number(b.goal === current) - Number(a.goal === current) || latest(b.goal) - latest(a.goal))
+@@ -52,8 +65,46 @@ export function whenV24(at: number, now: number): string {
+   if (min < 1) return 'Just now'
+   if (min < 60) return `${min} min ago`
+   const h = Math.floor(min / 60)
+-  return h < 24 ? `${h} h ago` : `${Math.floor(h / 24)} d ago`
++  if (h < 24) return `${h} h ago`
++  const d = Math.floor(h / 24)
++  // Past a week "37 d ago" is arithmetic for the reader: say the date.
++  return d < 7 ? `${d} d ago` : new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
++}
++
++/** Progress shows the latest few; every chat is on the Chats page. */
++export const LIST_SHOWS = 5
++
++/** The Chats page shows this many at a time. */
++export const PAGE_SHOWS = 20
++
++/** A plain text filter over a chat's first words; every word typed must be in them. */
++export function searchV24<C extends ChatLike>(chats: C[], typed: string): C[] {
++  const words = typed.toLowerCase().split(/\s+/).filter(Boolean)
++  return words.length === 0 ? chats : chats.filter((c) => words.every((w) => c.title.toLowerCase().includes(w)))
++}
++
++const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
++const dayStart = (t: number) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() }
++
++/** The quiet header a chat sits under: Today, This week (the six days before today), Earlier this month, then the month. */
++export function timeGroup(at: number, now: number): string {
++  const today = dayStart(now)
++  if (at >= today) return 'Today'
++  if (at >= today - 6 * 86_400_000) return 'This week'
++  const a = new Date(at)
++  const n = new Date(now)
++  if (a.getFullYear() === n.getFullYear() && a.getMonth() === n.getMonth()) return 'Earlier this month'
++  return a.getFullYear() === n.getFullYear() ? MONTHS[a.getMonth()] : `${MONTHS[a.getMonth()]} ${a.getFullYear()}`
+ }
+ 
+-/** How many chats the list shows before "Show all". */
+-export const LIST_SHOWS = 6
++/** A list that is already newest first, cut into its time groups, in order. */
++export function groupsByTime<C extends ChatLike>(chats: C[], now: number): { label: string; chats: C[] }[] {
++  const out: { label: string; chats: C[] }[] = []
++  for (const c of chats) {
++    const label = timeGroup(c.at, now)
++    const last = out.at(-1)
++    if (last?.label === label) last.chats.push(c)
++    else out.push({ label, chats: [c] })
++  }
++  return out
++}

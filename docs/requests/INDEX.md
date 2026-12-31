@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J548 | 2026-12-31 | [Design v24: Progress at scale; no check-in sheet by itself](J548-v24-progress-scales-no-auto-checkin.md) | The product owner | U422 |
 | J547 | 2026-12-31 | [Design v24: Progress and presets after the critique](J547-v24-progress-and-presets-after-critique.md) | The product owner | U421 |
 | J546 | 2026-12-31 | [Design v24: Progress as chats list; spacing and type presets](J546-v24-progress-chats-list-spacing-type-presets.md) | The product owner | U420 |
 | J545 | 2026-12-31 | [Design v24: Discover from studied fundamentals](J545-v24-discover-from-fundamentals.md) | The product owner | U419 |
