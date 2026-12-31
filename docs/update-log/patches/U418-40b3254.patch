@@ -1,0 +1,318 @@
+commit 40b325486bbb18f9c28d40cab6c2bdef5305c43a
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 31 00:24:00 2026 +0000
+
+    Design v24: ask before disconnecting a data source; no repeated icon or name in the connected sheet (U418)
+    
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/components/wellness/DataSourcesV6.test.tsx b/src/components/wellness/DataSourcesV6.test.tsx
+new file mode 100644
+index 0000000..c38076e
+--- /dev/null
++++ b/src/components/wellness/DataSourcesV6.test.tsx
+@@ -0,0 +1,90 @@
++// @vitest-environment jsdom
++import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
++import { afterEach, beforeEach, describe, expect, it } from 'vitest'
++import { readSources, writeSources } from '../../lib/sourceSync'
++import { DataSourcesV6 } from './DataSourcesV6'
++
++const connected = () => readSources(undefined)['conversation-history'] != null
++const page = (few: boolean) => render(<DataSourcesV6 simple few={few} onRequest={() => {}} />)
++const check = () => screen.getByRole('button', { name: 'Conversation History connected. Disconnect' })
++
++beforeEach(() => {
++  localStorage.clear()
++  // The three apps listed before it are connected, so on design 24 (three open apps on the page) its row stays on the page.
++  writeSources({ ...readSources(undefined), 'apple-watch': 1, 'oura-ring': 1, 'google-calendar': 1, 'conversation-history': Date.now() })
++})
++afterEach(cleanup)
++
++describe('design v24 (J544): disconnecting an app is asked first', () => {
++  it('opens a question and does not disconnect until it is confirmed', () => {
++    page(true)
++    fireEvent.click(check())
++    const ask = screen.getByRole('alertdialog', { name: 'Disconnect Conversation History?' })
++    expect(ask.textContent).toContain('Aurelia will stop using what you asked for and what helped')
++    expect(connected()).toBe(true)
++    expect(document.activeElement?.textContent).toBe('Keep connected')
++    fireEvent.click(within(ask).getByRole('button', { name: 'Disconnect' }))
++    expect(screen.queryByRole('alertdialog')).toBeNull()
++    expect(connected()).toBe(false)
++    expect(screen.getByRole('button', { name: 'Connect Conversation History' })).toBeTruthy()
++  })
++  it('keeps the app connected on Keep connected, on Escape and on a tap outside', () => {
++    page(true)
++    fireEvent.click(check())
++    fireEvent.click(screen.getByRole('button', { name: 'Keep connected' }))
++    expect(screen.queryByRole('alertdialog')).toBeNull()
++    fireEvent.click(check())
++    fireEvent.keyDown(window, { key: 'Escape' })
++    expect(screen.queryByRole('alertdialog')).toBeNull()
++    fireEvent.click(check())
++    fireEvent.click(document.querySelector('[data-v24-disconnect]')!)
++    expect(screen.queryByRole('alertdialog')).toBeNull()
++    expect(connected()).toBe(true)
++    expect(check()).toBeTruthy()
++  })
++  it('says nothing it does not do: no deleting, no promise about data', () => {
++    page(true)
++    fireEvent.click(check())
++    expect(screen.getByRole('alertdialog').textContent).not.toMatch(/delet|remov|eras/i)
++  })
++  it('leaves the designs before 24 as they were: one tap disconnects', () => {
++    page(false)
++    fireEvent.click(check())
++    expect(screen.queryByRole('alertdialog')).toBeNull()
++    expect(connected()).toBe(false)
++  })
++})
++
++describe('design v24 (J544): the connected sheet says nothing twice', () => {
++  const connectOne = (few: boolean) => {
++    writeSources({ ...readSources(undefined), 'conversation-history': null })
++    page(few)
++    fireEvent.click(screen.getByRole('button', { name: 'Connect Conversation History' }))
++    if (!few) {
++      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
++    }
++    return screen.getByRole('dialog')
++  }
++  it('shows the app’s icon once: the permission card wears a mark for the question', () => {
++    const sheet = connectOne(true)
++    const card = within(sheet).getByRole('group', { name: 'Allow Aurelia to use Conversation History?' })
++    expect(card.querySelector('[data-permission-mark]')).not.toBeNull()
++    const own = within(sheet).getByRole('region', { name: 'Conversation History' })
++    const tile = own.querySelector('span[aria-hidden="true"]')!
++    expect(tile.querySelector('svg')).not.toBeNull()
++    expect(card.querySelector('svg')!.outerHTML).not.toBe(tile.querySelector('svg')!.outerHTML)
++  })
++  it('does not repeat the app’s name in the title, does not claim data was pulled in, and ends on Done', () => {
++    const sheet = connectOne(true)
++    expect(within(sheet).getByRole('heading', { level: 2 }).textContent).toBe('Connected')
++    expect(sheet.textContent).not.toContain('We’ve pulled in your data')
++    expect(sheet.textContent).toContain('This is what Aurelia will use from it.')
++    fireEvent.click(within(sheet).getByRole('button', { name: 'Done' }))
++    expect(connected()).toBe(true)
++  })
++  it('leaves the designs before 24 as they were', () => {
++    const sheet = connectOne(false)
++    expect(within(sheet).getByRole('heading', { level: 2 }).textContent).toBe('Conversation History synced')
++    expect(within(sheet).getByRole('group', { name: 'Allow Aurelia to use Conversation History?' }).querySelector('[data-permission-mark]')).toBeNull()
++  })
++})
+diff --git a/src/components/wellness/DataSourcesV6.tsx b/src/components/wellness/DataSourcesV6.tsx
+index 4ca1515..3769d3e 100644
+--- a/src/components/wellness/DataSourcesV6.tsx
++++ b/src/components/wellness/DataSourcesV6.tsx
+@@ -6,6 +6,7 @@ import type { SignalSource } from '../../lib/signals'
+ import { ASKS_FOR, FOUND, V6_SOURCES, joinNames, readSources, syncStatus, writeSources, type SourceState } from '../../lib/sourceSync'
+ import { PermissionCard, type PermissionChoice } from './PermissionCard'
+ import { SourceTile } from './SourceTile'
++import { DisconnectV24 } from '../../v24/DisconnectV24'
+ 
+ /**
+  * Progress → Data sources, design v6 (U178). The business owner asked for the
+@@ -24,6 +25,8 @@ export function DataSourcesV6({ onRequest, simple = false, few = false }: { onRe
+   const [connecting, setConnecting] = useState<string[] | null>(null)
+   // v24 (J528): a + on a row connects that app; More lists only the apps the page does not show.
+   const [direct, setDirect] = useState(false)
++  // v24 (J544): disconnecting is asked first; `few` is design 24.
++  const [leaving, setLeaving] = useState<SignalSource | null>(null)
+   const [now, setNow] = useState(() => Date.now())
+ 
+   useEffect(() => {
+@@ -82,7 +85,8 @@ export function DataSourcesV6({ onRequest, simple = false, few = false }: { onRe
+                 <button
+                   type="button"
+                   aria-label={`${s.name} connected. Disconnect`}
+-                  onClick={() => update({ ...state, [s.id]: null })}
++                  data-source-on={s.id}
++                  onClick={() => (few ? setLeaving(s) : update({ ...state, [s.id]: null }))}
+                   className="u-press u-tap flex size-28 shrink-0 items-center justify-center rounded-full bg-[#E6F4E7] text-[#2F7A33]"
+                 >
+                   <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+@@ -128,6 +132,7 @@ export function DataSourcesV6({ onRequest, simple = false, few = false }: { onRe
+           state={state}
+           list={few && !direct ? more : undefined}
+           direct={direct}
++          tidy={few}
+           preselected={connecting}
+           onClose={() => setConnecting(null)}
+           onDone={(ids) => {
+@@ -137,6 +142,17 @@ export function DataSourcesV6({ onRequest, simple = false, few = false }: { onRe
+           }}
+         />
+       )}
++      {leaving && (
++        <DisconnectV24
++          name={leaving.name}
++          reads={ASKS_FOR[leaving.id] ?? leaving.reads.toLowerCase()}
++          onKeep={() => setLeaving(null)}
++          onDisconnect={() => {
++            update({ ...state, [leaving.id]: null })
++            setLeaving(null)
++          }}
++        />
++      )}
+     </div>
+   )
+ }
+@@ -146,6 +162,7 @@ function ConnectSheet({
+   state,
+   list,
+   direct = false,
++  tidy = false,
+   preselected,
+   onClose,
+   onDone,
+@@ -155,6 +172,9 @@ function ConnectSheet({
+   list?: SignalSource[]
+   /** v24: opened from one app's own +, so there is nothing to pick. */
+   direct?: boolean
++  /** v24 (J544): nothing said twice. The title does not repeat the card's name, the permission card does not repeat
++   *  the source's icon, the words do not claim data was pulled in, and the last button says Done. */
++  tidy?: boolean
+   preselected: string[]
+   onClose: () => void
+   onDone: (ids: string[]) => void
+@@ -172,6 +192,7 @@ function ConnectSheet({
+     return () => window.removeEventListener('keydown', onKey)
+   }, [onClose])
+ 
++  const syncedTitle = tidy ? (picked.length === 1 ? 'Connected' : `${picked.length} apps connected`) : null
+   const available = list ?? V6_SOURCES.filter((s) => state[s.id] == null)
+   const shown = useMemo(() => {
+     const q = query.trim().toLowerCase()
+@@ -191,7 +212,7 @@ function ConnectSheet({
+       >
+         <div className="flex items-center justify-between gap-12 px-20 pb-12 pt-20">
+           <h2 id="connect-title" className="text-[20px] font-medium leading-[26px] text-text-primary">
+-            {step === 'pick' ? (list ? 'More apps' : 'Connect more accounts') : `${joinNames(chosen.map((s) => s.name))} synced`}
++            {step === 'pick' ? (list ? 'More apps' : 'Connect more accounts') : (syncedTitle ?? `${joinNames(chosen.map((s) => s.name))} synced`)}
+           </h2>
+           <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-32 shrink-0 items-center justify-center rounded-full text-icon-strong">
+             <X size={20} />
+@@ -256,7 +277,7 @@ function ConnectSheet({
+         ) : (
+           <>
+             <div className="min-h-0 flex-1 overflow-y-auto px-20 pb-16">
+-              <p className="text-[14px] font-light leading-[21px] text-text-secondary">We’ve pulled in your data, here is what we found.</p>
++              <p className="text-[14px] font-light leading-[21px] text-text-secondary">{tidy ? 'This is what Aurelia will use from it.' : 'We’ve pulled in your data, here is what we found.'}</p>
+               <div className="mt-16 flex flex-col gap-12">
+                 {chosen.map((s) => (
+                   <section key={s.id} aria-label={s.name} className="rounded-24 border border-border-subtle bg-surface-default p-16">
+@@ -283,7 +304,7 @@ function ConnectSheet({
+                 {chosen[0] && (
+                   <div className="mt-8 flex flex-col gap-8">
+                     <p className="text-[12px] font-medium uppercase tracking-wider text-text-secondary">How Aurelia will ask in a chat</p>
+-                    <PermissionCard source={chosen[0]} reads={ASKS_FOR[chosen[0].id] ?? chosen[0].reads.toLowerCase()} decided={decided} onDecide={setDecided} />
++                    <PermissionCard source={chosen[0]} reads={ASKS_FOR[chosen[0].id] ?? chosen[0].reads.toLowerCase()} decided={decided} onDecide={setDecided} asks={tidy} />
+                   </div>
+                 )}
+               </div>
+@@ -294,7 +315,7 @@ function ConnectSheet({
+                 onClick={() => onDone(picked)}
+                 className="u-press flex h-51 w-full items-center justify-center rounded-16 bg-[#331B04] text-[16px] leading-[19px] text-text-inverse"
+               >
+-                Next
++                {tidy ? 'Done' : 'Next'}
+               </button>
+             </div>
+           </>
+diff --git a/src/components/wellness/PermissionCard.tsx b/src/components/wellness/PermissionCard.tsx
+index 7c2b1e9..86f656e 100644
+--- a/src/components/wellness/PermissionCard.tsx
++++ b/src/components/wellness/PermissionCard.tsx
+@@ -1,3 +1,4 @@
++import { ShieldCheck } from 'lucide-react'
+ import type { SignalSource } from '../../lib/signals'
+ import { SourceTile } from './SourceTile'
+ 
+@@ -15,17 +16,27 @@ export function PermissionCard({
+   reads,
+   onDecide,
+   decided,
++  asks = false,
+ }: {
+   source: SignalSource
+   reads: string
+   onDecide?: (choice: PermissionChoice) => void
+   decided?: PermissionChoice | null
++  /** v24 (J544): the card stands right under the source's own card, so it wears a mark for the question (may Aurelia
++   *  read this?) and does not repeat the source's icon. */
++  asks?: boolean
+ }) {
+   const btn = 'u-press flex h-40 min-w-0 flex-1 items-center justify-center rounded-12 px-6 text-[13px] leading-[16px] whitespace-nowrap'
+   return (
+     <div role="group" aria-label={`Allow Aurelia to use ${source.name}?`} className="flex flex-col gap-14 rounded-[20px] border border-border-subtle bg-surface-default p-16">
+       <div className="flex items-start gap-12">
+-        <SourceTile source={source} size={36} />
++        {asks ? (
++          <span aria-hidden="true" data-permission-mark="" className="flex size-36 shrink-0 items-center justify-center rounded-12 bg-background-elevated text-icon-default">
++            <ShieldCheck size={18} strokeWidth={2} />
++          </span>
++        ) : (
++          <SourceTile source={source} size={36} />
++        )}
+         <div className="flex min-w-0 flex-col gap-2">
+           <p className="text-[16px] font-medium leading-[22px] text-text-primary">Allow Aurelia to use {source.name}?</p>
+           <p className="text-[14px] font-light leading-[20px] text-text-secondary">Aurelia will read {reads}.</p>
+diff --git a/src/v24/DisconnectV24.tsx b/src/v24/DisconnectV24.tsx
+new file mode 100644
+index 0000000..b593008
+--- /dev/null
++++ b/src/v24/DisconnectV24.tsx
+@@ -0,0 +1,50 @@
++import { useEffect, useRef } from 'react'
++import { createPortal } from 'react-dom'
++
++/**
++ * Design v24 (J544): disconnecting an app changes what Aurelia can use, so it is asked first, never done on one
++ * tap. The safe answer has the focus and is the main button; Escape and a tap outside keep the app connected.
++ * The words say only what the code does: the connection is switched off on this device; the plan and the
++ * check-ins are not touched, and nothing was read from a device (the readings are examples until a backend exists).
++ */
++export function DisconnectV24({ name, reads, onKeep, onDisconnect }: { name: string; reads: string; onKeep: () => void; onDisconnect: () => void }) {
++  const keep = useRef<HTMLButtonElement>(null)
++  useEffect(() => {
++    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null
++    keep.current?.focus()
++    function onKey(event: KeyboardEvent) {
++      if (event.key === 'Escape') onKeep()
++    }
++    window.addEventListener('keydown', onKey)
++    return () => {
++      window.removeEventListener('keydown', onKey)
++      before?.focus()
++    }
++  }, [onKeep])
++  return createPortal(
++    <div data-v24-disconnect="" className="u-fade fixed inset-0 z-[60] flex items-end justify-center bg-icon-strong/40 p-16 lg:items-center" onClick={onKeep}>
++      <div
++        role="alertdialog"
++        aria-modal="true"
++        aria-labelledby="v24-disconnect-title"
++        aria-describedby="v24-disconnect-text"
++        className="w-full rounded-24 bg-surface-default p-20 sm:max-w-[420px]"
++        onClick={(event) => event.stopPropagation()}
++      >
++        <h2 id="v24-disconnect-title" className="text-style-title font-semibold text-text-primary">Disconnect {name}?</h2>
++        <p id="v24-disconnect-text" className="text-style-body-small mt-8 text-text-secondary">
++          Aurelia will stop using {reads} when it talks with you. Your plan and your check-ins stay as they are. You can connect it again at any time.
++        </p>
++        <div className="mt-20 flex flex-col gap-8">
++          <button ref={keep} type="button" data-v24-keep="" onClick={onKeep} className="text-style-body flex min-h-[48px] w-full items-center justify-center rounded-16 bg-interactive-primary font-semibold text-text-inverse">
++            Keep connected
++          </button>
++          <button type="button" data-v24-disconnect-yes="" onClick={onDisconnect} className="text-style-body flex min-h-[48px] w-full items-center justify-center rounded-16 border border-border-default text-text-primary">
++            Disconnect
++          </button>
++        </div>
++      </div>
++    </div>,
++    document.body,
++  )
++}

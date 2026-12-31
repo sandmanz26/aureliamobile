@@ -1,7 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J543** · updated 25 Dec 2026
+**Covers up to J544** · updated 25 Dec 2026
 
+- **J544 / U418 (three mistakes not to repeat, the product owner, 31 Dec):** (1) an action that changes what the person gets (disconnect, delete, leave a plan, reset) asks first, names the thing, says what stops and what stays, and makes the safe answer the default; (2) before showing any screen, read it as a stranger for repetition and contradiction: the same icon or name twice in one view, a line that contradicts the note under it, a button whose word does not match what it does; (3) a design variant is not a new radius, background or shadow: start from fundamentals (one focal point a screen, hierarchy by size and weight, rhythm, card anatomy, restraint in colour), studied from products that do it well, and say which fundamental each decision rests on.
 - **J543 / U417:** Discover’s variants are screens in `src/v24/DiscoverVariantsV24.tsx` (ids in `discoverLab.ts`); the rule for Discover is now: structure and cards are free, Trusted Creators stays (Progress keeps “same content, same order”). A creator’s `role` line holds invented counts: never show it on design 24 (tested). The catalogue reuses some portrait photos for two creators; that is the sample data, not a bug in a variant.
 - **J542 / U416:** anything offered for review must be visible on the page it changes; a choice behind a small button in the top bar was not found, even with instructions. `LookSwitchV24` shows one control of the panel on its page.
 - **J541 / U415:** Discover’s looks are CSS in `src/styles/discover24.css`, keyed on `data-v24-discover` on the page (ids in `src/v24/discoverLab.ts`); `DiscoverLabV24` is gone. Two sessions can work in one tree if each keeps to named files and the lead commits by path (`git commit -- <paths>`).
