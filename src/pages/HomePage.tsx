@@ -550,9 +550,10 @@ function HomePageBefore17() {
               answers why v5 had dropped the line (Olivia read "space" as a
               co-working space, U053): no word in the cycle is "space". */}
           {v9 ? (
-            <h1 className="text-style-title-large v9-title relative mt-26 text-text-primary">How do you want to feel?</h1>
+            <h1 data-v24-greeting={v24 ? '' : undefined} className="text-style-title-large v9-title relative mt-26 text-text-primary">How do you want to feel?</h1>
           ) : (
           <h1
+            data-v24-greeting={v24 ? '' : undefined}
             data-v13-hero-headline={v13 ? '' : undefined}
             className={`text-style-title-large relative text-text-primary ${
               v13 ? 'mt-10 line-clamp-2 min-h-[2lh]' : identityHints ? 'mt-10' : 'mt-26'

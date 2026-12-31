@@ -4,8 +4,8 @@ import { readJson, writeJson } from '../lib/storage'
 import { DISCOVER_LAYOUTS } from './discoverLab'
 
 /**
- * The review panel of design 24 (J539, reworked in J546): a spacing system and a type system to compare, each as a
- * few presets with a stated rule, plus the depth of cards and the Discover designs. Switchable from any page, with a
+ * The review panel of design 24 (J539, reworked in J546): a spacing system and a type system to compare. Each has the app as it
+ * is, one tidied system (the recommended one) and one alternative that is plainly different, plus the depth of cards and the Discover designs. Switchable from any page, with a
  * text of the choices to copy and send. `now` is always the app as it is, so with every control on `now` nothing
  * changes. The numbers each preset stands for are CSS variables at the end of `src/styles/motion.css`; the scan that
  * led to them is in the request's file. A tool for choosing on staging; a control goes away when its choice is made.
@@ -15,10 +15,9 @@ export const LOOK_CONTROLS = [
     key: 'space',
     label: 'Spacing',
     options: [
-      { id: 'now', label: 'Now', about: 'As built: 30 over the title, gaps of 8 to 57 that differ from screen to screen.' },
-      { id: 'compact', label: 'Compact', about: 'Most on a screen. 4 over the title, 24 above a section, 8 under its heading, 12 between blocks.' },
-      { id: 'balanced', label: 'Balanced', about: 'Recommended. One gap for each job on a 4px grid: 12 over the title, 32 above a section, 12 under its heading, 16 between blocks.' },
-      { id: 'airy', label: 'Airy', about: 'Fewer things, more room, still one rule: 24 over the title, 48 above a section, 16 under its heading, 24 between blocks.' },
+      { id: 'now', label: 'Now', about: 'As built: 46 to 52 over a title, 14 to 57 under it, gaps that differ from screen to screen.' },
+      { id: 'tidy', label: 'Tidy', about: 'Recommended. One number for each job on every screen: 24 over a title, 16 under it, 32 above a section, 12 under its heading, 16 between blocks and inside cards.' },
+      { id: 'dense', label: 'Dense', about: 'Everything a step closer and rows lower, for more on a screen: 12 over and under a title, 24 above a section, 8 under its heading, 12 between blocks and inside cards.' },
     ],
   },
   {
@@ -26,9 +25,8 @@ export const LOOK_CONTROLS = [
     label: 'Typography',
     options: [
       { id: 'now', label: 'Now', about: 'Title 24, heading 18, card title 16, text 16, secondary 14, caption 12.' },
-      { id: 'compact', label: 'Compact', about: 'One step down for titles and headings (20, 16, 14); text 14, never under 12. For dense screens.' },
-      { id: 'clear', label: 'Clear', about: 'Recommended. Bigger jumps between roles so the order reads at a glance: title 28, heading 20, card title 16, text 16, secondary 14.' },
-      { id: 'editorial', label: 'Editorial', about: 'A large title (32) and small capital labels; headings 20. Contrast by size, not by weight.' },
+      { id: 'tidy', label: 'Tidy', about: 'Recommended. A step smaller and two weights only: title 20, heading 16, card title and text 14, secondary 12. Order comes from weight and space.' },
+      { id: 'large', label: 'Large', about: 'For reading at arm’s length: title 28, heading 20, card title and text 16, secondary 14. The Create greeting keeps its size so it stays on one line.' },
     ],
   },
   {

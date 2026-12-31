@@ -99,7 +99,9 @@ function SessionRow({
 
   return (
     <article
-      className={`flex flex-col gap-16 overflow-hidden rounded-[20px] px-16 py-18 transition-colors ${CARD_SHADOW} ${
+      // v24 (J546): the status sits under the words it belongs to, so the card has no empty band, and is 12 from its edges.
+      data-v24-session-card={honest ? '' : undefined}
+      className={`flex flex-col ${honest ? 'gap-8 py-12' : 'gap-16 py-18'} overflow-hidden rounded-[20px] px-16 transition-colors ${CARD_SHADOW} ${
         isPlaying ? 'bg-[#FFFBF2] ring-1 ring-[#EFA63C]/45' : 'bg-surface-default'
       }`}
     >
@@ -142,8 +144,10 @@ function SessionRow({
             14, so each line overflows its box by a pixel or two exactly as
             Figma draws it. Sizing to content adds 6 and nothing looks wrong,
             which is why it went unnoticed. */}
-        <Link to={`/chat/${session.slug}`} className="flex h-32 min-w-0 flex-1 flex-col gap-4">
-          <p className={`h-16 truncate text-[14px] leading-[20px] ${isPlaying ? 'font-medium text-[#A8620B]' : 'text-text-primary'}`}>
+        {/* v24 (J546): the frame's 16px box under 20 of leading cut the letters that go below the line (g, p, y),
+            because the title also clips for its ellipsis. On design 24 the box is as tall as its line. */}
+        <Link to={`/chat/${session.slug}`} className={`flex ${honest ? '' : 'h-32'} min-w-0 flex-1 flex-col ${honest ? 'gap-2' : 'gap-4'}`}>
+          <p className={`${honest ? 'h-20' : 'h-16'} truncate text-[14px] leading-[20px] ${isPlaying ? 'font-medium text-[#A8620B]' : 'text-text-primary'}`}>
             {session.title}
           </p>
           <MetaLine session={session} />
@@ -178,8 +182,8 @@ function SessionRow({
       </div>
 
       {/* Row 2 — the two facts about the session rather than about its author. */}
-      <div className="flex items-center gap-12">
-        <div className="flex min-w-0 flex-1">
+      <div className={`flex items-center gap-12 ${honest ? 'pl-44' : ''}`}>
+        <div className={honest ? 'hidden' : 'flex min-w-0 flex-1'}>
           {outcome && (
             /* #ECFBED has no variable in the Figma file — see
                DESIGN-SYSTEM-HISTORY.md. The figure is black in the frame, not

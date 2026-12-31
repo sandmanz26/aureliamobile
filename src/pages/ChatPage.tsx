@@ -22,6 +22,7 @@ import { planStartV24 } from '../v24/chapter'
 import { ChatsV24 } from '../v24/ChatsV24'
 import { goalOfWords, openPlan } from '../v24/plans'
 import { useV24 } from '../v24/useV24'
+import { ChatPlanLineV24 } from '../v24/ChatPlanLineV24'
 import { lateShort } from '../v24/words'
 import type { ParsedChatSearch } from '../v13/chatParams'
 import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
@@ -1163,6 +1164,8 @@ export function ChatPage() {
         canPublish={isEnabled('chat.publish')}
         onSettings={isEnabled('sessionSettings') ? () => navigate('/session-settings') : undefined}
       />
+      {/* J547: which plan this chat belongs to, and where that plan stands. */}
+      {v24 && <ChatPlanLineV24 />}
 
       {track && (
         <div className="px-20 pb-12">

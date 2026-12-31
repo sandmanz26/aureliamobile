@@ -896,77 +896,128 @@ button.v17-light:active .v17-light-core {
    with none set the app is as it was. Consumer app only. */
 :root[data-ui-version='24']:not([data-admin]) { --v24-gap: 16px; --v24-card-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 28px -14px rgb(0 0 0 / 0.22); }
 
-/* SPACING (J546). A scan of fourteen screens at 402px found: 30px of nothing over every page (the old status-bar
-   band), a title band of 46 to 52 above and 30 to 57 below, section gaps of 24, 28, 32, 37, 40, 44 and 48, heading
-   gaps of 2 to 25, and three to sixteen different gaps on one screen. A preset replaces that with one gap for each
-   job, on a 4px grid, and keeps the rule "more space above a heading than under it" (section >= 2 x head):
-     --v24-s-top      over the page, above the title band
+/* SPACING (J546). A scan of fifteen screens at 402px found: 30px of nothing over every page (the old status-bar
+   band), 46 to 52 over a title and 14 to 57 under it depending on the screen, section gaps of 24 to 70, heading gaps
+   of 2 to 31, and up to sixteen different gaps on one screen. A preset replaces that with one number for each job,
+   on a 4px grid, the same on every screen, with more space above a heading than under it (section >= 2 x head):
+     --v24-s-top      over the page (the wrapper's own padding)
+     --v24-s-above    from the top bar to a screen's title
      --v24-s-title    from the title to the first content
      --v24-s-section  above a section
      --v24-s-head     from a section's heading to its content
      --v24-s-block    between sibling blocks inside a section
      --v24-s-card     padding inside a card
      --v24-s-bottom   under the last content, before the floating ask's room and the tab bar
-   Phones only (the band over the page and these margins are the phone layout; desktop is not changed). */
-:root[data-ui-version='24'][data-v24-space='compact']:not([data-admin]) { --v24-s-top: 4px; --v24-s-title: 8px; --v24-s-section: 24px; --v24-s-head: 8px; --v24-s-block: 12px; --v24-s-card: 12px; --v24-s-bottom: 16px; --v24-gap: 12px; }
-:root[data-ui-version='24'][data-v24-space='balanced']:not([data-admin]) { --v24-s-top: 12px; --v24-s-title: 16px; --v24-s-section: 32px; --v24-s-head: 12px; --v24-s-block: 16px; --v24-s-card: 16px; --v24-s-bottom: 24px; --v24-gap: 16px; }
-:root[data-ui-version='24'][data-v24-space='airy']:not([data-admin]) { --v24-s-top: 24px; --v24-s-title: 24px; --v24-s-section: 48px; --v24-s-head: 16px; --v24-s-block: 24px; --v24-s-card: 20px; --v24-s-bottom: 40px; --v24-gap: 24px; }
+   Two presets: Tidy (the fix) and Dense (a step closer, and lower rows). Phones only: the band over the page and
+   these margins are the phone layout; desktop is not changed.
+   A title is not the same height on every screen (alone it is as tall as its line; beside tools it sits in a 44px
+   row), so the rules below take the title's line height, which a type preset changes, into account:
+   --v24-title-off is how far a title's box is from the edges of a 44px row. */
+:root[data-ui-version='24']:not([data-admin]) { --v24-title-lh: 32px; --v24-title-off: calc((44px - var(--v24-title-lh)) / 2); }
+:root[data-ui-version='24'][data-v24-space='tidy']:not([data-admin]) { --v24-s-top: 8px; --v24-s-above: 24px; --v24-s-title: 16px; --v24-s-section: 32px; --v24-s-head: 12px; --v24-s-block: 16px; --v24-s-card: 16px; --v24-s-bottom: 24px; --v24-gap: 16px; }
+:root[data-ui-version='24'][data-v24-space='dense']:not([data-admin]) { --v24-s-top: 4px; --v24-s-above: 12px; --v24-s-title: 12px; --v24-s-section: 24px; --v24-s-head: 8px; --v24-s-block: 12px; --v24-s-card: 12px; --v24-s-bottom: 16px; --v24-gap: 12px; }
 @media (max-width: 1023.98px) {
   /* Over the page: AppLayout's wrapper (`u-page pt-[30px]`). Not on the screens that fill the viewport themselves
      (the chat, the chapter, the player, onboarding): their height is worked out with that band in it. */
   :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page:not(:has([data-v24-chapter], [data-onboarding], .h-dvh, [class*='100dvh'])) { padding-top: var(--v24-s-top); }
-  /* Between blocks: the app's medium margins (mt-16, mt-20, mt-24) become the one block gap. */
-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(.mt-16, .mt-20, .mt-24):not(section, [data-pg-section], h1, h2, h3) { margin-top: var(--v24-s-block); }
-  /* Above a section: every section's own margin, the app's large margins (mt-32, mt-40, mt-48) and the columns that
-     space their sections with a gap (Sessions' gap-32, Discover's gap-40). */
-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(section, [data-pg-section]):is(.mt-16, .mt-24, .mt-32, .mt-40, .mt-48),
-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(.mt-32, .mt-40, .mt-48):not(h1, h2, h3, p, span, a, button) { margin-top: var(--v24-s-section); }
-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(.flex-col.gap-32, .flex-col.gap-40) { gap: var(--v24-s-section); }
-  /* Under a section's heading: whatever follows the heading (or the row that holds it), and in the Discover designs the
-     block after the row that holds a heading. */
+  /* The general rules below are written with :where(), so they weigh no more than `.u-page`, and every rule for one
+     named place (a title band, a heading's gap, Me's list) wins over them. */
+  /* None of the rules on margins and cards reach inside a screen that fills the viewport (the chat, the chapter):
+     the chat's thread keeps its own rhythm, and tightening it pushed its first line under the header. */
+  /* Margins are sorted by their size, not by what carries them. Small ones off the grid are snapped onto it
+     (10 to 8, 14 to 12, 18 to 16, 26 and 28 to 24). */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.mt-10):where(:not([class*='100dvh'] *)) { margin-top: 8px; }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.mt-14):where(:not([class*='100dvh'] *)) { margin-top: 12px; }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.mt-18):where(:not([class*='100dvh'] *)) { margin-top: 16px; }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.mt-26, .mt-28):where(:not(h1, h2, h3)):where(:not([class*='100dvh'] *)) { margin-top: 24px; }
+  /* Between blocks: the medium margins (mt-16, mt-20, mt-24) become the one block gap, whatever the element. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.mt-16, .mt-20, .mt-24):where(:not(h1, h2, h3)):where(:not([class*='100dvh'] *)) { margin-top: var(--v24-s-block); }
+  /* Above a section: a section's own mt-24, every large margin (mt-32, mt-40, mt-48) and the columns that space
+     their sections with a gap (Sessions' gap-32, Discover's gap-40). */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(section, [data-pg-section]):where(.mt-24):where(:not([class*='100dvh'] *)),
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.mt-32, .mt-40, .mt-48):where(:not(h1, h2, h3, p, span, a, button)):where(:not([class*='100dvh'] *)) { margin-top: var(--v24-s-section); }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.flex-col.gap-32, .flex-col.gap-40):where(:not([class*='100dvh'] *)) { gap: var(--v24-s-section); }
+  /* A row that scrolls sideways keeps 4px under its cards for their shadow; that 4 was being added to whatever gap
+     came next (36 where 32 was meant, 20 where 16 was). It is taken back. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.overflow-x-auto.pb-4):where(:not([class*='100dvh'] *)) { margin-bottom: -4px; }
+  /* Under a section's heading: whatever follows the heading (or the row that holds it), and in the Discover designs
+     the block after the row that holds a heading. */
   :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(section, [data-pg-section]) > :is(h2, div:has(> h2)):first-child + * { margin-top: var(--v24-s-head); }
   :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :has(> [data-v24-head]) + * { margin-top: var(--v24-s-head); }
-  /* From the title to the first content. Each screen builds its title band differently, so each is brought to the
-     same distance: Discover has 16 under the title in its header and then a spacer; Me and Settings have 6 under the
-     title in a 44px row; Sessions has 18 under it in a 68px bar and then 20 of padding. */
-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk='library'] > div[aria-hidden='true'][style*='height'] { height: max(0px, calc(var(--v24-s-title) - 16px)) !important; }
-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page header.u-sticky-top + :is(section, div, ul, nav):not(.p-20) { margin-top: max(0px, calc(var(--v24-s-title) - 6px)); }
-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page header.u-sticky-top.h-68 + .p-20 { padding-top: max(0px, calc(var(--v24-s-title) - 18px)); }
-  /* Inside a card: the bordered or filled cards with 16 or 20 of padding. */
-  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32):is(.p-16, .p-20):is(.border, .bg-surface-default) { padding: var(--v24-s-card); }
+
+  /* THE TITLE BAND, one rule for every screen: --v24-s-above over the title's box, --v24-s-title under it. Each
+     screen builds its band differently, so each is brought to the same two numbers:
+     Discover: a bar with 16 over and under a bare title, then a spacer. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk='library'] > .u-sticky-top { padding-top: calc(var(--v24-s-above) - var(--v24-s-top)); padding-bottom: var(--v24-s-title); }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk='library'] > div[aria-hidden='true'][style*='height'] { height: 0 !important; }
+  /* Progress, Your journey, Data sources: a bar with 16 over and under a 44px row that holds the title and tools. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk] > header.u-sticky-top.py-16 { padding-top: calc(var(--v24-s-above) - var(--v24-s-top) - var(--v24-title-off)); padding-bottom: calc(var(--v24-s-title) - var(--v24-title-off)); }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk] > header.u-sticky-top.py-16 { margin-bottom: 0; }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk] > header.u-sticky-top.py-16 + * { margin-top: 0; padding-top: 0; }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk] > header.u-sticky-top.py-16 + * > :first-child { margin-top: 0; }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk] > header.u-sticky-top.py-16 + * > .hidden:first-child + * { margin-top: 0; }
+  /* Me, Settings: 16 of page padding, then a 44px row with the title, then the first block's own margin. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk].py-16:has(> header.u-sticky-top) { padding-top: calc(var(--v24-s-above) - var(--v24-s-top) - var(--v24-title-off)); }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-desk].py-16 > header.u-sticky-top + * { margin-top: calc(var(--v24-s-title) - var(--v24-title-off)); }
+  /* Sessions: a 68px bar with the title in its middle, then 20 of padding. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page header.u-sticky-top.h-68 { height: auto; padding-top: calc(var(--v24-s-above) - var(--v24-s-top)); padding-bottom: var(--v24-s-title); }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page header.u-sticky-top.h-68 + .p-20 { padding-top: 0; }
+  /* Chats: 16 of page padding, then a 44px row with Back and the title, then a line under it. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-v24-chats-page] { padding-top: calc(var(--v24-s-above) - var(--v24-s-top) - var(--v24-title-off)); }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-v24-chats-page] > :first-child + * { margin-top: calc(var(--v24-s-title) - var(--v24-title-off)); }
+  /* Create has no screen title: its first block (the next chapter, or the Sign in row) starts where a title would. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page section[data-v24-at='create'][data-v24-next] { margin-top: calc(var(--v24-s-above) - var(--v24-s-top)); }
+
+  /* INSIDE cards and rows.
+     Cards with 16 or 20 of padding (bordered or white), and Sessions' cards. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :where(.rounded-16, .rounded-20, .rounded-24, .rounded-32):where(.p-16, .p-20):where(.border, .bg-surface-default):where(:not([class*='100dvh'] *)) { padding: var(--v24-s-card); }
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-v24-session-card] { padding: var(--v24-s-card); gap: 8px; }
+  /* Me: the profile block is the title's own content (title gap over it); the list after it is the next section. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root [data-pg-section='me.menu'] { margin-top: var(--v24-s-section); }
+  /* Settings: its first row put the label 16 from the icon and the other rows 12, so the labels did not line up. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page section > button.h-56.gap-16 { gap: 12px; }
+
   /* Under the last content: the page's own bottom padding (48 or 40), Create's ground (144 with 96 taken back) and
      the Chats page. */
   :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page :is([data-desk], [data-v24-chats-page], .bg-background-default):is(.pb-48, .pb-40) { padding-bottom: var(--v24-s-bottom); }
   :root[data-ui-version='24'][data-v24-space]:not([data-admin]) #root .u-page .-mb-96.pb-\[144px\] { padding-bottom: calc(var(--v24-s-bottom) + 96px); }
+  /* Create's docked Play floats over the page, so whatever scrolls behind it used to show half cut off around the
+     button. A band of the page's ground behind the dock lets that content fade out under it. The dock is drawn
+     outside the app's root. */
+  :root[data-ui-version='24'][data-v24-space]:not([data-admin]) .u-play-dock::before { content: ''; position: absolute; z-index: -1; inset: -20px -92px -12px -20px; background: linear-gradient(to bottom, transparent 0, var(--color-background-default) 20px); pointer-events: none; }
+
+  /* Dense only: lower rows. Settings' rows (64 and 56) and the list rows with a 52 or 56 floor come down a step; a
+     row stays at least 44 so it is still easy to tap. */
+  :root[data-ui-version='24'][data-v24-space='dense']:not([data-admin]) #root .u-page :is(button, a).h-64 { height: 52px; }
+  :root[data-ui-version='24'][data-v24-space='dense']:not([data-admin]) #root .u-page :is(button, a).h-56 { height: 48px; }
+  :root[data-ui-version='24'][data-v24-space='dense']:not([data-admin]) #root .u-page :is(button, a, li):is(.min-h-\[52px\], .min-h-\[56px\]) { min-height: 44px; }
 }
 
 /* TYPOGRAPHY (J546). The roles are J536's (title, section heading, small label, card title, text, secondary,
-   caption); a preset gives each role a step of the type scale and a weight token. Nothing is under 12px in any
-   preset. Phones only, like the roles themselves.
-     compact    title 20  heading 16  label 12  card title 14  text 14  secondary 12   one step down, for density
-     clear      title 28  heading 20  label 14  card title 16  text 16  secondary 14   bigger jumps between roles
-     editorial  title 32  heading 20  label 12 in capitals  card title 16  text 16  secondary 14   contrast by size */
+   caption); a preset gives each role a step of the type scale and a weight token. Nothing is under 12px in either.
+     tidy    title 20  heading 16  label 12  card title 14  text 14  secondary 12   a step smaller; two weights only
+     large   title 28  heading 20  label 14  card title 16  text 16  secondary 14   a step larger for titles and headings
+   Two weights: medium (500) on small labels becomes regular in Tidy, so order comes from semibold against regular
+   and from space. Not touched by either preset: the chapter screen (its title sits beside a small label and its
+   lines have their own sizes), and in Large the Create greeting (at 28 it breaks onto two lines on a phone).
+   Phones only, like the roles themselves. --v24-title-lh tells the spacing rules how tall a title's line is. */
+:root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) { --v24-title-lh: 28px; }
+:root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) { --v24-title-lh: 36px; }
 @media (max-width: 1023.98px) {
-  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root h1 { font-size: var(--text-20); line-height: var(--text-20--line-height); }
-  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
-  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
-  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root h3 { font-size: var(--text-14); line-height: var(--text-14--line-height); }
-  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root :is(.text-style-body, .text-style-body-large, .text-style-body-light):not(h1, h2, h3) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
-  :root[data-ui-version='24'][data-v24-type='compact']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
+  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root h1:not([data-v24-chapter] *) { font-size: var(--text-20); line-height: var(--text-20--line-height); }
+  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large):not([data-v24-chapter] *) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
+  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]):not([data-v24-chapter] *) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
+  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root h3:not([data-v24-chapter] *) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
+  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root :is(.text-style-body, .text-style-body-large, .text-style-body-light):not(h1, h2, h3):not([data-v24-chapter] *) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
+  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3):not([data-v24-chapter] *) { font-size: var(--text-12); line-height: var(--text-12--line-height); }
+  :root[data-ui-version='24'][data-v24-type='tidy']:not([data-admin]) #root :is(.font-medium, .text-style-label, .text-style-caption):not(h1, h2, h3, .v8-cta, .bg-button-primary-background):not([data-v24-chapter] *) { font-weight: var(--font-weight-regular); }
 
-  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root h1 { font-size: var(--text-28); line-height: var(--text-28--line-height); font-weight: var(--font-weight-semibold) !important; }
-  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large) { font-size: var(--text-20); line-height: var(--text-20--line-height); font-weight: var(--font-weight-semibold); }
-  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]) { font-size: var(--text-14); line-height: var(--text-14--line-height); font-weight: var(--font-weight-semibold); }
-  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root h3 { font-size: var(--text-16); line-height: var(--text-16--line-height); font-weight: var(--font-weight-semibold); }
-  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root :is(.text-style-body, .text-style-body-light):not(h1, h2, h3) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
-  :root[data-ui-version='24'][data-v24-type='clear']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3) { font-size: var(--text-14); line-height: var(--text-14--line-height); font-weight: var(--font-weight-regular); }
-
-  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root h1 { font-size: var(--text-32); line-height: var(--text-32--line-height); font-weight: var(--font-weight-semibold) !important; letter-spacing: -0.01em; }
-  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large) { font-size: var(--text-20); line-height: var(--text-20--line-height); font-weight: var(--font-weight-semibold); }
-  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]) { font-size: var(--text-12); line-height: var(--text-12--line-height); font-weight: var(--font-weight-semibold); letter-spacing: 0.08em; text-transform: uppercase; }
-  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root h3 { font-size: var(--text-16); line-height: var(--text-16--line-height); font-weight: var(--font-weight-semibold); }
-  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root :is(.text-style-body, .text-style-body-light):not(h1, h2, h3) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
-  :root[data-ui-version='24'][data-v24-type='editorial']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
+  :root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) #root h1:not([data-v24-greeting]):not([data-v24-chapter] *) { font-size: var(--text-28); line-height: var(--text-28--line-height); }
+  :root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) #root h2:is(.text-style-body, .text-style-body-small, .text-style-title, .text-style-title-large):not([data-v24-chapter] *) { font-size: var(--text-20); line-height: var(--text-20--line-height); font-weight: var(--font-weight-semibold); }
+  :root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) #root h2:is(.text-style-label, .text-\[12px\]):not([data-v24-chapter] *) { font-size: var(--text-14); line-height: var(--text-14--line-height); font-weight: var(--font-weight-semibold); }
+  :root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) #root h3:not([data-v24-chapter] *) { font-size: var(--text-16); line-height: var(--text-16--line-height); font-weight: var(--font-weight-semibold); }
+  :root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) #root :is(.text-style-body, .text-style-body-light):not(h1, h2, h3):not([data-v24-chapter] *) { font-size: var(--text-16); line-height: var(--text-16--line-height); }
+  :root[data-ui-version='24'][data-v24-type='large']:not([data-admin]) #root :is(.text-style-body-small, .text-style-body-small-light, .text-style-label-regular, .text-style-label-light):not(h1, h2, h3):not([data-v24-chapter] *) { font-size: var(--text-14); line-height: var(--text-14--line-height); }
 }
 
 /* Depth: a shadow under everything card-shaped (a radius of 16 or more). */

@@ -1,28 +1,32 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { AudioPlayerProvider } from '../audio/AudioPlayerContext'
 import { ChatSessionProvider } from '../chat/ChatSessionContext'
 import ProgressHomeV23 from '../v23/ProgressHomeV23'
+import { ChatPlanLineV24 } from './ChatPlanLineV24'
+import ChatsPageV24 from './ChatsPageV24'
 import { ProgressToolsV24 } from './ProgressToolsV24'
 
 const NOW = Date.now()
-const msgs = (text: string, at: number) => [{ id: 1, from: 'user', text, at }, { id: 2, from: 'aurelia', text: 'Noted.', at }]
-const kept = (id: number, text: string, goal: string | null, minAgo: number, versions: unknown[] = []) => ({ id, title: text, at: NOW - minAgo * 60_000, goal, snap: { messages: msgs(text, NOW - minAgo * 60_000), publishedVersionId: null, applied: [], deck: [], sessionSlug: null, draft: { title: 'Draft', slug: 'deep-sleep' }, versions, currentVersionId: null, nextId: 3, nextVersionNo: 1 } })
+const msgs = (text: string, at: number) => [{ id: 1, from: 'user', text, at }, { id: 2, from: 'aurelia', text: `About “${text}”: noted.`, at }]
+const kept = (id: number, text: string, goal: string | null, minAgo: number, built?: string) => ({ id, title: text, at: NOW - minAgo * 60_000, goal, snap: { messages: msgs(text, NOW - minAgo * 60_000), publishedVersionId: null, applied: [], deck: [], sessionSlug: null, draft: { title: built ?? 'Draft', slug: 'deep-sleep' }, versions: built ? [{ id: 'v1', label: 'v1', change: text, at: 1, slug: 'deep-sleep' }] : [], currentVersionId: null, nextId: 3, nextVersionNo: 1 } })
 const journey = (goal: string, name: string, moods: number[]) => ({ goal, name, slug: 'deep-sleep', href: '/play/deep-sleep?v=1', checkIns: moods.map((mood, i) => ({ at: NOW - (moods.length - i) * 86_400_000, mood })) })
 
 const Where = () => <p data-testid="where">{useLocation().pathname + useLocation().search}</p>
 const seen: string[] = []
-function show(version: number) {
+function show(version: number, at = '/wellness') {
   localStorage.setItem('aurelia.ui.version', String(version))
   seen.length = 0
   return render(
     <AudioPlayerProvider>
       <ChatSessionProvider>
-        <MemoryRouter initialEntries={['/wellness']}>
+        <MemoryRouter initialEntries={[at]}>
           <Routes>
             <Route path="/wellness" element={<><ProgressToolsV24 /><ProgressHomeV23 onOpen={(v) => seen.push(v)} /></>} />
+            <Route path="/chats" element={<ChatsPageV24 />} />
+            <Route path="/chat" element={<><ChatPlanLineV24 /><Where /></>} />
             <Route path="*" element={<Where />} />
           </Routes>
         </MemoryRouter>
@@ -30,88 +34,130 @@ function show(version: number) {
     </AudioPlayerProvider>,
   )
 }
-const cards = () => [...document.querySelectorAll('[data-v24-chat-card]')].map((e) => e.textContent)
+const q = (s: string) => document.querySelector(s)
+const all = (s: string) => [...document.querySelectorAll(s)]
+const cards = () => all('[data-v24-chat-card]').map((e) => [e.querySelector('[data-v24-chat-title]')?.textContent, e.querySelector('[data-v24-chat-line]')?.textContent ?? ''])
+const three = () => {
+  localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [2, 3, 4])))
+  localStorage.setItem('aurelia.v24.plans', JSON.stringify([journey('calm', 'Feel calmer', [3])]))
+  localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 6, open: null, chats: [kept(1, 'I can’t sleep well.', 'sleep', 600, 'Deep Sleep Descent'), kept(2, 'I’m stressed.', 'calm', 30), kept(3, 'Just saying hello', null, 5), kept(4, 'Awake at night again', 'sleep', 90), kept(5, 'I have no energy', 'energy', 200)] }))
+}
 
 beforeEach(() => localStorage.clear())
 afterEach(cleanup)
 
 describe('design 24, Progress as the plan and the chats (J547)', () => {
-  it('a new person: one sentence, one action, no chats yet, and help', () => {
+  it('a new person: one sentence and one action, said once; nothing that means nothing yet; help in reach', () => {
     show(24)
-    expect(document.querySelector('[data-v23-sentence]')?.textContent).toBe('It starts with one chat.')
-    expect(document.querySelector('[data-v24-start]')?.getAttribute('href')).toBe('/chat')
-    expect(screen.getByText(/No chats yet/)).toBeTruthy()
-    expect(document.querySelector('[data-v24-plan-picker]')).toBeNull()
-    expect(document.querySelector('[data-v24-help="progress"]')).toBeTruthy()
-    expect(document.querySelector('[data-v24-look-switch]')).toBeNull()
-    // One thing to do, said once: the tools do not repeat it.
-    expect(document.querySelector('[data-v24-progress-new]')).toBeNull()
+    expect(q('[data-v23-sentence]')?.textContent).toBe('It starts with one chat.')
+    expect(q('[data-v24-start]')?.getAttribute('href')).toBe('/chat')
+    for (const gone of ['[data-v24-chatlist]', '[data-v24-chats-empty]', '[data-v24-plan-picker]', '[data-v24-chat-new]', '[data-v23-row="Analytics"]', '[data-v24-row-others]', '[data-v24-look-switch]', '[data-v24-summary-label]']) expect(q(gone), gone).toBeNull()
+    expect(q('[data-v23-row="Connect"]')).toBeTruthy()
+    expect(q('[data-v24-help="progress"]')?.getAttribute('href')).toBe('/help-now')
   })
-  it('lists every chat under its plan, with the plan’s chapters said once', () => {
-    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [2, 3, 4])))
-    localStorage.setItem('aurelia.v24.plans', JSON.stringify([journey('calm', 'Feel calmer', [])]))
-    localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 6, open: null, chats: [kept(1, 'I can’t sleep well.', 'sleep', 600, [{ id: 'v1', label: 'v1', change: 'x', at: 1, slug: 'deep-sleep' }]), kept(2, 'I’m stressed.', 'calm', 30), kept(3, 'Just saying hello', null, 5), kept(4, 'Awake again at three', 'sleep', 90), kept(5, 'I have no energy', 'energy', 200)] }))
+  it('lists every chat, newest first, each with its plan, where the plan stands, and its own session', () => {
+    three()
     show(24)
-    expect(cards()).toHaveLength(5)
-    const groups = [...document.querySelectorAll('[data-v24-group]')].map((g) => g.getAttribute('data-v24-group'))
-    // Plans by their newest chat; chats with no plan last. Energy was only talked about: a plan not started yet.
-    expect(groups).toEqual(['calm', 'sleep', 'energy', 'none'])
-    const sleep = document.querySelector('[data-v24-group="sleep"]') as HTMLElement
-    expect(within(sleep).getByText(/3 chapters done · chapter 4 is next/)).toBeTruthy()
-    expect(within(sleep).getAllByText(/chapter 4 is next/)).toHaveLength(1)
-    expect([...sleep.querySelectorAll('[data-v24-chat-card]')].map((e) => e.textContent)).toEqual(['Awake again at three1 h ago', 'I can’t sleep well.10 h ago · Session built here'])
-    expect(within(document.querySelector('[data-v24-group="energy"]') as HTMLElement).getByText(/Not started yet/)).toBeTruthy()
-    expect(within(document.querySelector('[data-v24-group="none"]') as HTMLElement).getByText('No plan yet')).toBeTruthy()
-    // The summary is the plan the person is on.
-    expect(document.querySelector('[data-v24-summary]')?.textContent).toContain('Your plan · Sleep better')
-    expect(document.querySelector('[data-v24-next]')).toBeTruthy()
+    expect(cards()).toEqual([
+      ['Just saying hello', 'No plan yet'],
+      ['I’m stressed.', 'Feel calmer · chapter 2 next'],
+      ['Awake at night again', 'Sleep better · chapter 4 next'],
+      ['I have no energy', 'More energy · not started'],
+      ['I can’t sleep well.', 'Sleep better · chapter 4 next · Session: Deep Sleep Descent'],
+    ])
+    // The summary says which plan and why this one.
+    expect(q('[data-v24-summary-label]')?.textContent).toBe('The plan you are on · Sleep better')
+    expect(q('[data-v24-play]')?.getAttribute('aria-label')).toBe('Play chapter 4')
+    // The picker and the rule: the plan the person is on, then by latest chat.
+    expect(all('[data-v24-plan-tab]').map((e) => e.textContent)).toEqual(['All', 'Sleep better', 'Feel calmer', 'More energy'])
+    expect(q('[data-v24-not-mine]')).toBeNull()
   })
-  it('picking a plan in the header row shows that plan and only its chats; All brings the rest back', () => {
-    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [2, 3])))
-    localStorage.setItem('aurelia.v24.plans', JSON.stringify([journey('calm', 'Feel calmer', [4])]))
-    localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 4, open: null, chats: [kept(1, 'I can’t sleep well.', 'sleep', 600), kept(2, 'I’m stressed.', 'calm', 30), kept(3, 'Too much pressure', 'calm', 10)] }))
+  it('picking a plan shows it without making it the plan the person is on; playing its chapter does', () => {
+    three()
     show(24)
-    expect([...document.querySelectorAll('[data-v24-plan-tab]')].map((e) => e.textContent)).toEqual(['All', 'Sleep better', 'Feel calmer'])
-    fireEvent.click(document.querySelector('[data-v24-plan-tab="calm"]')!)
-    expect(cards()).toEqual(['Too much pressure10 min ago', 'I’m stressed.30 min ago'])
-    expect(document.querySelector('[data-v24-summary]')?.textContent).toContain('Your plan · Feel calmer')
+    fireEvent.click(q('[data-v24-plan-tab="calm"]')!)
+    expect(q('[data-v24-summary-label]')?.textContent).toBe('Feel calmer · not the plan you are on')
+    expect(q('[data-v23-sentence]')?.textContent).toBe('Chapter 1 done. It’s a start.')
+    // One check-in: a statement, not a flat line.
+    expect(q('[data-v23-line]')).toBeNull()
+    expect(cards()).toEqual([['I’m stressed.', '']])
     expect(screen.getByText('Chats in this plan')).toBeTruthy()
-    expect(JSON.parse(localStorage.getItem('aurelia.journey') ?? '{}').goal).toBe('calm')
-    // The plan left is kept, with its check-ins.
-    expect(JSON.parse(localStorage.getItem('aurelia.v24.plans') ?? '[]').find((p: { goal: string }) => p.goal === 'sleep').checkIns).toHaveLength(2)
+    expect(q('[data-v24-not-mine]')?.textContent).toBe('Playing it makes this your plan.')
+    expect(JSON.parse(localStorage.getItem('aurelia.journey') ?? '{}').goal).toBe('sleep')
     // The words in the picker stay where they were.
-    expect([...document.querySelectorAll('[data-v24-plan-tab]')].map((e) => e.textContent)).toEqual(['All', 'Sleep better', 'Feel calmer'])
-    fireEvent.click(document.querySelector('[data-v24-plan-tab="all"]')!)
-    expect(cards()).toHaveLength(3)
+    expect(all('[data-v24-plan-tab]').map((e) => e.textContent)).toEqual(['All', 'Sleep better', 'Feel calmer', 'More energy'])
+    fireEvent.click(q('[data-v24-play]')!)
+    expect(JSON.parse(localStorage.getItem('aurelia.journey') ?? '{}').goal).toBe('calm')
+    expect(JSON.parse(localStorage.getItem('aurelia.v24.plans') ?? '[]').find((p: { goal: string }) => p.goal === 'sleep').checkIns).toHaveLength(3)
+    expect(screen.getByTestId('where').textContent).toBe('/play/deep-sleep')
   })
-  it('a card opens its chat and says where to come back to; the tools start a chat and open the chats page', () => {
-    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [3])))
+  it('a plan with no chat says so once; All brings every chat back', () => {
+    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [2, 3])))
+    localStorage.setItem('aurelia.v24.plans', JSON.stringify([journey('calm', 'Feel calmer', [])]))
     localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 2, open: null, chats: [kept(1, 'I can’t sleep well.', 'sleep', 60)] }))
-    const first = show(24)
-    expect(document.querySelector('a[aria-label="All chats"]')?.getAttribute('href')).toBe('/chats')
-    fireEvent.click(document.querySelector('[data-v24-chat-card="1"]')!)
-    expect(screen.getByTestId('where').textContent).toBe('/chat?from=progress')
-    first.unmount()
     show(24)
-    fireEvent.click(document.querySelector('[data-v24-progress-new]')!)
-    expect(screen.getByTestId('where').textContent).toBe('/chat?state=empty&from=progress')
+    expect(q('[data-v23-line]')).toBeTruthy()
+    fireEvent.click(q('[data-v24-plan-tab="calm"]')!)
+    expect(q('[data-v24-chats-empty]')?.textContent).toBe('No chats in this plan yet.')
+    expect(q('[data-v23-sentence]')?.textContent).toBe('It begins with chapter 1.')
+    fireEvent.click(q('[data-v24-plan-tab="all"]')!)
+    expect(cards()).toHaveLength(1)
   })
-  it('keeps the journey, the data sources, others and help one tap away', () => {
+  it('shows a few chats and a way to all of them, in place', () => {
+    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [3])))
+    localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 9, open: null, chats: Array.from({ length: 8 }, (_, i) => kept(i + 1, `Sleep question ${i + 1}`, 'sleep', 10 * (i + 1))) }))
+    show(24)
+    expect(cards()).toHaveLength(6)
+    expect(q('[data-v24-show-all]')?.textContent).toBe('Show all 8 chats')
+    fireEvent.click(q('[data-v24-show-all]')!)
+    expect(cards()).toHaveLength(8)
+    expect(q('[data-v24-show-all]')).toBeNull()
+    expect(q('[data-v24-manage]')?.getAttribute('href')).toBe('/chats')
+  })
+  it('a card opens its chat, which says its plan and leads back to it on Progress', () => {
+    three()
+    show(24)
+    fireEvent.click(q('[data-v24-chat-card="4"]')!)
+    expect(screen.getByTestId('where').textContent).toBe('/chat?from=progress')
+    expect(q('[data-v24-chat-plan]')?.textContent).toBe('Sleep better · chapter 4 next')
+    expect(q('[data-v24-chat-plan]')?.getAttribute('href')).toBe('/wellness?plan=sleep')
+    fireEvent.click(q('[data-v24-chat-plan]')!)
+    expect(q('[data-v24-plan-tab="sleep"]')?.getAttribute('aria-pressed')).toBe('true')
+    expect(cards().map((c) => c[0])).toEqual(['Awake at night again', 'I can’t sleep well.'])
+  })
+  it('a chat that named no need shows no plan line', () => {
+    three()
+    show(24)
+    fireEvent.click(q('[data-v24-chat-card="3"]')!)
+    expect(q('[data-v24-chat-plan]')).toBeNull()
+  })
+  it('New chat starts one and comes back here; the Chats page uses the same row and the same pill', () => {
+    three()
+    const first = show(24)
+    fireEvent.click(q('[data-v24-chat-new]')!)
+    expect(screen.getByTestId('where').textContent).toBe('/chat?state=empty&from=progress')
+    first.unmount()
+    show(24, '/chats')
+    expect(all('[data-v24-chat-row]')).toHaveLength(5)
+    expect(cards()[1]).toEqual(['I’m stressed.', 'Feel calmer · chapter 2 next'])
+    expect(q('[data-v24-chat-new]')?.className).not.toContain('v8-cta')
+    expect(all('[data-v24-chat-delete]')).toHaveLength(5)
+  })
+  it('keeps the journey, the data sources, others and help one tap away for a person with a plan', () => {
     localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [3, 4])))
     show(24)
-    for (const sel of ['[data-v23-row="Analytics"]', '[data-v23-row="Connect"]', '[data-v24-row-others]']) fireEvent.click(document.querySelector(sel)!)
+    for (const sel of ['[data-v23-row="Analytics"]', '[data-v23-row="Connect"]', '[data-v24-row-others]']) fireEvent.click(q(sel)!)
     expect(seen).toEqual(['Analytics', 'Connect', 'Others'])
-    expect(document.querySelectorAll('[data-v24-help="progress"]')).toHaveLength(1)
+    expect(all('[data-v24-help="progress"]')).toHaveLength(1)
   })
   it('on design 23 the page is the one it was', () => {
-    localStorage.setItem('aurelia.journey', JSON.stringify(journey('sleep', 'Sleep better', [2, 3])))
-    localStorage.setItem('aurelia.v24.chats', JSON.stringify({ next: 2, open: null, chats: [kept(1, 'I can’t sleep well.', 'sleep', 60)] }))
+    three()
     show(23)
-    expect(document.querySelector('[data-v24-progress-page]')).toBeNull()
-    expect(document.querySelector('[data-v24-chatlist]')).toBeNull()
-    expect(document.querySelector('[data-v23-next]')).toBeTruthy()
-    expect(document.querySelector('[data-v23-rows]')?.querySelectorAll('li')).toHaveLength(2)
-    expect(document.querySelector('#v23-you')?.textContent).toBe('You')
-    expect(document.querySelector('[data-v23-impact]')).toBeTruthy()
+    for (const gone of ['[data-v24-progress-page]', '[data-v24-chatlist]']) expect(q(gone), gone).toBeNull()
+    expect(q('[data-v23-next]')).toBeTruthy()
+    expect(q('[data-v23-rows]')?.querySelectorAll('li')).toHaveLength(2)
+    expect(q('#v23-you')?.textContent).toBe('You')
+    expect(q('[data-v23-impact]')).toBeTruthy()
+    expect(q('#v23-line')).toBeTruthy()
   })
 })

@@ -275,7 +275,7 @@ export function WellnessPage() {
             ? fromChat
               ? 'u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-10 lg:px-24'
               : 'u-sticky-top z-20 flex flex-col items-start gap-10 px-20 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-24'
-            : `u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24${v24 ? ' bg-background-default!' : ''}`
+            : `u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24${v24 ? ' bg-background-default!' : ''}${v24 && tab === 'Overview' ? ' lg:mx-auto lg:w-full lg:max-w-[608px]' : ''}`
         }
       >
         <div className="flex min-w-0 items-center gap-8">
@@ -362,6 +362,8 @@ export function WellnessPage() {
         ) : (
           <CoinPill points="1,323" className="shadow-sm" />
         )}
+        {/* J547: a soft edge under the stuck title, so a card cut by it reads as scrolled, not broken. */}
+        {v24 && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full h-12 bg-gradient-to-b from-background-default to-transparent" />}
       </header>
 
       <div className="relative z-10 mx-auto w-full max-w-[402px] px-20 lg:max-w-[960px] lg:px-24">
