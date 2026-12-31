@@ -6,6 +6,7 @@ import type { SignalSource } from '../../lib/signals'
 import { ASKS_FOR, FOUND, V6_SOURCES, joinNames, readSources, syncStatus, writeSources, type SourceState } from '../../lib/sourceSync'
 import { PermissionCard, type PermissionChoice } from './PermissionCard'
 import { SourceTile } from './SourceTile'
+import { DisconnectV24 } from '../../v24/DisconnectV24'
 
 /**
  * Progress → Data sources, design v6 (U178). The business owner asked for the
@@ -24,6 +25,8 @@ export function DataSourcesV6({ onRequest, simple = false, few = false }: { onRe
   const [connecting, setConnecting] = useState<string[] | null>(null)
   // v24 (J528): a + on a row connects that app; More lists only the apps the page does not show.
   const [direct, setDirect] = useState(false)
+  // v24 (J544): disconnecting is asked first; `few` is design 24.
+  const [leaving, setLeaving] = useState<SignalSource | null>(null)
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -82,7 +85,8 @@ export function DataSourcesV6({ onRequest, simple = false, few = false }: { onRe
                 <button
                   type="button"
                   aria-label={`${s.name} connected. Disconnect`}
-                  onClick={() => update({ ...state, [s.id]: null })}
+                  data-source-on={s.id}
+                  onClick={() => (few ? setLeaving(s) : update({ ...state, [s.id]: null }))}
                   className="u-press u-tap flex size-28 shrink-0 items-center justify-center rounded-full bg-[#E6F4E7] text-[#2F7A33]"
                 >
                   <Check size={16} strokeWidth={2.5} aria-hidden="true" />
@@ -128,12 +132,24 @@ export function DataSourcesV6({ onRequest, simple = false, few = false }: { onRe
           state={state}
           list={few && !direct ? more : undefined}
           direct={direct}
+          tidy={few}
           preselected={connecting}
           onClose={() => setConnecting(null)}
           onDone={(ids) => {
             const t = Date.now()
             update({ ...state, ...Object.fromEntries(ids.map((id) => [id, t])) })
             setConnecting(null)
+          }}
+        />
+      )}
+      {leaving && (
+        <DisconnectV24
+          name={leaving.name}
+          reads={ASKS_FOR[leaving.id] ?? leaving.reads.toLowerCase()}
+          onKeep={() => setLeaving(null)}
+          onDisconnect={() => {
+            update({ ...state, [leaving.id]: null })
+            setLeaving(null)
           }}
         />
       )}
@@ -146,6 +162,7 @@ function ConnectSheet({
   state,
   list,
   direct = false,
+  tidy = false,
   preselected,
   onClose,
   onDone,
@@ -155,6 +172,9 @@ function ConnectSheet({
   list?: SignalSource[]
   /** v24: opened from one app's own +, so there is nothing to pick. */
   direct?: boolean
+  /** v24 (J544): nothing said twice. The title does not repeat the card's name, the permission card does not repeat
+   *  the source's icon, the words do not claim data was pulled in, and the last button says Done. */
+  tidy?: boolean
   preselected: string[]
   onClose: () => void
   onDone: (ids: string[]) => void
@@ -172,6 +192,7 @@ function ConnectSheet({
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  const syncedTitle = tidy ? (picked.length === 1 ? 'Connected' : `${picked.length} apps connected`) : null
   const available = list ?? V6_SOURCES.filter((s) => state[s.id] == null)
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -191,7 +212,7 @@ function ConnectSheet({
       >
         <div className="flex items-center justify-between gap-12 px-20 pb-12 pt-20">
           <h2 id="connect-title" className="text-[20px] font-medium leading-[26px] text-text-primary">
-            {step === 'pick' ? (list ? 'More apps' : 'Connect more accounts') : `${joinNames(chosen.map((s) => s.name))} synced`}
+            {step === 'pick' ? (list ? 'More apps' : 'Connect more accounts') : (syncedTitle ?? `${joinNames(chosen.map((s) => s.name))} synced`)}
           </h2>
           <button type="button" aria-label="Close" onClick={onClose} className="u-press flex size-32 shrink-0 items-center justify-center rounded-full text-icon-strong">
             <X size={20} />
@@ -256,7 +277,7 @@ function ConnectSheet({
         ) : (
           <>
             <div className="min-h-0 flex-1 overflow-y-auto px-20 pb-16">
-              <p className="text-[14px] font-light leading-[21px] text-text-secondary">We’ve pulled in your data, here is what we found.</p>
+              <p className="text-[14px] font-light leading-[21px] text-text-secondary">{tidy ? 'This is what Aurelia will use from it.' : 'We’ve pulled in your data, here is what we found.'}</p>
               <div className="mt-16 flex flex-col gap-12">
                 {chosen.map((s) => (
                   <section key={s.id} aria-label={s.name} className="rounded-24 border border-border-subtle bg-surface-default p-16">
@@ -283,7 +304,7 @@ function ConnectSheet({
                 {chosen[0] && (
                   <div className="mt-8 flex flex-col gap-8">
                     <p className="text-[12px] font-medium uppercase tracking-wider text-text-secondary">How Aurelia will ask in a chat</p>
-                    <PermissionCard source={chosen[0]} reads={ASKS_FOR[chosen[0].id] ?? chosen[0].reads.toLowerCase()} decided={decided} onDecide={setDecided} />
+                    <PermissionCard source={chosen[0]} reads={ASKS_FOR[chosen[0].id] ?? chosen[0].reads.toLowerCase()} decided={decided} onDecide={setDecided} asks={tidy} />
                   </div>
                 )}
               </div>
@@ -294,7 +315,7 @@ function ConnectSheet({
                 onClick={() => onDone(picked)}
                 className="u-press flex h-51 w-full items-center justify-center rounded-16 bg-[#331B04] text-[16px] leading-[19px] text-text-inverse"
               >
-                Next
+                {tidy ? 'Done' : 'Next'}
               </button>
             </div>
           </>
