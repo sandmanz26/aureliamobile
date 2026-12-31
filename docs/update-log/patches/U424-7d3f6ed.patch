@@ -1,0 +1,2073 @@
+From 7d3f6ed8dbe2da6b81d5565b1d45cb56479a23b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 06:06:52 +0000
+Subject: [PATCH] Icon set switch on /__demo; gradients on design 24 (J550)
+
+Every Lucide import goes through src/icons (Vite alias), so /__demo can draw the
+app in Phosphor (five weights) or a lighter Lucide; this browser only, staging only.
+Design 24: a slow gold light behind Progress and Chats, a gold sweep at the top
+of every bottom sheet. Home and Me no longer need the chat provider to draw,
+which is what had seven tests failing since the chats list was added.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ .oxlintrc.json                  |   1 +
+ package-lock.json               |  14 +
+ package.json                    |   1 +
+ scripts/icons/build-shim.mjs    |  74 ++++
+ scripts/icons/map.mjs           |  44 +++
+ src/chat/ChatSessionContext.tsx |   5 +
+ src/demo/IconSetCard.tsx        |  63 ++++
+ src/icons/icons.test.tsx        |  61 ++++
+ src/icons/lucide-real.d.ts      |   4 +
+ src/icons/lucide.tsx            | 596 ++++++++++++++++++++++++++++++++
+ src/icons/phosphorMap.ts        | 563 ++++++++++++++++++++++++++++++
+ src/icons/set.ts                |  71 ++++
+ src/icons/swap.tsx              |  45 +++
+ src/pages/DemoControlPage.tsx   |   3 +
+ src/pages/HomePage.tsx          |   4 +-
+ src/pages/ProfilePage.tsx       |   4 +-
+ src/pages/WellnessPage.tsx      |  13 +-
+ src/styles/motion.css           |  71 ++++
+ src/v24/AuraV24.tsx             |  15 +
+ src/v24/ChatsPageV24.tsx        |   4 +-
+ src/v24/NeedMarkV24.tsx         |   2 +-
+ src/v24/gradients.test.ts       |  31 ++
+ src/v24/needMark.test.tsx       |   2 +-
+ src/v24/useAtTop.ts             |  22 ++
+ vite.config.ts                  |  12 +-
+ 25 files changed, 1714 insertions(+), 11 deletions(-)
+ create mode 100644 scripts/icons/build-shim.mjs
+ create mode 100644 scripts/icons/map.mjs
+ create mode 100644 src/demo/IconSetCard.tsx
+ create mode 100644 src/icons/icons.test.tsx
+ create mode 100644 src/icons/lucide-real.d.ts
+ create mode 100644 src/icons/lucide.tsx
+ create mode 100644 src/icons/phosphorMap.ts
+ create mode 100644 src/icons/set.ts
+ create mode 100644 src/icons/swap.tsx
+ create mode 100644 src/v24/AuraV24.tsx
+ create mode 100644 src/v24/gradients.test.ts
+ create mode 100644 src/v24/useAtTop.ts
+
+diff --git a/.oxlintrc.json b/.oxlintrc.json
+index 0463440..3082862 100644
+--- a/.oxlintrc.json
++++ b/.oxlintrc.json
+@@ -17,6 +17,7 @@
+           "useAdminData",
+           "useAudioPlayer", "useAudioPlayerIfAny",
+           "useChatSession",
++          "useChatSessionIfAny",
+           "ChatSessionContext",
+           "useDetail",
+           "useFeatureFlags",
+diff --git a/package-lock.json b/package-lock.json
+index ab0edde..78dc930 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -8,6 +8,7 @@
+       "name": "aureliamobile",
+       "version": "0.1.0",
+       "dependencies": {
++        "@phosphor-icons/react": "^2.1.10",
+         "@tanstack/react-query": "^5.104.5",
+         "lucide-react": "^1.61.0",
+         "marked": "^18.2.0",
+@@ -2624,6 +2625,19 @@
+         "node": "^20.19.0 || >=22.12.0"
+       }
+     },
++    "node_modules/@phosphor-icons/react": {
++      "version": "2.1.10",
++      "resolved": "https://registry.npmjs.org/@phosphor-icons/react/-/react-2.1.10.tgz",
++      "integrity": "sha512-vt8Tvq8GLjheAZZYa+YG/pW7HDbov8El/MANW8pOAz4eGxrwhnbfrQZq0Cp4q8zBEu8NIhHdnr+r8thnfRSNYA==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=10"
++      },
++      "peerDependencies": {
++        "react": ">= 16.8",
++        "react-dom": ">= 16.8"
++      }
++    },
+     "node_modules/@rolldown/binding-android-arm-eabi": {
+       "version": "1.2.15",
+       "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.2.15.tgz",
+diff --git a/package.json b/package.json
+index 514ac34..2158ff4 100644
+--- a/package.json
++++ b/package.json
+@@ -32,6 +32,7 @@
+     "mb:report-pdf": "node mini-backend/scripts/report-pdf.mjs"
+   },
+   "dependencies": {
++    "@phosphor-icons/react": "^2.1.10",
+     "@tanstack/react-query": "^5.104.5",
+     "lucide-react": "^1.61.0",
+     "marked": "^18.2.0",
+diff --git a/scripts/icons/build-shim.mjs b/scripts/icons/build-shim.mjs
+new file mode 100644
+index 0000000..9cd786b
+--- /dev/null
++++ b/scripts/icons/build-shim.mjs
+@@ -0,0 +1,74 @@
++// Writes src/icons/lucide.tsx and src/icons/phosphorMap.ts (J550): every icon the app imports from 'lucide-react',
++// wrapped so /__demo can show another icon set. Run after importing a Lucide icon the app did not use before:
++//   node scripts/icons/build-shim.mjs        (--check: exit 1 when the files are stale)
++import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
++import { join } from 'node:path'
++import { OTHER, SAME } from './map.mjs'
++
++const phosphor = await import('@phosphor-icons/react')
++
++const files = []
++const walk = (dir) => {
++  for (const f of readdirSync(dir)) {
++    const p = join(dir, f)
++    if (statSync(p).isDirectory()) walk(p)
++    else if (/\.tsx?$/.test(f) && !p.startsWith('src/icons/')) files.push(p)
++  }
++}
++walk('src')
++export function usedNames() {
++  const names = new Set()
++  for (const f of files) {
++    const text = readFileSync(f, 'utf8')
++    for (const m of text.matchAll(/import\s+(type\s+)?\{([^}]*)\}\s+from\s+'lucide-react'/g)) {
++      if (m[1]) continue
++      for (const part of m[2].split(',')) {
++        const name = part.trim().replace(/\s+as\s+.*/, '')
++        if (name && !name.startsWith('type ') && name !== 'LucideIcon' && name !== 'LucideProps') names.add(name)
++      }
++    }
++  }
++  return [...names].sort()
++}
++
++const names = usedNames()
++const map = {}
++const kept = []
++for (const n of names) {
++  const p = OTHER[n] ?? (SAME.includes(n) ? n : null)
++  if (p && phosphor[p]) map[n] = p
++  else kept.push(n)
++}
++
++const HEAD = '// GENERATED by scripts/icons/build-shim.mjs. Do not edit: change scripts/icons/map.mjs and run it again.\n'
++const shim = `${HEAD}// Vite resolves 'lucide-react' to this file (vite.config.ts), so every icon in the app can be shown in another set.
++import {
++${names.map((n) => `  ${n} as L${n},`).join('\n')}
++} from 'lucide-real'
++import { swap } from './swap'
++
++export type { LucideIcon, LucideProps } from 'lucide-real'
++
++${names.map((n) => `export const ${n} = swap(L${n}, '${n}')`).join('\n')}
++`
++const targets = [...new Set(Object.values(map))].sort()
++const pmap = `${HEAD}// Loaded only when a Phosphor set is chosen on /__demo, so the app's first load does not carry it.
++import {
++${targets.map((t) => `  ${t},`).join('\n')}
++} from '@phosphor-icons/react'
++import type { Icon } from '@phosphor-icons/react'
++
++/** Lucide name to its Phosphor drawing. A name that is not here keeps its Lucide drawing. */
++export const PHOSPHOR: Record<string, Icon> = {
++${names.filter((n) => map[n]).map((n) => `  ${n}: ${map[n]},`).join('\n')}
++}
++`
++const out = { 'src/icons/lucide.tsx': shim, 'src/icons/phosphorMap.ts': pmap }
++if (process.argv.includes('--check')) {
++  const stale = Object.entries(out).filter(([p, s]) => { try { return readFileSync(p, 'utf8') !== s } catch { return true } })
++  if (stale.length) { console.error('stale:', stale.map(([p]) => p).join(', ')); process.exit(1) }
++  console.log('icons: up to date')
++} else {
++  for (const [p, s] of Object.entries(out)) writeFileSync(p, s)
++  console.log(`icons: ${names.length} names, ${Object.keys(map).length} with a Phosphor drawing, kept as Lucide: ${kept.join(' ') || 'none'}`)
++}
+diff --git a/scripts/icons/map.mjs b/scripts/icons/map.mjs
+new file mode 100644
+index 0000000..502e180
+--- /dev/null
++++ b/scripts/icons/map.mjs
+@@ -0,0 +1,44 @@
++// Lucide name -> Phosphor name, for the icon set switch on /__demo (J550).
++// A name left out, or one Phosphor does not have, keeps its Lucide drawing (build-shim.mjs reports it).
++export const SAME = `Anchor Archive ArrowDown ArrowDownRight ArrowLeft ArrowRight ArrowUp ArrowUpRight BatteryLow BatteryMedium Bell BookOpen
++BookOpenText Brain Briefcase Calculator CalendarCheck ChartLine ChartPie Check CheckSquare CircleDashed Clock CloudRain CloudSun Coins Compass
++Copy Cpu Crosshair Database DoorOpen Eye Feather FilePlus FileText Fingerprint Flag Flame Footprints Gauge GitBranch GitFork Hammer Hand
++HandCoins Handshake Headphones Heart Hourglass Image Info Keyboard Lightbulb List ListChecks Lock MapPin Megaphone Minus Moon Network Octagon
++Package Palette Pause PencilLine Percent Phone Play PlayCircle Plug Plus Power Repeat Ruler Scissors Shield ShieldCheck ShoppingCart Shuffle
++Sigma SkipForward SlidersHorizontal Square Star Stethoscope Sticker Sun Tag Target Thermometer Triangle Trophy User UserPlus Users Watch Waves
++Wind Wrench X BatteryCharging Bug Calendar ChefHat Cloud CloudMoon CreditCard Gavel GitMerge Leaf Rocket SkipBack Ticket`.split(/\s+/)
++
++export const OTHER = {
++  Activity: 'Pulse', AlertCircle: 'WarningCircle', AlertTriangle: 'Warning', AudioLines: 'Waveform', Award: 'Medal', BadgeCheck: 'SealCheck',
++  Banknote: 'Money', BarChart3: 'ChartBar', BedDouble: 'Bed', BellRing: 'BellRinging', Bot: 'Robot', Box: 'Cube', Boxes: 'Stack',
++  Braces: 'BracketsCurly', BrainCircuit: 'Brain', Building2: 'Buildings', Cable: 'Plugs', CalendarClock: 'Calendar', CalendarDays: 'CalendarDots',
++  CalendarRange: 'CalendarBlank', Captions: 'ClosedCaptioning', ChartColumn: 'ChartBar', ChartNoAxesColumn: 'ChartBar', CheckCircle2: 'CheckCircle',
++  ChevronDown: 'CaretDown', ChevronLeft: 'CaretLeft', ChevronRight: 'CaretRight', ChevronUp: 'CaretUp', CircleAlert: 'WarningCircle',
++  CircleCheck: 'CheckCircle', CircleDollarSign: 'CurrencyCircleDollar', CircleDot: 'Record', CircleHelp: 'Question', CirclePause: 'PauseCircle',
++  CircleSlash: 'Prohibit', CircleUserRound: 'UserCircle', CircleX: 'XCircle', Clapperboard: 'FilmSlate', ClipboardCheck: 'ClipboardText',
++  ClipboardList: 'ClipboardText', CloudOff: 'CloudSlash', CloudUpload: 'CloudArrowUp', Cog: 'Gear', Dices: 'DiceFive', DollarSign: 'CurrencyDollar',
++  Download: 'DownloadSimple', Droplet: 'Drop', Dumbbell: 'Barbell', Equal: 'Equals', Expand: 'ArrowsOut', ExternalLink: 'ArrowSquareOut',
++  EyeOff: 'EyeSlash', FileDown: 'FileArrowDown', FileJson: 'FileCode', FlaskConical: 'Flask', GitCompare: 'GitDiff', GitCompareArrows: 'GitDiff',
++  Globe2: 'Globe', HeartPulse: 'Heartbeat', History: 'ClockCounterClockwise', ImagePlus: 'ImageSquare', KeyRound: 'Key', Layers: 'Stack',
++  LayoutDashboard: 'SquaresFour', LayoutGrid: 'GridFour', LifeBuoy: 'Lifebuoy', Link2: 'LinkSimple', ListMusic: 'Playlist', ListTodo: 'ListChecks',
++  Loader2: 'CircleNotch', LogOut: 'SignOut', Mail: 'Envelope', MailCheck: 'EnvelopeOpen', Map: 'MapTrifold', Maximize: 'CornersOut',
++  Maximize2: 'ArrowsOutSimple', Menu: 'List', MessageCircle: 'ChatCircle', MessageSquareText: 'ChatText', MessageSquareWarning: 'ChatTeardropDots',
++  MessagesSquare: 'Chats', Mic: 'Microphone', MicOff: 'MicrophoneSlash', Milestone: 'Signpost', MonitorSmartphone: 'Devices', MoonStar: 'MoonStars',
++  MoreHorizontal: 'DotsThree', Mountain: 'Mountains', MousePointerClick: 'CursorClick', Music: 'MusicNotes', NotebookPen: 'Notebook',
++  PanelLeftClose: 'SidebarSimple', PanelLeftOpen: 'SidebarSimple', PanelRightOpen: 'SidebarSimple', Pencil: 'PencilSimple', Podium: 'Ranking',
++  Puzzle: 'PuzzlePiece', Quote: 'Quotes', RefreshCw: 'ArrowsClockwise', Repeat2: 'Repeat', Reply: 'ArrowBendUpLeft', RotateCcw: 'ArrowCounterClockwise',
++  RotateCw: 'ArrowClockwise', Scale: 'Scales', ScrollText: 'Scroll', Search: 'MagnifyingGlass', SearchX: 'MagnifyingGlassMinus', Send: 'PaperPlaneTilt',
++  Server: 'HardDrives', Settings: 'GearSix', Share2: 'ShareNetwork', ShieldAlert: 'ShieldWarning', Smartphone: 'DeviceMobile', Smile: 'Smiley',
++  Sparkles: 'Sparkle', Sprout: 'Plant', SquarePen: 'NotePencil', Store: 'Storefront', Swords: 'Sword', Telescope: 'Binoculars', Trash2: 'Trash',
++  TrendingUp: 'TrendUp', TriangleAlert: 'Warning', Undo2: 'ArrowUUpLeft', Unlink: 'LinkBreak', Unlock: 'LockOpen', Upload: 'UploadSimple',
++  UserX: 'UserMinus', Video: 'VideoCamera', Volume2: 'SpeakerHigh', VolumeX: 'SpeakerX', WandSparkles: 'MagicWand', Waypoints: 'Path',
++  ArrowRightLeft: 'ArrowsLeftRight', BadgeDollarSign: 'CurrencyCircleDollar', Ban: 'Prohibit', Beaker: 'Flask', Blocks: 'SquaresFour', BookA: 'Book',
++  BookCheck: 'BookBookmark', BookMarked: 'BookBookmark', BookOpenCheck: 'BookOpen', Bookmark: 'BookmarkSimple', BookmarkPlus: 'BookmarkSimple',
++  Combine: 'Intersect', FileChartColumn: 'FileText', Filter: 'Funnel', FlaskRound: 'Flask', IdCard: 'IdentificationCard', Layers3: 'Stack',
++  LayoutList: 'Rows', Library: 'Books', ListOrdered: 'ListNumbers', ListTree: 'TreeView', MessageCircleOff: 'ChatCircleSlash',
++  MessageCircleQuestionMark: 'ChatCircleDots', MessageSquare: 'Chat', MountainSnow: 'Mountains', NotebookText: 'Notebook', PenLine: 'PencilLine',
++  PenTool: 'PenNib', Presentation: 'PresentationChart', Radio: 'Broadcast', Route: 'Path', ServerCog: 'HardDrives', Settings2: 'Faders',
++  SpellCheck: 'TextAa', SquareStack: 'Stack', Sunrise: 'SunHorizon', Tags: 'Tag', TextCursor: 'CursorText', TrendingDown: 'TrendDown', Type: 'TextT',
++  UserRound: 'User', Wand2: 'MagicWand', Workflow: 'FlowArrow',
++  Wifi: 'WifiHigh', WifiOff: 'WifiSlash', Zap: 'Lightning',
++}
+diff --git a/src/chat/ChatSessionContext.tsx b/src/chat/ChatSessionContext.tsx
+index d7b2761..eba04b5 100644
+--- a/src/chat/ChatSessionContext.tsx
++++ b/src/chat/ChatSessionContext.tsx
+@@ -407,3 +407,8 @@ export function useChatSession() {
+   if (!context) throw new Error('useChatSession must be used inside ChatSessionProvider')
+   return context
+ }
++
++/** The session where there may be none: a page rendered on its own (a test, a story) still draws, with no chats. */
++export function useChatSessionIfAny() {
++  return useContext(ChatSessionContext)
++}
+diff --git a/src/demo/IconSetCard.tsx b/src/demo/IconSetCard.tsx
+new file mode 100644
+index 0000000..57a1ebf
+--- /dev/null
++++ b/src/demo/IconSetCard.tsx
+@@ -0,0 +1,63 @@
++import { Bell, Brain, ChevronRight, HeartPulse, LayoutGrid, MessageCircle, Moon, Play, Search, Settings, Sun, Target, Waves } from 'lucide-react'
++import { ICON_SETS, ICON_SETS_ON, setIconSet, useIconState } from '../icons/set'
++
++const SAMPLE = [Moon, Waves, Brain, Target, HeartPulse, Sun, MessageCircle, Play, Search, Bell, Settings, ChevronRight]
++
++/**
++ * The icon set of the whole app, to compare (J550). The choice is this browser's only: it is not a flag and Publish
++ * does not carry it. Every screen, the admin included, follows it; Aurelia's own marks do not change.
++ */
++export function IconSetCard() {
++  const { set, phosphor } = useIconState()
++  if (!ICON_SETS_ON) return null
++  const waiting = set.startsWith('phosphor') && !phosphor
++
++  return (
++    <section data-icon-set-card="" className="mt-16 rounded-16 border border-border-subtle bg-surface-default p-16">
++      <div className="flex min-w-0 gap-12">
++        <span className="flex size-36 shrink-0 items-center justify-center rounded-full bg-background-elevated text-icon-default">
++          <LayoutGrid size={17} />
++        </span>
++        <div className="min-w-0">
++          <h2 className="text-style-body font-semibold text-text-primary">Icon set</h2>
++          <p className="text-style-body-small mt-2 text-text-secondary">
++            Draws every icon in the app from the set you pick, so two families can be compared on the real screens. Open any page after choosing.
++          </p>
++        </div>
++      </div>
++
++      <div role="radiogroup" aria-label="Icon set" className="mt-12 grid gap-8 sm:grid-cols-2">
++        {ICON_SETS.map((s) => {
++          const on = s.id === set
++          return (
++            <button
++              key={s.id}
++              type="button"
++              role="radio"
++              aria-checked={on}
++              onClick={() => setIconSet(s.id)}
++              className={`u-press flex min-h-[56px] flex-col justify-center rounded-12 border px-12 py-8 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emphasis ${
++                on ? 'border-brand-emphasis bg-gold-50' : 'border-border-subtle bg-surface-default'
++              }`}
++            >
++              <span className="text-style-body-small font-semibold text-text-primary">{s.name}</span>
++              <span className="text-style-caption text-text-secondary">{s.about}</span>
++            </button>
++          )
++        })}
++      </div>
++
++      <div aria-hidden className="mt-12 flex flex-wrap gap-12 rounded-12 bg-background-elevated p-12 text-icon-default">
++        {SAMPLE.map((Icon, i) => (
++          <Icon key={i} size={22} />
++        ))}
++      </div>
++
++      <p className="text-style-caption mt-12 text-text-secondary" aria-live="polite">
++        {waiting
++          ? 'Loading the drawings…'
++          : 'Only this browser sees the choice; Publish does not send it. Staging only. Aurelia’s own marks and the logo stay as they are.'}
++      </p>
++    </section>
++  )
++}
+diff --git a/src/icons/icons.test.tsx b/src/icons/icons.test.tsx
+new file mode 100644
+index 0000000..caae305
+--- /dev/null
++++ b/src/icons/icons.test.tsx
+@@ -0,0 +1,61 @@
++import { execFileSync } from 'node:child_process'
++import { readFileSync } from 'node:fs'
++import { act, render } from '@testing-library/react'
++import { Moon, Star } from 'lucide-react'
++import { afterEach, describe, expect, it } from 'vitest'
++import { ICON_SETS, ICON_SET_KEY, setIconSet } from './set'
++
++afterEach(() => act(() => setIconSet('lucide')))
++
++describe('icon sets (J550)', () => {
++  it('the generated files cover every Lucide icon the app imports', () => {
++    expect(execFileSync('node', ['scripts/icons/build-shim.mjs', '--check'], { encoding: 'utf8' })).toContain('up to date')
++  })
++
++  it('every icon has a drawing in the other family, so a set is never mixed', () => {
++    const names = [...readFileSync('src/icons/lucide.tsx', 'utf8').matchAll(/^export const (\w+) = swap/gm)].map((m) => m[1])
++    const mapped = new Set([...readFileSync('src/icons/phosphorMap.ts', 'utf8').matchAll(/^ {2}(\w+): \w+,$/gm)].map((m) => m[1]))
++    expect(names.length).toBeGreaterThan(200)
++    expect(names.filter((n) => !mapped.has(n))).toEqual([])
++  })
++
++  it('with Lucide chosen an icon is the Lucide icon, unchanged', () => {
++    const { container } = render(<Moon size={20} className="text-icon-default" />)
++    const svg = container.querySelector('svg')!
++    expect(svg.getAttribute('class')).toContain('lucide-moon')
++    expect(svg.getAttribute('stroke-width')).toBe('2')
++    expect(svg.getAttribute('width')).toBe('20')
++    expect(svg.hasAttribute('data-icon-set')).toBe(false)
++  })
++
++  it('the lighter Lucide keeps a line an icon asked for itself', () => {
++    act(() => setIconSet('lucide-light'))
++    const { container } = render(<><Moon /><Star strokeWidth={1.75} /></>)
++    const [a, b] = [...container.querySelectorAll('svg')]
++    expect(a.getAttribute('stroke-width')).toBe('1.5')
++    expect(b.getAttribute('stroke-width')).toBe('1.75')
++  })
++
++  it('a Phosphor set draws the other family once it has loaded, keeps size and class, and fills what was filled', async () => {
++    const { container } = render(<><Moon size={20} className="text-icon-default" /><Star className="fill-gold-400 text-gold-400" /></>)
++    act(() => setIconSet('phosphor'))
++    await act(async () => { await import('./phosphorMap') })
++    await act(async () => { await Promise.resolve() })
++    const [moon, star] = [...container.querySelectorAll('svg')]
++    expect(moon.getAttribute('data-icon-set')).toBe('phosphor')
++    expect(moon.getAttribute('width')).toBe('20')
++    expect(moon.getAttribute('class')).toContain('text-icon-default')
++    expect(moon.getAttribute('class') ?? '').not.toContain('lucide')
++    // A regular outline and a solid drawing are different paths.
++    act(() => setIconSet('phosphor-fill'))
++    expect(container.querySelectorAll('svg')[1].innerHTML).toBe(star.innerHTML)
++    expect(localStorage.getItem(ICON_SET_KEY)).toBe('phosphor-fill')
++  })
++
++  it('choosing Lucide again forgets the choice', () => {
++    act(() => setIconSet('phosphor-bold'))
++    act(() => setIconSet('lucide'))
++    expect(localStorage.getItem(ICON_SET_KEY)).toBeNull()
++    expect(ICON_SETS[0].id).toBe('lucide')
++  })
++})
+diff --git a/src/icons/lucide-real.d.ts b/src/icons/lucide-real.d.ts
+new file mode 100644
+index 0000000..be5e068
+--- /dev/null
++++ b/src/icons/lucide-real.d.ts
+@@ -0,0 +1,4 @@
++// The real lucide-react package, under the name the icon shim imports it by (vite.config.ts aliases both names).
++declare module 'lucide-real' {
++  export * from 'lucide-react'
++}
+diff --git a/src/icons/lucide.tsx b/src/icons/lucide.tsx
+new file mode 100644
+index 0000000..36d4360
+--- /dev/null
++++ b/src/icons/lucide.tsx
+@@ -0,0 +1,596 @@
++// GENERATED by scripts/icons/build-shim.mjs. Do not edit: change scripts/icons/map.mjs and run it again.
++// Vite resolves 'lucide-react' to this file (vite.config.ts), so every icon in the app can be shown in another set.
++import {
++  Activity as LActivity,
++  AlertCircle as LAlertCircle,
++  AlertTriangle as LAlertTriangle,
++  Anchor as LAnchor,
++  Archive as LArchive,
++  ArrowDown as LArrowDown,
++  ArrowDownRight as LArrowDownRight,
++  ArrowLeft as LArrowLeft,
++  ArrowRight as LArrowRight,
++  ArrowRightLeft as LArrowRightLeft,
++  ArrowUp as LArrowUp,
++  ArrowUpRight as LArrowUpRight,
++  AudioLines as LAudioLines,
++  Award as LAward,
++  BadgeCheck as LBadgeCheck,
++  BadgeDollarSign as LBadgeDollarSign,
++  Ban as LBan,
++  Banknote as LBanknote,
++  BarChart3 as LBarChart3,
++  BatteryCharging as LBatteryCharging,
++  BatteryLow as LBatteryLow,
++  BatteryMedium as LBatteryMedium,
++  Beaker as LBeaker,
++  BedDouble as LBedDouble,
++  Bell as LBell,
++  BellRing as LBellRing,
++  Blocks as LBlocks,
++  BookA as LBookA,
++  BookCheck as LBookCheck,
++  BookMarked as LBookMarked,
++  BookOpen as LBookOpen,
++  BookOpenCheck as LBookOpenCheck,
++  BookOpenText as LBookOpenText,
++  Bookmark as LBookmark,
++  BookmarkPlus as LBookmarkPlus,
++  Bot as LBot,
++  Box as LBox,
++  Boxes as LBoxes,
++  Braces as LBraces,
++  Brain as LBrain,
++  BrainCircuit as LBrainCircuit,
++  Briefcase as LBriefcase,
++  Bug as LBug,
++  Building2 as LBuilding2,
++  Cable as LCable,
++  Calculator as LCalculator,
++  Calendar as LCalendar,
++  CalendarCheck as LCalendarCheck,
++  CalendarClock as LCalendarClock,
++  CalendarDays as LCalendarDays,
++  CalendarRange as LCalendarRange,
++  Captions as LCaptions,
++  ChartColumn as LChartColumn,
++  ChartLine as LChartLine,
++  ChartNoAxesColumn as LChartNoAxesColumn,
++  ChartPie as LChartPie,
++  Check as LCheck,
++  CheckCircle2 as LCheckCircle2,
++  CheckSquare as LCheckSquare,
++  ChefHat as LChefHat,
++  ChevronDown as LChevronDown,
++  ChevronLeft as LChevronLeft,
++  ChevronRight as LChevronRight,
++  ChevronUp as LChevronUp,
++  CircleAlert as LCircleAlert,
++  CircleCheck as LCircleCheck,
++  CircleDashed as LCircleDashed,
++  CircleDollarSign as LCircleDollarSign,
++  CircleDot as LCircleDot,
++  CircleHelp as LCircleHelp,
++  CirclePause as LCirclePause,
++  CircleSlash as LCircleSlash,
++  CircleUserRound as LCircleUserRound,
++  CircleX as LCircleX,
++  Clapperboard as LClapperboard,
++  ClipboardCheck as LClipboardCheck,
++  ClipboardList as LClipboardList,
++  Clock as LClock,
++  Cloud as LCloud,
++  CloudMoon as LCloudMoon,
++  CloudOff as LCloudOff,
++  CloudRain as LCloudRain,
++  CloudSun as LCloudSun,
++  CloudUpload as LCloudUpload,
++  Cog as LCog,
++  Coins as LCoins,
++  Combine as LCombine,
++  Compass as LCompass,
++  Copy as LCopy,
++  Cpu as LCpu,
++  CreditCard as LCreditCard,
++  Crosshair as LCrosshair,
++  Database as LDatabase,
++  Dices as LDices,
++  DollarSign as LDollarSign,
++  DoorOpen as LDoorOpen,
++  Download as LDownload,
++  Droplet as LDroplet,
++  Dumbbell as LDumbbell,
++  Equal as LEqual,
++  Expand as LExpand,
++  ExternalLink as LExternalLink,
++  Eye as LEye,
++  EyeOff as LEyeOff,
++  Feather as LFeather,
++  FileChartColumn as LFileChartColumn,
++  FileDown as LFileDown,
++  FileJson as LFileJson,
++  FilePlus as LFilePlus,
++  FileText as LFileText,
++  Filter as LFilter,
++  Fingerprint as LFingerprint,
++  Flag as LFlag,
++  Flame as LFlame,
++  FlaskConical as LFlaskConical,
++  FlaskRound as LFlaskRound,
++  Footprints as LFootprints,
++  Gauge as LGauge,
++  Gavel as LGavel,
++  GitBranch as LGitBranch,
++  GitCompare as LGitCompare,
++  GitCompareArrows as LGitCompareArrows,
++  GitFork as LGitFork,
++  GitMerge as LGitMerge,
++  Globe2 as LGlobe2,
++  Hammer as LHammer,
++  Hand as LHand,
++  HandCoins as LHandCoins,
++  Handshake as LHandshake,
++  Headphones as LHeadphones,
++  Heart as LHeart,
++  HeartPulse as LHeartPulse,
++  History as LHistory,
++  Hourglass as LHourglass,
++  IdCard as LIdCard,
++  Image as LImage,
++  ImagePlus as LImagePlus,
++  Info as LInfo,
++  KeyRound as LKeyRound,
++  Keyboard as LKeyboard,
++  Layers as LLayers,
++  Layers3 as LLayers3,
++  LayoutDashboard as LLayoutDashboard,
++  LayoutGrid as LLayoutGrid,
++  LayoutList as LLayoutList,
++  Leaf as LLeaf,
++  Library as LLibrary,
++  LifeBuoy as LLifeBuoy,
++  Lightbulb as LLightbulb,
++  Link2 as LLink2,
++  List as LList,
++  ListChecks as LListChecks,
++  ListMusic as LListMusic,
++  ListOrdered as LListOrdered,
++  ListTodo as LListTodo,
++  ListTree as LListTree,
++  Loader2 as LLoader2,
++  Lock as LLock,
++  LogOut as LLogOut,
++  Mail as LMail,
++  MailCheck as LMailCheck,
++  Map as LMap,
++  MapPin as LMapPin,
++  Maximize as LMaximize,
++  Maximize2 as LMaximize2,
++  Megaphone as LMegaphone,
++  Menu as LMenu,
++  MessageCircle as LMessageCircle,
++  MessageCircleOff as LMessageCircleOff,
++  MessageCircleQuestionMark as LMessageCircleQuestionMark,
++  MessageSquare as LMessageSquare,
++  MessageSquareText as LMessageSquareText,
++  MessageSquareWarning as LMessageSquareWarning,
++  MessagesSquare as LMessagesSquare,
++  Mic as LMic,
++  MicOff as LMicOff,
++  Milestone as LMilestone,
++  Minus as LMinus,
++  MonitorSmartphone as LMonitorSmartphone,
++  Moon as LMoon,
++  MoonStar as LMoonStar,
++  MoreHorizontal as LMoreHorizontal,
++  Mountain as LMountain,
++  MountainSnow as LMountainSnow,
++  MousePointerClick as LMousePointerClick,
++  Music as LMusic,
++  Network as LNetwork,
++  NotebookPen as LNotebookPen,
++  NotebookText as LNotebookText,
++  Octagon as LOctagon,
++  Package as LPackage,
++  Palette as LPalette,
++  PanelLeftClose as LPanelLeftClose,
++  PanelLeftOpen as LPanelLeftOpen,
++  PanelRightOpen as LPanelRightOpen,
++  Pause as LPause,
++  PenLine as LPenLine,
++  PenTool as LPenTool,
++  Pencil as LPencil,
++  PencilLine as LPencilLine,
++  Percent as LPercent,
++  Phone as LPhone,
++  Play as LPlay,
++  PlayCircle as LPlayCircle,
++  Plug as LPlug,
++  Plus as LPlus,
++  Podium as LPodium,
++  Power as LPower,
++  Presentation as LPresentation,
++  Puzzle as LPuzzle,
++  Quote as LQuote,
++  Radio as LRadio,
++  RefreshCw as LRefreshCw,
++  Repeat as LRepeat,
++  Repeat2 as LRepeat2,
++  Reply as LReply,
++  Rocket as LRocket,
++  RotateCcw as LRotateCcw,
++  RotateCw as LRotateCw,
++  Route as LRoute,
++  Ruler as LRuler,
++  Scale as LScale,
++  Scissors as LScissors,
++  ScrollText as LScrollText,
++  Search as LSearch,
++  SearchX as LSearchX,
++  Send as LSend,
++  Server as LServer,
++  ServerCog as LServerCog,
++  Settings as LSettings,
++  Settings2 as LSettings2,
++  Share2 as LShare2,
++  Shield as LShield,
++  ShieldAlert as LShieldAlert,
++  ShieldCheck as LShieldCheck,
++  ShoppingCart as LShoppingCart,
++  Shuffle as LShuffle,
++  Sigma as LSigma,
++  SkipBack as LSkipBack,
++  SkipForward as LSkipForward,
++  SlidersHorizontal as LSlidersHorizontal,
++  Smartphone as LSmartphone,
++  Smile as LSmile,
++  Sparkles as LSparkles,
++  SpellCheck as LSpellCheck,
++  Sprout as LSprout,
++  Square as LSquare,
++  SquarePen as LSquarePen,
++  SquareStack as LSquareStack,
++  Star as LStar,
++  Stethoscope as LStethoscope,
++  Sticker as LSticker,
++  Store as LStore,
++  Sun as LSun,
++  Sunrise as LSunrise,
++  Swords as LSwords,
++  Tag as LTag,
++  Tags as LTags,
++  Target as LTarget,
++  Telescope as LTelescope,
++  TextCursor as LTextCursor,
++  Thermometer as LThermometer,
++  Ticket as LTicket,
++  Trash2 as LTrash2,
++  TrendingDown as LTrendingDown,
++  TrendingUp as LTrendingUp,
++  Triangle as LTriangle,
++  TriangleAlert as LTriangleAlert,
++  Trophy as LTrophy,
++  Type as LType,
++  Undo2 as LUndo2,
++  Unlink as LUnlink,
++  Unlock as LUnlock,
++  Upload as LUpload,
++  User as LUser,
++  UserPlus as LUserPlus,
++  UserRound as LUserRound,
++  UserX as LUserX,
++  Users as LUsers,
++  Video as LVideo,
++  Volume2 as LVolume2,
++  VolumeX as LVolumeX,
++  Wand2 as LWand2,
++  WandSparkles as LWandSparkles,
++  Watch as LWatch,
++  Waves as LWaves,
++  Waypoints as LWaypoints,
++  Wifi as LWifi,
++  WifiOff as LWifiOff,
++  Wind as LWind,
++  Workflow as LWorkflow,
++  Wrench as LWrench,
++  X as LX,
++  Zap as LZap,
++} from 'lucide-real'
++import { swap } from './swap'
++
++export type { LucideIcon, LucideProps } from 'lucide-real'
++
++export const Activity = swap(LActivity, 'Activity')
++export const AlertCircle = swap(LAlertCircle, 'AlertCircle')
++export const AlertTriangle = swap(LAlertTriangle, 'AlertTriangle')
++export const Anchor = swap(LAnchor, 'Anchor')
++export const Archive = swap(LArchive, 'Archive')
++export const ArrowDown = swap(LArrowDown, 'ArrowDown')
++export const ArrowDownRight = swap(LArrowDownRight, 'ArrowDownRight')
++export const ArrowLeft = swap(LArrowLeft, 'ArrowLeft')
++export const ArrowRight = swap(LArrowRight, 'ArrowRight')
++export const ArrowRightLeft = swap(LArrowRightLeft, 'ArrowRightLeft')
++export const ArrowUp = swap(LArrowUp, 'ArrowUp')
++export const ArrowUpRight = swap(LArrowUpRight, 'ArrowUpRight')
++export const AudioLines = swap(LAudioLines, 'AudioLines')
++export const Award = swap(LAward, 'Award')
++export const BadgeCheck = swap(LBadgeCheck, 'BadgeCheck')
++export const BadgeDollarSign = swap(LBadgeDollarSign, 'BadgeDollarSign')
++export const Ban = swap(LBan, 'Ban')
++export const Banknote = swap(LBanknote, 'Banknote')
++export const BarChart3 = swap(LBarChart3, 'BarChart3')
++export const BatteryCharging = swap(LBatteryCharging, 'BatteryCharging')
++export const BatteryLow = swap(LBatteryLow, 'BatteryLow')
++export const BatteryMedium = swap(LBatteryMedium, 'BatteryMedium')
++export const Beaker = swap(LBeaker, 'Beaker')
++export const BedDouble = swap(LBedDouble, 'BedDouble')
++export const Bell = swap(LBell, 'Bell')
++export const BellRing = swap(LBellRing, 'BellRing')
++export const Blocks = swap(LBlocks, 'Blocks')
++export const BookA = swap(LBookA, 'BookA')
++export const BookCheck = swap(LBookCheck, 'BookCheck')
++export const BookMarked = swap(LBookMarked, 'BookMarked')
++export const BookOpen = swap(LBookOpen, 'BookOpen')
++export const BookOpenCheck = swap(LBookOpenCheck, 'BookOpenCheck')
++export const BookOpenText = swap(LBookOpenText, 'BookOpenText')
++export const Bookmark = swap(LBookmark, 'Bookmark')
++export const BookmarkPlus = swap(LBookmarkPlus, 'BookmarkPlus')
++export const Bot = swap(LBot, 'Bot')
++export const Box = swap(LBox, 'Box')
++export const Boxes = swap(LBoxes, 'Boxes')
++export const Braces = swap(LBraces, 'Braces')
++export const Brain = swap(LBrain, 'Brain')
++export const BrainCircuit = swap(LBrainCircuit, 'BrainCircuit')
++export const Briefcase = swap(LBriefcase, 'Briefcase')
++export const Bug = swap(LBug, 'Bug')
++export const Building2 = swap(LBuilding2, 'Building2')
++export const Cable = swap(LCable, 'Cable')
++export const Calculator = swap(LCalculator, 'Calculator')
++export const Calendar = swap(LCalendar, 'Calendar')
++export const CalendarCheck = swap(LCalendarCheck, 'CalendarCheck')
++export const CalendarClock = swap(LCalendarClock, 'CalendarClock')
++export const CalendarDays = swap(LCalendarDays, 'CalendarDays')
++export const CalendarRange = swap(LCalendarRange, 'CalendarRange')
++export const Captions = swap(LCaptions, 'Captions')
++export const ChartColumn = swap(LChartColumn, 'ChartColumn')
++export const ChartLine = swap(LChartLine, 'ChartLine')
++export const ChartNoAxesColumn = swap(LChartNoAxesColumn, 'ChartNoAxesColumn')
++export const ChartPie = swap(LChartPie, 'ChartPie')
++export const Check = swap(LCheck, 'Check')
++export const CheckCircle2 = swap(LCheckCircle2, 'CheckCircle2')
++export const CheckSquare = swap(LCheckSquare, 'CheckSquare')
++export const ChefHat = swap(LChefHat, 'ChefHat')
++export const ChevronDown = swap(LChevronDown, 'ChevronDown')
++export const ChevronLeft = swap(LChevronLeft, 'ChevronLeft')
++export const ChevronRight = swap(LChevronRight, 'ChevronRight')
++export const ChevronUp = swap(LChevronUp, 'ChevronUp')
++export const CircleAlert = swap(LCircleAlert, 'CircleAlert')
++export const CircleCheck = swap(LCircleCheck, 'CircleCheck')
++export const CircleDashed = swap(LCircleDashed, 'CircleDashed')
++export const CircleDollarSign = swap(LCircleDollarSign, 'CircleDollarSign')
++export const CircleDot = swap(LCircleDot, 'CircleDot')
++export const CircleHelp = swap(LCircleHelp, 'CircleHelp')
++export const CirclePause = swap(LCirclePause, 'CirclePause')
++export const CircleSlash = swap(LCircleSlash, 'CircleSlash')
++export const CircleUserRound = swap(LCircleUserRound, 'CircleUserRound')
++export const CircleX = swap(LCircleX, 'CircleX')
++export const Clapperboard = swap(LClapperboard, 'Clapperboard')
++export const ClipboardCheck = swap(LClipboardCheck, 'ClipboardCheck')
++export const ClipboardList = swap(LClipboardList, 'ClipboardList')
++export const Clock = swap(LClock, 'Clock')
++export const Cloud = swap(LCloud, 'Cloud')
++export const CloudMoon = swap(LCloudMoon, 'CloudMoon')
++export const CloudOff = swap(LCloudOff, 'CloudOff')
++export const CloudRain = swap(LCloudRain, 'CloudRain')
++export const CloudSun = swap(LCloudSun, 'CloudSun')
++export const CloudUpload = swap(LCloudUpload, 'CloudUpload')
++export const Cog = swap(LCog, 'Cog')
++export const Coins = swap(LCoins, 'Coins')
++export const Combine = swap(LCombine, 'Combine')
++export const Compass = swap(LCompass, 'Compass')
++export const Copy = swap(LCopy, 'Copy')
++export const Cpu = swap(LCpu, 'Cpu')
++export const CreditCard = swap(LCreditCard, 'CreditCard')
++export const Crosshair = swap(LCrosshair, 'Crosshair')
++export const Database = swap(LDatabase, 'Database')
++export const Dices = swap(LDices, 'Dices')
++export const DollarSign = swap(LDollarSign, 'DollarSign')
++export const DoorOpen = swap(LDoorOpen, 'DoorOpen')
++export const Download = swap(LDownload, 'Download')
++export const Droplet = swap(LDroplet, 'Droplet')
++export const Dumbbell = swap(LDumbbell, 'Dumbbell')
++export const Equal = swap(LEqual, 'Equal')
++export const Expand = swap(LExpand, 'Expand')
++export const ExternalLink = swap(LExternalLink, 'ExternalLink')
++export const Eye = swap(LEye, 'Eye')
++export const EyeOff = swap(LEyeOff, 'EyeOff')
++export const Feather = swap(LFeather, 'Feather')
++export const FileChartColumn = swap(LFileChartColumn, 'FileChartColumn')
++export const FileDown = swap(LFileDown, 'FileDown')
++export const FileJson = swap(LFileJson, 'FileJson')
++export const FilePlus = swap(LFilePlus, 'FilePlus')
++export const FileText = swap(LFileText, 'FileText')
++export const Filter = swap(LFilter, 'Filter')
++export const Fingerprint = swap(LFingerprint, 'Fingerprint')
++export const Flag = swap(LFlag, 'Flag')
++export const Flame = swap(LFlame, 'Flame')
++export const FlaskConical = swap(LFlaskConical, 'FlaskConical')
++export const FlaskRound = swap(LFlaskRound, 'FlaskRound')
++export const Footprints = swap(LFootprints, 'Footprints')
++export const Gauge = swap(LGauge, 'Gauge')
++export const Gavel = swap(LGavel, 'Gavel')
++export const GitBranch = swap(LGitBranch, 'GitBranch')
++export const GitCompare = swap(LGitCompare, 'GitCompare')
++export const GitCompareArrows = swap(LGitCompareArrows, 'GitCompareArrows')
++export const GitFork = swap(LGitFork, 'GitFork')
++export const GitMerge = swap(LGitMerge, 'GitMerge')
++export const Globe2 = swap(LGlobe2, 'Globe2')
++export const Hammer = swap(LHammer, 'Hammer')
++export const Hand = swap(LHand, 'Hand')
++export const HandCoins = swap(LHandCoins, 'HandCoins')
++export const Handshake = swap(LHandshake, 'Handshake')
++export const Headphones = swap(LHeadphones, 'Headphones')
++export const Heart = swap(LHeart, 'Heart')
++export const HeartPulse = swap(LHeartPulse, 'HeartPulse')
++export const History = swap(LHistory, 'History')
++export const Hourglass = swap(LHourglass, 'Hourglass')
++export const IdCard = swap(LIdCard, 'IdCard')
++export const Image = swap(LImage, 'Image')
++export const ImagePlus = swap(LImagePlus, 'ImagePlus')
++export const Info = swap(LInfo, 'Info')
++export const KeyRound = swap(LKeyRound, 'KeyRound')
++export const Keyboard = swap(LKeyboard, 'Keyboard')
++export const Layers = swap(LLayers, 'Layers')
++export const Layers3 = swap(LLayers3, 'Layers3')
++export const LayoutDashboard = swap(LLayoutDashboard, 'LayoutDashboard')
++export const LayoutGrid = swap(LLayoutGrid, 'LayoutGrid')
++export const LayoutList = swap(LLayoutList, 'LayoutList')
++export const Leaf = swap(LLeaf, 'Leaf')
++export const Library = swap(LLibrary, 'Library')
++export const LifeBuoy = swap(LLifeBuoy, 'LifeBuoy')
++export const Lightbulb = swap(LLightbulb, 'Lightbulb')
++export const Link2 = swap(LLink2, 'Link2')
++export const List = swap(LList, 'List')
++export const ListChecks = swap(LListChecks, 'ListChecks')
++export const ListMusic = swap(LListMusic, 'ListMusic')
++export const ListOrdered = swap(LListOrdered, 'ListOrdered')
++export const ListTodo = swap(LListTodo, 'ListTodo')
++export const ListTree = swap(LListTree, 'ListTree')
++export const Loader2 = swap(LLoader2, 'Loader2')
++export const Lock = swap(LLock, 'Lock')
++export const LogOut = swap(LLogOut, 'LogOut')
++export const Mail = swap(LMail, 'Mail')
++export const MailCheck = swap(LMailCheck, 'MailCheck')
++export const Map = swap(LMap, 'Map')
++export const MapPin = swap(LMapPin, 'MapPin')
++export const Maximize = swap(LMaximize, 'Maximize')
++export const Maximize2 = swap(LMaximize2, 'Maximize2')
++export const Megaphone = swap(LMegaphone, 'Megaphone')
++export const Menu = swap(LMenu, 'Menu')
++export const MessageCircle = swap(LMessageCircle, 'MessageCircle')
++export const MessageCircleOff = swap(LMessageCircleOff, 'MessageCircleOff')
++export const MessageCircleQuestionMark = swap(LMessageCircleQuestionMark, 'MessageCircleQuestionMark')
++export const MessageSquare = swap(LMessageSquare, 'MessageSquare')
++export const MessageSquareText = swap(LMessageSquareText, 'MessageSquareText')
++export const MessageSquareWarning = swap(LMessageSquareWarning, 'MessageSquareWarning')
++export const MessagesSquare = swap(LMessagesSquare, 'MessagesSquare')
++export const Mic = swap(LMic, 'Mic')
++export const MicOff = swap(LMicOff, 'MicOff')
++export const Milestone = swap(LMilestone, 'Milestone')
++export const Minus = swap(LMinus, 'Minus')
++export const MonitorSmartphone = swap(LMonitorSmartphone, 'MonitorSmartphone')
++export const Moon = swap(LMoon, 'Moon')
++export const MoonStar = swap(LMoonStar, 'MoonStar')
++export const MoreHorizontal = swap(LMoreHorizontal, 'MoreHorizontal')
++export const Mountain = swap(LMountain, 'Mountain')
++export const MountainSnow = swap(LMountainSnow, 'MountainSnow')
++export const MousePointerClick = swap(LMousePointerClick, 'MousePointerClick')
++export const Music = swap(LMusic, 'Music')
++export const Network = swap(LNetwork, 'Network')
++export const NotebookPen = swap(LNotebookPen, 'NotebookPen')
++export const NotebookText = swap(LNotebookText, 'NotebookText')
++export const Octagon = swap(LOctagon, 'Octagon')
++export const Package = swap(LPackage, 'Package')
++export const Palette = swap(LPalette, 'Palette')
++export const PanelLeftClose = swap(LPanelLeftClose, 'PanelLeftClose')
++export const PanelLeftOpen = swap(LPanelLeftOpen, 'PanelLeftOpen')
++export const PanelRightOpen = swap(LPanelRightOpen, 'PanelRightOpen')
++export const Pause = swap(LPause, 'Pause')
++export const PenLine = swap(LPenLine, 'PenLine')
++export const PenTool = swap(LPenTool, 'PenTool')
++export const Pencil = swap(LPencil, 'Pencil')
++export const PencilLine = swap(LPencilLine, 'PencilLine')
++export const Percent = swap(LPercent, 'Percent')
++export const Phone = swap(LPhone, 'Phone')
++export const Play = swap(LPlay, 'Play')
++export const PlayCircle = swap(LPlayCircle, 'PlayCircle')
++export const Plug = swap(LPlug, 'Plug')
++export const Plus = swap(LPlus, 'Plus')
++export const Podium = swap(LPodium, 'Podium')
++export const Power = swap(LPower, 'Power')
++export const Presentation = swap(LPresentation, 'Presentation')
++export const Puzzle = swap(LPuzzle, 'Puzzle')
++export const Quote = swap(LQuote, 'Quote')
++export const Radio = swap(LRadio, 'Radio')
++export const RefreshCw = swap(LRefreshCw, 'RefreshCw')
++export const Repeat = swap(LRepeat, 'Repeat')
++export const Repeat2 = swap(LRepeat2, 'Repeat2')
++export const Reply = swap(LReply, 'Reply')
++export const Rocket = swap(LRocket, 'Rocket')
++export const RotateCcw = swap(LRotateCcw, 'RotateCcw')
++export const RotateCw = swap(LRotateCw, 'RotateCw')
++export const Route = swap(LRoute, 'Route')
++export const Ruler = swap(LRuler, 'Ruler')
++export const Scale = swap(LScale, 'Scale')
++export const Scissors = swap(LScissors, 'Scissors')
++export const ScrollText = swap(LScrollText, 'ScrollText')
++export const Search = swap(LSearch, 'Search')
++export const SearchX = swap(LSearchX, 'SearchX')
++export const Send = swap(LSend, 'Send')
++export const Server = swap(LServer, 'Server')
++export const ServerCog = swap(LServerCog, 'ServerCog')
++export const Settings = swap(LSettings, 'Settings')
++export const Settings2 = swap(LSettings2, 'Settings2')
++export const Share2 = swap(LShare2, 'Share2')
++export const Shield = swap(LShield, 'Shield')
++export const ShieldAlert = swap(LShieldAlert, 'ShieldAlert')
++export const ShieldCheck = swap(LShieldCheck, 'ShieldCheck')
++export const ShoppingCart = swap(LShoppingCart, 'ShoppingCart')
++export const Shuffle = swap(LShuffle, 'Shuffle')
++export const Sigma = swap(LSigma, 'Sigma')
++export const SkipBack = swap(LSkipBack, 'SkipBack')
++export const SkipForward = swap(LSkipForward, 'SkipForward')
++export const SlidersHorizontal = swap(LSlidersHorizontal, 'SlidersHorizontal')
++export const Smartphone = swap(LSmartphone, 'Smartphone')
++export const Smile = swap(LSmile, 'Smile')
++export const Sparkles = swap(LSparkles, 'Sparkles')
++export const SpellCheck = swap(LSpellCheck, 'SpellCheck')
++export const Sprout = swap(LSprout, 'Sprout')
++export const Square = swap(LSquare, 'Square')
++export const SquarePen = swap(LSquarePen, 'SquarePen')
++export const SquareStack = swap(LSquareStack, 'SquareStack')
++export const Star = swap(LStar, 'Star')
++export const Stethoscope = swap(LStethoscope, 'Stethoscope')
++export const Sticker = swap(LSticker, 'Sticker')
++export const Store = swap(LStore, 'Store')
++export const Sun = swap(LSun, 'Sun')
++export const Sunrise = swap(LSunrise, 'Sunrise')
++export const Swords = swap(LSwords, 'Swords')
++export const Tag = swap(LTag, 'Tag')
++export const Tags = swap(LTags, 'Tags')
++export const Target = swap(LTarget, 'Target')
++export const Telescope = swap(LTelescope, 'Telescope')
++export const TextCursor = swap(LTextCursor, 'TextCursor')
++export const Thermometer = swap(LThermometer, 'Thermometer')
++export const Ticket = swap(LTicket, 'Ticket')
++export const Trash2 = swap(LTrash2, 'Trash2')
++export const TrendingDown = swap(LTrendingDown, 'TrendingDown')
++export const TrendingUp = swap(LTrendingUp, 'TrendingUp')
++export const Triangle = swap(LTriangle, 'Triangle')
++export const TriangleAlert = swap(LTriangleAlert, 'TriangleAlert')
++export const Trophy = swap(LTrophy, 'Trophy')
++export const Type = swap(LType, 'Type')
++export const Undo2 = swap(LUndo2, 'Undo2')
++export const Unlink = swap(LUnlink, 'Unlink')
++export const Unlock = swap(LUnlock, 'Unlock')
++export const Upload = swap(LUpload, 'Upload')
++export const User = swap(LUser, 'User')
++export const UserPlus = swap(LUserPlus, 'UserPlus')
++export const UserRound = swap(LUserRound, 'UserRound')
++export const UserX = swap(LUserX, 'UserX')
++export const Users = swap(LUsers, 'Users')
++export const Video = swap(LVideo, 'Video')
++export const Volume2 = swap(LVolume2, 'Volume2')
++export const VolumeX = swap(LVolumeX, 'VolumeX')
++export const Wand2 = swap(LWand2, 'Wand2')
++export const WandSparkles = swap(LWandSparkles, 'WandSparkles')
++export const Watch = swap(LWatch, 'Watch')
++export const Waves = swap(LWaves, 'Waves')
++export const Waypoints = swap(LWaypoints, 'Waypoints')
++export const Wifi = swap(LWifi, 'Wifi')
++export const WifiOff = swap(LWifiOff, 'WifiOff')
++export const Wind = swap(LWind, 'Wind')
++export const Workflow = swap(LWorkflow, 'Workflow')
++export const Wrench = swap(LWrench, 'Wrench')
++export const X = swap(LX, 'X')
++export const Zap = swap(LZap, 'Zap')
+diff --git a/src/icons/phosphorMap.ts b/src/icons/phosphorMap.ts
+new file mode 100644
+index 0000000..5ca14e5
+--- /dev/null
++++ b/src/icons/phosphorMap.ts
+@@ -0,0 +1,563 @@
++// GENERATED by scripts/icons/build-shim.mjs. Do not edit: change scripts/icons/map.mjs and run it again.
++// Loaded only when a Phosphor set is chosen on /__demo, so the app's first load does not carry it.
++import {
++  Anchor,
++  Archive,
++  ArrowBendUpLeft,
++  ArrowClockwise,
++  ArrowCounterClockwise,
++  ArrowDown,
++  ArrowDownRight,
++  ArrowLeft,
++  ArrowRight,
++  ArrowSquareOut,
++  ArrowUUpLeft,
++  ArrowUp,
++  ArrowUpRight,
++  ArrowsClockwise,
++  ArrowsLeftRight,
++  ArrowsOut,
++  ArrowsOutSimple,
++  Barbell,
++  BatteryCharging,
++  BatteryLow,
++  BatteryMedium,
++  Bed,
++  Bell,
++  BellRinging,
++  Binoculars,
++  Book,
++  BookBookmark,
++  BookOpen,
++  BookOpenText,
++  BookmarkSimple,
++  Books,
++  BracketsCurly,
++  Brain,
++  Briefcase,
++  Broadcast,
++  Bug,
++  Buildings,
++  Calculator,
++  Calendar,
++  CalendarBlank,
++  CalendarCheck,
++  CalendarDots,
++  CaretDown,
++  CaretLeft,
++  CaretRight,
++  CaretUp,
++  ChartBar,
++  ChartLine,
++  ChartPie,
++  Chat,
++  ChatCircle,
++  ChatCircleDots,
++  ChatCircleSlash,
++  ChatTeardropDots,
++  ChatText,
++  Chats,
++  Check,
++  CheckCircle,
++  CheckSquare,
++  ChefHat,
++  CircleDashed,
++  CircleNotch,
++  ClipboardText,
++  Clock,
++  ClockCounterClockwise,
++  ClosedCaptioning,
++  Cloud,
++  CloudArrowUp,
++  CloudMoon,
++  CloudRain,
++  CloudSlash,
++  CloudSun,
++  Coins,
++  Compass,
++  Copy,
++  CornersOut,
++  Cpu,
++  CreditCard,
++  Crosshair,
++  Cube,
++  CurrencyCircleDollar,
++  CurrencyDollar,
++  CursorClick,
++  CursorText,
++  Database,
++  DeviceMobile,
++  Devices,
++  DiceFive,
++  DoorOpen,
++  DotsThree,
++  DownloadSimple,
++  Drop,
++  Envelope,
++  EnvelopeOpen,
++  Equals,
++  Eye,
++  EyeSlash,
++  Faders,
++  Feather,
++  FileArrowDown,
++  FileCode,
++  FilePlus,
++  FileText,
++  FilmSlate,
++  Fingerprint,
++  Flag,
++  Flame,
++  Flask,
++  FlowArrow,
++  Footprints,
++  Funnel,
++  Gauge,
++  Gavel,
++  Gear,
++  GearSix,
++  GitBranch,
++  GitDiff,
++  GitFork,
++  GitMerge,
++  Globe,
++  GridFour,
++  Hammer,
++  Hand,
++  HandCoins,
++  Handshake,
++  HardDrives,
++  Headphones,
++  Heart,
++  Heartbeat,
++  Hourglass,
++  IdentificationCard,
++  Image,
++  ImageSquare,
++  Info,
++  Intersect,
++  Key,
++  Keyboard,
++  Leaf,
++  Lifebuoy,
++  Lightbulb,
++  Lightning,
++  LinkBreak,
++  LinkSimple,
++  List,
++  ListChecks,
++  ListNumbers,
++  Lock,
++  LockOpen,
++  MagicWand,
++  MagnifyingGlass,
++  MagnifyingGlassMinus,
++  MapPin,
++  MapTrifold,
++  Medal,
++  Megaphone,
++  Microphone,
++  MicrophoneSlash,
++  Minus,
++  Money,
++  Moon,
++  MoonStars,
++  Mountains,
++  MusicNotes,
++  Network,
++  NotePencil,
++  Notebook,
++  Octagon,
++  Package,
++  Palette,
++  PaperPlaneTilt,
++  Path,
++  Pause,
++  PauseCircle,
++  PenNib,
++  PencilLine,
++  PencilSimple,
++  Percent,
++  Phone,
++  Plant,
++  Play,
++  PlayCircle,
++  Playlist,
++  Plug,
++  Plugs,
++  Plus,
++  Power,
++  PresentationChart,
++  Prohibit,
++  Pulse,
++  PuzzlePiece,
++  Question,
++  Quotes,
++  Ranking,
++  Record,
++  Repeat,
++  Robot,
++  Rocket,
++  Rows,
++  Ruler,
++  Scales,
++  Scissors,
++  Scroll,
++  SealCheck,
++  ShareNetwork,
++  Shield,
++  ShieldCheck,
++  ShieldWarning,
++  ShoppingCart,
++  Shuffle,
++  SidebarSimple,
++  Sigma,
++  SignOut,
++  Signpost,
++  SkipBack,
++  SkipForward,
++  SlidersHorizontal,
++  Smiley,
++  Sparkle,
++  SpeakerHigh,
++  SpeakerX,
++  Square,
++  SquaresFour,
++  Stack,
++  Star,
++  Stethoscope,
++  Sticker,
++  Storefront,
++  Sun,
++  SunHorizon,
++  Sword,
++  Tag,
++  Target,
++  TextAa,
++  TextT,
++  Thermometer,
++  Ticket,
++  Trash,
++  TreeView,
++  TrendDown,
++  TrendUp,
++  Triangle,
++  Trophy,
++  UploadSimple,
++  User,
++  UserCircle,
++  UserMinus,
++  UserPlus,
++  Users,
++  VideoCamera,
++  Warning,
++  WarningCircle,
++  Watch,
++  Waveform,
++  Waves,
++  WifiHigh,
++  WifiSlash,
++  Wind,
++  Wrench,
++  X,
++  XCircle,
++} from '@phosphor-icons/react'
++import type { Icon } from '@phosphor-icons/react'
++
++/** Lucide name to its Phosphor drawing. A name that is not here keeps its Lucide drawing. */
++export const PHOSPHOR: Record<string, Icon> = {
++  Activity: Pulse,
++  AlertCircle: WarningCircle,
++  AlertTriangle: Warning,
++  Anchor: Anchor,
++  Archive: Archive,
++  ArrowDown: ArrowDown,
++  ArrowDownRight: ArrowDownRight,
++  ArrowLeft: ArrowLeft,
++  ArrowRight: ArrowRight,
++  ArrowRightLeft: ArrowsLeftRight,
++  ArrowUp: ArrowUp,
++  ArrowUpRight: ArrowUpRight,
++  AudioLines: Waveform,
++  Award: Medal,
++  BadgeCheck: SealCheck,
++  BadgeDollarSign: CurrencyCircleDollar,
++  Ban: Prohibit,
++  Banknote: Money,
++  BarChart3: ChartBar,
++  BatteryCharging: BatteryCharging,
++  BatteryLow: BatteryLow,
++  BatteryMedium: BatteryMedium,
++  Beaker: Flask,
++  BedDouble: Bed,
++  Bell: Bell,
++  BellRing: BellRinging,
++  Blocks: SquaresFour,
++  BookA: Book,
++  BookCheck: BookBookmark,
++  BookMarked: BookBookmark,
++  BookOpen: BookOpen,
++  BookOpenCheck: BookOpen,
++  BookOpenText: BookOpenText,
++  Bookmark: BookmarkSimple,
++  BookmarkPlus: BookmarkSimple,
++  Bot: Robot,
++  Box: Cube,
++  Boxes: Stack,
++  Braces: BracketsCurly,
++  Brain: Brain,
++  BrainCircuit: Brain,
++  Briefcase: Briefcase,
++  Bug: Bug,
++  Building2: Buildings,
++  Cable: Plugs,
++  Calculator: Calculator,
++  Calendar: Calendar,
++  CalendarCheck: CalendarCheck,
++  CalendarClock: Calendar,
++  CalendarDays: CalendarDots,
++  CalendarRange: CalendarBlank,
++  Captions: ClosedCaptioning,
++  ChartColumn: ChartBar,
++  ChartLine: ChartLine,
++  ChartNoAxesColumn: ChartBar,
++  ChartPie: ChartPie,
++  Check: Check,
++  CheckCircle2: CheckCircle,
++  CheckSquare: CheckSquare,
++  ChefHat: ChefHat,
++  ChevronDown: CaretDown,
++  ChevronLeft: CaretLeft,
++  ChevronRight: CaretRight,
++  ChevronUp: CaretUp,
++  CircleAlert: WarningCircle,
++  CircleCheck: CheckCircle,
++  CircleDashed: CircleDashed,
++  CircleDollarSign: CurrencyCircleDollar,
++  CircleDot: Record,
++  CircleHelp: Question,
++  CirclePause: PauseCircle,
++  CircleSlash: Prohibit,
++  CircleUserRound: UserCircle,
++  CircleX: XCircle,
++  Clapperboard: FilmSlate,
++  ClipboardCheck: ClipboardText,
++  ClipboardList: ClipboardText,
++  Clock: Clock,
++  Cloud: Cloud,
++  CloudMoon: CloudMoon,
++  CloudOff: CloudSlash,
++  CloudRain: CloudRain,
++  CloudSun: CloudSun,
++  CloudUpload: CloudArrowUp,
++  Cog: Gear,
++  Coins: Coins,
++  Combine: Intersect,
++  Compass: Compass,
++  Copy: Copy,
++  Cpu: Cpu,
++  CreditCard: CreditCard,
++  Crosshair: Crosshair,
++  Database: Database,
++  Dices: DiceFive,
++  DollarSign: CurrencyDollar,
++  DoorOpen: DoorOpen,
++  Download: DownloadSimple,
++  Droplet: Drop,
++  Dumbbell: Barbell,
++  Equal: Equals,
++  Expand: ArrowsOut,
++  ExternalLink: ArrowSquareOut,
++  Eye: Eye,
++  EyeOff: EyeSlash,
++  Feather: Feather,
++  FileChartColumn: FileText,
++  FileDown: FileArrowDown,
++  FileJson: FileCode,
++  FilePlus: FilePlus,
++  FileText: FileText,
++  Filter: Funnel,
++  Fingerprint: Fingerprint,
++  Flag: Flag,
++  Flame: Flame,
++  FlaskConical: Flask,
++  FlaskRound: Flask,
++  Footprints: Footprints,
++  Gauge: Gauge,
++  Gavel: Gavel,
++  GitBranch: GitBranch,
++  GitCompare: GitDiff,
++  GitCompareArrows: GitDiff,
++  GitFork: GitFork,
++  GitMerge: GitMerge,
++  Globe2: Globe,
++  Hammer: Hammer,
++  Hand: Hand,
++  HandCoins: HandCoins,
++  Handshake: Handshake,
++  Headphones: Headphones,
++  Heart: Heart,
++  HeartPulse: Heartbeat,
++  History: ClockCounterClockwise,
++  Hourglass: Hourglass,
++  IdCard: IdentificationCard,
++  Image: Image,
++  ImagePlus: ImageSquare,
++  Info: Info,
++  KeyRound: Key,
++  Keyboard: Keyboard,
++  Layers: Stack,
++  Layers3: Stack,
++  LayoutDashboard: SquaresFour,
++  LayoutGrid: GridFour,
++  LayoutList: Rows,
++  Leaf: Leaf,
++  Library: Books,
++  LifeBuoy: Lifebuoy,
++  Lightbulb: Lightbulb,
++  Link2: LinkSimple,
++  List: List,
++  ListChecks: ListChecks,
++  ListMusic: Playlist,
++  ListOrdered: ListNumbers,
++  ListTodo: ListChecks,
++  ListTree: TreeView,
++  Loader2: CircleNotch,
++  Lock: Lock,
++  LogOut: SignOut,
++  Mail: Envelope,
++  MailCheck: EnvelopeOpen,
++  Map: MapTrifold,
++  MapPin: MapPin,
++  Maximize: CornersOut,
++  Maximize2: ArrowsOutSimple,
++  Megaphone: Megaphone,
++  Menu: List,
++  MessageCircle: ChatCircle,
++  MessageCircleOff: ChatCircleSlash,
++  MessageCircleQuestionMark: ChatCircleDots,
++  MessageSquare: Chat,
++  MessageSquareText: ChatText,
++  MessageSquareWarning: ChatTeardropDots,
++  MessagesSquare: Chats,
++  Mic: Microphone,
++  MicOff: MicrophoneSlash,
++  Milestone: Signpost,
++  Minus: Minus,
++  MonitorSmartphone: Devices,
++  Moon: Moon,
++  MoonStar: MoonStars,
++  MoreHorizontal: DotsThree,
++  Mountain: Mountains,
++  MountainSnow: Mountains,
++  MousePointerClick: CursorClick,
++  Music: MusicNotes,
++  Network: Network,
++  NotebookPen: Notebook,
++  NotebookText: Notebook,
++  Octagon: Octagon,
++  Package: Package,
++  Palette: Palette,
++  PanelLeftClose: SidebarSimple,
++  PanelLeftOpen: SidebarSimple,
++  PanelRightOpen: SidebarSimple,
++  Pause: Pause,
++  PenLine: PencilLine,
++  PenTool: PenNib,
++  Pencil: PencilSimple,
++  PencilLine: PencilLine,
++  Percent: Percent,
++  Phone: Phone,
++  Play: Play,
++  PlayCircle: PlayCircle,
++  Plug: Plug,
++  Plus: Plus,
++  Podium: Ranking,
++  Power: Power,
++  Presentation: PresentationChart,
++  Puzzle: PuzzlePiece,
++  Quote: Quotes,
++  Radio: Broadcast,
++  RefreshCw: ArrowsClockwise,
++  Repeat: Repeat,
++  Repeat2: Repeat,
++  Reply: ArrowBendUpLeft,
++  Rocket: Rocket,
++  RotateCcw: ArrowCounterClockwise,
++  RotateCw: ArrowClockwise,
++  Route: Path,
++  Ruler: Ruler,
++  Scale: Scales,
++  Scissors: Scissors,
++  ScrollText: Scroll,
++  Search: MagnifyingGlass,
++  SearchX: MagnifyingGlassMinus,
++  Send: PaperPlaneTilt,
++  Server: HardDrives,
++  ServerCog: HardDrives,
++  Settings: GearSix,
++  Settings2: Faders,
++  Share2: ShareNetwork,
++  Shield: Shield,
++  ShieldAlert: ShieldWarning,
++  ShieldCheck: ShieldCheck,
++  ShoppingCart: ShoppingCart,
++  Shuffle: Shuffle,
++  Sigma: Sigma,
++  SkipBack: SkipBack,
++  SkipForward: SkipForward,
++  SlidersHorizontal: SlidersHorizontal,
++  Smartphone: DeviceMobile,
++  Smile: Smiley,
++  Sparkles: Sparkle,
++  SpellCheck: TextAa,
++  Sprout: Plant,
++  Square: Square,
++  SquarePen: NotePencil,
++  SquareStack: Stack,
++  Star: Star,
++  Stethoscope: Stethoscope,
++  Sticker: Sticker,
++  Store: Storefront,
++  Sun: Sun,
++  Sunrise: SunHorizon,
++  Swords: Sword,
++  Tag: Tag,
++  Tags: Tag,
++  Target: Target,
++  Telescope: Binoculars,
++  TextCursor: CursorText,
++  Thermometer: Thermometer,
++  Ticket: Ticket,
++  Trash2: Trash,
++  TrendingDown: TrendDown,
++  TrendingUp: TrendUp,
++  Triangle: Triangle,
++  TriangleAlert: Warning,
++  Trophy: Trophy,
++  Type: TextT,
++  Undo2: ArrowUUpLeft,
++  Unlink: LinkBreak,
++  Unlock: LockOpen,
++  Upload: UploadSimple,
++  User: User,
++  UserPlus: UserPlus,
++  UserRound: User,
++  UserX: UserMinus,
++  Users: Users,
++  Video: VideoCamera,
++  Volume2: SpeakerHigh,
++  VolumeX: SpeakerX,
++  Wand2: MagicWand,
++  WandSparkles: MagicWand,
++  Watch: Watch,
++  Waves: Waves,
++  Waypoints: Path,
++  Wifi: WifiHigh,
++  WifiOff: WifiSlash,
++  Wind: Wind,
++  Workflow: FlowArrow,
++  Wrench: Wrench,
++  X: X,
++  Zap: Lightning,
++}
+diff --git a/src/icons/set.ts b/src/icons/set.ts
+new file mode 100644
+index 0000000..4da4692
+--- /dev/null
++++ b/src/icons/set.ts
+@@ -0,0 +1,71 @@
++import { useSyncExternalStore } from 'react'
++import type { Icon } from '@phosphor-icons/react'
++import { readString, removeKey, writeString } from '../lib/storage'
++import { BUILD } from '../lib/build'
++
++/**
++ * The icon set the whole app is drawn with (J550), chosen on /__demo and kept in this browser only. Lucide is the
++ * app as it is; with it nothing changes. The Phosphor drawings are a separate chunk, loaded only once one is chosen.
++ * Aurelia's own marks (`components/ui/AureliaIcons.tsx`) and the brand vectors are not part of any set.
++ *
++ * A review tool: on production the choice is ignored and the card is not shown.
++ */
++export const ICON_SETS = [
++  { id: 'lucide', name: 'Lucide', about: 'The app as it is: outline, line of 2.' },
++  { id: 'lucide-light', name: 'Lucide, lighter', about: 'The same drawings with a line of 1.5.' },
++  { id: 'phosphor', name: 'Phosphor', about: 'Another family: rounder, a little wider.' },
++  { id: 'phosphor-light', name: 'Phosphor, light', about: 'The same family with a thin line.' },
++  { id: 'phosphor-bold', name: 'Phosphor, bold', about: 'The same family with a heavy line.' },
++  { id: 'phosphor-duotone', name: 'Phosphor, duotone', about: 'Outline with a soft tint inside the shape.' },
++  { id: 'phosphor-fill', name: 'Phosphor, filled', about: 'Solid shapes.' },
++] as const
++
++export type IconSet = (typeof ICON_SETS)[number]['id']
++export const ICON_SET_KEY = 'aurelia.icons'
++export const ICON_SETS_ON = BUILD.environment !== 'production'
++
++type PhosphorMap = Record<string, Icon>
++export interface IconState { set: IconSet; phosphor: PhosphorMap | null }
++
++const isSet = (v: string | null): v is IconSet => ICON_SETS.some((s) => s.id === v)
++const read = (): IconSet => {
++  if (!ICON_SETS_ON) return 'lucide'
++  const v = readString(ICON_SET_KEY)
++  return isSet(v) ? v : 'lucide'
++}
++
++let state: IconState = { set: read(), phosphor: null }
++const listeners = new Set<() => void>()
++const emit = (next: IconState) => {
++  state = next
++  for (const l of listeners) l()
++}
++
++let loading: Promise<void> | null = null
++function load() {
++  if (state.phosphor || loading) return
++  loading = import('./phosphorMap')
++    .then((m) => emit({ ...state, phosphor: m.PHOSPHOR }))
++    // Offline or a failed chunk: the Lucide drawings stay, which is what the person sees until it loads anyway.
++    .catch(() => { loading = null })
++}
++if (state.set.startsWith('phosphor')) load()
++
++export function setIconSet(set: IconSet) {
++  if (!ICON_SETS_ON) return
++  if (set === 'lucide') removeKey(ICON_SET_KEY)
++  else writeString(ICON_SET_KEY, set)
++  emit({ ...state, set })
++  if (set.startsWith('phosphor')) load()
++}
++
++const subscribe = (l: () => void) => {
++  listeners.add(l)
++  return () => { listeners.delete(l) }
++}
++const snapshot = () => state
++
++/** The chosen set, and the Phosphor drawings once they have loaded. */
++export function useIconState(): IconState {
++  return useSyncExternalStore(subscribe, snapshot, snapshot)
++}
+diff --git a/src/icons/swap.tsx b/src/icons/swap.tsx
+new file mode 100644
+index 0000000..379a9ac
+--- /dev/null
++++ b/src/icons/swap.tsx
+@@ -0,0 +1,45 @@
++import { forwardRef } from 'react'
++import type { IconWeight } from '@phosphor-icons/react'
++import type { LucideIcon, LucideProps } from 'lucide-real'
++import { useIconState, type IconSet } from './set'
++
++const WEIGHT: Partial<Record<IconSet, IconWeight>> = {
++  phosphor: 'regular',
++  'phosphor-light': 'light',
++  'phosphor-bold': 'bold',
++  'phosphor-duotone': 'duotone',
++  'phosphor-fill': 'fill',
++}
++
++/** A class that fills a Lucide outline (a gold star, a solid play) asks for the solid drawing in the other family. */
++const FILLS = /(^|\s)fill-(?!none|transparent)/
++const NO_FILL = /(^|\s)fill-(none|transparent)(?=\s|$)/g
++
++/**
++ * One Lucide icon, able to be drawn from another set (J550). With Lucide chosen it is the Lucide icon and nothing
++ * else. Every icon in the app comes through here because Vite resolves 'lucide-react' to `./lucide.tsx`.
++ */
++export function swap(Lucide: LucideIcon, name: string): LucideIcon {
++  const Swapped = forwardRef<SVGSVGElement, LucideProps>(function Swapped(props, ref) {
++    const { set, phosphor } = useIconState()
++    if (set === 'lucide') return <Lucide ref={ref} {...props} />
++    if (set === 'lucide-light') return <Lucide ref={ref} strokeWidth={1.5} {...props} />
++    const Other = phosphor?.[name]
++    // Not loaded yet (or it failed): the Lucide drawing, so nothing is ever missing.
++    if (!Other) return <Lucide ref={ref} {...props} />
++    const { strokeWidth: _line, absoluteStrokeWidth: _abs, fill, size, className, ...rest } = props
++    const solid = (fill && fill !== 'none') || (className && FILLS.test(className))
++    return (
++      <Other
++        ref={ref}
++        size={size ?? 24}
++        weight={solid ? 'fill' : WEIGHT[set]}
++        className={className?.replace(NO_FILL, '$1')}
++        data-icon-set="phosphor"
++        {...rest}
++      />
++    )
++  })
++  Swapped.displayName = name
++  return Swapped as unknown as LucideIcon
++}
+diff --git a/src/pages/DemoControlPage.tsx b/src/pages/DemoControlPage.tsx
+index 2e443b1..9f5c446 100644
+--- a/src/pages/DemoControlPage.tsx
++++ b/src/pages/DemoControlPage.tsx
+@@ -1,6 +1,7 @@
+ import { Box, CloudOff, CloudUpload, ExternalLink, Lock, MousePointerClick, PencilLine, RotateCcw, Undo2, Unlock } from 'lucide-react'
+ import { Link } from 'react-router-dom'
+ import { useFeatureFlags } from '../demo/FeatureFlags'
++import { IconSetCard } from '../demo/IconSetCard'
+ import type { ModuleKind } from '../demo/modules'
+ import {
+   ANNOTATIONS_FLAG,
+@@ -194,6 +195,8 @@ export function DemoControlPage() {
+         <AnnotationsCard />
+ 
+         <InsightsCard />
++
++        <IconSetCard />
+         <Network3DCard />
+ 
+         {(['consumer', 'admin'] as ModuleKind[]).map((kind) => (
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index e95723d..ee98985 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -21,7 +21,7 @@ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
+ import { useV13 } from '../v13/useV13'
+ import { useV15 } from '../v15/useV15'
+ import { useV23 } from '../v23/useV23'
+-import { useChatSession } from '../chat/ChatSessionContext'
++import { useChatSessionIfAny } from '../chat/ChatSessionContext'
+ import { StartersV24 } from '../v24/StartersV24'
+ import { useV24 } from '../v24/useV24'
+ import { NextChapterV24 } from '../v24/NextChapterV24'
+@@ -298,7 +298,7 @@ function HomePageBefore17() {
+   // v24 (J534): going to type on Create first offers the ready-made first messages, once a visit. The product
+   // owner asked for them where a chat starts; J528 had put them only in the chat's own field.
+   const [starters, setStarters] = useState<'ready' | 'open' | 'done'>('ready')
+-  const chatCount = useChatSession().allChats.length
++  const chatCount = useChatSessionIfAny()?.allChats.length ?? 0
+   const askRef = useRef<HTMLInputElement>(null)
+ 
+   // Ongoing Live Sessions and Quick Start are built once and placed by
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index c8befcf..09d62c7 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -15,7 +15,7 @@ import { useV12 } from '../v12/useV12'
+ import { useV13 } from '../v13/useV13'
+ import { useV15 } from '../v15/useV15'
+ import { useV23 } from '../v23/useV23'
+-import { useChatSession } from '../chat/ChatSessionContext'
++import { useChatSessionIfAny } from '../chat/ChatSessionContext'
+ import { useV24 } from '../v24/useV24'
+ import { HealthRowV24, HelpRowV24 } from '../v24/CareV24'
+ import { ReminderRowV24 } from '../v24/MoreV24'
+@@ -102,7 +102,7 @@ export function ProfilePage() {
+   const v23Me = useV23() && me
+   const v24Me = useV24() && me
+   // J537: the person's chats, found from Me.
+-  const chatCount = useChatSession().allChats.length
++  const chatCount = useChatSessionIfAny()?.allChats.length ?? 0
+   const v24Journey = v24Me ? readJourney() : null
+   const v17 = useV17()
+   // v19 (U388): the health notes can be changed, in Me.
+diff --git a/src/pages/WellnessPage.tsx b/src/pages/WellnessPage.tsx
+index b2e3caa..16d7016 100644
+--- a/src/pages/WellnessPage.tsx
++++ b/src/pages/WellnessPage.tsx
+@@ -15,6 +15,8 @@ import { useV13 } from '../v13/useV13'
+ import { useV14 } from '../v14/useV14'
+ import { useV15 } from '../v15/useV15'
+ import { useV24 } from '../v24/useV24'
++import { AuraV24 } from '../v24/AuraV24'
++import { useAtTop } from '../v24/useAtTop'
+ import { ProgressToolsV24 } from '../v24/ProgressToolsV24'
+ import { useV23 } from '../v23/useV23'
+ import { useV17 } from '../v17/useV17'
+@@ -208,6 +210,7 @@ export function WellnessPage() {
+   const v15 = useV15()
+   const v23 = useV23()
+   const v24 = useV24()
++  const atTop = useAtTop()
+   // v17 (J484): the tab is Journey, so the page is too.
+   const journeyName = useV18()
+   const home = useV17() || journeyName ? 'Journey' : 'Progress'
+@@ -246,7 +249,9 @@ export function WellnessPage() {
+       className={
+         v13
+           ? 'relative -mb-72 -mt-[30px] min-h-dvh overflow-x-clip pb-[112px] pt-[30px] lg:mb-0 lg:mt-0 lg:pb-48 lg:pt-0'
+-          : 'bg-background-default pb-48'
++          : v24 && tab === 'Overview'
++            ? 'relative isolate overflow-x-clip bg-background-default pb-48'
++            : 'bg-background-default pb-48'
+       }
+       style={
+         v13
+@@ -263,6 +268,8 @@ export function WellnessPage() {
+           style={{ background: 'radial-gradient(circle, #FFE682 0%, #FFB25E 55%, rgba(255,230,130,0) 100%)', opacity: 0.55, filter: 'blur(80px)' }}
+         />
+       )}
++      {/* J550: a slow gold light behind the top of design 24's Progress; the stuck title lets it through. */}
++      {v24 && tab === 'Overview' && <AuraV24 />}
+       <PageMeta
+         title={v4 ? home : 'My Wellness'}
+         description="Track what's helping your goals progress, and the signal sources Aurelia may read to figure that out."
+@@ -275,7 +282,7 @@ export function WellnessPage() {
+             ? fromChat
+               ? 'u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-10 lg:px-24'
+               : 'u-sticky-top z-20 flex flex-col items-start gap-10 px-20 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-24'
+-            : `u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24${v24 ? ' bg-background-default!' : ''}${v24 && tab === 'Overview' ? ' lg:mx-auto lg:w-full lg:max-w-[608px]' : ''}`
++            : `u-sticky-top z-20 flex items-center justify-between gap-10 px-20 py-16 lg:px-24${v24 ? (tab === 'Overview' && atTop ? ' bg-transparent! transition-colors' : ' bg-background-default! transition-colors') : ''}${v24 && tab === 'Overview' ? ' lg:mx-auto lg:w-full lg:max-w-[608px]' : ''}`
+         }
+       >
+         <div className="flex min-w-0 items-center gap-8">
+@@ -363,7 +370,7 @@ export function WellnessPage() {
+           <CoinPill points="1,323" className="shadow-sm" />
+         )}
+         {/* J547: a soft edge under the stuck title, so a card cut by it reads as scrolled, not broken. */}
+-        {v24 && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full h-12 bg-gradient-to-b from-background-default to-transparent" />}
++        {v24 && !(tab === 'Overview' && atTop) && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full h-12 bg-gradient-to-b from-background-default to-transparent" />}
+       </header>
+ 
+       <div className="relative z-10 mx-auto w-full max-w-[402px] px-20 lg:max-w-[960px] lg:px-24">
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index 815bdee..2aba8b2 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -1023,3 +1023,74 @@ button.v17-light:active .v17-light-core {
+ /* Depth: a shadow under everything card-shaped (a radius of 16 or more). */
+ :root[data-ui-version='24'][data-v24-depth='soft']:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32, .rounded-\[20px\]):not(img, .overflow-x-auto) { box-shadow: var(--v24-card-shadow); }
+ :root[data-ui-version='24'][data-v24-depth='lifted']:not([data-admin]) #root .u-page :is(.rounded-16, .rounded-20, .rounded-24, .rounded-32, .rounded-\[20px\]):not(img, .overflow-x-auto) { box-shadow: 0 2px 4px rgb(0 0 0 / 0.07), 0 22px 44px -18px rgb(0 0 0 / 0.34); }
++
++/* GRADIENTS (J550), design 24, consumer app only. Brand golds from the tokens, always as a tint over the page.
++   1. .v24-aura: a slow light behind the top of Progress and Chats (three shapes that drift; transforms only).
++   2. The top of every bottom sheet: a gold light that sweeps across as the sheet opens, then rests as a faint tint.
++      It is a background image on the sheet itself, so no sheet's layout or position changes. The sweep animates two
++      registered properties; a browser without @property shows the resting tint.
++   Under reduce-motion nothing moves: the aura is still and the sheet shows its resting tint. */
++@property --v24-glow { syntax: '<number>'; inherits: false; initial-value: 0.42; }
++@property --v24-glow-x { syntax: '<percentage>'; inherits: false; initial-value: 72%; }
++
++:root[data-ui-version='24']:not([data-admin]) .v24-aura {
++  position: absolute;
++  inset: -40px 0 auto 0;
++  height: 480px;
++  z-index: -1;
++  overflow: hidden;
++  pointer-events: none;
++  -webkit-mask-image: linear-gradient(to bottom, black 25%, transparent 78%);
++  mask-image: linear-gradient(to bottom, black 25%, transparent 78%);
++}
++:root[data-ui-version='24']:not([data-admin]) .v24-aura > span {
++  position: absolute;
++  aspect-ratio: 1;
++  border-radius: 9999px;
++  will-change: transform;
++}
++:root[data-ui-version='24']:not([data-admin]) .v24-aura > span:nth-child(1) {
++  left: -28%;
++  top: -190px;
++  width: min(96%, 560px);
++  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-gold-200) 62%, transparent), transparent);
++  animation: v24-aura-a 24s ease-in-out infinite alternate;
++}
++:root[data-ui-version='24']:not([data-admin]) .v24-aura > span:nth-child(2) {
++  right: -30%;
++  top: -120px;
++  width: min(88%, 520px);
++  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-amber-300) 34%, transparent), transparent);
++  animation: v24-aura-b 31s ease-in-out infinite alternate;
++}
++:root[data-ui-version='24']:not([data-admin]) .v24-aura > span:nth-child(3) {
++  left: 18%;
++  top: 40px;
++  width: min(80%, 480px);
++  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-gold-100) 85%, transparent), transparent);
++  animation: v24-aura-c 37s ease-in-out infinite alternate;
++}
++@keyframes v24-aura-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(22%, 36px, 0) scale(1.14); } }
++@keyframes v24-aura-b { from { transform: translate3d(0, 0, 0) scale(1.08); } to { transform: translate3d(-26%, 54px, 0) scale(0.94); } }
++@keyframes v24-aura-c { from { transform: translate3d(-14%, 0, 0) scale(0.96); } to { transform: translate3d(16%, -28px, 0) scale(1.1); } }
++
++:root[data-ui-version='24']:not([data-admin]) :is(.u-sheet, body > :not(#root) :is(.rounded-t-20, .rounded-t-24, .rounded-t-32)) {
++  background-image:
++    radial-gradient(85% 150px at var(--v24-glow-x) 0, color-mix(in srgb, var(--color-gold-200) calc(var(--v24-glow) * 80%), transparent), transparent),
++    radial-gradient(70% 110px at calc(100% - var(--v24-glow-x)) 0, color-mix(in srgb, var(--color-amber-300) calc(var(--v24-glow) * 38%), transparent), transparent);
++  background-repeat: no-repeat;
++}
++:root[data-ui-version='24']:not([data-admin]) .u-sheet {
++  animation: v2-spring-up 520ms var(--ease-out) both, v24-sheet-glow 1800ms var(--ease-out) both;
++}
++:root[data-ui-version='24']:not([data-admin]) body > :not(#root) :is(.rounded-t-20, .rounded-t-24, .rounded-t-32):not(.u-sheet, .u-fade, .v21-sheet, [class*='animate-']) {
++  animation: v24-sheet-glow 1800ms var(--ease-out) both;
++}
++@keyframes v24-sheet-glow {
++  0% { --v24-glow: 0; --v24-glow-x: 0%; }
++  35% { --v24-glow: 1; }
++  100% { --v24-glow: 0.42; --v24-glow-x: 72%; }
++}
++@media (prefers-reduced-motion: reduce) {
++  :root[data-ui-version='24']:not([data-admin]) .v24-aura > span { animation: none; }
++}
+diff --git a/src/v24/AuraV24.tsx b/src/v24/AuraV24.tsx
+new file mode 100644
+index 0000000..6ffdecf
+--- /dev/null
++++ b/src/v24/AuraV24.tsx
+@@ -0,0 +1,15 @@
++/**
++ * A soft, slow light behind the top of a page (J550): three blurred shapes in the brand's golds that drift, fading
++ * into the page before the first block of content ends. Decoration only: hidden from assistive technology, never
++ * under a control's label at more than a tint, still under reduce-motion. Its parent must be `relative isolate`.
++ * The look is `.v24-aura` in `src/styles/motion.css`.
++ */
++export function AuraV24() {
++  return (
++    <div aria-hidden="true" data-v24-aura="" className="v24-aura">
++      <span />
++      <span />
++      <span />
++    </div>
++  )
++}
+diff --git a/src/v24/ChatsPageV24.tsx b/src/v24/ChatsPageV24.tsx
+index 1201ddc..e5d932f 100644
+--- a/src/v24/ChatsPageV24.tsx
++++ b/src/v24/ChatsPageV24.tsx
+@@ -5,6 +5,7 @@ import { PageMeta } from '../components/PageMeta'
+ import { useChatSession } from '../chat/ChatSessionContext'
+ import { readJourney } from '../lib/journey'
+ import { findGoal } from '../lib/onboarding'
++import { AuraV24 } from './AuraV24'
+ import { ChatRowV24 } from './ChatRowV24'
+ import { DeleteChatV24 } from './DeleteChatV24'
+ import { FOCUS_V24, PlanScopeV24 } from './PlanScopeV24'
+@@ -45,7 +46,8 @@ export default function ChatsPageV24() {
+   const doomed = allChats.find((c) => c.id === asking)
+   const filtered = typed.trim() !== '' || picked !== null
+   return (
+-    <div data-v24-chats-page="" className="mx-auto w-full max-w-[560px] px-20 pb-48 pt-16">
++    <div data-v24-chats-page="" className="relative isolate mx-auto w-full max-w-[560px] px-20 pb-48 pt-16">
++      <AuraV24 />
+       <PageMeta title="Chats" />
+       <div className="flex items-center gap-12">
+         <button type="button" aria-label="Back" onClick={() => navigate(-1)} className={`u-press flex size-44 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-primary ${FOCUS_V24}`}><ArrowLeft size={18} aria-hidden="true" /></button>
+diff --git a/src/v24/NeedMarkV24.tsx b/src/v24/NeedMarkV24.tsx
+index 4650fca..91de05e 100644
+--- a/src/v24/NeedMarkV24.tsx
++++ b/src/v24/NeedMarkV24.tsx
+@@ -14,7 +14,7 @@ export function NeedMarkV24({ goal, yours = false, all = false }: { goal: string
+       aria-hidden="true"
+       data-v24-need-mark={all ? 'all' : (goal ?? 'none')}
+       data-v24-yours={yours ? '' : undefined}
+-      className={`flex size-44 shrink-0 items-center justify-center rounded-12 ${yours ? 'bg-gold-100 text-gold-800' : 'bg-background-elevated text-icon-default'}`}
++      className={`flex size-44 shrink-0 items-center justify-center rounded-12 ${yours ? 'bg-gradient-to-br from-gold-100 to-gold-200 text-gold-800' : 'bg-background-elevated text-icon-default'}`}
+     >
+       <Icon size={20} strokeWidth={1.75} />
+     </span>
+diff --git a/src/v24/gradients.test.ts b/src/v24/gradients.test.ts
+new file mode 100644
+index 0000000..753e6f7
+--- /dev/null
++++ b/src/v24/gradients.test.ts
+@@ -0,0 +1,31 @@
++import { readFileSync } from 'node:fs'
++import { describe, expect, it } from 'vitest'
++
++const css = readFileSync('src/styles/motion.css', 'utf8')
++const block = css.slice(css.indexOf('/* GRADIENTS (J550)'))
++
++describe('gradients of design 24 (J550)', () => {
++  it('has its block, at the end of motion.css', () => {
++    expect(css.indexOf('/* GRADIENTS (J550)')).toBeGreaterThan(0)
++  })
++  it('every rule is design 24 outside the admin', () => {
++    const rules = block.split('\n').filter((l) => /\{\s*$/.test(l) && !/^\s*(@|from|to|\d+%)/.test(l) && !l.startsWith('  '))
++    expect(rules.length).toBeGreaterThan(6)
++    for (const r of rules) expect(r, r).toContain(":root[data-ui-version='24']:not([data-admin])")
++  })
++  it('types no colour by hand: tokens, black for the mask and transparent only', () => {
++    expect(block).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
++    expect(block).not.toMatch(/rgba?\(/)
++    for (const m of block.matchAll(/var\(--color-([a-z]+)-\d+\)/g)) expect(['gold', 'amber']).toContain(m[1])
++  })
++  it('moves nothing under reduce-motion: the aura stops, and the sheet light rests where it ends', () => {
++    expect(block).toMatch(/prefers-reduced-motion: reduce\) \{\s*:root\[data-ui-version='24'\]:not\(\[data-admin\]\) \.v24-aura > span \{ animation: none; \}/)
++    // The registered properties start at the values the sweep ends on.
++    expect(block).toMatch(/@property --v24-glow \{[^}]*initial-value: 0\.42/)
++    expect(block).toMatch(/100% \{ --v24-glow: 0\.42; --v24-glow-x: 72%; \}/)
++  })
++  it('the aura animates transforms only, and never takes a tap', () => {
++    for (const m of block.matchAll(/@keyframes v24-aura-\w \{(.*)\}/g)) expect(m[1].replace(/(from|to) \{ transform: [^;]+; \}/g, '').trim()).toBe('')
++    expect(block).toMatch(/\.v24-aura \{[^}]*pointer-events: none/)
++  })
++})
+diff --git a/src/v24/needMark.test.tsx b/src/v24/needMark.test.tsx
+index 92ac6e4..9165b57 100644
+--- a/src/v24/needMark.test.tsx
++++ b/src/v24/needMark.test.tsx
+@@ -26,7 +26,7 @@ describe('design 24: a chat row says its need with a mark (J549)', () => {
+   it('tints the mark only for the plan the person is on', () => {
+     const { container } = render(<><NeedMarkV24 goal="sleep" yours /><NeedMarkV24 goal="calm" /></>)
+     const [mine, other] = [...container.querySelectorAll('[data-v24-need-mark]')]
+-    expect(mine.className).toContain('bg-gold-100')
++    expect(mine.className).toContain('from-gold-100')
+     expect(other.className).not.toContain('gold')
+   })
+   it('keeps the row one button, with its words unchanged and the session as a chip', () => {
+diff --git a/src/v24/useAtTop.ts b/src/v24/useAtTop.ts
+new file mode 100644
+index 0000000..077e8ec
+--- /dev/null
++++ b/src/v24/useAtTop.ts
+@@ -0,0 +1,22 @@
++import { useEffect, useState } from 'react'
++
++/**
++ * Whether the page is at its top (J550). Progress lets the light behind it show through its title until the page
++ * is scrolled; from then on the title has a solid ground, so nothing reads through it. Listens in the capture phase
++ * because the page may scroll in the window or in a container; a row that only scrolls sideways is ignored.
++ */
++export function useAtTop(): boolean {
++  const [atTop, setAtTop] = useState(true)
++  useEffect(() => {
++    const on = (e: Event) => {
++      const t = e.target
++      if (t instanceof Element) {
++        if (t.scrollHeight <= t.clientHeight + 1) return
++        setAtTop(t.scrollTop < 8)
++      } else setAtTop(window.scrollY < 8)
++    }
++    window.addEventListener('scroll', on, { capture: true, passive: true })
++    return () => window.removeEventListener('scroll', on, { capture: true })
++  }, [])
++  return atTop
++}
+diff --git a/vite.config.ts b/vite.config.ts
+index 7f94c74..defe731 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -1,5 +1,6 @@
+ import { execSync } from 'node:child_process'
+ import { readFileSync } from 'node:fs'
++import { fileURLToPath } from 'node:url'
+ import tailwindcss from '@tailwindcss/vite'
+ import react from '@vitejs/plugin-react'
+ import { defineConfig } from 'vite'
+@@ -84,6 +85,15 @@ export default defineConfig({
+   base: PLAYGROUND ? './' : '/',
+   // The playground copies only the public files its screens use (scripts/playground/build.mjs).
+   publicDir: PLAYGROUND ? false : 'public',
++  // Icon sets (J550): every `import … from 'lucide-react'` in the app resolves to src/icons/lucide.tsx, which wraps
++  // each icon so /__demo can show another set; that file reaches the real package as 'lucide-real'. With Lucide
++  // chosen (the default, and always on production) the wrapper renders the Lucide icon unchanged.
++  resolve: {
++    alias: [
++      { find: /^lucide-react$/, replacement: fileURLToPath(new URL('./src/icons/lucide.tsx', import.meta.url)) },
++      { find: /^lucide-real$/, replacement: fileURLToPath(new URL('./node_modules/lucide-react/dist/esm/lucide-react.mjs', import.meta.url)) },
++    ],
++  },
+   plugins: [
+     react(),
+     tailwindcss(),
+@@ -114,7 +124,7 @@ export default defineConfig({
+         // /landing1–3 visitors only: cached as seen (route below), not installed for everyone.
+         // The version dialog's before/after screenshots (public/versions, U247) load when the dialog opens.
+         // The v13 Discover hero film and its poster (public/media, U270) stream on tap; never installed.
+-        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**', '__sim/**', '**/sim-*.js'],
++        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**', '__sim/**', '**/sim-*.js', '**/phosphorMap-*.js'],
+         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+         navigateFallback: '/index.html',
+         navigateFallbackDenylist: [/^\/api\//, /^\/__/],
+-- 
+2.43.0
+

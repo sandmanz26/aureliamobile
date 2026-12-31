@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-31 — Icon set switch on /__demo; a moving light behind Progress and a gold sweep on sheets, design 24 (U424, J550)
+
+- `web_app` and `admin_cms`: staging. The icon switch reaches every screen of the web app there (admin included) but only in the browser that chose it. `web_prod`: not touched; on production the switch is off in code. `mobile_app`: not touched.
+
 ### 2026-12-31 — Design v24: need marks on chat rows and in the plan sheet (U423, J549)
 
 - `web_app` and `admin_cms`: design 24 (staging). `web_prod` and `mobile_app`: not touched.
